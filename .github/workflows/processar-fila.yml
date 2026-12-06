@@ -76,6 +76,7 @@ jobs:
         if: steps.check.outputs.work == 'true'
         env:
           BRANCH: main
+          GITHUB_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           WORK_DIR: ${{ runner.temp }}/yt2bili
           BILIBILI_COOKIES_JSON: ${{ secrets.BILIBILI_COOKIES_JSON }}

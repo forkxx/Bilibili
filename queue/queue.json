@@ -67,20 +67,25 @@
     {
       "id": "mxcd2yuqzo33",
       "url": "https://www.youtube.com/watch?v=HkCZjaVUC-A",
-      "status": "draft",
+      "status": "ready",
       "auto_approve": false,
       "created_at": "2026-12-06T21:36:34.802Z",
-      "title": "WARCRAFT 3 REFORGED: ESTRATÉGIA DIFERENTE NA RANKED?! Night Elf mirror! 1v1 WC3 ",
-      "desc": "WARCRAFT 3 REFORGED: ESTRATÉGIA DIFERENTE NA RANKED?! Night Elf mirror! 1v1 WC3 ",
-      "tags": [],
-      "tid": 171,
+      "title": "WARCRAFT 3: ESTRATÉGIA DIFERENTE NA RANKED?! 1v1 WC3",
+      "desc": "WARCRAFT 3: ESTRATÉGIA DIFERENTE NA RANKED?! 1v1 WC3 ",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "Warcaft",
+        "RTS"
+      ],
+      "tid": 65,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "failed_status": "new",
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47704999186",
-      "updated_at": "2026-12-06T21:46:26+00:00",
+      "updated_at": "2026-12-06T21:52:19.660Z",
       "step": null,
       "yt": {
         "id": "HkCZjaVUC-A",
@@ -114,7 +119,13 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260830"
-      }
+      },
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": ""
     }
   ]
 }

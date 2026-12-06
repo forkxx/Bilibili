@@ -3,7 +3,7 @@
     {
       "id": "mxc3conxq5ua",
       "url": "https://www.youtube.com/watch?v=71UrPX7FjyU",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": false,
       "created_at": "2026-12-06T17:04:11.997Z",
       "title": "BFME2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda",
@@ -20,8 +20,8 @@
       "failed_status": "new",
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47678048922",
-      "updated_at": "2026-12-06T17:19:44+00:00",
-      "step": "enviando para a Bilibili",
+      "updated_at": "2026-12-06T17:20:40+00:00",
+      "step": null,
       "yt": {
         "id": "71UrPX7FjyU",
         "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2",
@@ -59,7 +59,10 @@
       "no_reprint": false,
       "close_reply": false,
       "close_danmu": false,
-      "source": ""
+      "source": "",
+      "uploaded_at": "2026-12-06T17:20:40+00:00",
+      "bvid": null,
+      "scheduled_dtime": null
     }
   ]
 }

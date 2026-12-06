@@ -8,32 +8,24 @@ const BRANCH = "main";
 const PREVIEW_W = 216; // largura da prévia 9:16 em px (altura = 384)
 
 const JOB_STATUS = {
-  new: ["Na fila", "info"],
-  analyzing: ["Analisando", "busy"],
-  ready: ["Pronto", "done"],
-  error: ["Erro", "error"],
+  new: ["Na fila", "info", "clock"],
+  analyzing: ["Analisando", "busy", "spinner"],
+  ready: ["Pronto", "done", "check"],
+  error: ["Erro", "error", "alert"],
 };
 const CLIP_STATUS = {
-  suggested: ["Sugerido", "draft"],
-  approved: ["Aprovado", "ready"],
-  rendering: ["Gerando", "busy"],
-  done: ["Pronto", "done"],
-  rejected: ["Descartado", "info"],
-  error: ["Erro", "error"],
+  suggested: ["Sugerido", "draft", "pen"],
+  approved: ["Aprovado", "ready", "check"],
+  rendering: ["Gerando", "busy", "spinner"],
+  done: ["Pronto", "done", "check"],
+  rejected: ["Descartado", "info", "x"],
+  error: ["Erro", "error", "alert"],
 };
 
 const $ = (s, el = document) => el.querySelector(s);
 const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null };
 
 // ------------------------------------------------------------------ utils
-function toast(msg, isError = false) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.className = isError ? "error" : "";
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.add("hidden"), isError ? 8000 : 3000);
-}
-
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -77,10 +69,6 @@ function parseT(text) {
   const parts = String(text).trim().replace(",", ".").split(":").map(Number);
   if (!parts.length || parts.some((p) => !Number.isFinite(p) || p < 0)) return null;
   return parts.reduce((acc, p) => acc * 60 + p, 0);
-}
-
-function fmtDate(iso) {
-  return iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
 }
 
 function newId() {
@@ -167,10 +155,10 @@ async function loadRuns() {
     const data = await gh(`/actions/workflows/${WORKFLOW}/runs?per_page=3`);
     const runs = data.workflow_runs || [];
     if (!runs.length) { $("#runs").textContent = "Nenhuma execução ainda."; return; }
-    const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "✓ ok" : `✕ ${r.conclusion}`) :
-      r.status === "in_progress" ? "⟳ rodando" : `… ${r.status}`;
+    const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "ok" : r.conclusion === "cancelled" ? "cancelada" : "falhou") :
+      r.status === "in_progress" ? "rodando agora" : "na fila do GitHub";
     $("#runs").innerHTML = "Últimas execuções: " + runs.map((r) =>
-      `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${label(r)} · ${fmtDate(r.created_at)}</a>`).join(" &nbsp;|&nbsp; ");
+      `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${timeHtml(r.created_at, fmtAgo(r.created_at))} · ${esc(label(r))}</a>`).join(" · ");
   } catch (_) {
     $("#runs").textContent = "";
   }
@@ -188,9 +176,14 @@ function curveSvg(job) {
     const cls = CLIP_STATUS[c.status]?.[1] || "draft";
     return `<rect class="mark ${cls}" x="${x.toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h}" data-jump="${esc(c.id)}"><title>${fmtT(c.start)}–${fmtT(c.end)}</title></rect>`;
   }).join("");
-  return `<svg class="curve" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${marks}
+  const used = new Set((job.clips || []).filter((c) => c.status !== "rejected").map((c) => CLIP_STATUS[c.status]?.[1] || "draft"));
+  const key = [["draft", "sugerido"], ["ready", "aprovado"], ["busy", "gerando"], ["done", "pronto"], ["error", "erro"]]
+    .filter(([k]) => used.has(k)).map(([k, l]) => `<span><i class="sw ${k}"></i>${l}</span>`).join("");
+  return `<svg class="curve" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img"
+      aria-label="Gráfico de interesse ao longo do vídeo, com os cortes marcados">${marks}
     <polyline points="${pts}" /></svg>
-    <div class="row space muted small"><span>0:00</span><span>Interesse ao longo do vídeo (cortes marcados)</span><span>${fmtT(dur)}</span></div>`;
+    <div class="row space muted small"><span>0:00</span><span>Interesse ao longo do vídeo</span><span>${fmtT(dur)}</span></div>
+    ${key ? `<div class="curve-key small" aria-label="Legenda">${key}</div>` : ""}`;
 }
 
 function previewBox(job, c) {
@@ -216,14 +209,14 @@ function previewBox(job, c) {
   }
   const sub = c.subs ? `<div class="subline">LEGENDA AQUI</div>` : "";
   return `<div class="preview" style="width:${W}px;height:${H}px">${inner}${playing ? "" : sub}
-    ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho">▶</button>`}</div>`;
+    ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho no YouTube">${icon("play")}</button>`}</div>`;
 }
 
 function clipCard(job, clip) {
   const c = view(job, clip);
   const key = clipKey(job.id, clip.id);
   const dirty = !!state.edits[key];
-  const [label, cls] = CLIP_STATUS[c.status] || [c.status, "draft"];
+  const [label, cls, ic] = CLIP_STATUS[c.status] || [c.status, "draft", "dot"];
   const dur = (c.end - c.start);
   const busy = ["approved", "rendering"].includes(c.status);
   const r = clip.rendered;
@@ -233,18 +226,18 @@ function clipCard(job, clip) {
     <article class="clip ${c.status === "rejected" ? "rejected" : ""}" id="clip-${esc(key)}" data-job="${esc(job.id)}" data-clip="${esc(clip.id)}">
       <div class="clip-media">
         ${showVideo ? `<video src="${esc(c.file_url)}" controls preload="metadata" playsinline style="width:${PREVIEW_W}px"></video>` : previewBox(job, c)}
-        ${c.status === "done" && c.file_url ? `<a class="btn primary small" href="${esc(c.file_url)}" download>Baixar MP4</a>` : ""}
+        ${c.status === "done" && c.file_url ? `<a class="btn primary small" href="${esc(c.file_url)}" download>${icon("download")}Baixar MP4</a>` : ""}
         ${showVideo ? `<button class="ghost small" data-act="play">Ver no YouTube (prévia da edição)</button>` : ""}
       </div>
       <div class="clip-body">
         <div class="row space">
-          <span><span class="badge ${cls}">${label}</span> ${c.manual ? `<span class="muted small">manual</span>` : ""}</span>
+          <span>${badgeHtml(label, cls, ic)} ${c.manual ? `<span class="muted small">manual</span>` : ""}</span>
           <span class="muted small">${c.score != null ? `nota ${c.score}` : ""}</span>
         </div>
         <h3>${fmtT(c.start)} – ${fmtT(c.end)} <span class="muted small">(${dur.toFixed(0)} s)</span></h3>
         <div class="chips">${(c.reasons || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
         ${c.step ? `<p class="muted small">${esc(c.step)}${c.run_url ? ` · <a href="${esc(c.run_url)}" target="_blank" rel="noopener">log</a>` : ""}</p>` : ""}
-        ${c.status === "error" ? `<pre class="error">${esc(c.error)}</pre>` : ""}
+        ${c.status === "error" ? errorHtml(c.error, c.run_url) : ""}
         ${c.text ? `<p class="quote small">“${esc(c.text)}”</p>` : ""}
         <label>Título (para você se organizar)
           <input data-f="title" value="${esc(c.title)}" ${busy ? "disabled" : ""}>
@@ -266,7 +259,7 @@ function clipCard(job, clip) {
         </div>
         <div class="row wrap">
           ${c.status === "rejected" ? `<button class="ghost small" data-act="restore">Restaurar</button>` : ""}
-          ${["suggested", "error"].includes(c.status) ? `<button class="primary small" data-act="approve">Aprovar e gerar</button>` : ""}
+          ${["suggested", "error"].includes(c.status) ? `<button class="primary small" data-act="approve">${icon("check")}Aprovar e gerar</button>` : ""}
           ${c.status === "done" ? `<button class="${outdated || dirty ? "primary" : "ghost"} small" data-act="approve">Gerar de novo${outdated || dirty ? " com as mudanças" : ""}</button>` : ""}
           ${dirty && !busy ? `<button class="ghost small" data-act="save">Salvar</button><button class="ghost small" data-act="discard-edits">Desfazer</button>` : ""}
           ${["suggested", "error", "done"].includes(c.status) ? `<button class="ghost small danger" data-act="reject">Descartar</button>` : ""}
@@ -277,7 +270,7 @@ function clipCard(job, clip) {
 }
 
 function jobCard(job) {
-  const [label, cls] = JOB_STATUS[job.status] || [job.status, "draft"];
+  const [label, cls, ic] = JOB_STATUS[job.status] || [job.status, "draft", "dot"];
   const vid = job.yt?.id || youtubeId(job.url);
   const showRejected = $("#show-rejected").checked;
   const clips = (job.clips || []).filter((c) => showRejected || c.status !== "rejected");
@@ -288,23 +281,26 @@ function jobCard(job) {
   if (job.step) info.push(esc(job.step));
   if (job.signals) info.push("sinais: " + job.signals.map((s) => signals[s] || s).join(", "));
   if (job.yt && job.status === "ready" && !job.yt.has_heatmap) info.push("sem gráfico de mais assistidos (vídeo novo ou com poucas views)");
-  if (job.run_url && ["analyzing", "error"].includes(job.status)) info.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
+  if (job.run_url && job.status === "analyzing") info.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
   return `
     <section class="card job" id="job-${esc(job.id)}" data-job="${esc(job.id)}">
       <div class="job-head">
-        ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.style.visibility='hidden'">` : ""}
+        <div class="thumb">
+          ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.style.visibility='hidden'">` : ""}
+          ${job.yt?.duration ? `<span class="dur"><span class="sr-only">Duração </span>${fmtT(job.yt.duration)}</span>` : ""}
+        </div>
         <div class="body">
           <div class="row space">
-            <span class="badge ${cls}">${label}</span>
-            <span class="muted small">${job.yt?.duration ? fmtT(job.yt.duration) : ""}</span>
+            ${badgeHtml(label, cls, ic)}
+            <span class="muted small">${job.created_at ? `Adicionado ${timeHtml(job.created_at, fmtAgo(job.created_at))}` : ""}</span>
           </div>
-          <h3><a href="${esc(job.url)}" target="_blank" rel="noopener">${esc(job.yt?.title || job.url)}</a></h3>
+          <h3 class="clamp"><a href="${esc(job.url)}" target="_blank" rel="noopener">${esc(job.yt?.title || job.url)}</a></h3>
           <p class="muted small">${info.join(" · ")}</p>
-          ${job.status === "error" ? `<pre class="error">${esc(job.error)}</pre>` : ""}
+          ${job.status === "error" ? errorHtml(job.error, job.run_url) : ""}
           <div class="row wrap">
             ${["ready", "error"].includes(job.status) ? `<button class="ghost small" data-act="reanalyze">Analisar de novo</button>` : ""}
-            ${job.yt?.duration ? `<button class="ghost small" data-act="manual">+ Corte manual</button>` : ""}
-            <button class="ghost small danger" data-act="delete-job">Excluir</button>
+            ${job.yt?.duration ? `<button class="ghost small" data-act="manual">${icon("plus")}Corte manual</button>` : ""}
+            <button class="ghost small danger" data-act="delete-job">${icon("trash")}Excluir</button>
           </div>
         </div>
       </div>
@@ -316,8 +312,12 @@ function jobCard(job) {
 
 function render() {
   const items = [...state.data.items].reverse();
+  $("#jobs").setAttribute("aria-busy", "false");
   $("#jobs").innerHTML = items.length ? items.map(jobCard).join("") :
-    `<p class="muted">Nenhum vídeo analisado ainda. Cole um link acima.</p>`;
+    `<div class="card empty"><svg viewBox="0 0 84 62" aria-hidden="true"><rect x="4" y="8" width="76" height="48" rx="11" fill="#fb7299" opacity=".18"/>
+      <rect x="30" y="12" width="24" height="40" rx="5" fill="var(--card)" stroke="#fb7299" stroke-width="2"/><path d="M38 26l9 6-9 6z" fill="#00aeec"/></svg>
+      <b>Nenhum vídeo analisado ainda</b><p class="muted">Cole um link do YouTube acima e clique em Analisar.</p>
+      <button class="primary small" data-act="focus-add">${icon("plus")}Colar um link</button></div>`;
   // Veio da fila com "Checar cortes": rola até o vídeo uma vez
   if (!state.jumped && location.hash.startsWith("#job-")) {
     const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -336,7 +336,8 @@ async function refresh(force = true) {
     if (force || changed) render();
     loadRuns();
   } catch (e) {
-    toast(e.message, true);
+    const f = friendlyError(e.message);
+    toast(e.status ? `${f.title}. ${f.hint}` : e.message, true);
   }
 }
 
@@ -455,17 +456,32 @@ async function onAction(btn) {
         toast("Corte manual adicionado. Ajuste início e fim e aprove.");
       } catch (e) { toast(e.message, true); }
       break;
-    case "delete-job":
-      if (btn.dataset.confirm !== "1") {
-        btn.dataset.confirm = "1";
-        btn.textContent = "Clique de novo para excluir";
-        setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Excluir"; }, 4000);
-        return;
-      }
+    case "focus-add":
+      $("#add-url").focus();
+      break;
+    case "delete-job": {
+      // Exclui na hora e oferece "Desfazer"
+      let removed = null, index = -1;
       try {
-        await mutate((d) => { d.items = d.items.filter((x) => x.id !== jobId); }, `shorts: excluir ${jobId}`);
+        await mutate((d) => {
+          index = d.items.findIndex((x) => x.id === jobId);
+          if (index >= 0) [removed] = d.items.splice(index, 1);
+        }, `shorts: excluir ${jobId}`);
+        if (removed) {
+          toast("Análise excluída.", {
+            action: {
+              label: "Desfazer",
+              fn: () => mutate((d) => {
+                if (!d.items.some((x) => x.id === removed.id)) d.items.splice(Math.min(index, d.items.length), 0, removed);
+              }, `shorts: desfazer exclusão ${removed.id}`)
+                .then(() => toast("Exclusão desfeita."))
+                .catch((e) => toast(e.message, true)),
+            },
+          });
+        }
       } catch (e) { toast(e.message, true); }
       break;
+    }
   }
 }
 
@@ -505,7 +521,7 @@ function init() {
   $("#btn-run").onclick = async () => {
     try {
       await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
-      toast("Workflow disparado.");
+      toast("Processamento disparado. Começa em alguns segundos.");
       setTimeout(loadRuns, 4000);
     } catch (e) { toast(e.message, true); }
   };

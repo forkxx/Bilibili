@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Vitrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
@@ -14,135 +17,202 @@
   <meta name="apple-mobile-web-app-title" content="Vitrine">
 </head>
 <body>
-  <header>
-    <h1 style="display:flex;align-items:center;gap:8px"><a href="./" style="display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none"><svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true" style="flex:none"><rect x="4" y="12" width="12" height="24" rx="3" fill="#c4b5fd"/><rect x="18" y="6" width="12" height="36" rx="3" fill="#8b5cf6"/><rect x="32" y="12" width="12" height="24" rx="3" fill="#c4b5fd"/><path d="M22 19v10l7-5z" fill="#fff"/></svg>Vitrine</a></h1>
-    <nav>
-      <a href="shorts.html" class="ghost btn" title="Sugere trechos dos vídeos para virar Shorts">Cortes p/ Shorts</a>
-      <button id="btn-run" class="ghost" title="Dispara o workflow agora">Processar agora</button>
-      <a id="link-actions" class="ghost btn" target="_blank" rel="noopener">Execuções</a>
-      <button id="btn-settings" class="ghost">Configurar</button>
-    </nav>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>Vitrine</b><small>Fila de envio</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./" aria-current="page"><i data-icon="list"></i>Fila</a>
+        <a href="shorts.html"><i data-icon="cut"></i>Cortes</a>
+      </nav>
+      <div class="actions">
+        <button id="btn-run" class="ghost" title="Dispara o processamento da fila agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
+          <button id="btn-settings" class="ghost" aria-controls="settings"><i data-icon="gear"></i>Configurar</button>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Fila de vídeos do YouTube para a Bilibili</h1>
+
     <!-- Configuração -->
-    <section id="settings" class="card hidden">
-      <h2>Configuração</h2>
-      <p class="muted">O site guarda o token só neste navegador (localStorage). Ele funciona como sua senha:
-        sem token ninguém consegue editar a fila.</p>
-      <label>Repositório (dono/nome)
-        <input id="cfg-repo" placeholder="forkxx/bilibili" autocomplete="off">
-      </label>
-      <label>Token do GitHub (fine-grained, só este repositório: Contents e Actions = Read and write)
-        <input id="cfg-token" type="password" placeholder="github_pat_..." autocomplete="off">
-      </label>
-      <div class="row">
-        <button id="cfg-save" class="primary">Salvar</button>
+    <section id="settings" class="card hidden" aria-labelledby="cfg-h">
+      <div class="row space">
+        <h2 id="cfg-h">Configuração</h2>
+        <button id="cfg-close" type="button" class="ghost icon-only" aria-label="Fechar configuração"><i data-icon="x"></i></button>
+      </div>
+      <p class="muted">O site guarda o token só neste navegador. Ele funciona como sua senha: sem token ninguém consegue editar a fila.</p>
+      <ol class="setup">
+        <li>
+          <span class="stepn" aria-hidden="true">1</span>
+          <div>
+            <label for="cfg-repo">Repositório (dono/nome)</label>
+            <input id="cfg-repo" placeholder="forkxx/bilibili" autocomplete="off" spellcheck="false">
+          </div>
+        </li>
+        <li>
+          <span class="stepn" aria-hidden="true">2</span>
+          <div>
+            <p class="step-title">Criar o token no GitHub</p>
+            <p class="muted small">O link abre o GitHub já com as permissões certas (Contents e Actions com leitura e escrita).
+              Lá, em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque este repositório.</p>
+            <a id="cfg-token-link" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Abrir o GitHub para criar o token</a>
+          </div>
+        </li>
+        <li>
+          <span class="stepn" aria-hidden="true">3</span>
+          <div>
+            <label for="cfg-token">Colar o token</label>
+            <input id="cfg-token" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+          </div>
+        </li>
+      </ol>
+      <p id="cfg-status" class="cfg-status hidden" role="status"></p>
+      <div class="row wrap">
+        <button id="cfg-save" class="primary">Testar e salvar</button>
         <button id="cfg-logout" class="ghost danger">Apagar token deste navegador</button>
       </div>
     </section>
 
     <!-- Adicionar -->
-    <section id="add" class="card hidden">
-      <h2>Adicionar vídeos</h2>
+    <section id="add" class="card hidden" aria-labelledby="add-h">
+      <h2 id="add-h">Adicionar vídeos</h2>
+      <label for="add-urls" class="sr-only">Links do YouTube</label>
       <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha)"></textarea>
-      <div class="row wrap">
+      <div class="row wrap space">
         <label class="inline"><input type="checkbox" id="add-auto"> Enviar automaticamente com os dados do YouTube (sem revisar)</label>
-        <button id="add-btn" class="primary">Adicionar à fila</button>
+        <button id="add-btn" class="primary"><i data-icon="plus"></i>Adicionar à fila</button>
       </div>
     </section>
 
     <!-- Fila -->
-    <section id="queue-wrap" class="hidden">
-      <div class="row space">
-        <h2>Fila</h2>
-        <div class="row">
-          <select id="filter">
-            <option value="active">Pendentes</option>
-            <option value="all">Todos</option>
-            <option value="done">Enviados</option>
-          </select>
-          <button id="btn-refresh" class="ghost">Atualizar</button>
+    <section id="queue-wrap" class="hidden" aria-labelledby="queue-h">
+      <div class="row space wrap queue-head">
+        <h2 id="queue-h">Fila</h2>
+        <div class="row queue-tools">
+          <div class="seg" role="group" aria-label="Mostrar">
+            <button type="button" data-filter="active" aria-pressed="true">Pendentes <b id="cnt-active">0</b></button>
+            <button type="button" data-filter="done" aria-pressed="false">Enviados <b id="cnt-done">0</b></button>
+            <button type="button" data-filter="all" aria-pressed="false">Todos <b id="cnt-all">0</b></button>
+          </div>
+          <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
         </div>
       </div>
       <p id="runs" class="muted small"></p>
-      <div id="queue"></div>
+      <div id="queue" aria-live="polite" aria-busy="true">
+        <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
+        <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
+      </div>
     </section>
   </main>
 
   <!-- Editor -->
-  <dialog id="editor">
+  <dialog id="editor" aria-labelledby="ed-heading">
     <form method="dialog" id="ed-form">
-      <div class="row space">
+      <div class="ed-head">
         <h2 id="ed-heading">Editar</h2>
-        <button value="cancel" class="ghost" formnovalidate>✕</button>
+        <button value="cancel" class="ghost icon-only" formnovalidate aria-label="Fechar editor"><i data-icon="x"></i></button>
       </div>
-      <p class="muted small"><a id="ed-url" target="_blank" rel="noopener"></a></p>
 
-      <label>Título <span class="counter" data-for="ed-title" data-max="80"></span>
-        <input id="ed-title" maxlength="80">
-      </label>
+      <div class="ed-scroll">
+        <p class="muted small ed-link"><a id="ed-url" target="_blank" rel="noopener"></a></p>
 
-      <label>Descrição <span class="counter" data-for="ed-desc" data-max="2000"></span>
-        <textarea id="ed-desc" rows="8" maxlength="2000"></textarea>
-      </label>
-      <button type="button" id="ed-desc-yt" class="ghost small">Usar descrição original do YouTube</button>
+        <div class="bili-preview" aria-label="Prévia de como o vídeo aparece na Bilibili">
+          <div class="thumb">
+            <img id="ed-cover-preview" alt="" onerror="if(this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')">
+            <span id="pv-dur" class="dur hidden"></span>
+          </div>
+          <div class="pv-body">
+            <p id="pv-title" class="pv-title clamp"></p>
+            <p id="pv-meta" class="muted small"></p>
+            <p class="muted small pv-note">Prévia na Bilibili · atualiza enquanto você edita</p>
+          </div>
+        </div>
 
-      <label>Tags (opcional; separadas por vírgula, até 12) <span id="ed-tags-count" class="counter"></span>
-        <input id="ed-tags" placeholder="deixe vazio se não quiser tags">
-        <span class="muted small">A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</span>
-      </label>
+        <div class="tabs" role="tablist" aria-label="Seções do editor">
+          <button type="button" role="tab" id="tb-texto" aria-controls="tab-texto" aria-selected="true">Texto</button>
+          <button type="button" role="tab" id="tb-thumb" aria-controls="tab-thumb" aria-selected="false" tabindex="-1">Thumb</button>
+          <button type="button" role="tab" id="tb-pub" aria-controls="tab-pub" aria-selected="false" tabindex="-1">Publicação</button>
+          <button type="button" role="tab" id="tb-adv" aria-controls="tab-adv" aria-selected="false" tabindex="-1">Avançado</button>
+        </div>
 
-      <div class="grid2">
-        <label>Categoria (分区)
-          <select id="ed-tid"></select>
-        </label>
-        <label>Número do 分区 (tid)
-          <input id="ed-tid-num" type="number" min="1">
-        </label>
+        <div id="tab-texto" role="tabpanel" aria-labelledby="tb-texto">
+          <label>Título <span class="counter" data-for="ed-title" data-max="80"></span>
+            <input id="ed-title" maxlength="80">
+          </label>
+
+          <label>Descrição <span class="counter" data-for="ed-desc" data-max="2000"></span>
+            <textarea id="ed-desc" rows="6" maxlength="2000"></textarea>
+          </label>
+          <button type="button" id="ed-desc-yt" class="ghost small">Usar descrição original do YouTube</button>
+
+          <label>Tags (opcional; separadas por vírgula, até 12) <span id="ed-tags-count" class="counter"></span>
+            <input id="ed-tags" placeholder="deixe vazio se não quiser tags" aria-describedby="ed-tags-help">
+          </label>
+          <p id="ed-tags-help" class="muted small help">A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
+
+          <div class="grid2">
+            <label>Categoria (分区)
+              <select id="ed-tid"></select>
+            </label>
+            <label>Número do 分区 (tid)
+              <input id="ed-tid-num" type="number" min="1">
+            </label>
+          </div>
+        </div>
+
+        <div id="tab-thumb" role="tabpanel" aria-labelledby="tb-thumb" hidden>
+          <fieldset>
+            <legend>Thumb (封面)</legend>
+            <label class="inline"><input type="radio" name="ed-cover" value="youtube"> Original do YouTube (qualidade máxima)</label>
+            <label class="inline"><input type="radio" name="ed-cover" value="custom"> Enviar outra imagem</label>
+            <input id="ed-cover-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Imagem da thumb">
+            <p class="muted small">Recomendado 16:9, pelo menos 1146×717, até 2 MB (imagens maiores são recomprimidas). A prévia no topo mostra como fica.</p>
+          </fieldset>
+        </div>
+
+        <div id="tab-pub" role="tabpanel" aria-labelledby="tb-pub" hidden>
+          <fieldset>
+            <legend>Tipo</legend>
+            <label class="inline"><input type="radio" name="ed-copyright" value="1"> Original (自制)</label>
+            <label class="inline"><input type="radio" name="ed-copyright" value="2"> Repost (转载)</label>
+            <input id="ed-source" placeholder="Fonte do repost (padrão: link do YouTube)" aria-label="Fonte do repost">
+          </fieldset>
+
+          <fieldset>
+            <legend>Publicação</legend>
+            <label class="inline"><input type="radio" name="ed-when" value="now"> Assim que enviar</label>
+            <label class="inline"><input type="radio" name="ed-when" value="schedule"> Agendar</label>
+            <input id="ed-publish" type="datetime-local" aria-label="Data e hora da publicação">
+            <p class="muted small">Horário do seu navegador. A Bilibili aceita agendamento de 2h a 15 dias depois do envio;
+              para datas mais distantes o envio começa automaticamente 15 dias antes.</p>
+          </fieldset>
+        </div>
+
+        <div id="tab-adv" role="tabpanel" aria-labelledby="tb-adv" hidden>
+          <label>tid_v2 (novo sistema de 分区, opcional)
+            <input id="ed-tid2" type="number" min="1" placeholder="deixe vazio para usar só o tid">
+          </label>
+          <label>Texto do dynamic (动态, opcional)
+            <input id="ed-dynamic">
+          </label>
+          <label class="inline"><input type="checkbox" id="ed-noreprint"> Proibir repost (禁止转载)</label>
+          <label class="inline"><input type="checkbox" id="ed-closereply"> Fechar comentários</label>
+          <label class="inline"><input type="checkbox" id="ed-closedanmu"> Fechar danmaku</label>
+        </div>
+
+        <p id="ed-error" class="error hidden" role="alert"></p>
       </div>
-      <details>
-        <summary class="small">Avançado</summary>
-        <label>tid_v2 (novo sistema de 分区, opcional)
-          <input id="ed-tid2" type="number" min="1" placeholder="deixe vazio para usar só o tid">
-        </label>
-        <label>Texto do dynamic (动态, opcional)
-          <input id="ed-dynamic">
-        </label>
-        <label class="inline"><input type="checkbox" id="ed-noreprint"> Proibir repost (禁止转载)</label>
-        <label class="inline"><input type="checkbox" id="ed-closereply"> Fechar comentários</label>
-        <label class="inline"><input type="checkbox" id="ed-closedanmu"> Fechar danmaku</label>
-      </details>
 
-      <fieldset>
-        <legend>Tipo</legend>
-        <label class="inline"><input type="radio" name="ed-copyright" value="1"> Original (自制)</label>
-        <label class="inline"><input type="radio" name="ed-copyright" value="2"> Repost (转载)</label>
-        <input id="ed-source" placeholder="Fonte do repost (padrão: link do YouTube)">
-      </fieldset>
-
-      <fieldset>
-        <legend>Thumb (封面)</legend>
-        <label class="inline"><input type="radio" name="ed-cover" value="youtube"> Original do YouTube (qualidade máxima)</label>
-        <label class="inline"><input type="radio" name="ed-cover" value="custom"> Enviar outra imagem</label>
-        <input id="ed-cover-file" type="file" accept="image/jpeg,image/png,image/webp">
-        <img id="ed-cover-preview" alt="" onerror="if(this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')">
-        <p class="muted small">Recomendado 16:9, pelo menos 1146×717, até 2 MB (imagens maiores são recomprimidas).</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Publicação</legend>
-        <label class="inline"><input type="radio" name="ed-when" value="now"> Assim que enviar</label>
-        <label class="inline"><input type="radio" name="ed-when" value="schedule"> Agendar</label>
-        <input id="ed-publish" type="datetime-local">
-        <p class="muted small">Horário do seu navegador. A Bilibili aceita agendamento de 2h a 15 dias depois do envio;
-          para datas mais distantes o envio começa automaticamente 15 dias antes.</p>
-      </fieldset>
-
-      <p id="ed-error" class="error hidden"></p>
-
-      <div class="row wrap end">
-        <button type="button" id="ed-delete" class="ghost danger">Excluir</button>
+      <div class="ed-foot">
+        <button type="button" id="ed-delete" class="ghost danger"><i data-icon="trash"></i>Excluir</button>
         <span class="spacer"></span>
         <button type="button" id="ed-save" class="ghost">Salvar rascunho</button>
         <button type="button" id="ed-approve" class="primary">Salvar e aprovar envio</button>
@@ -153,12 +223,13 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a></span>
-      <button id="btn-install" class="primary small" type="button">⬇ Instalar como aplicativo</button>
+      <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>
   </footer>
 
-  <div id="toast" class="hidden"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
   <script src="app.js"></script>
   <script src="pwa.js"></script>
 </body>

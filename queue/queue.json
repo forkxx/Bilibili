@@ -3,12 +3,25 @@
     {
       "id": "mxc3conxq5ua",
       "url": "https://www.youtube.com/watch?v=71UrPX7FjyU",
-      "status": "new",
+      "status": "draft",
       "auto_approve": false,
       "created_at": "2026-12-06T17:04:11.997Z",
-      "title": "",
-      "desc": "",
-      "tags": [],
+      "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Los",
+      "desc": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2 \n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+      "tags": [
+        "bfme 2",
+        "bfme ii",
+        "lord of the rings",
+        "forkxx",
+        "forkxx warcraft",
+        "battle for middle ea",
+        "bfme2 português",
+        "bfme2 pt-br",
+        "bfme 2",
+        "bfme 2 rise of the w",
+        "bfme 2 multiplayer",
+        "bfme2"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
@@ -16,8 +29,40 @@
       "failed_status": "new",
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47676885792",
-      "updated_at": "2026-12-06T17:11:55.778Z",
-      "step": null
+      "updated_at": "2026-12-06T17:14:24+00:00",
+      "step": null,
+      "yt": {
+        "id": "71UrPX7FjyU",
+        "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2",
+        "description": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2 \n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "bfme 2",
+          "bfme ii",
+          "lord of the rings",
+          "forkxx",
+          "forkxx warcraft",
+          "battle for middle earth 2",
+          "bfme2 português",
+          "battle for middle earth 2 português",
+          "battle for middle earth 2 pt-br",
+          "bfme2 pt-br",
+          "bfme 2",
+          "bfme 2 rise of the witch king",
+          "bfme 2 multiplayer",
+          "bfme2",
+          "lotr",
+          "bfme2 gameplay",
+          "bfme 2 gameplay",
+          "battle for middle earth 2 gameplay",
+          "battle for middle earth 2 rise of the witch king gameplay",
+          "lord of the ring battle for middle earth 2 gameplay"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/71UrPX7FjyU/maxresdefault.webp",
+        "duration": 2050,
+        "height": 1080,
+        "channel": "Forkxx",
+        "upload_date": "20261206"
+      }
     }
   ]
 }

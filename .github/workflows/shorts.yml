@@ -40,7 +40,8 @@ jobs:
           jobs = json.load(open(p, encoding="utf-8")).get("items", []) if os.path.exists(p) else []
           now = datetime.now(timezone.utc)
           due = lambda o: not o.get("next_try_at") or datetime.fromisoformat(o["next_try_at"]) <= now
-          work = any((j.get("status") == "new" and due(j)) or any((c.get("status") == "approved" and due(c)) or
+          work = any((j.get("status") == "new" and due(j)) or j.get("cam_status") == "pending" or
+                     (j.get("status") == "ready" and "cam_status" not in j) or any((c.get("status") == "approved" and due(c)) or
                                                      (c.get("fb_reel") or {}).get("status") == "pending"
                                                      for c in j.get("clips") or [])
                      for j in jobs)

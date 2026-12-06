@@ -23,7 +23,22 @@ const CLIP_STATUS = {
 };
 
 const $ = (s, el = document) => el.querySelector(s);
-const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {} };
+const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {}, camEdits: {} };
+
+// ------------------------------------------------------------------ câmera (webcam)
+/** Área da câmera em uso: a que você está marcando agora, senão a salva no vídeo. */
+const camOf = (job) => state.camEdits[job.id] || job.cam || null;
+const frameAr = (job) => Number(job.frame_ar) || 16 / 9;
+function frameUrl(job) {
+  if (!job.frame) return "";
+  return `https://raw.githubusercontent.com/${state.repo}/${BRANCH}/${job.frame}?v=${encodeURIComponent(job.cam_at || "")}`;
+}
+/** Mesma conta do worker (cam_top_height): faixa da câmera entre 28% e 45% da altura. */
+function camTopShare(cam) {
+  const ar = Number(cam?.ar) || 1.5;
+  return Math.min(0.45, Math.max(0.28, (1080 / ar) / 1920));
+}
+const sameCam = (a, b) => ["x", "y", "w", "h"].every((k) => Math.abs((a?.[k] ?? -1) - (b?.[k] ?? -1)) < 0.0005);
 
 // ------------------------------------------------------------------ utils
 function esc(s) {
@@ -198,7 +213,23 @@ function previewBox(job, c) {
   const media = (style) => playing
     ? `<iframe src="${esc(src)}" style="${style}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
     : `<img src="${esc(thumb)}" style="${style}" alt="">`;
-  if (c.layout === "crop") {
+  const cam = camOf(job);
+  if (c.layout === "cam" && cam) {
+    // Câmera em cima (recorte da webcam) e gameplay em tela cheia embaixo
+    const far = frameAr(job);
+    const img = frameUrl(job) || (vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : "");
+    const topP = Math.round(H * camTopShare(cam)), botP = H - topP;
+    const s1 = Math.max(W / cam.w, (topP * far) / cam.h);
+    const t = { w: s1, h: s1 / far, l: -cam.x * s1 - (cam.w * s1 - W) / 2, t: -cam.y * (s1 / far) - ((cam.h * s1) / far - topP) / 2 };
+    const s2 = Math.max(W, botP * far);
+    const b = { w: s2, h: s2 / far, l: -(s2 - W) * cx, t: -(s2 / far - botP) / 2 };
+    const geo = (g) => `position:absolute;left:${g.l.toFixed(0)}px;top:${g.t.toFixed(0)}px;width:${g.w.toFixed(0)}px;height:${g.h.toFixed(0)}px`;
+    const part = (g, muted) => playing
+      ? `<iframe src="${esc(src + (muted ? "&mute=1" : ""))}" style="${geo(g)}" allow="autoplay; encrypted-media"></iframe>`
+      : `<img src="${esc(img)}" style="${geo(g)};object-fit:fill" alt="">`;
+    inner = `<div class="pv-top" style="height:${topP}px">${part(t, true)}</div>
+      <div class="pv-bot" style="top:${topP}px;height:${botP}px">${part(b, false)}</div>`;
+  } else if (c.layout === "crop" || c.layout === "cam") {
     const fw = H * 16 / 9;
     inner = media(`position:absolute;top:0;height:${H}px;width:${fw.toFixed(0)}px;left:${(-(fw - W) * cx).toFixed(0)}px`);
   } else {
@@ -207,7 +238,8 @@ function previewBox(job, c) {
     inner = `<img class="bg" src="${esc(thumb)}" alt="">` +
       media(`position:absolute;width:${fw.toFixed(0)}px;height:${fh.toFixed(0)}px;top:${((H - fh) / 2).toFixed(0)}px;left:${(-(fw - W) * cx).toFixed(0)}px`);
   }
-  const sub = c.subs ? `<div class="subline">LEGENDA AQUI</div>` : "";
+  const subStyle = c.layout === "cam" && cam ? ` style="top:${Math.round(H * camTopShare(cam)) + 40}px;bottom:auto"` : "";
+  const sub = c.subs ? `<div class="subline"${subStyle}>LEGENDA AQUI</div>` : "";
   return `<div class="preview" style="width:${W}px;height:${H}px">${inner}${playing ? "" : sub}
     ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho no YouTube">${icon("play")}</button>`}</div>`;
 }
@@ -243,15 +275,51 @@ function postHtml(c) {
     </div>`;
 }
 
+const CAM_STATUS = {
+  pending: "Na fila para procurar a câmera…",
+  detecting: "Procurando a câmera no vídeo…",
+  none: "Não encontrei uma webcam no vídeo. Se houver, marque a área na imagem.",
+  error: "Não consegui procurar a câmera.",
+};
+
+/** Marcar a área da webcam (vale para todos os cortes do vídeo). */
+function camEditor(job, busy) {
+  const cam = camOf(job);
+  const edited = !!state.camEdits[job.id];
+  const frame = frameUrl(job);
+  const st = job.cam_status;
+  let status = CAM_STATUS[st] || "";
+  if (st === "done" && job.cam) status = job.cam_source === "manual" ? "Área marcada por você." : "Câmera encontrada automaticamente. Confira o recorte.";
+  if (st === "error" && job.cam_error) status += ` ${job.cam_error}`;
+  if (st === "pending" && job.cam_error) status = job.cam_error;
+  const searching = ["pending", "detecting"].includes(st);
+  const pct = (v) => `${(v * 100).toFixed(2)}%`;
+  return `<div class="cam-edit">
+      <p class="small"><b>Área da câmera</b> <span class="muted">(vale para todos os cortes deste vídeo)</span><br><span class="muted">${esc(status)}</span></p>
+      ${frame ? `<div class="cam-pick${busy ? " disabled" : ""}" data-camjob="${esc(job.id)}" style="aspect-ratio:${frameAr(job)}">
+          <img src="${esc(frame)}" alt="Frame do vídeo" draggable="false">
+          ${cam ? `<div class="cam-rect" style="left:${pct(cam.x)};top:${pct(cam.y)};width:${pct(cam.w)};height:${pct(cam.h)}"></div>` : ""}
+        </div>
+        <p class="muted small">Arraste sobre a imagem para marcar só a câmera, sem a moldura.</p>` : ""}
+      <div class="row wrap">
+        ${edited ? `<button class="primary small" data-act="save-cam">${icon("check")}Salvar área da câmera</button>
+          <button class="ghost small" data-act="discard-cam">Desfazer</button>` : ""}
+        ${!edited && job.cam_auto && job.cam_source === "manual" ? `<button class="ghost small" data-act="cam-auto">Usar a detecção automática</button>` : ""}
+        ${!searching ? `<button class="ghost small" data-act="cam-detect">${icon("refresh")}${job.frame ? "Procurar de novo" : "Procurar minha câmera"}</button>` : ""}
+      </div>
+    </div>`;
+}
+
 function clipCard(job, clip) {
   const c = view(job, clip);
   const key = clipKey(job.id, clip.id);
-  const dirty = !!state.edits[key];
+  const dirty = !!state.edits[key] || (c.layout === "cam" && !!state.camEdits[job.id]);
   const [label, cls, ic] = CLIP_STATUS[c.status] || [c.status, "draft", "dot"];
   const dur = (c.end - c.start);
   const busy = ["approved", "rendering"].includes(c.status);
   const r = clip.rendered;
-  const outdated = c.status === "done" && r && ["start", "end", "layout", "crop_x", "zoom", "subs"].some((k) => (r[k] ?? null) !== (c[k] ?? null));
+  const outdated = c.status === "done" && r && (["start", "end", "layout", "crop_x", "zoom", "subs"].some((k) => (r[k] ?? null) !== (c[k] ?? null)) ||
+    (c.layout === "cam" && !sameCam(r.cam, camOf(job))));
   const showVideo = c.status === "done" && c.file_url && state.playing !== key;
   return `
     <article class="clip ${c.status === "rejected" ? "rejected" : ""}" id="clip-${esc(key)}" data-job="${esc(job.id)}" data-clip="${esc(clip.id)}">
@@ -278,14 +346,16 @@ function clipCard(job, clip) {
           <label>Fim <input data-f="end" value="${fmtT(c.end)}" ${busy ? "disabled" : ""}></label>
           <label>Formato
             <select data-f="layout" ${busy ? "disabled" : ""}>
-              <option value="blur" ${c.layout !== "crop" ? "selected" : ""}>Vídeo inteiro + fundo desfocado</option>
+              <option value="cam" ${c.layout === "cam" ? "selected" : ""}>Tela cheia + câmera em cima</option>
               <option value="crop" ${c.layout === "crop" ? "selected" : ""}>Tela cheia (corta as laterais)</option>
+              <option value="blur" ${!["crop", "cam"].includes(c.layout) ? "selected" : ""}>Vídeo inteiro + fundo desfocado</option>
             </select>
           </label>
         </div>
+        ${c.layout === "cam" ? camEditor(job, busy) : ""}
         <div class="grid3">
-          <label>Posição horizontal <input data-f="crop_x" type="range" min="0" max="100" value="${Math.round((c.crop_x ?? 0.5) * 100)}" ${busy ? "disabled" : ""}></label>
-          <label class="${c.layout === "crop" ? "hidden" : ""}">Zoom <input data-f="zoom" type="range" min="100" max="250" step="5" value="${Math.round((c.zoom || 1) * 100)}" ${busy ? "disabled" : ""}></label>
+          <label>${c.layout === "cam" ? "Posição do jogo" : "Posição horizontal"} <input data-f="crop_x" type="range" min="0" max="100" value="${Math.round((c.crop_x ?? 0.5) * 100)}" ${busy ? "disabled" : ""}></label>
+          <label class="${["crop", "cam"].includes(c.layout) ? "hidden" : ""}">Zoom <input data-f="zoom" type="range" min="100" max="250" step="5" value="${Math.round((c.zoom || 1) * 100)}" ${busy ? "disabled" : ""}></label>
           <label class="inline"><input type="checkbox" data-f="subs" ${c.subs ? "checked" : ""} ${busy ? "disabled" : ""}> Legenda automática</label>
         </div>
         <div class="row wrap">
@@ -452,8 +522,14 @@ async function saveClip(jobId, clipId, extra, message) {
       if (!cur) throw new Error("Esse corte foi removido.");
       if (cur.status === "rendering") throw new Error("Esse corte está sendo gerado agora; espere terminar.");
       Object.assign(cur, edits, extra);
+      const camEdit = state.camEdits[jobId];
+      if (camEdit && (cur.layout === "cam")) {
+        const j = d.items.find((x) => x.id === jobId);
+        Object.assign(j, { cam: camEdit, cam_source: "manual", cam_status: "done" });
+      }
     }, message);
     delete state.edits[key];
+    if (findClip(state.data, jobId, clipId)[1]?.layout === "cam") delete state.camEdits[jobId];
     render();
   } catch (e) {
     toast(e.message, true);
@@ -513,9 +589,38 @@ async function onAction(btn) {
           let n = j.clips.length + 1;
           while (j.clips.some((c) => c.id === `m${n}`)) n++;
           j.clips.push({ id: `m${n}`, start: 0, end: 30, status: "suggested", manual: true, title: `Corte manual ${n}`,
-            layout: "blur", crop_x: 0.5, subs: true, reasons: ["Adicionado por você"] });
+            layout: j.cam ? "cam" : "crop", crop_x: 0.5, subs: true, reasons: ["Adicionado por você"] });
         }, `shorts: corte manual ${jobId}`);
         toast("Corte manual adicionado. Ajuste início e fim e aprove.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    case "save-cam":
+    case "cam-auto": {
+      const job = state.data.items.find((x) => x.id === jobId);
+      const cam = act === "save-cam" ? state.camEdits[jobId] : job?.cam_auto;
+      if (!cam) break;
+      try {
+        await mutate((d) => {
+          const j = d.items.find((x) => x.id === jobId);
+          if (j) Object.assign(j, { cam, cam_source: act === "save-cam" ? "manual" : "auto", cam_status: "done" });
+        }, `shorts: camera ${jobId}`);
+        delete state.camEdits[jobId];
+        render();
+        toast("Área da câmera salva. Gere (de novo) os cortes para aplicar.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    }
+    case "discard-cam":
+      delete state.camEdits[jobId];
+      render();
+      break;
+    case "cam-detect":
+      try {
+        await mutate((d) => {
+          const j = d.items.find((x) => x.id === jobId);
+          if (j) Object.assign(j, { cam_status: "pending", cam_error: null });
+        }, `shorts: procurar camera ${jobId}`);
+        toast("Vou procurar a sua câmera no vídeo. Leva uns 2 minutos.");
       } catch (e) { toast(e.message, true); }
       break;
     case "focus-add":
@@ -598,7 +703,7 @@ function onFieldChange(input) {
   else if (f === "zoom") v = Number(input.value) / 100;
   else if (f === "subs") v = input.checked;
   else v = input.value;
-  state.edits[key] = { ...(state.edits[key] || {}), [f]: v };
+  state.edits[key] = { ...(state.edits[key] || {}), [f]: v, ...(f === "layout" ? { layout_set: true } : {}) };
   if (state.playing === key && ["start", "end"].includes(f)) state.playing = null;
   render();
 }
@@ -646,6 +751,38 @@ function init() {
     const btn = ev.target.closest("button[data-act]");
     if (btn) onAction(btn);
   });
+  // Marcar a área da câmera arrastando sobre o frame
+  let drag = null;
+  $("#jobs").addEventListener("pointerdown", (ev) => {
+    const pick = ev.target.closest(".cam-pick");
+    if (!pick || pick.classList.contains("disabled")) return;
+    ev.preventDefault();
+    const box = pick.getBoundingClientRect();
+    const pt = (e) => [Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)), Math.min(1, Math.max(0, (e.clientY - box.top) / box.height))];
+    let rect = pick.querySelector(".cam-rect");
+    if (!rect) { rect = document.createElement("div"); rect.className = "cam-rect"; pick.appendChild(rect); }
+    drag = { pick, rect, pt, start: pt(ev), cur: null, jobId: pick.dataset.camjob };
+    pick.setPointerCapture(ev.pointerId);
+  });
+  $("#jobs").addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    const [x0, y0] = drag.start, [x1, y1] = drag.pt(ev);
+    drag.cur = { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
+    Object.assign(drag.rect.style, { left: `${drag.cur.x * 100}%`, top: `${drag.cur.y * 100}%`, width: `${drag.cur.w * 100}%`, height: `${drag.cur.h * 100}%` });
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const { cur, jobId } = drag;
+    drag = null;
+    if (cur && cur.w > 0.02 && cur.h > 0.02) {
+      const job = state.data.items.find((x) => x.id === jobId);
+      const r4 = (v) => Math.round(v * 10000) / 10000;
+      state.camEdits[jobId] = { x: r4(cur.x), y: r4(cur.y), w: r4(cur.w), h: r4(cur.h), ar: Math.round((cur.w * frameAr(job) / cur.h) * 1000) / 1000 };
+    }
+    render();
+  };
+  $("#jobs").addEventListener("pointerup", endDrag);
+  $("#jobs").addEventListener("pointercancel", endDrag);
   $("#jobs").addEventListener("change", (ev) => {
     if (ev.target.matches("[data-f]")) onFieldChange(ev.target);
   });
@@ -656,7 +793,8 @@ function init() {
   setInterval(() => {
     if (document.visibilityState !== "visible" || state.playing) return;
     if (document.activeElement?.matches?.("#jobs input, #jobs select")) return;
-    const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) ||
+    if (Object.keys(state.camEdits).length) return;
+    const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||
       (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||
         ["pending", "uploading"].includes(c.fb_reel?.status)));
     if (busy) refresh(false);

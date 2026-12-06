@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JOBS_REL = "shorts/jobs.json"
 JOBS_PATH = ROOT / JOBS_REL
 TRANSCRIPTS_REL = "shorts/transcripts"
+FRAMES_REL = "shorts/frames"
 
 TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
 START = datetime.now(timezone.utc)
@@ -123,7 +124,10 @@ def update_job(job_id: str, fn, message: str, files: dict[str, str] | None = Non
         for rel, content in (files or {}).items():
             p = ROOT / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(content, "utf-8")
+            if isinstance(content, bytes):
+                p.write_bytes(content)
+            else:
+                p.write_text(content, "utf-8")
         if not PUSH:
             return job
         git("add", JOBS_REL, *(files or {}).keys())
@@ -428,7 +432,7 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, li
             "text": text[:600],
             "title": title or f"Corte {fmt_t(start)}",
             "status": "suggested",
-            "layout": "blur",
+            "layout": "crop",
             "crop_x": 0.5,
             "subs": True,
         })
@@ -441,6 +445,99 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, li
 
 
 # ---------------------------------------------------------------- etapa 1: analisar
+
+# ---------------------------------------------------------------- câmera (webcam)
+
+def sample_frames(url: str, duration: float, dest: Path, n: int = 8) -> list:
+    """Baixa ~1 s de vídeo em n pontos do vídeo e devolve um frame (BGR) de cada."""
+    import cv2
+
+    points = [round(duration * (k + 1) / (n + 1), 1) for k in range(n)]
+    local = os.environ.get("SHORTS_LOCAL_VIDEO")
+    files: list[Path] = []
+    if local:
+        files = [Path(local)] * n
+    else:
+        import yt_dlp
+        from yt_dlp.utils import download_range_func
+
+        opts = ydl_base_opts()
+        opts.update({
+            "format": "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]/bv*/b",
+            "outtmpl": str(dest / "frame-%(section_start)s.%(ext)s"),
+            "download_ranges": download_range_func(None, [(p, p + 1.5) for p in points]),
+        })
+
+        def dl(o: dict) -> None:
+            with yt_dlp.YoutubeDL(o) as ydl:
+                if ydl.download([url]):
+                    raise yt_dlp.utils.DownloadError("yt-dlp não conseguiu baixar os frames")
+
+        run_with_fallbacks(opts, dl, log=print,
+                           before_retry=lambda: [p.unlink(missing_ok=True) for p in dest.glob("frame-*")])
+        files = sorted(p for p in dest.glob("frame-*") if p.suffix not in (".part", ".ytdl"))
+    frames = []
+    for i, f in enumerate(files):
+        jpg = dest / f"still-{i}.jpg"
+        seek = ["-ss", str(points[i])] if local else []
+        r = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", *seek, "-i", str(f),
+                            "-frames:v", "1", "-vf", "scale=1280:-2", str(jpg)], capture_output=True)
+        img = cv2.imread(str(jpg)) if r.returncode == 0 and jpg.exists() else None
+        if img is not None:
+            frames.append(img)
+    if not frames:
+        raise RuntimeError("Não consegui extrair frames do vídeo para procurar a câmera")
+    return frames
+
+
+def detect_camera(job: dict, duration: float, dest: Path) -> dict:
+    """Procura a webcam e devolve os campos do job (cam, frame, cam_status) + o JPG do frame."""
+    import cv2
+    import camdetect
+
+    frames = sample_frames(job["url"], duration, dest)
+    cam = camdetect.detect(frames)
+    still = frames[len(frames) // 2]
+    h, w = still.shape[:2]
+    ok, buf = cv2.imencode(".jpg", cv2.resize(still, (960, int(960 * h / w) // 2 * 2)),
+                           [cv2.IMWRITE_JPEG_QUALITY, 82])
+    log(f"[camera] {job['id']}: {cam}")
+    return {"cam": cam, "cam_auto": cam, "cam_status": "done" if cam else "none", "cam_error": None,
+            "frame": f"{FRAMES_REL}/{job['id']}.jpg", "frame_ar": round(w / h, 4), "cam_at": now_iso(),
+            "_jpg": buf.tobytes() if ok else None}
+
+
+def default_layout(job: dict) -> str:
+    """Tela cheia por padrão; com webcam detectada, câmera em cima e gameplay embaixo."""
+    return "cam" if job.get("cam") else "crop"
+
+
+def save_camera(job_id: str, found: dict, message: str, extra=None) -> None:
+    jpg = found.pop("_jpg", None)
+
+    def fn(j):
+        j.update(found)
+        # Cortes ainda não mexidos passam para o formato padrão novo
+        for c in j.get("clips") or []:
+            if c.get("status") == "suggested" and not c.get("layout_set"):
+                c["layout"] = default_layout(j)
+        if extra:
+            extra(j)
+    update_job(job_id, fn, message, files={found["frame"]: jpg} if jpg else None)
+
+
+def find_camera_only(job: dict) -> None:
+    """Só procura a câmera (vídeo já analisado antes de existir a detecção)."""
+    job_id = job["id"]
+    dest = WORK / f"cam-{job_id}"
+    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        set_job(job_id, f"{job_id} camera -> detecting", cam_status="detecting", cam_error=None, run_url=RUN_URL)
+        duration = (job.get("yt") or {}).get("duration") or 600
+        save_camera(job_id, detect_camera(job, duration, dest), f"{job_id} camera detectada")
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+
 
 def analyze(job: dict) -> None:
     job_id = job["id"]
@@ -467,12 +564,30 @@ def analyze(job: dict) -> None:
                 step=f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
                 yt={"id": info.get("id"), "title": info.get("title") or "", "duration": duration,
                     "has_heatmap": heat})
+        cam_fields = None
+        try:
+            set_job(job_id, f"{job_id} camera", step="procurando a sua câmera no vídeo")
+            cam_fields = detect_camera(job, duration, dest)
+        except Exception as e:  # noqa: BLE001
+            if any(b in str(e) for b in BLOCK_HTTP) or type(e).__name__ == "YouTubeBlocked":
+                raise
+            traceback.print_exc()
+            cam_fields = {"cam_status": "error", "cam_error": str(e)[:500]}
+        set_job(job_id, f"{job_id} transcrevendo",
+                step=f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)")
         t0 = time.time()
         transcript = transcribe(audio)
         log(f"[whisper] {len(transcript['segments'])} trechos em {time.time() - t0:.0f}s, idioma {transcript['language']}")
 
         clips, curve = suggest_clips(job, info, db, transcript)
+        layout = "cam" if (cam_fields or {}).get("cam") else "crop"
+        for c in clips:
+            c["layout"] = layout
         rel = f"{TRANSCRIPTS_REL}/{job_id}.json"
+        files = {rel: json.dumps(transcript, ensure_ascii=False, separators=(",", ":")) + "\n"}
+        jpg = (cam_fields or {}).pop("_jpg", None)
+        if jpg:
+            files[cam_fields["frame"]] = jpg
 
         def finish(j):
             keep = [c for c in j.get("clips") or [] if c.get("status") in ("approved", "rendering", "done")]
@@ -483,13 +598,14 @@ def analyze(job: dict) -> None:
                     c["id"] = f"c{len(used) + k}"
                     k += 1
                 used.add(c["id"])
+            if cam_fields and not (j.get("cam_source") == "manual" and j.get("cam")):
+                j.update(cam_fields)
             j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve,
                      yt_blocks=0, next_try_at=None,
                      transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
                      signals=[s for s, ok in (("heatmap", heat), ("audio", True),
                                               ("transcricao", bool(transcript["segments"]))) if ok])
-        update_job(job_id, finish, f"{job_id} -> ready ({len(clips)} cortes)",
-                   files={rel: json.dumps(transcript, ensure_ascii=False, separators=(",", ":")) + "\n"})
+        update_job(job_id, finish, f"{job_id} -> ready ({len(clips)} cortes)", files=files)
         log(f"[ok] {job_id}: {len(clips)} cortes sugeridos")
     finally:
         shutil.rmtree(dest, ignore_errors=True)
@@ -549,14 +665,35 @@ def subs_margin(clip: dict) -> int:
     """Distância da legenda até a base da tela: logo abaixo do vídeo no layout desfocado."""
     if clip.get("layout") == "crop":
         return 520
+    if clip.get("layout") == "cam" and clip.get("_cam"):
+        # Logo abaixo da câmera, sobre o começo do gameplay (como nos clipes da Twitch)
+        return int(OUT_H - (cam_top_height(clip["_cam"]) + 230))
     zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
     video_bottom = (OUT_H + OUT_W * 9 / 16 * zoom) / 2
     return int(max(330, OUT_H - (video_bottom + 120)))
 
 
+def cam_top_height(cam: dict) -> int:
+    """Altura da faixa da câmera no topo: segue o formato da webcam, entre 28% e 45% da tela."""
+    ar = float(cam.get("ar") or 1.5)
+    return int(min(OUT_H * 0.45, max(OUT_H * 0.28, OUT_W / ar)) // 2 * 2)
+
+
 def video_filter(clip: dict, subs: bool) -> str:
     cx = min(1.0, max(0.0, float(clip.get("crop_x", 0.5))))
-    if clip.get("layout") == "crop":
+    cam = clip.get("_cam")
+    if clip.get("layout") == "cam" and cam:
+        # Câmera em cima (só o conteúdo da webcam, sem moldura) e gameplay em tela cheia embaixo
+        top = cam_top_height(cam)
+        bot = OUT_H - top
+        x, y, w, h = (min(1.0, max(0.0, float(cam[k]))) for k in ("x", "y", "w", "h"))
+        f = (f"[0:v]split=2[a][b];"
+             f"[a]crop=iw*{w:.4f}:ih*{h:.4f}:iw*{x:.4f}:ih*{y:.4f},"
+             f"scale={OUT_W}:{top}:force_original_aspect_ratio=increase,crop={OUT_W}:{top}[top];"
+             f"[b]scale={OUT_W}:{bot}:force_original_aspect_ratio=increase,"
+             f"crop={OUT_W}:{bot}:(iw-{OUT_W})*{cx}:(ih-{bot})/2[bot];"
+             f"[top][bot]vstack=inputs=2,setsar=1[v]")
+    elif clip.get("layout") in ("crop", "cam"):
         # Preenche a tela toda cortando as laterais
         f = f"[0:v]scale=-2:{OUT_H},crop={OUT_W}:{OUT_H}:(iw-{OUT_W})*{cx}:0,setsar=1[v]"
     else:
@@ -650,7 +787,10 @@ def render(job: dict, clip: dict) -> None:
         else:
             src = download_section(job["url"], start, end, dest)
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} gerando", step="gerando o vídeo 9:16")
-        out = render_file(src, clip, load_words(job), dest)
+        cam = clip.get("cam") or job.get("cam")
+        if clip.get("layout") == "cam" and not cam:
+            log("Formato câmera em cima sem área da câmera definida: usando tela cheia")
+        out = render_file(src, {**clip, "_cam": cam}, load_words(job), dest)
         size = out.stat().st_size
         log(f"[render] {out} {size / 1e6:.1f} MB")
         name = f"{job_id}-{clip_id}-{int(time.time())}.mp4"
@@ -662,7 +802,8 @@ def render(job: dict, clip: dict) -> None:
             url = str(keep)
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
                  file_url=url, file_size=size, rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
-                 rendered={k: clip.get(k) for k in ("start", "end", "layout", "crop_x", "zoom", "subs")})
+                 rendered={**{k: clip.get(k) for k in ("start", "end", "layout", "crop_x", "zoom", "subs")},
+                           "cam": cam if clip.get("layout") == "cam" else None})
         log(f"[ok] {job_id}/{clip_id}: {url}")
     finally:
         shutil.rmtree(dest, ignore_errors=True)
@@ -778,6 +919,24 @@ def main() -> int:
             failures += 1
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} reel -> error",
                      fb_reel={"status": "error", "error": str(e)[:1500], "run_url": RUN_URL})
+
+    # 1c) Procurar a câmera em vídeos analisados antes da detecção existir (botão do site)
+    # (também os já analisados que nunca passaram pela detecção)
+    for job in [j for j in load_jobs()["items"] if j.get("status") == "ready"
+                and (j.get("cam_status") == "pending" or "cam_status" not in j)]:
+        if out_of_time() or yt_blocked:
+            break
+        try:
+            find_camera_only(job)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            if is_block(e):
+                yt_blocked = True
+                set_job(job["id"], f"{job['id']} camera bloqueada", cam_status="pending",
+                        cam_error="O YouTube bloqueou o servidor; tento de novo na próxima execução.")
+                continue
+            failures += 1
+            set_job(job["id"], f"{job['id']} camera -> error", cam_status="error", cam_error=str(e)[:500])
 
     # 2) Analisar vídeos novos
     for job in [j for j in load_jobs()["items"] if j.get("status") == "new" and due(j)]:

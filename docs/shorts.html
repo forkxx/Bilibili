@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cortes para Shorts</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shorts.css">
+</head>
+<body>
+  <header>
+    <h1>Cortes para <span class="bili">Shorts</span></h1>
+    <nav>
+      <a href="./" class="ghost btn">← Fila da Bilibili</a>
+      <button id="btn-run" class="ghost" title="Dispara o workflow agora">Processar agora</button>
+      <a id="link-actions" class="ghost btn" target="_blank" rel="noopener">Execuções</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="need-token" class="card hidden">
+      <h2>Falta configurar</h2>
+      <p>Abra a <a href="./">página principal</a>, clique em <b>Configurar</b> e cole o token do GitHub.
+        Depois volte aqui.</p>
+    </section>
+
+    <section id="add" class="card hidden">
+      <h2>Analisar um vídeo</h2>
+      <p class="muted small">O GitHub Actions baixa o áudio, lê o gráfico de "mais assistidos" do YouTube,
+        mede os picos de áudio e transcreve a narração. Depois sugere os melhores trechos.
+        Um vídeo de 1 hora leva uns 15 a 25 minutos.</p>
+      <input id="add-url" list="queue-videos" placeholder="Link do YouTube (ou escolha um vídeo da fila)">
+      <datalist id="queue-videos"></datalist>
+      <div class="grid3">
+        <label>Quantos cortes sugerir
+          <input id="add-count" type="number" min="1" max="30" value="8">
+        </label>
+        <label>Duração mínima (s)
+          <input id="add-min" type="number" min="5" max="180" value="20">
+        </label>
+        <label>Duração máxima (s)
+          <input id="add-max" type="number" min="5" max="180" value="60">
+        </label>
+      </div>
+      <div class="row end">
+        <button id="add-btn" class="primary">Analisar</button>
+      </div>
+    </section>
+
+    <section id="jobs-wrap" class="hidden">
+      <div class="row space">
+        <h2>Vídeos analisados</h2>
+        <div class="row">
+          <label class="inline small"><input type="checkbox" id="show-rejected"> Mostrar descartados</label>
+          <button id="btn-refresh" class="ghost">Atualizar</button>
+        </div>
+      </div>
+      <p id="runs" class="muted small"></p>
+      <div id="jobs"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="hidden"></div>
+  <script src="shorts.js"></script>
+</body>
+</html>

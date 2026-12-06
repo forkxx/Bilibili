@@ -1,0 +1,529 @@
+"use strict";
+
+// ------------------------------------------------------------------ config
+const JOBS_PATH = "shorts/jobs.json";
+const QUEUE_PATH = "queue/queue.json";
+const WORKFLOW = "shorts.yml";
+const BRANCH = "main";
+const PREVIEW_W = 216; // largura da prévia 9:16 em px (altura = 384)
+
+const JOB_STATUS = {
+  new: ["Na fila", "info"],
+  analyzing: ["Analisando", "busy"],
+  ready: ["Pronto", "done"],
+  error: ["Erro", "error"],
+};
+const CLIP_STATUS = {
+  suggested: ["Sugerido", "draft"],
+  approved: ["Aprovado", "ready"],
+  rendering: ["Gerando", "busy"],
+  done: ["Pronto", "done"],
+  rejected: ["Descartado", "info"],
+  error: ["Erro", "error"],
+};
+
+const $ = (s, el = document) => el.querySelector(s);
+const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null };
+
+// ------------------------------------------------------------------ utils
+function toast(msg, isError = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = isError ? "error" : "";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add("hidden"), isError ? 8000 : 3000);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function b64encodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function b64decodeUtf8(b64) {
+  const bin = atob(b64.replace(/\s/g, ""));
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+
+function youtubeId(url) {
+  try {
+    const u = new URL(String(url).trim());
+    if (u.hostname === "youtu.be") return u.pathname.slice(1).split("/")[0] || null;
+    if (u.hostname.endsWith("youtube.com")) {
+      if (u.searchParams.get("v")) return u.searchParams.get("v");
+      const m = u.pathname.match(/^\/(shorts|live|embed)\/([^/?#]+)/);
+      if (m) return m[2];
+    }
+  } catch (_) { /* inválido */ }
+  return null;
+}
+
+function fmtT(sec) {
+  sec = Math.max(0, Number(sec) || 0);
+  const whole = Math.floor(sec);
+  const frac = Math.round((sec - whole) * 10);
+  const h = Math.floor(whole / 3600), m = Math.floor((whole % 3600) / 60), s = whole % 60;
+  const ss = String(s).padStart(2, "0") + (frac ? `.${frac}` : "");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+/** "1:23", "1:02:03", "83" ou "83.5" -> segundos */
+function parseT(text) {
+  const parts = String(text).trim().replace(",", ".").split(":").map(Number);
+  if (!parts.length || parts.some((p) => !Number.isFinite(p) || p < 0)) return null;
+  return parts.reduce((acc, p) => acc * 60 + p, 0);
+}
+
+function fmtDate(iso) {
+  return iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+}
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+const clipKey = (jobId, clipId) => `${jobId}/${clipId}`;
+
+/** Corte com as edições ainda não salvas aplicadas */
+function view(job, clip) {
+  return { ...clip, ...(state.edits[clipKey(job.id, clip.id)] || {}) };
+}
+
+// ------------------------------------------------------------------ GitHub API
+async function gh(path, opts = {}) {
+  const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+    cache: "no-store",
+    ...opts,
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${state.token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(opts.body ? { "Content-Type": "application/json" } : {}),
+    },
+  });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try { msg = (await res.json()).message || msg; } catch (_) { /* sem corpo */ }
+    const err = new Error(`GitHub ${res.status}: ${msg}`);
+    err.status = res.status;
+    throw err;
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+async function loadJobs() {
+  try {
+    const f = await gh(`/contents/${JOBS_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    const changed = f.sha !== state.sha;
+    state.data = JSON.parse(b64decodeUtf8(f.content));
+    state.data.items ||= [];
+    state.sha = f.sha;
+    return changed;
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    state.data = { items: [] };
+    const changed = state.sha !== "";
+    state.sha = "";
+    return changed;
+  }
+}
+
+/** Lê a versão mais nova, aplica `fn` e grava. Repete em caso de conflito. */
+async function mutate(fn, message) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await loadJobs();
+    fn(state.data);
+    try {
+      const body = { message, branch: BRANCH, content: b64encodeUtf8(JSON.stringify(state.data, null, 2) + "\n") };
+      if (state.sha) body.sha = state.sha;
+      const res = await gh(`/contents/${JOBS_PATH}`, { method: "PUT", body: JSON.stringify(body) });
+      state.sha = res.content.sha;
+      render();
+      return;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  throw new Error("Conflito ao salvar. Tente de novo.");
+}
+
+async function loadQueueVideos() {
+  try {
+    const f = await gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}`);
+    const items = JSON.parse(b64decodeUtf8(f.content)).items || [];
+    $("#queue-videos").innerHTML = [...items].reverse()
+      .map((i) => `<option value="${esc(i.url)}">${esc(i.yt?.title || i.title || i.url)}</option>`).join("");
+  } catch (_) { /* sem fila */ }
+}
+
+async function loadRuns() {
+  try {
+    const data = await gh(`/actions/workflows/${WORKFLOW}/runs?per_page=3`);
+    const runs = data.workflow_runs || [];
+    if (!runs.length) { $("#runs").textContent = "Nenhuma execução ainda."; return; }
+    const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "✓ ok" : `✕ ${r.conclusion}`) :
+      r.status === "in_progress" ? "⟳ rodando" : `… ${r.status}`;
+    $("#runs").innerHTML = "Últimas execuções: " + runs.map((r) =>
+      `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${label(r)} · ${fmtDate(r.created_at)}</a>`).join(" &nbsp;|&nbsp; ");
+  } catch (_) {
+    $("#runs").textContent = "";
+  }
+}
+
+// ------------------------------------------------------------------ render
+function curveSvg(job) {
+  const curve = job.curve || [];
+  const dur = job.yt?.duration;
+  if (!curve.length || !dur) return "";
+  const w = 600, h = 56;
+  const pts = curve.map((v, i) => `${((i + 0.5) / curve.length * w).toFixed(1)},${(h - (v / 100) * (h - 4)).toFixed(1)}`).join(" ");
+  const marks = (job.clips || []).filter((c) => c.status !== "rejected").map((c) => {
+    const x = (c.start / dur) * w, cw = Math.max(2, ((c.end - c.start) / dur) * w);
+    const cls = CLIP_STATUS[c.status]?.[1] || "draft";
+    return `<rect class="mark ${cls}" x="${x.toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h}" data-jump="${esc(c.id)}"><title>${fmtT(c.start)}–${fmtT(c.end)}</title></rect>`;
+  }).join("");
+  return `<svg class="curve" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${marks}
+    <polyline points="${pts}" /></svg>
+    <div class="row space muted small"><span>0:00</span><span>Interesse ao longo do vídeo (cortes marcados)</span><span>${fmtT(dur)}</span></div>`;
+}
+
+function previewBox(job, c) {
+  const vid = job.yt?.id || youtubeId(job.url);
+  const thumb = vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : "";
+  const W = PREVIEW_W, H = Math.round(W * 16 / 9);
+  const cx = Number(c.crop_x ?? 0.5);
+  const key = clipKey(job.id, c.id);
+  const playing = state.playing === key;
+  let inner;
+  const src = playing ? `https://www.youtube-nocookie.com/embed/${vid}?start=${Math.floor(c.start)}&end=${Math.ceil(c.end)}&autoplay=1&rel=0&playsinline=1` : "";
+  const media = (style) => playing
+    ? `<iframe src="${esc(src)}" style="${style}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+    : `<img src="${esc(thumb)}" style="${style}" alt="">`;
+  if (c.layout === "crop") {
+    const fw = H * 16 / 9;
+    inner = media(`position:absolute;top:0;height:${H}px;width:${fw.toFixed(0)}px;left:${(-(fw - W) * cx).toFixed(0)}px`);
+  } else {
+    const zoom = Math.min(2.5, Math.max(1, Number(c.zoom || 1)));
+    const fw = W * zoom, fh = fw * 9 / 16;
+    inner = `<img class="bg" src="${esc(thumb)}" alt="">` +
+      media(`position:absolute;width:${fw.toFixed(0)}px;height:${fh.toFixed(0)}px;top:${((H - fh) / 2).toFixed(0)}px;left:${(-(fw - W) * cx).toFixed(0)}px`);
+  }
+  const sub = c.subs ? `<div class="subline">LEGENDA AQUI</div>` : "";
+  return `<div class="preview" style="width:${W}px;height:${H}px">${inner}${playing ? "" : sub}
+    ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho">▶</button>`}</div>`;
+}
+
+function clipCard(job, clip) {
+  const c = view(job, clip);
+  const key = clipKey(job.id, clip.id);
+  const dirty = !!state.edits[key];
+  const [label, cls] = CLIP_STATUS[c.status] || [c.status, "draft"];
+  const dur = (c.end - c.start);
+  const busy = ["approved", "rendering"].includes(c.status);
+  const r = clip.rendered;
+  const outdated = c.status === "done" && r && ["start", "end", "layout", "crop_x", "zoom", "subs"].some((k) => (r[k] ?? null) !== (c[k] ?? null));
+  const showVideo = c.status === "done" && c.file_url && state.playing !== key;
+  return `
+    <article class="clip ${c.status === "rejected" ? "rejected" : ""}" id="clip-${esc(key)}" data-job="${esc(job.id)}" data-clip="${esc(clip.id)}">
+      <div class="clip-media">
+        ${showVideo ? `<video src="${esc(c.file_url)}" controls preload="metadata" playsinline style="width:${PREVIEW_W}px"></video>` : previewBox(job, c)}
+        ${c.status === "done" && c.file_url ? `<a class="btn primary small" href="${esc(c.file_url)}" download>Baixar MP4</a>` : ""}
+        ${showVideo ? `<button class="ghost small" data-act="play">Ver no YouTube (prévia da edição)</button>` : ""}
+      </div>
+      <div class="clip-body">
+        <div class="row space">
+          <span><span class="badge ${cls}">${label}</span> ${c.manual ? `<span class="muted small">manual</span>` : ""}</span>
+          <span class="muted small">${c.score != null ? `nota ${c.score}` : ""}</span>
+        </div>
+        <h3>${fmtT(c.start)} – ${fmtT(c.end)} <span class="muted small">(${dur.toFixed(0)} s)</span></h3>
+        <div class="chips">${(c.reasons || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+        ${c.step ? `<p class="muted small">${esc(c.step)}${c.run_url ? ` · <a href="${esc(c.run_url)}" target="_blank" rel="noopener">log</a>` : ""}</p>` : ""}
+        ${c.status === "error" ? `<pre class="error">${esc(c.error)}</pre>` : ""}
+        ${c.text ? `<p class="quote small">“${esc(c.text)}”</p>` : ""}
+        <label>Título (para você se organizar)
+          <input data-f="title" value="${esc(c.title)}" ${busy ? "disabled" : ""}>
+        </label>
+        <div class="grid3">
+          <label>Início <input data-f="start" value="${fmtT(c.start)}" ${busy ? "disabled" : ""}></label>
+          <label>Fim <input data-f="end" value="${fmtT(c.end)}" ${busy ? "disabled" : ""}></label>
+          <label>Formato
+            <select data-f="layout" ${busy ? "disabled" : ""}>
+              <option value="blur" ${c.layout !== "crop" ? "selected" : ""}>Vídeo inteiro + fundo desfocado</option>
+              <option value="crop" ${c.layout === "crop" ? "selected" : ""}>Tela cheia (corta as laterais)</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid3">
+          <label>Posição horizontal <input data-f="crop_x" type="range" min="0" max="100" value="${Math.round((c.crop_x ?? 0.5) * 100)}" ${busy ? "disabled" : ""}></label>
+          <label class="${c.layout === "crop" ? "hidden" : ""}">Zoom <input data-f="zoom" type="range" min="100" max="250" step="5" value="${Math.round((c.zoom || 1) * 100)}" ${busy ? "disabled" : ""}></label>
+          <label class="inline"><input type="checkbox" data-f="subs" ${c.subs ? "checked" : ""} ${busy ? "disabled" : ""}> Legenda automática</label>
+        </div>
+        <div class="row wrap">
+          ${c.status === "rejected" ? `<button class="ghost small" data-act="restore">Restaurar</button>` : ""}
+          ${["suggested", "error"].includes(c.status) ? `<button class="primary small" data-act="approve">Aprovar e gerar</button>` : ""}
+          ${c.status === "done" ? `<button class="${outdated || dirty ? "primary" : "ghost"} small" data-act="approve">Gerar de novo${outdated || dirty ? " com as mudanças" : ""}</button>` : ""}
+          ${dirty && !busy ? `<button class="ghost small" data-act="save">Salvar</button><button class="ghost small" data-act="discard-edits">Desfazer</button>` : ""}
+          ${["suggested", "error", "done"].includes(c.status) ? `<button class="ghost small danger" data-act="reject">Descartar</button>` : ""}
+          ${c.status === "approved" ? `<button class="ghost small" data-act="unapprove">Cancelar</button>` : ""}
+        </div>
+      </div>
+    </article>`;
+}
+
+function jobCard(job) {
+  const [label, cls] = JOB_STATUS[job.status] || [job.status, "draft"];
+  const vid = job.yt?.id || youtubeId(job.url);
+  const showRejected = $("#show-rejected").checked;
+  const clips = (job.clips || []).filter((c) => showRejected || c.status !== "rejected");
+  const order = { rendering: 0, approved: 1, done: 2, error: 3, suggested: 4, rejected: 5 };
+  clips.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.score ?? -1) - (a.score ?? -1));
+  const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição" };
+  const info = [];
+  if (job.step) info.push(esc(job.step));
+  if (job.signals) info.push("sinais: " + job.signals.map((s) => signals[s] || s).join(", "));
+  if (job.yt && job.status === "ready" && !job.yt.has_heatmap) info.push("sem gráfico de mais assistidos (vídeo novo ou com poucas views)");
+  if (job.run_url && ["analyzing", "error"].includes(job.status)) info.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
+  return `
+    <section class="card job" data-job="${esc(job.id)}">
+      <div class="job-head">
+        ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.style.visibility='hidden'">` : ""}
+        <div class="body">
+          <div class="row space">
+            <span class="badge ${cls}">${label}</span>
+            <span class="muted small">${job.yt?.duration ? fmtT(job.yt.duration) : ""}</span>
+          </div>
+          <h3><a href="${esc(job.url)}" target="_blank" rel="noopener">${esc(job.yt?.title || job.url)}</a></h3>
+          <p class="muted small">${info.join(" · ")}</p>
+          ${job.status === "error" ? `<pre class="error">${esc(job.error)}</pre>` : ""}
+          <div class="row wrap">
+            ${["ready", "error"].includes(job.status) ? `<button class="ghost small" data-act="reanalyze">Analisar de novo</button>` : ""}
+            ${job.yt?.duration ? `<button class="ghost small" data-act="manual">+ Corte manual</button>` : ""}
+            <button class="ghost small danger" data-act="delete-job">Excluir</button>
+          </div>
+        </div>
+      </div>
+      ${curveSvg(job)}
+      <div class="clips">${clips.map((c) => clipCard(job, c)).join("") ||
+        (job.status === "ready" ? `<p class="muted">Nenhum corte para mostrar.</p>` : "")}</div>
+    </section>`;
+}
+
+function render() {
+  const items = [...state.data.items].reverse();
+  $("#jobs").innerHTML = items.length ? items.map(jobCard).join("") :
+    `<p class="muted">Nenhum vídeo analisado ainda. Cole um link acima.</p>`;
+}
+
+// ------------------------------------------------------------------ actions
+async function refresh(force = true) {
+  try {
+    const changed = await loadJobs();
+    if (force || changed) render();
+    loadRuns();
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function addJob() {
+  const url = $("#add-url").value.trim();
+  if (!youtubeId(url)) { toast("Link do YouTube inválido.", true); return; }
+  const count = Math.min(30, Math.max(1, Number($("#add-count").value) || 8));
+  let min = Math.max(5, Number($("#add-min").value) || 20);
+  let max = Math.min(180, Number($("#add-max").value) || 60);
+  if (min > max) [min, max] = [max, min];
+  $("#add-btn").disabled = true;
+  try {
+    await mutate((d) => {
+      d.items.push({ id: newId(), url, status: "new", options: { count, min, max }, created_at: new Date().toISOString(), clips: [] });
+    }, "shorts: analisar vídeo");
+    $("#add-url").value = "";
+    toast("Adicionado. O GitHub Actions começa em ~1 minuto.");
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    $("#add-btn").disabled = false;
+  }
+}
+
+function findClip(d, jobId, clipId) {
+  const job = d.items.find((j) => j.id === jobId);
+  return [job, job?.clips?.find((c) => c.id === clipId)];
+}
+
+function validateEdits(job, clip) {
+  const c = view(job, clip);
+  const dur = job.yt?.duration || Infinity;
+  if (!(c.start >= 0) || !(c.end > c.start)) return "O fim precisa ser depois do início.";
+  if (c.end > dur + 1) return `O vídeo só tem ${fmtT(dur)}.`;
+  if (c.end - c.start > 180) return "Shorts podem ter no máximo 3 minutos.";
+  return null;
+}
+
+async function saveClip(jobId, clipId, extra, message) {
+  const key = clipKey(jobId, clipId);
+  const edits = state.edits[key] || {};
+  const [job, clip] = findClip(state.data, jobId, clipId);
+  if (job && clip) {
+    const err = validateEdits(job, clip);
+    if (err && (extra.status === "approved" || Object.keys(edits).length)) { toast(err, true); return; }
+  }
+  try {
+    await mutate((d) => {
+      const [, cur] = findClip(d, jobId, clipId);
+      if (!cur) throw new Error("Esse corte foi removido.");
+      if (cur.status === "rendering") throw new Error("Esse corte está sendo gerado agora; espere terminar.");
+      Object.assign(cur, edits, extra);
+    }, message);
+    delete state.edits[key];
+    render();
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function onAction(btn) {
+  const act = btn.dataset.act;
+  const jobEl = btn.closest("[data-job]");
+  const clipEl = btn.closest(".clip");
+  const jobId = jobEl?.dataset.job;
+  const clipId = clipEl?.dataset.clip;
+  const key = clipId ? clipKey(jobId, clipId) : null;
+  switch (act) {
+    case "play":
+      state.playing = state.playing === key ? null : key;
+      render();
+      break;
+    case "approve":
+      await saveClip(jobId, clipId, { status: "approved", error: null, step: null }, `shorts: aprovar ${jobId}/${clipId}`);
+      toast("Aprovado. O vídeo fica pronto em alguns minutos.");
+      break;
+    case "save":
+      await saveClip(jobId, clipId, {}, `shorts: editar ${jobId}/${clipId}`);
+      toast("Salvo.");
+      break;
+    case "discard-edits":
+      delete state.edits[key];
+      render();
+      break;
+    case "reject":
+      await saveClip(jobId, clipId, { status: "rejected" }, `shorts: descartar ${jobId}/${clipId}`);
+      break;
+    case "restore": {
+      const [, clip] = findClip(state.data, jobId, clipId);
+      await saveClip(jobId, clipId, { status: clip?.file_url ? "done" : "suggested" }, `shorts: restaurar ${jobId}/${clipId}`);
+      break;
+    }
+    case "unapprove":
+      await saveClip(jobId, clipId, { status: "suggested" }, `shorts: cancelar ${jobId}/${clipId}`);
+      break;
+    case "reanalyze":
+      try {
+        await mutate((d) => {
+          const j = d.items.find((x) => x.id === jobId);
+          if (j) Object.assign(j, { status: "new", error: null, step: null });
+        }, `shorts: analisar de novo ${jobId}`);
+        toast("Vai analisar de novo. Cortes aprovados e prontos são mantidos.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    case "manual":
+      try {
+        await mutate((d) => {
+          const j = d.items.find((x) => x.id === jobId);
+          if (!j) return;
+          j.clips ||= [];
+          let n = j.clips.length + 1;
+          while (j.clips.some((c) => c.id === `m${n}`)) n++;
+          j.clips.push({ id: `m${n}`, start: 0, end: 30, status: "suggested", manual: true, title: `Corte manual ${n}`,
+            layout: "blur", crop_x: 0.5, subs: true, reasons: ["Adicionado por você"] });
+        }, `shorts: corte manual ${jobId}`);
+        toast("Corte manual adicionado. Ajuste início e fim e aprove.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    case "delete-job":
+      if (btn.dataset.confirm !== "1") {
+        btn.dataset.confirm = "1";
+        btn.textContent = "Clique de novo para excluir";
+        setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Excluir"; }, 4000);
+        return;
+      }
+      try {
+        await mutate((d) => { d.items = d.items.filter((x) => x.id !== jobId); }, `shorts: excluir ${jobId}`);
+      } catch (e) { toast(e.message, true); }
+      break;
+  }
+}
+
+function onFieldChange(input) {
+  const clipEl = input.closest(".clip");
+  const jobId = clipEl.dataset.job, clipId = clipEl.dataset.clip;
+  const key = clipKey(jobId, clipId);
+  const f = input.dataset.f;
+  let v;
+  if (f === "start" || f === "end") {
+    v = parseT(input.value);
+    if (v == null) { toast("Use o formato m:ss (ex.: 12:34) ou segundos.", true); return; }
+    v = Math.round(v * 10) / 10;
+  } else if (f === "crop_x") v = Number(input.value) / 100;
+  else if (f === "zoom") v = Number(input.value) / 100;
+  else if (f === "subs") v = input.checked;
+  else v = input.value;
+  state.edits[key] = { ...(state.edits[key] || {}), [f]: v };
+  if (state.playing === key && ["start", "end"].includes(f)) state.playing = null;
+  render();
+}
+
+// ------------------------------------------------------------------ init
+function init() {
+  state.repo = localStorage.getItem("yt2bili.repo") || "";
+  state.token = localStorage.getItem("yt2bili.token") || "";
+  const ok = !!(state.repo && state.token);
+  $("#need-token").classList.toggle("hidden", ok);
+  $("#add").classList.toggle("hidden", !ok);
+  $("#jobs-wrap").classList.toggle("hidden", !ok);
+  $("#link-actions").href = `https://github.com/${state.repo}/actions/workflows/${WORKFLOW}`;
+  if (!ok) return;
+
+  $("#add-btn").onclick = addJob;
+  $("#btn-refresh").onclick = () => refresh(true);
+  $("#show-rejected").onchange = render;
+  $("#btn-run").onclick = async () => {
+    try {
+      await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
+      toast("Workflow disparado.");
+      setTimeout(loadRuns, 4000);
+    } catch (e) { toast(e.message, true); }
+  };
+  $("#jobs").addEventListener("click", (ev) => {
+    const jump = ev.target.closest("[data-jump]");
+    if (jump) {
+      const jobId = jump.closest("[data-job]").dataset.job;
+      document.getElementById(`clip-${jobId}/${jump.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const btn = ev.target.closest("button[data-act]");
+    if (btn) onAction(btn);
+  });
+  $("#jobs").addEventListener("change", (ev) => {
+    if (ev.target.matches("[data-f]")) onFieldChange(ev.target);
+  });
+
+  refresh(true);
+  loadQueueVideos();
+  // Atualiza sozinho enquanto algo estiver em andamento, sem atrapalhar edição ou prévia tocando
+  setInterval(() => {
+    if (document.visibilityState !== "visible" || state.playing) return;
+    if (document.activeElement?.matches?.("#jobs input, #jobs select")) return;
+    const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) ||
+      (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status)));
+    if (busy) refresh(false);
+  }, 20000);
+}
+
+init();

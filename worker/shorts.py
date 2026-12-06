@@ -1,0 +1,682 @@
+"""Sugere e gera cortes verticais (Shorts) a partir de vídeos longos do YouTube.
+
+Arquivo de controle: shorts/jobs.json (editado pelo site em docs/shorts.html).
+
+Por vídeo ("job", campo "status"):
+  new        -> baixa só o áudio, lê o gráfico de "mais assistidos", transcreve e sugere cortes
+  analyzing  -> em andamento
+  ready      -> cortes sugeridos em "clips"
+  error      -> falhou (veja "error")
+
+Por corte (job.clips[], campo "status"):
+  suggested  -> sugerido; você revisa no site
+  approved   -> você aprovou; o worker vai gerar o vídeo 9:16
+  rendering  -> gerando
+  done       -> pronto; "file_url" aponta para o MP4 na release "shorts" do repositório
+  rejected   -> descartado
+  error      -> falhou (veja "error")
+
+Sinais usados para pontuar cada segundo do vídeo:
+  * heatmap "mais assistidos" do YouTube (quando o vídeo tem visualizações suficientes)
+  * volume do áudio e subidas bruscas de volume (batalhas, gritos, narração empolgada)
+  * transcrição (faster-whisper, roda na CPU): ritmo da fala, exclamações e expressões de empolgação
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+JOBS_REL = "shorts/jobs.json"
+JOBS_PATH = ROOT / JOBS_REL
+TRANSCRIPTS_REL = "shorts/transcripts"
+
+TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
+START = datetime.now(timezone.utc)
+WORK = Path(os.environ.get("WORK_DIR") or tempfile.mkdtemp(prefix="shorts-"))
+RUN_URL = os.environ.get("RUN_URL", "")
+BRANCH = os.environ.get("BRANCH", "main")
+PUSH = os.environ.get("NO_PUSH") != "1"
+
+WHISPER_MODEL = os.environ.get("WHISPER_MODEL") or "small"
+RELEASE_TAG = "shorts"
+
+# Saída vertical
+OUT_W, OUT_H = 1080, 1920
+
+# Expressões que costumam marcar momentos bons em narração de gameplay (pt/en)
+HYPE_WORDS = [
+    "nossa", "caramba", "caraca", "meu deus", "olha isso", "olha só", "olha o", "olha a", "que isso",
+    "não acredito", "inacreditável", "incrível", "absurdo", "insano", "impressionante", "sensacional",
+    "que jogada", "que lance", "jogaço", "lindo", "linda", "perfeito", "perfeita", "vamos", "vamo",
+    "acabou", "morreu", "destruiu", "destruído", "massacre", "virou", "virada", "gg", "rapaz", "mano",
+    "socorro", "cuidado", "corre", "kkk", "haha", "wow", "omg", "oh my god", "insane", "let's go",
+]
+HYPE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in sorted(HYPE_WORDS, key=len, reverse=True)) + r")(?!\w)",
+                     re.IGNORECASE)
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def out_of_time() -> bool:
+    return datetime.now(timezone.utc) - START > TIME_BUDGET
+
+
+# ---------------------------------------------------------------- git / arquivo de controle
+
+def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=ROOT, check=check, text=True, capture_output=True)
+
+
+def load_jobs() -> dict:
+    if not JOBS_PATH.exists():
+        return {"items": []}
+    data = json.loads(JOBS_PATH.read_text("utf-8"))
+    data.setdefault("items", [])
+    return data
+
+
+def write_jobs(data: dict) -> None:
+    JOBS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    JOBS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+
+
+def update_job(job_id: str, fn, message: str, files: dict[str, str] | None = None) -> dict | None:
+    """Aplica fn(job) na versão mais nova de shorts/jobs.json e faz push.
+
+    `files` são arquivos extras (caminho relativo -> conteúdo) gravados no mesmo commit.
+    Sempre parte do estado remoto para não apagar edições feitas pelo site.
+    """
+    for attempt in range(6):
+        if PUSH:
+            git("fetch", "--quiet", "origin", BRANCH)
+            git("reset", "--quiet", "--hard", "origin/" + BRANCH)
+        data = load_jobs()
+        job = next((j for j in data["items"] if j.get("id") == job_id), None)
+        if job is None:
+            log(f"Job {job_id} foi removido; ignorando.")
+            return None
+        fn(job)
+        job["updated_at"] = now_iso()
+        write_jobs(data)
+        for rel, content in (files or {}).items():
+            p = ROOT / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(content, "utf-8")
+        if not PUSH:
+            return job
+        git("add", JOBS_REL, *(files or {}).keys())
+        if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+            return job
+        git("commit", "--quiet", "-m", f"shorts: {message}")
+        r = git("push", "--quiet", "origin", "HEAD:" + BRANCH, check=False)
+        if r.returncode == 0:
+            return job
+        log(f"push falhou (tentativa {attempt + 1}): {r.stderr.strip()}")
+        time.sleep(2 + attempt * 3)
+    raise RuntimeError("Não consegui gravar shorts/jobs.json no repositório")
+
+
+def set_job(job_id: str, message: str, files: dict[str, str] | None = None, **fields):
+    return update_job(job_id, lambda j: j.update(fields), message, files)
+
+
+def set_clip(job_id: str, clip_id: str, message: str, **fields):
+    def fn(job):
+        for c in job.get("clips") or []:
+            if c.get("id") == clip_id:
+                c.update(fields)
+    return update_job(job_id, fn, message)
+
+
+# ---------------------------------------------------------------- yt-dlp
+
+def ydl_base_opts() -> dict:
+    opts: dict = {"noplaylist": True, "retries": 10, "fragment_retries": 10}
+    cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if cookies:
+        p = WORK / "yt-cookies.txt"
+        p.write_text(cookies + "\n", "utf-8")
+        opts["cookiefile"] = str(p)
+    proxy = os.environ.get("YTDLP_PROXY", "").strip()
+    if proxy:
+        opts["proxy"] = proxy
+    return opts
+
+
+def download_audio(url: str, dest: Path) -> tuple[dict, Path]:
+    import yt_dlp
+
+    opts = ydl_base_opts()
+    opts.update({"format": "bestaudio/best", "outtmpl": str(dest / "audio.%(ext)s")})
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+    files = [p for p in dest.glob("audio.*") if p.suffix not in (".part", ".ytdl")]
+    if not files:
+        raise RuntimeError("yt-dlp terminou mas o áudio não foi encontrado")
+    return info, files[0]
+
+
+def download_section(url: str, start: float, end: float, dest: Path) -> Path:
+    import yt_dlp
+    from yt_dlp.utils import download_range_func
+
+    opts = ydl_base_opts()
+    opts.update({
+        "format": "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b",
+        "merge_output_format": "mp4",
+        "outtmpl": str(dest / "section.%(ext)s"),
+        "download_ranges": download_range_func(None, [(start, end)]),
+        "force_keyframes_at_cuts": True,
+    })
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        ydl.download([url])
+    files = [p for p in dest.glob("section.*") if p.suffix not in (".part", ".ytdl")]
+    if not files:
+        raise RuntimeError("yt-dlp terminou mas o trecho de vídeo não foi encontrado")
+    return files[0]
+
+
+# ---------------------------------------------------------------- sinais
+
+def audio_rms_per_second(path: Path, duration: float | None = None):
+    """Volume (dB) de cada segundo do áudio."""
+    import numpy as np
+
+    sr = 8000
+    proc = subprocess.run(
+        ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+        check=True, capture_output=True,
+    )
+    pcm = np.frombuffer(proc.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    n = int(np.ceil(len(pcm) / sr)) if len(pcm) else 0
+    if duration:
+        n = max(n, int(np.ceil(duration)))
+    pcm = np.pad(pcm, (0, n * sr - len(pcm)))
+    rms = np.sqrt(np.mean(pcm.reshape(n, sr) ** 2, axis=1) + 1e-10)
+    return 20 * np.log10(rms + 1e-6)
+
+
+def transcribe(path: Path) -> dict:
+    from faster_whisper import WhisperModel
+
+    log(f"[whisper] modelo {WHISPER_MODEL}")
+    model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    segments, info = model.transcribe(
+        str(path),
+        language=os.environ.get("WHISPER_LANGUAGE") or None,
+        word_timestamps=True,
+        vad_filter=True,
+        beam_size=1,
+        condition_on_previous_text=False,
+    )
+    out = []
+    last_log = time.time()
+    for s in segments:
+        words = [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in (s.words or []) if w.word.strip()]
+        out.append([round(s.start, 2), round(s.end, 2), s.text.strip(), words])
+        if time.time() - last_log > 60:
+            log(f"[whisper] {s.end / 60:.1f} min transcritos")
+            last_log = time.time()
+    return {"language": info.language, "model": WHISPER_MODEL, "segments": out}
+
+
+def pct_rank(x):
+    """Normaliza para 0..1 pela posição (robusto a outliers)."""
+    import numpy as np
+
+    x = np.asarray(x, dtype=float)
+    if len(x) < 2 or np.ptp(x) == 0:
+        return np.zeros_like(x)
+    order = x.argsort(kind="stable")
+    ranks = np.empty(len(x))
+    ranks[order] = np.arange(len(x))
+    return ranks / (len(x) - 1)
+
+
+def smooth(x, k: int):
+    import numpy as np
+
+    if k <= 1:
+        return np.asarray(x, dtype=float)
+    return np.convolve(x, np.ones(k) / k, mode="same")
+
+
+def fmt_t(sec: float) -> str:
+    sec = int(round(sec))
+    h, rem = divmod(sec, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def build_signals(duration: int, heatmap: list | None, db, transcript: dict) -> dict:
+    import numpy as np
+
+    n = duration
+    sig: dict = {}
+
+    # 1) mais assistidos
+    if heatmap:
+        heat = np.zeros(n)
+        for h in heatmap:
+            a, b = int(h.get("start_time") or 0), int(np.ceil(h.get("end_time") or 0))
+            heat[max(0, a):min(n, b)] = float(h.get("value") or 0)
+        sig["heat"] = pct_rank(smooth(heat, 3)) * 0.5 + (heat / (heat.max() or 1)) * 0.5
+
+    # 2) áudio: volume e subidas
+    db = np.asarray(db[:n], dtype=float)
+    db = np.pad(db, (0, n - len(db)), constant_values=db.min() if len(db) else -60)
+    loud = pct_rank(smooth(db, 3))
+    short, long_ = smooth(db, 3), smooth(db, 15)
+    jump = pct_rank(np.clip(short - long_, 0, None))
+    sig["audio"] = 0.6 * loud + 0.4 * jump
+
+    # 3) fala
+    wps = np.zeros(n)
+    hype = np.zeros(n)
+    for s0, s1, text, words in transcript.get("segments", []):
+        for w0, w1, _ in words:
+            t = int((w0 + w1) / 2)
+            if 0 <= t < n:
+                wps[t] += 1
+        hits = len(HYPE_RE.findall(text)) + text.count("!")
+        if hits:
+            a, b = max(0, int(s0)), min(n, int(np.ceil(s1)) + 1)
+            hype[a:b] += min(hits, 3)
+    if wps.any():
+        sig["speech"] = 0.6 * pct_rank(smooth(wps, 5)) + 0.4 * np.clip(smooth(hype, 5) / 1.5, 0, 1)
+    return sig
+
+
+def combine(sig: dict):
+    import numpy as np
+
+    weights = {"heat": 0.45, "audio": 0.30, "speech": 0.25}
+    present = {k: w for k, w in weights.items() if k in sig}
+    total = sum(present.values())
+    score = sum(sig[k] * (w / total) for k, w in present.items())
+    return np.asarray(smooth(score, 3))
+
+
+def window_candidates(score, lengths: list[int]):
+    import numpy as np
+    from numpy.lib.stride_tricks import sliding_window_view
+
+    n = len(score)
+    cs = np.concatenate([[0], np.cumsum(score)])
+    peak_src = smooth(score, 5)
+    out = []
+    for L in lengths:
+        if L >= n:
+            out.append((float(score.mean()), 0, n))
+            continue
+        means = (cs[L:] - cs[:-L]) / L
+        peaks = sliding_window_view(peak_src, L).max(axis=1)
+        vals = 0.65 * means + 0.35 * peaks
+        for st in range(0, n - L + 1, 2):
+            out.append((float(vals[st]), st, st + L))
+    out.sort(key=lambda x: -x[0])
+    return out
+
+
+def snap(start: float, end: float, segments: list, duration: float, max_len: float) -> tuple[float, float]:
+    """Ajusta início e fim para não cortar no meio de uma frase."""
+    starts = [s[0] for s in segments if start - 4 <= s[0] <= start + 1.5]
+    if starts:
+        start = max(0.0, min(starts, key=lambda x: abs(x - (start - 0.3))) - 0.3)
+    ends = [s[1] for s in segments if end - 2 <= s[1] <= end + 4 and s[1] - start <= max_len + 5]
+    if ends:
+        end = min(duration, max(ends) + 0.4)
+    return round(start, 1), round(min(end, duration), 1)
+
+
+def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, list]:
+    import numpy as np
+
+    opts = job.get("options") or {}
+    count = int(opts.get("count") or 8)
+    mn = int(opts.get("min") or 20)
+    mx = int(opts.get("max") or 60)
+    mn, mx = max(5, min(mn, mx)), max(mn, min(mx, 180))
+    duration = int(np.ceil(info.get("duration") or len(db)))
+    sig = build_signals(duration, info.get("heatmap"), db, transcript)
+    score = combine(sig)
+    lengths = sorted({mn, (mn + mx) // 2, mx})
+    segments = transcript.get("segments", [])
+
+    chosen: list[tuple[float, int, int]] = []
+    for val, a, b in window_candidates(score, lengths):
+        if len(chosen) >= count:
+            break
+        if any(min(b, cb) - max(a, ca) > 0 for _, ca, cb in chosen):
+            continue
+        chosen.append((val, a, b))
+
+    clips = []
+    for i, (val, a, b) in enumerate(chosen, 1):
+        start, end = snap(a, b, segments, duration, mx)
+        reasons = []
+        seg = slice(a, b)
+        if "heat" in sig and sig["heat"][seg].mean() >= 0.65:
+            reasons.append("Muito revisto no YouTube")
+        if sig["audio"][seg].max() >= 0.95 or sig["audio"][seg].mean() >= 0.7:
+            reasons.append("Pico de áudio")
+        if "speech" in sig and sig["speech"][seg].mean() >= 0.65:
+            reasons.append("Narração empolgada")
+        in_win = [s for s in segments if s[1] > start and s[0] < end]
+        text = " ".join(s[2] for s in in_win).strip()
+        hype = []
+        for m in HYPE_RE.findall(text):
+            if m.lower() not in hype:
+                hype.append(m.lower())
+        if hype:
+            reasons.append("Falas: " + ", ".join(f"“{h}”" for h in hype[:4]))
+        best = max(in_win, key=lambda s: len(HYPE_RE.findall(s[2])) * 2 + s[2].count("!") + min(len(s[2]), 80) / 80,
+                   default=None)
+        title = (best[2] if best else "").strip(" .,-")[:90]
+        clips.append({
+            "id": f"c{i}",
+            "start": start,
+            "end": end,
+            "score": int(round(val * 100)),
+            "reasons": reasons or ["Momento acima da média do vídeo"],
+            "text": text[:600],
+            "title": title or f"Corte {fmt_t(start)}",
+            "status": "suggested",
+            "layout": "blur",
+            "crop_x": 0.5,
+            "subs": True,
+        })
+
+    # Curva de ~300 pontos para o gráfico do site
+    pts = 300
+    edges = np.linspace(0, len(score), min(pts, len(score)) + 1).astype(int)
+    curve = [int(round(score[edges[k]:max(edges[k] + 1, edges[k + 1])].mean() * 100)) for k in range(len(edges) - 1)]
+    return clips, curve
+
+
+# ---------------------------------------------------------------- etapa 1: analisar
+
+def analyze(job: dict) -> None:
+    job_id = job["id"]
+    dest = WORK / job_id
+    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        set_job(job_id, f"{job_id} -> analyzing", status="analyzing", step="baixando o áudio do YouTube",
+                error=None, run_url=RUN_URL)
+        local = os.environ.get("SHORTS_LOCAL_MEDIA")  # testes: usa um arquivo local em vez do YouTube
+        if local:
+            info = json.loads(os.environ.get("SHORTS_LOCAL_INFO") or "{}")
+            audio = Path(local)
+        else:
+            info, audio = download_audio(job["url"], dest)
+        duration = info.get("duration") or 0
+        db = audio_rms_per_second(audio, duration)
+        if not duration:
+            duration = len(db)
+            info["duration"] = duration
+        heat = bool(info.get("heatmap"))
+        log(f"[analise] {info.get('title')!r} {fmt_t(duration)} heatmap={'sim' if heat else 'não'}")
+
+        set_job(job_id, f"{job_id} transcrevendo",
+                step=f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
+                yt={"id": info.get("id"), "title": info.get("title") or "", "duration": duration,
+                    "has_heatmap": heat})
+        t0 = time.time()
+        transcript = transcribe(audio)
+        log(f"[whisper] {len(transcript['segments'])} trechos em {time.time() - t0:.0f}s, idioma {transcript['language']}")
+
+        clips, curve = suggest_clips(job, info, db, transcript)
+        rel = f"{TRANSCRIPTS_REL}/{job_id}.json"
+
+        def finish(j):
+            keep = [c for c in j.get("clips") or [] if c.get("status") in ("approved", "rendering", "done")]
+            used = {c["id"] for c in keep}
+            for c in clips:
+                k = 1
+                while c["id"] in used:
+                    c["id"] = f"c{len(used) + k}"
+                    k += 1
+                used.add(c["id"])
+            j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve,
+                     transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
+                     signals=[s for s, ok in (("heatmap", heat), ("audio", True),
+                                              ("transcricao", bool(transcript["segments"]))) if ok])
+        update_job(job_id, finish, f"{job_id} -> ready ({len(clips)} cortes)",
+                   files={rel: json.dumps(transcript, ensure_ascii=False, separators=(",", ":")) + "\n"})
+        log(f"[ok] {job_id}: {len(clips)} cortes sugeridos")
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- etapa 2: gerar o corte
+
+def ass_time(t: float) -> str:
+    t = max(0.0, t)
+    h = int(t // 3600)
+    m = int(t % 3600 // 60)
+    s = t % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def build_ass(words: list, start: float, end: float, margin_v: int = 520) -> str:
+    """Legenda estilo Shorts: poucas palavras por vez, grandes, no centro-baixo."""
+    ws = [(w0 - start, w1 - start, txt) for w0, w1, txt in words if w0 >= start - 0.05 and w0 < end]
+    chunks: list[list] = []
+    for w in ws:
+        cur = chunks[-1] if chunks else None
+        if (cur is None or len(cur) >= 4 or w[0] - cur[0][0] > 1.6 or w[0] - cur[-1][1] > 0.6
+                or cur[-1][2].endswith((".", "!", "?", ","))):
+            chunks.append([w])
+        else:
+            cur.append(w)
+    lines = []
+    for i, ch in enumerate(chunks):
+        a = ch[0][0]
+        b = max(ch[-1][1], a + 0.5)
+        if i + 1 < len(chunks):
+            b = min(b, chunks[i + 1][0][0])
+        b = min(b, end - start)
+        if b <= a:
+            continue
+        text = " ".join(w[2] for w in ch).upper()
+        text = text.replace("\\", "").replace("{", "(").replace("}", ")")
+        lines.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Main,,0,0,0,,{text}")
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {OUT_W}
+PlayResY: {OUT_H}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,DejaVu Sans,76,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,6,2,2,70,70,{margin_v},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    return header + "\n".join(lines) + "\n"
+
+
+def subs_margin(clip: dict) -> int:
+    """Distância da legenda até a base da tela: logo abaixo do vídeo no layout desfocado."""
+    if clip.get("layout") == "crop":
+        return 520
+    zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
+    video_bottom = (OUT_H + OUT_W * 9 / 16 * zoom) / 2
+    return int(max(330, OUT_H - (video_bottom + 120)))
+
+
+def video_filter(clip: dict, subs: bool) -> str:
+    cx = min(1.0, max(0.0, float(clip.get("crop_x", 0.5))))
+    if clip.get("layout") == "crop":
+        # Preenche a tela toda cortando as laterais
+        f = f"[0:v]scale=-2:{OUT_H},crop={OUT_W}:{OUT_H}:(iw-{OUT_W})*{cx}:0,setsar=1[v]"
+    else:
+        # Vídeo inteiro no centro, com o próprio vídeo desfocado no fundo
+        zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
+        fw = int(round(OUT_W * zoom / 2) * 2)
+        f = (f"[0:v]split=2[a][b];"
+             f"[a]scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},"
+             f"boxblur=24:2,eq=brightness=-0.12[bg];"
+             f"[b]scale={fw}:-2,crop={OUT_W}:ih:(iw-{OUT_W})*{cx}:0[fg];"
+             f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]")
+    if subs:
+        f = f[:-3] + "[v0];[v0]subtitles=subs.ass[v]"
+    return f
+
+
+def render_file(src: Path, clip: dict, words: list | None, dest: Path) -> Path:
+    subs = bool(clip.get("subs")) and bool(words)
+    if subs:
+        (dest / "subs.ass").write_text(build_ass(words, float(clip["start"]), float(clip["end"]), subs_margin(clip)), "utf-8")
+    out = dest / "short.mp4"
+    cmd = [
+        "ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(src),
+        "-filter_complex", video_filter(clip, subs), "-map", "[v]", "-map", "0:a?",
+        "-t", f"{float(clip['end']) - float(clip['start']):.2f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out),
+    ]
+    subprocess.run(cmd, check=True, cwd=dest)
+    return out
+
+
+def github_api(method: str, url: str, **kw):
+    import requests
+
+    token = os.environ.get("GITHUB_TOKEN", "")
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", **kw.pop("headers", {})}
+    r = requests.request(method, url, headers=headers, timeout=600, **kw)
+    return r
+
+
+def upload_release_asset(path: Path, name: str, old_url: str | None) -> str:
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo or not os.environ.get("GITHUB_TOKEN"):
+        raise RuntimeError("GITHUB_REPOSITORY/GITHUB_TOKEN ausentes: não dá para publicar o corte")
+    api = f"https://api.github.com/repos/{repo}"
+    r = github_api("GET", f"{api}/releases/tags/{RELEASE_TAG}")
+    if r.status_code == 404:
+        r = github_api("POST", f"{api}/releases", json={
+            "tag_name": RELEASE_TAG, "target_commitish": BRANCH, "name": "Cortes para Shorts",
+            "body": "Arquivos gerados automaticamente pelo site (docs/shorts.html). Pode apagar os antigos.",
+            "prerelease": True, "make_latest": "false",
+        })
+    r.raise_for_status()
+    release = r.json()
+    for a in release.get("assets", []):
+        if a["name"] == name or (old_url and a.get("browser_download_url") == old_url):
+            github_api("DELETE", f"{api}/releases/assets/{a['id']}")
+    upload_url = release["upload_url"].split("{")[0]
+    with open(path, "rb") as fh:
+        r = github_api("POST", upload_url, params={"name": name}, data=fh,
+                       headers={"Content-Type": "video/mp4"})
+    r.raise_for_status()
+    return r.json()["browser_download_url"]
+
+
+def load_words(job: dict) -> list:
+    rel = job.get("transcript")
+    if not rel or not (ROOT / rel).exists():
+        return []
+    data = json.loads((ROOT / rel).read_text("utf-8"))
+    return [w for s in data.get("segments", []) for w in s[3]]
+
+
+def render(job: dict, clip: dict) -> None:
+    job_id, clip_id = job["id"], clip["id"]
+    dest = WORK / f"{job_id}-{clip_id}"
+    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> rendering", status="rendering", error=None,
+                 step="baixando o trecho", run_url=RUN_URL)
+        start, end = float(clip["start"]), float(clip["end"])
+        if end - start < 1:
+            raise RuntimeError("O corte precisa ter pelo menos 1 segundo")
+        local = os.environ.get("SHORTS_LOCAL_VIDEO")
+        if local:
+            src = dest / "section.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", str(start), "-to", str(end),
+                            "-i", local, "-c:v", "libx264", "-c:a", "aac", str(src)], check=True)
+        else:
+            src = download_section(job["url"], start, end, dest)
+        set_clip(job_id, clip_id, f"{job_id}/{clip_id} gerando", step="gerando o vídeo 9:16")
+        out = render_file(src, clip, load_words(job), dest)
+        size = out.stat().st_size
+        log(f"[render] {out} {size / 1e6:.1f} MB")
+        name = f"{job_id}-{clip_id}-{int(time.time())}.mp4"
+        if PUSH:
+            url = upload_release_asset(out, name, clip.get("file_url"))
+        else:
+            keep = WORK / name
+            shutil.copy(out, keep)
+            url = str(keep)
+        set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
+                 file_url=url, file_size=size, rendered_at=now_iso(),
+                 rendered={k: clip.get(k) for k in ("start", "end", "layout", "crop_x", "zoom", "subs")})
+        log(f"[ok] {job_id}/{clip_id}: {url}")
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> int:
+    WORK.mkdir(parents=True, exist_ok=True)
+    if PUSH:
+        git("config", "user.name", "github-actions[bot]")
+        git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
+
+    failures = 0
+
+    # 1) Gerar os cortes aprovados primeiro (são rápidos)
+    while not out_of_time():
+        todo = [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or [] if c.get("status") == "approved"]
+        if not todo:
+            break
+        job, clip = todo[0]
+        try:
+            render(job, clip)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            failures += 1
+            set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} -> error", status="error", step=None,
+                     error=str(e)[:1500], run_url=RUN_URL)
+
+    # 2) Analisar vídeos novos
+    for job in [j for j in load_jobs()["items"] if j.get("status") == "new"]:
+        if out_of_time():
+            break
+        try:
+            analyze(job)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            failures += 1
+            set_job(job["id"], f"{job['id']} -> error", status="error", step=None, error=str(e)[:1500],
+                    run_url=RUN_URL)
+
+    # Cortes aprovados enquanto analisava ficam para a próxima execução (o push do site já disparou outra)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

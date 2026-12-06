@@ -473,7 +473,7 @@ async function onAction(btn) {
       render();
       break;
     case "approve":
-      await saveClip(jobId, clipId, { status: "approved", error: null, step: null }, `shorts: aprovar ${jobId}/${clipId}`);
+      await saveClip(jobId, clipId, { status: "approved", error: null, step: null, next_try_at: null, yt_blocks: 0 }, `shorts: aprovar ${jobId}/${clipId}`);
       toast("Aprovado. O vídeo fica pronto em alguns minutos.");
       break;
     case "save":
@@ -499,7 +499,7 @@ async function onAction(btn) {
       try {
         await mutate((d) => {
           const j = d.items.find((x) => x.id === jobId);
-          if (j) Object.assign(j, { status: "new", error: null, step: null });
+          if (j) Object.assign(j, { status: "new", error: null, step: null, next_try_at: null, yt_blocks: 0 });
         }, `shorts: analisar de novo ${jobId}`);
         toast("Vai analisar de novo. Cortes aprovados e prontos são mantidos.");
       } catch (e) { toast(e.message, true); }

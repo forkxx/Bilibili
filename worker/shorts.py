@@ -51,6 +51,11 @@ PUSH = os.environ.get("NO_PUSH") != "1"
 WHISPER_MODEL = os.environ.get("WHISPER_MODEL") or "small"
 RELEASE_TAG = "shorts"
 
+# Bloqueio do YouTube (429/403/"not a bot"): tenta de novo em outra execução (outro IP)
+YT_BLOCK_RETRIES = int(os.environ.get("YT_BLOCK_RETRIES", "6"))
+YT_BLOCK_WAIT = timedelta(minutes=int(os.environ.get("YT_BLOCK_WAIT_MIN", "40")))
+BLOCK_HTTP = ("HTTP Error 429", "HTTP Error 403", "Too Many Requests", "403: Forbidden")
+
 # Saída vertical
 OUT_W, OUT_H = 1080, 1920
 
@@ -224,13 +229,26 @@ def audio_rms_per_second(path: Path, duration: float | None = None):
     return 20 * np.log10(rms + 1e-6)
 
 
+def load_audio_16k(path: Path):
+    """Áudio mono 16 kHz em float32, o formato que o Whisper espera."""
+    import numpy as np
+
+    proc = subprocess.run(
+        ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+        check=True, capture_output=True,
+    )
+    return np.frombuffer(proc.stdout, dtype=np.float32).copy()
+
+
 def transcribe(path: Path) -> dict:
     from faster_whisper import WhisperModel
 
     log(f"[whisper] modelo {WHISPER_MODEL}")
     model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    # Decodifica com o ffmpeg em vez de deixar o faster-whisper usar o PyAV: as versões novas do PyAV
+    # removeram o argumento `metadata_errors` que o faster-whisper ainda passa (TypeError em open()).
     segments, info = model.transcribe(
-        str(path),
+        load_audio_16k(path),
         language=os.environ.get("WHISPER_LANGUAGE") or None,
         word_timestamps=True,
         vad_filter=True,
@@ -466,6 +484,7 @@ def analyze(job: dict) -> None:
                     k += 1
                 used.add(c["id"])
             j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve,
+                     yt_blocks=0, next_try_at=None,
                      transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
                      signals=[s for s, ok in (("heatmap", heat), ("audio", True),
                                               ("transcricao", bool(transcript["segments"]))) if ok])
@@ -642,7 +661,7 @@ def render(job: dict, clip: dict) -> None:
             shutil.copy(out, keep)
             url = str(keep)
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
-                 file_url=url, file_size=size, rendered_at=now_iso(),
+                 file_url=url, file_size=size, rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
                  rendered={k: clip.get(k) for k in ("start", "end", "layout", "crop_x", "zoom", "subs")})
         log(f"[ok] {job_id}/{clip_id}: {url}")
     finally:
@@ -698,15 +717,50 @@ def main() -> int:
 
     failures = 0
 
+    from ytdl import YouTubeBlocked
+
+    yt_blocked = False  # depois de um bloqueio, não insiste com o YouTube nesta execução
+
+    def is_block(e: Exception) -> bool:
+        return isinstance(e, YouTubeBlocked) or any(b in str(e) for b in BLOCK_HTTP)
+
+    def due(obj: dict) -> bool:
+        t = obj.get("next_try_at")
+        return not t or datetime.fromisoformat(t) <= datetime.now(timezone.utc)
+
+    def block_fields(obj: dict, err: Exception, what: str) -> dict:
+        """Campos para agendar nova tentativa, ou desistir depois de várias execuções bloqueadas."""
+        n = int(obj.get("yt_blocks") or 0) + 1
+        if n > YT_BLOCK_RETRIES:
+            return {"status": "error", "step": None, "next_try_at": None, "yt_blocks": 0, "run_url": RUN_URL,
+                    "error": (f"O YouTube bloqueou os servidores do GitHub em {n - 1} execuções seguidas. "
+                              "Tente de novo mais tarde ou rode no seu PC (runner self-hosted, veja o README).\n\n"
+                              + str(err))[:1500]}
+        retry = (datetime.now(timezone.utc) + YT_BLOCK_WAIT).replace(microsecond=0).isoformat()
+        return {"error": None, "yt_blocks": n, "next_try_at": retry, "run_url": RUN_URL,
+                "step": (f"O YouTube bloqueou o servidor do GitHub ao {what}; vai tentar de novo sozinho em "
+                         f"cerca de 1 hora (tentativa {n} de {YT_BLOCK_RETRIES})")}
+
     # 1) Gerar os cortes aprovados primeiro (são rápidos)
-    while not out_of_time():
-        todo = [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or [] if c.get("status") == "approved"]
+    while not out_of_time() and not yt_blocked:
+        todo = [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []
+                if c.get("status") == "approved" and due(c)]
         if not todo:
             break
         job, clip = todo[0]
         try:
             render(job, clip)
         except Exception as e:  # noqa: BLE001
+            if is_block(e):
+                traceback.print_exc()
+                yt_blocked = True
+                f = block_fields(clip, e, "baixar o trecho")
+                if "status" in f:
+                    failures += 1
+                else:
+                    f["status"] = "approved"
+                set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} bloqueado pelo YouTube", **f)
+                continue
             traceback.print_exc()
             failures += 1
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} -> error", status="error", step=None,
@@ -726,12 +780,22 @@ def main() -> int:
                      fb_reel={"status": "error", "error": str(e)[:1500], "run_url": RUN_URL})
 
     # 2) Analisar vídeos novos
-    for job in [j for j in load_jobs()["items"] if j.get("status") == "new"]:
-        if out_of_time():
+    for job in [j for j in load_jobs()["items"] if j.get("status") == "new" and due(j)]:
+        if out_of_time() or yt_blocked:
             break
         try:
             analyze(job)
         except Exception as e:  # noqa: BLE001
+            if is_block(e):
+                traceback.print_exc()
+                yt_blocked = True
+                f = block_fields(job, e, "baixar o áudio")
+                if "status" in f:
+                    failures += 1
+                else:
+                    f["status"] = "new"
+                set_job(job["id"], f"{job['id']} bloqueado pelo YouTube", **f)
+                continue
             traceback.print_exc()
             failures += 1
             set_job(job["id"], f"{job['id']} -> error", status="error", step=None, error=str(e)[:1500],

@@ -39,6 +39,11 @@ TAG_MAX_LEN = 20
 DTIME_MIN = timedelta(hours=2, minutes=15)  # margem para a duração do upload
 DTIME_MAX = timedelta(days=15) - timedelta(hours=1)
 
+# Bloqueio do YouTube: quantas execuções tentar e quanto esperar entre elas.
+# Cada execução do Actions costuma cair numa máquina com outro IP.
+YT_BLOCK_RETRIES = int(os.environ.get("YT_BLOCK_RETRIES", "6"))
+YT_BLOCK_WAIT = timedelta(minutes=int(os.environ.get("YT_BLOCK_WAIT_MIN", "40")))
+
 # Tempo máximo de execução antes de parar de pegar novos itens (job do Actions = 6h)
 TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
 START = datetime.now(timezone.utc)
@@ -275,6 +280,9 @@ def fetch_info(item: dict) -> None:
 
 def schedule_decision(item: dict) -> tuple[bool, int | None, str]:
     """Retorna (pode_enviar_agora, dtime, motivo)."""
+    retry_at = parse_dt(item.get("next_try_at"))
+    if retry_at and retry_at > datetime.now(timezone.utc):
+        return False, None, item.get("step") or "aguardando para tentar de novo"
     publish_at = parse_dt(item.get("publish_at"))
     if publish_at is None:
         return True, None, "publicação imediata"
@@ -644,19 +652,47 @@ def main() -> int:
         git("config", "user.name", "github-actions[bot]")
         git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
 
+    from ytdl import YouTubeBlocked
+
     failures = 0
+    yt_blocked = False  # depois de um bloqueio, não insiste com o YouTube nesta execução
+
+    def handle_block(item: dict, status: str, err: Exception) -> None:
+        """YouTube bloqueou o servidor: agenda nova tentativa (outra execução = outro IP)."""
+        n = int((current(item["id"]) or item).get("yt_blocks") or 0) + 1
+        if n > YT_BLOCK_RETRIES:
+            update_item(item["id"], status="error", failed_status=status, step=None, next_try_at=None,
+                        yt_blocks=0, run_url=RUN_URL,
+                        error=(f"O YouTube bloqueou os servidores do GitHub em {n - 1} execuções seguidas. "
+                               "Tente de novo mais tarde ou rode no seu PC (runner self-hosted, veja o README).\n\n"
+                               + str(err))[:1500])
+            return
+        retry_at = datetime.now(timezone.utc) + YT_BLOCK_WAIT
+        update_item(item["id"], status=status, error=None, yt_blocks=n, run_url=RUN_URL,
+                    next_try_at=retry_at.replace(microsecond=0).isoformat(),
+                    step=(f"O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora "
+                          f"(tentativa {n} de {YT_BLOCK_RETRIES})"))
 
     # 1) Buscar informações dos links novos
     for item in [i for i in load_queue()["items"] if i.get("status") == "new"]:
+        retry_at = parse_dt(item.get("next_try_at"))
+        if yt_blocked or (retry_at and retry_at > datetime.now(timezone.utc)):
+            continue
         try:
             fetch_info(item)
+            if item.get("yt_blocks") or item.get("next_try_at"):
+                update_item(item["id"], yt_blocks=0, next_try_at=None, step=None)
+        except YouTubeBlocked as e:
+            traceback.print_exc()
+            yt_blocked = True
+            handle_block(item, "new", e)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             failures += 1
             update_item(item["id"], status="error", failed_status="new", error=str(e)[:1500], run_url=RUN_URL)
 
     # 2) Enviar os aprovados
-    while datetime.now(timezone.utc) - START < TIME_BUDGET:
+    while not yt_blocked and datetime.now(timezone.utc) - START < TIME_BUDGET:
         candidates = []
         for item in load_queue()["items"]:
             if item.get("status") != "ready":
@@ -672,6 +708,12 @@ def main() -> int:
         item, dtime = candidates[0]
         try:
             upload(item, dtime)
+            if item.get("yt_blocks") or item.get("next_try_at"):
+                update_item(item["id"], yt_blocks=0, next_try_at=None, step=None)
+        except YouTubeBlocked as e:
+            traceback.print_exc()
+            yt_blocked = True
+            handle_block(item, "ready", e)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             failures += 1

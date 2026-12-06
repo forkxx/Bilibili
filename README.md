@@ -97,7 +97,11 @@ O YouTube costuma bloquear downloads vindos de servidores (como os do GitHub) co
    e **feche a janela anônima** (isso evita que o YouTube troque os cookies e invalide a cópia).
 3. Crie o secret `YOUTUBE_COOKIES` com o conteúdo do arquivo.
 
-Mesmo com cookies o YouTube pode continuar bloqueando de vez em quando. Se isso virar rotina, use o
+Mesmo com cookies o YouTube pode continuar bloqueando de vez em quando (erros como
+`HTTP Error 429`, `403 Forbidden` ou `Failed to extract any player response`). Isso é bloqueio do IP do
+servidor do GitHub, não problema do vídeo. O worker já tenta sem cookies e com outros clientes do YouTube e,
+se ainda assim for bloqueado, deixa o vídeo esperando e tenta de novo sozinho na execução seguinte (de hora
+em hora, normalmente numa máquina com outro IP), até 6 vezes, antes de marcar erro. Se isso virar rotina, use o
 plano B abaixo.
 
 ### 5. Testar

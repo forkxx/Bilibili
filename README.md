@@ -28,6 +28,11 @@ Site (Pages) ──grava──▶ queue/queue.json ──dispara──▶ Action
 | Enviado | Pronto. Mostra o BV quando consegue descobrir |
 | Erro | Mostra a mensagem e o link do log. **Tentar de novo** recoloca na fila |
 
+Durante o envio o card mostra uma barra com o % do download e do upload, velocidade e tempo restante.
+O progresso fica no arquivo `progress.json` da branch `status`, que o workflow sobrescreve sem guardar
+histórico (não precisa mexer nela). O % do upload é estimado pelo tráfego de saída da máquina, porque o
+biliup não informa o progresso; num runner self-hosted outros downloads/uploads do PC podem distorcer o número.
+
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
 **Agendamento:** a Bilibili aceita publicação agendada de 2 horas a 15 dias depois do envio.

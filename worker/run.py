@@ -108,6 +108,85 @@ def current(item_id: str) -> dict | None:
     return next((i for i in load_queue()["items"] if i.get("id") == item_id), None)
 
 
+# ---------------------------------------------------------------- progresso
+
+class Progress:
+    """Publica o progresso em progress.json numa branch separada ("status").
+
+    Cada atualização substitui a branch por um único commit sem histórico, para
+    não encher a main de commits. O site lê esse arquivo a cada poucos segundos.
+    """
+
+    BRANCH = "status"
+    INTERVAL = 6  # segundos entre atualizações
+
+    def __init__(self) -> None:
+        self.repo = os.environ.get("GITHUB_REPOSITORY", "")
+        self.token = os.environ.get("GITHUB_TOKEN", "")
+        self.enabled = bool(self.repo and self.token) and os.environ.get("NO_PUSH") != "1"
+        self.last = 0.0
+        self.failures = 0
+
+    def _api(self, method: str, path: str, body: dict | None = None):
+        import requests
+
+        r = requests.request(
+            method,
+            f"https://api.github.com/repos/{self.repo}{path}",
+            json=body,
+            headers={"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json"},
+            timeout=15,
+        )
+        return r
+
+    def publish(self, data: dict, force: bool = False) -> None:
+        if not self.enabled or self.failures >= 5:
+            return
+        now = time.monotonic()
+        if not force and now - self.last < self.INTERVAL:
+            return
+        self.last = now
+        data = {**data, "updated_at": now_iso()}
+        try:
+            tree = self._api("POST", "/git/trees", {"tree": [{
+                "path": "progress.json", "mode": "100644", "type": "blob",
+                "content": json.dumps(data, ensure_ascii=False, indent=2),
+            }]})
+            tree.raise_for_status()
+            commit = self._api("POST", "/git/commits", {
+                "message": "progresso", "tree": tree.json()["sha"], "parents": [],
+            })
+            commit.raise_for_status()
+            sha = commit.json()["sha"]
+            r = self._api("PATCH", f"/git/refs/heads/{self.BRANCH}", {"sha": sha, "force": True})
+            if r.status_code == 422 or r.status_code == 404:
+                r = self._api("POST", "/git/refs", {"ref": f"refs/heads/{self.BRANCH}", "sha": sha})
+            r.raise_for_status()
+            self.failures = 0
+        except Exception as e:  # noqa: BLE001
+            self.failures += 1
+            log(f"Aviso: não consegui publicar o progresso ({e})")
+
+    def clear(self) -> None:
+        self.publish({"id": None}, force=True)
+
+
+PROGRESS = Progress()
+
+
+def net_tx_bytes() -> int:
+    """Bytes enviados por todas as placas de rede (menos loopback)."""
+    total = 0
+    for p in glob.glob("/sys/class/net/*/statistics/tx_bytes"):
+        if "/lo/" in p:
+            continue
+        try:
+            total += int(Path(p).read_text().strip())
+        except (OSError, ValueError):
+            pass
+    return total
+
+
 # ---------------------------------------------------------------- utilidades
 
 def clean_tags(tags) -> list[str]:
@@ -206,6 +285,45 @@ def schedule_decision(item: dict) -> tuple[bool, int | None, str]:
 
 def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
     import yt_dlp
+    from yt_dlp.postprocessor.common import PostProcessor
+
+    # Tamanho total esperado (vídeo + áudio), capturado antes do download começar
+    state = {"expected": 0, "done_files": {}, "current": None}
+
+    class SizeProbe(PostProcessor):
+        def run(self, info):
+            fmts = info.get("requested_formats") or [info]
+            state["expected"] = sum(int(f.get("filesize") or f.get("filesize_approx") or 0) for f in fmts)
+            state["parts"] = len(fmts)
+            return [], info
+
+    def hook(d: dict) -> None:
+        name = d.get("filename") or ""
+        if d.get("status") == "finished":
+            state["done_files"][name] = int(d.get("total_bytes") or d.get("downloaded_bytes") or 0)
+            return
+        if d.get("status") != "downloading":
+            return
+        got = int(d.get("downloaded_bytes") or 0)
+        file_total = int(d.get("total_bytes") or d.get("total_bytes_estimate") or 0)
+        done = sum(v for k, v in state["done_files"].items() if k != name)
+        expected = state["expected"]
+        if expected and done + got <= expected * 1.1:
+            total = expected
+        else:
+            total = done + file_total
+        percent = min(99.9, 100.0 * (done + got) / total) if total else None
+        part = len(state["done_files"]) + 1
+        PROGRESS.publish({
+            "id": item["id"],
+            "phase": "download",
+            "label": "Baixando do YouTube" + (f" (parte {part}/{state.get('parts')})" if state.get("parts", 1) > 1 else ""),
+            "percent": round(percent, 1) if percent is not None else None,
+            "done_bytes": done + got,
+            "total_bytes": total or None,
+            "speed": d.get("speed"),
+            "eta": d.get("eta"),
+        })
 
     opts = ydl_base_opts()
     opts.update(
@@ -218,11 +336,15 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
             "postprocessors": [
                 {"key": "FFmpegThumbnailsConvertor", "format": "jpg", "when": "before_dl"},
             ],
+            "progress_hooks": [hook],
+            "noprogress": True,
         }
     )
     log(f"[download] {item['url']}")
     with yt_dlp.YoutubeDL(opts) as ydl:
+        ydl.add_post_processor(SizeProbe(ydl), when="before_dl")
         ydl.download([item["url"]])
+    PROGRESS.publish({"id": item["id"], "phase": "download", "label": "Download concluído", "percent": 100}, force=True)
     videos = [
         Path(p)
         for p in glob.glob(str(dest / "video.*"))
@@ -232,6 +354,53 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
         raise RuntimeError("yt-dlp terminou mas o arquivo de vídeo não foi encontrado")
     thumbs = sorted(glob.glob(str(dest / "thumb.*")))
     return videos[0], Path(thumbs[0]) if thumbs else None
+
+
+def run_upload(item_id: str, kwargs: dict, size: int) -> None:
+    """Roda o upload num processo separado e mede o progresso pelos bytes enviados pela rede.
+
+    O biliup não informa progresso para o Python, então o percentual é estimado
+    pelo tráfego de saída da máquina (no runner do GitHub, praticamente só o upload).
+    """
+    args_file = WORK / f"{item_id}-upload.json"
+    err_file = WORK / f"{item_id}-upload.err"
+    args_file.write_text(json.dumps(kwargs, ensure_ascii=False), "utf-8")
+    err_file.unlink(missing_ok=True)
+    child = Path(__file__).with_name("upload_child.py")
+    tx0 = net_tx_bytes()
+    t0 = last_t = time.monotonic()
+    last_tx = tx0
+    speed = None
+    proc = subprocess.Popen([sys.executable, str(child), str(args_file), str(err_file)])
+    while True:
+        try:
+            proc.wait(timeout=3)
+            break
+        except subprocess.TimeoutExpired:
+            pass
+        tx = net_tx_bytes()
+        now = time.monotonic()
+        sent = max(0, tx - tx0)
+        inst = (tx - last_tx) / max(0.001, now - last_t)
+        speed = inst if speed is None else 0.7 * speed + 0.3 * inst
+        last_tx, last_t = tx, now
+        percent = min(99.0, 100.0 * sent / size) if size else None
+        eta = (size - sent) / speed if speed and size and sent < size else None
+        PROGRESS.publish({
+            "id": item_id,
+            "phase": "upload",
+            "label": "Enviando para a Bilibili",
+            "percent": round(percent, 1) if percent is not None else None,
+            "done_bytes": min(sent, size) if size else sent,
+            "total_bytes": size or None,
+            "speed": speed,
+            "eta": eta,
+            "elapsed": now - t0,
+        })
+    args_file.unlink(missing_ok=True)
+    if proc.returncode != 0:
+        msg = err_file.read_text("utf-8").strip() if err_file.exists() else ""
+        raise RuntimeError(msg or f"upload terminou com código {proc.returncode}")
 
 
 def prepare_cover(item: dict, yt_thumb: Path | None, dest: Path) -> str:
@@ -313,8 +482,6 @@ def find_bvid(cookie_file: str, title: str) -> str | None:
 
 
 def upload(item: dict, dtime: int | None) -> None:
-    import stream_gears
-
     item_id = item["id"]
     dest = WORK / item_id
     dest.mkdir(parents=True, exist_ok=True)
@@ -353,7 +520,8 @@ def upload(item: dict, dtime: int | None) -> None:
         if os.environ.get("BILIBILI_SUBMIT"):
             kwargs["submit"] = os.environ["BILIBILI_SUBMIT"]
         log(f"[upload] {title!r} tid={kwargs['tid']} dtime={dtime} copyright={copyright}")
-        stream_gears.upload(**kwargs)
+        PROGRESS.publish({"id": item_id, "phase": "upload", "label": "Enviando para a Bilibili", "percent": 0}, force=True)
+        run_upload(item_id, kwargs, video.stat().st_size)
 
         bvid = find_bvid(cookie_file, title)
         update_item(
@@ -367,6 +535,7 @@ def upload(item: dict, dtime: int | None) -> None:
         )
         log(f"[ok] {item_id} enviado" + (f" ({bvid})" if bvid else ""))
     finally:
+        PROGRESS.clear()
         shutil.rmtree(dest, ignore_errors=True)
 
 

@@ -34,7 +34,7 @@ const STATUS = {
 };
 
 const $ = (s) => document.querySelector(s);
-const state = { repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null };
+const state = { repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null };
 
 // ------------------------------------------------------------------ utils
 function toast(msg, isError = false) {
@@ -182,6 +182,50 @@ async function uploadCover(itemId, file) {
   return path;
 }
 
+async function loadProgress() {
+  try {
+    const data = await gh(`/contents/progress.json?ref=status&t=${Date.now()}`);
+    state.progress = JSON.parse(b64decodeUtf8(data.content));
+  } catch (e) {
+    state.progress = null;
+  }
+}
+
+function fmtBytes(n) {
+  if (!n && n !== 0) return "";
+  const u = ["B", "KB", "MB", "GB", "TB"];
+  let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return `${n >= 100 || i === 0 ? n.toFixed(0) : n.toFixed(1)} ${u[i]}`;
+}
+
+function fmtEta(sec) {
+  if (!sec || !isFinite(sec)) return "";
+  sec = Math.round(sec);
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}min`;
+}
+
+function progressHtml(item) {
+  const p = state.progress;
+  if (!p || p.id !== item.id) return "";
+  const pct = typeof p.percent === "number" ? Math.max(0, Math.min(100, p.percent)) : null;
+  const bits = [];
+  if (pct !== null) bits.push(`${pct.toFixed(pct >= 10 ? 0 : 1)}%`);
+  if (p.done_bytes && p.total_bytes) bits.push(`${fmtBytes(p.done_bytes)} de ${fmtBytes(p.total_bytes)}`);
+  if (p.speed) bits.push(`${fmtBytes(p.speed)}/s`);
+  if (p.eta) bits.push(`faltam ${fmtEta(p.eta)}`);
+  const age = (Date.now() - new Date(p.updated_at).getTime()) / 1000;
+  if (age > 90) bits.push(`atualizado há ${fmtEta(age)}`);
+  return `
+    <div class="progress ${esc(p.phase || "")}">
+      <div class="progress-label"><strong>${esc(p.label || "")}</strong> <span>${esc(bits.join(" · "))}</span></div>
+      <div class="progress-track"><div class="progress-fill${pct === null ? " indeterminate" : ""}" style="width:${pct === null ? 100 : pct}%"></div></div>
+    </div>`;
+}
+
 async function loadRuns() {
   try {
     const data = await gh(`/actions/workflows/${WORKFLOW}/runs?per_page=3`);
@@ -211,7 +255,8 @@ function render() {
     const thumb = i.cover && !["youtube", "none"].includes(i.cover) ? repoFileUrl(i.cover) : ytThumb(i);
     const when = i.publish_at ? `🗓 ${fmtDate(i.publish_at)}` : "";
     const extra = [];
-    if (i.step) extra.push(esc(i.step));
+    const hasProgress = i.status === "uploading" && state.progress?.id === i.id;
+    if (i.step && !hasProgress) extra.push(esc(i.step));
     if (i.status === "done") {
       extra.push(i.bvid ? `<a href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener">${esc(i.bvid)}</a>`
         : `<a href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">ver no painel da Bilibili</a>`);
@@ -227,6 +272,7 @@ function render() {
           </div>
           <h3>${esc(i.title || i.yt?.title || i.url)}</h3>
           <p class="muted small">${extra.join(" · ")}</p>
+          ${i.status === "uploading" ? progressHtml(i) : ""}
           ${i.status === "error" ? `<pre class="error">${esc(i.error)}</pre>` : ""}
           <div class="row wrap">
             ${i.status !== "uploading" ? `<button class="ghost small" data-act="edit">Editar</button>` : ""}
@@ -244,6 +290,7 @@ function render() {
 async function refresh() {
   try {
     await loadQueue();
+    if (state.queue.items.some((i) => i.status === "uploading")) await loadProgress();
     render();
     loadRuns();
   } catch (e) {
@@ -539,6 +586,16 @@ function init() {
   setInterval(() => {
     if (document.visibilityState === "visible" && state.token && !$("#editor").open) refresh();
   }, 30000);
+  // Enquanto algum vídeo estiver sendo enviado, atualiza a barra de progresso a cada 5 s
+  setInterval(async () => {
+    if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;
+    if (!state.queue.items.some((i) => i.status === "uploading")) return;
+    const before = state.progress?.id;
+    await loadProgress();
+    // O worker limpa o progresso quando termina: recarrega a fila para mostrar o novo status
+    if (before && !state.progress?.id) await loadQueue().catch(() => {});
+    render();
+  }, 5000);
 }
 
 init();

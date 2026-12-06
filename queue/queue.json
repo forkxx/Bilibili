@@ -67,7 +67,7 @@
     {
       "id": "mxcd2yuqzo33",
       "url": "https://www.youtube.com/watch?v=HkCZjaVUC-A",
-      "status": "new",
+      "status": "error",
       "auto_approve": false,
       "created_at": "2026-12-06T21:36:34.802Z",
       "title": "",
@@ -76,7 +76,11 @@
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "failed_status": "new",
+      "error": "ERROR: [youtube] HkCZjaVUC-A: Video unavailable. This content isn’t available.",
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47704999186",
+      "updated_at": "2026-12-06T21:39:20+00:00"
     }
   ]
 }

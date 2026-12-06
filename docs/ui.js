@@ -1,0 +1,179 @@
+"use strict";
+// Peças de interface usadas pelas duas páginas: ícones, aviso (toast), datas relativas,
+// selos de status, erros explicados e o menu do topo no celular.
+
+const ICONS = {
+  check: '<path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  pen: '<path d="M10.5 2.5l3 3-8 8H2.5v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  up: '<path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  alert: '<path d="M8 2l6.5 11.5h-13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6.5v3M8 11.6v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  clock: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  menu: '<path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  x: '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  play: '<path d="M5 3.5l8 4.5-8 4.5z" fill="currentColor"/>',
+  cut: '<circle cx="4" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 10.5L12 2M10.5 10.5L4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  list: '<path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="2.5" cy="4" r="1" fill="currentColor"/><circle cx="2.5" cy="8" r="1" fill="currentColor"/><circle cx="2.5" cy="12" r="1" fill="currentColor"/>',
+  gear: '<circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  external: '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v3.5h-9v-9H6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  refresh: '<path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  dots: '<circle cx="3.5" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor"/>',
+  trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  download: '<path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  spinner: '<path d="M8 2a6 6 0 1 1-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  dot: '<circle cx="8" cy="8" r="3" fill="currentColor"/>',
+  plus: '<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+};
+
+function icon(name) {
+  return `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
+}
+
+function uiEsc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/** Selo de status: cor clara + ícone + texto (não depende só da cor). */
+function badgeHtml(label, cls, iconName) {
+  return `<span class="badge ${cls}">${icon(iconName || "dot")}${uiEsc(label)}</span>`;
+}
+
+// ------------------------------------------------------------------ aviso (toast)
+/**
+ * toast("mensagem") · toast("erro", true) · toast("Excluído", { action: { label: "Desfazer", fn } })
+ * Fica numa região role="status", então leitores de tela anunciam.
+ */
+function toast(msg, opts = {}) {
+  if (typeof opts === "boolean") opts = { error: opts };
+  const box = document.getElementById("toast");
+  if (!box) return;
+  const ms = opts.action ? 8000 : Math.min(12000, Math.max(opts.error ? 7000 : 4000, String(msg).length * 70));
+  box.innerHTML = `<div class="toast-card${opts.error ? " error" : ""}">
+      ${icon(opts.error ? "alert" : "check")}<span class="toast-msg"></span>
+      ${opts.action ? `<button type="button" class="toast-action"></button>` : ""}
+      <button type="button" class="toast-close" aria-label="Fechar aviso">${icon("x")}</button>
+    </div>`;
+  box.querySelector(".toast-msg").textContent = msg;
+  const close = () => { clearTimeout(toast._t); box.innerHTML = ""; };
+  box.querySelector(".toast-close").onclick = close;
+  if (opts.action) {
+    const a = box.querySelector(".toast-action");
+    a.textContent = opts.action.label;
+    a.onclick = () => { close(); opts.action.fn(); };
+  }
+  clearTimeout(toast._t);
+  toast._t = setTimeout(close, ms);
+}
+
+// ------------------------------------------------------------------ datas
+const DAY = 86400000;
+
+function fmtFull(iso) {
+  return iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "short" }) : "";
+}
+
+/** "agora", "há 5 min", "há 3 h", "ontem 14:02", "há 4 dias" */
+function fmtAgo(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), diff = Date.now() - d.getTime();
+  if (diff < 0) return fmtAhead(iso);
+  const min = Math.round(diff / 60000);
+  if (min < 1) return "agora";
+  if (min < 60) return `há ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `há ${h} h`;
+  const days = Math.round(diff / DAY);
+  if (days === 1) return `ontem ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  if (days < 30) return `há ${days} dias`;
+  return d.toLocaleDateString("pt-BR", { dateStyle: "short" });
+}
+
+/** "hoje 20:00", "amanhã 20:00", "em 3 dias · sáb 20:00", "14/01 20:00" */
+function fmtAhead(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(d) - start(new Date())) / DAY);
+  if (days <= 0) return `hoje ${time}`;
+  if (days === 1) return `amanhã ${time}`;
+  const wd = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  if (days < 7) return `em ${days} dias · ${wd} ${time}`;
+  return `${wd} ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${time}`;
+}
+
+/** <time> com a data relativa e a completa ao passar o mouse */
+function timeHtml(iso, text) {
+  return `<time datetime="${uiEsc(iso)}" title="${uiEsc(fmtFull(iso))}">${uiEsc(text)}</time>`;
+}
+
+function fmtDuration(sec) {
+  sec = Math.round(Number(sec) || 0);
+  if (!sec) return "";
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+
+// ------------------------------------------------------------------ erros explicados
+const ERROR_RULES = [
+  [/Login da Bilibili não configurado/i, "Falta configurar o login da Bilibili",
+    "Crie o secret BILIBILI_COOKIES_JSON (ou BILIBILI_SESSDATA + BILIBILI_BILI_JCT) no GitHub. O passo a passo está no README."],
+  [/-101|账号未登录|未登录|not ?logged|SESSDATA|cookie.{0,40}(expir|inv[aá]lid)/i, "O login da Bilibili expirou",
+    "Atualize o cookie da Bilibili nos secrets do GitHub e clique em Tentar de novo."],
+  [/Sign in to confirm|not a bot|HTTP Error 429|Too Many Requests/i, "O YouTube bloqueou o download por enquanto",
+    "Costuma passar sozinho. Tente de novo em alguns minutos."],
+  [/Private video|Video unavailable|This video is private|has been removed|members-only|age-restricted|confirm your age/i,
+    "O vídeo não está disponível no YouTube", "Confira se o vídeo é público, sem restrição de idade, e se o link está certo."],
+  [/21070|21540|频繁|too (fast|frequent)|rate ?limit/i, "Muitos envios seguidos",
+    "A Bilibili ou o GitHub limitou o ritmo. Espere alguns minutos e tente de novo."],
+  [/Thumb personalizada não encontrada/i, "A thumb personalizada sumiu",
+    "Envie a imagem de novo no editor (aba Thumb) e tente outra vez."],
+  [/yt-dlp|arquivo de vídeo não foi encontrado|Unable to download|ERROR: \[youtube\]/i, "O download do YouTube falhou",
+    "Tente de novo. Se continuar, abra o log para ver o motivo."],
+  [/time(d)? ?out|ETIMEDOUT|Connection (reset|aborted)|RemoteDisconnected|ECONNRESET/i, "A conexão caiu no meio do caminho",
+    "Foi uma falha de rede. Tente de novo."],
+  [/GitHub 401|Bad credentials/i, "O token do GitHub não vale mais", "Abra Configurar e cole um token novo."],
+  [/GitHub 403|Resource not accessible/i, "O token do GitHub não tem permissão",
+    "O token precisa de Contents e Actions com leitura e escrita neste repositório."],
+  [/GitHub 404/i, "Repositório não encontrado", "Confira o nome do repositório em Configurar e se o token tem acesso a ele."],
+];
+
+function friendlyError(raw) {
+  const text = String(raw || "");
+  for (const [re, title, hint] of ERROR_RULES) if (re.test(text)) return { title, hint };
+  return { title: "Algo deu errado", hint: "Os detalhes abaixo e o log da execução mostram o motivo." };
+}
+
+/** Caixa de erro: frase em português + o texto técnico recolhido em "Ver detalhes". */
+function errorHtml(raw, runUrl) {
+  const { title, hint } = friendlyError(raw);
+  return `<div class="err-box">
+      <p class="err-title">${icon("alert")}${uiEsc(title)}</p>
+      <p class="err-hint">${uiEsc(hint)}</p>
+      ${raw ? `<details><summary>Ver detalhes</summary><pre class="error">${uiEsc(raw)}</pre>
+        ${runUrl ? `<a href="${uiEsc(runUrl)}" target="_blank" rel="noopener">Abrir o log completo</a>` : ""}</details>` : ""}
+    </div>`;
+}
+
+// ------------------------------------------------------------------ cabeçalho e ícones
+function hydrateIcons(root = document) {
+  root.querySelectorAll("i[data-icon]").forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
+}
+
+function initHeader() {
+  hydrateIcons();
+  const btn = document.getElementById("btn-menu");
+  const more = document.getElementById("more");
+  if (!btn || !more) return;
+  const set = (open) => {
+    btn.setAttribute("aria-expanded", String(open));
+    more.classList.toggle("open", open);
+  };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); set(btn.getAttribute("aria-expanded") !== "true"); });
+  more.addEventListener("click", () => set(false));
+  document.addEventListener("click", (e) => { if (!more.contains(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && more.classList.contains("open")) { set(false); btn.focus(); }
+  });
+}
+
+initHeader();

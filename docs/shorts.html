@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Cortes para Shorts</title>
+  <title>Cortes · YT → Bili</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="shorts.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,27 +18,43 @@
   <meta name="apple-mobile-web-app-title" content="YT→Bili">
 </head>
 <body>
-  <header>
-    <h1>Cortes para <span class="bili">Shorts</span></h1>
-    <nav>
-      <a href="./" class="ghost btn">← Fila da Bilibili</a>
-      <button id="btn-run" class="ghost" title="Dispara o workflow agora">Processar agora</button>
-      <a id="link-actions" class="ghost btn" target="_blank" rel="noopener">Execuções</a>
-    </nav>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>YT → Bili</b><small>Cortes para Shorts</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./"><i data-icon="list"></i>Fila</a>
+        <a href="shorts.html" aria-current="page"><i data-icon="cut"></i>Cortes</a>
+      </nav>
+      <div class="actions">
+        <button id="btn-run" class="ghost" title="Dispara a análise e a geração de cortes agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
+          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Cortes para Shorts</h1>
+
     <section id="need-token" class="card hidden">
       <h2>Falta configurar</h2>
-      <p>Abra a <a href="./">página principal</a>, clique em <b>Configurar</b> e cole o token do GitHub.
-        Depois volte aqui.</p>
+      <p>Para usar os cortes, conecte o site ao GitHub primeiro.</p>
+      <a href="./#configurar" class="btn primary"><i data-icon="gear"></i>Abrir a configuração</a>
     </section>
 
-    <section id="add" class="card hidden">
-      <h2>Analisar um vídeo</h2>
+    <section id="add" class="card hidden" aria-labelledby="add-h">
+      <h2 id="add-h">Analisar um vídeo</h2>
       <p class="muted small">O GitHub Actions baixa o áudio, lê o gráfico de "mais assistidos" do YouTube,
         mede os picos de áudio e transcreve a narração. Depois sugere os melhores trechos.
         Um vídeo de 1 hora leva uns 15 a 25 minutos.</p>
+      <label for="add-url" class="sr-only">Link do YouTube</label>
       <input id="add-url" list="queue-videos" placeholder="Link do YouTube (ou escolha um vídeo da fila)">
       <datalist id="queue-videos"></datalist>
       <div class="grid3">
@@ -50,32 +69,35 @@
         </label>
       </div>
       <div class="row end">
-        <button id="add-btn" class="primary">Analisar</button>
+        <button id="add-btn" class="primary"><i data-icon="cut"></i>Analisar</button>
       </div>
     </section>
 
-    <section id="jobs-wrap" class="hidden">
-      <div class="row space">
-        <h2>Vídeos analisados</h2>
+    <section id="jobs-wrap" class="hidden" aria-labelledby="jobs-h">
+      <div class="row space wrap queue-head">
+        <h2 id="jobs-h">Vídeos analisados</h2>
         <div class="row">
           <label class="inline small"><input type="checkbox" id="show-rejected"> Mostrar descartados</label>
-          <button id="btn-refresh" class="ghost">Atualizar</button>
+          <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
         </div>
       </div>
       <p id="runs" class="muted small"></p>
-      <div id="jobs"></div>
+      <div id="jobs" aria-busy="true">
+        <div class="card job skeleton" aria-hidden="true"><div class="job-head"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div></div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <span class="muted small">YouTube → Bilibili · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a></span>
-      <button id="btn-install" class="primary small" type="button">⬇ Instalar como aplicativo</button>
+      <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>
   </footer>
 
-  <div id="toast" class="hidden"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
   <script src="shorts.js"></script>
   <script src="pwa.js"></script>
 </body>

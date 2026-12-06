@@ -25,26 +25,25 @@ const CATEGORIES = [
 ];
 
 const STATUS = {
-  new: ["Buscando dados", "info"],
-  draft: ["Rascunho", "draft"],
-  ready: ["Aprovado", "ready"],
-  uploading: ["Enviando", "busy"],
-  done: ["Enviado", "done"],
-  error: ["Erro", "error"],
+  new: ["Buscando dados", "info", "clock"],
+  draft: ["Rascunho", "draft", "pen"],
+  ready: ["Aprovado", "ready", "check"],
+  uploading: ["Enviando", "busy", "up"],
+  done: ["Enviado", "done", "check"],
+  error: ["Erro", "error", "alert"],
 };
 
+// Etapas mostradas no card: índice de cada status
+const STEPS = ["Dados", "Revisão", "Aprovado", "Enviando", "Publicado"];
+const STEP_OF = { new: 0, draft: 1, ready: 2, uploading: 3, done: 4 };
+
 const $ = (s) => document.querySelector(s);
-const state = { repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null, shorts: [] };
+const state = {
+  repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null, shorts: [],
+  loaded: false, filter: localStorage.getItem("yt2bili.filter") || "active",
+};
 
 // ------------------------------------------------------------------ utils
-function toast(msg, isError = false) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.className = isError ? "error" : "";
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.add("hidden"), isError ? 8000 : 3000);
-}
-
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -94,10 +93,6 @@ function toLocalInput(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function fmtDate(iso) {
-  return iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
 }
 
 function parseTags(text) {
@@ -298,10 +293,10 @@ async function loadRuns() {
     const data = await gh(`/actions/workflows/${WORKFLOW}/runs?per_page=3`);
     const runs = data.workflow_runs || [];
     if (!runs.length) { $("#runs").textContent = "Nenhuma execução ainda."; return; }
-    const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "✓ ok" : `✕ ${r.conclusion}`) :
-      r.status === "in_progress" ? "⟳ rodando" : `… ${r.status}`;
+    const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "ok" : r.conclusion === "cancelled" ? "cancelada" : "falhou") :
+      r.status === "in_progress" ? "rodando agora" : "na fila do GitHub";
     $("#runs").innerHTML = "Últimas execuções: " + runs.map((r) =>
-      `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${label(r)} · ${fmtDate(r.created_at)}</a>`).join(" &nbsp;|&nbsp; ");
+      `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${timeHtml(r.created_at, fmtAgo(r.created_at))} · ${esc(label(r))}</a>`).join(" · ");
   } catch (e) {
     $("#runs").textContent = "";
   }
@@ -310,55 +305,111 @@ async function loadRuns() {
 // ------------------------------------------------------------------ render
 function cutsButton(item) {
   const job = shortsJobFor(item);
-  if (!job) return `<button class="ghost small" data-act="cuts">✂ Checar cortes</button>`;
+  if (!job) return `<button class="ghost small" data-act="cuts">${icon("cut")}Checar cortes</button>`;
   const n = (job.clips || []).filter((c) => c.status !== "rejected").length;
-  const label = ["new", "analyzing"].includes(job.status) ? "✂ Cortes (analisando)" : `✂ Ver cortes${n ? ` (${n})` : ""}`;
-  return `<button class="ghost small" data-act="cuts">${label}</button>`;
+  const label = ["new", "analyzing"].includes(job.status) ? "Cortes (analisando)" : `Ver cortes${n ? ` (${n})` : ""}`;
+  return `<button class="ghost small" data-act="cuts">${icon("cut")}${label}</button>`;
+}
+
+function stepsHtml(item) {
+  let cur = STEP_OF[item.status];
+  let fail = -1;
+  if (item.status === "error") {
+    fail = item.failed_status === "new" ? 0 : item.failed_status === "ready" ? 3 : (item.yt ? 3 : 0);
+    cur = fail;
+  }
+  if (cur === undefined) return "";
+  return `<ol class="steps" aria-label="Etapas do envio">${STEPS.map((s, i) => {
+    const cls = i === fail ? "fail" : i < cur || item.status === "done" ? "ok" : i === cur ? "now" : "";
+    const sr = i === fail ? " (falhou aqui)" : cls === "ok" ? " (feito)" : cls === "now" ? " (agora)" : "";
+    return `<li class="${cls}"${cls === "now" || cls === "fail" ? ' aria-current="step"' : ""}><i></i><span>${s}<span class="sr-only">${sr}</span></span></li>`;
+  }).join("")}</ol>`;
+}
+
+const FILTERS = {
+  active: (i) => i.status !== "done",
+  done: (i) => i.status === "done",
+  all: () => true,
+};
+
+function emptyHtml() {
+  const art = `<svg viewBox="0 0 84 62" aria-hidden="true"><rect x="4" y="8" width="76" height="48" rx="11" fill="#fb7299" opacity=".18"/>
+    <rect x="14" y="15" width="56" height="34" rx="7" fill="var(--card)" stroke="#fb7299" stroke-width="2"/>
+    <path d="M36 25l12 7-12 7z" fill="#00aeec"/></svg>`;
+  const total = state.queue.items.length;
+  const msg = state.filter === "done"
+    ? ["Nenhum vídeo enviado ainda", "Os vídeos aparecem aqui depois de publicados na Bilibili."]
+    : total && state.filter === "active"
+      ? ["Nada pendente", "Tudo o que estava na fila já foi enviado. Cole um link acima para mandar mais."]
+      : ["A fila está vazia", "Cole um link do YouTube acima para começar."];
+  return `<div class="card empty">${art}<b>${msg[0]}</b><p class="muted">${msg[1]}</p>
+    ${state.filter !== "done" ? `<button class="primary small" data-act="focus-add">${icon("plus")}Colar um link</button>` : ""}</div>`;
+}
+
+function whenHtml(i) {
+  if (i.status === "done" && i.uploaded_at) return `<span>${icon("check")} Enviado ${timeHtml(i.uploaded_at, fmtAgo(i.uploaded_at))}</span>`;
+  if (i.publish_at) {
+    const past = new Date(i.publish_at).getTime() < Date.now();
+    return `<span>${icon("clock")} ${past ? "Agendado para" : "Publica"} ${timeHtml(i.publish_at, past ? fmtFull(i.publish_at) : fmtAhead(i.publish_at))}</span>`;
+  }
+  if (i.created_at && i.status !== "done") return `<span>Adicionado ${timeHtml(i.created_at, fmtAgo(i.created_at))}</span>`;
+  return "";
 }
 
 function render() {
-  const filter = $("#filter").value;
-  const items = [...state.queue.items].reverse().filter((i) =>
-    filter === "all" ? true : filter === "done" ? i.status === "done" : i.status !== "done");
+  const all = state.queue.items;
+  for (const k of Object.keys(FILTERS)) $(`#cnt-${k}`).textContent = all.filter(FILTERS[k]).length;
+  document.querySelectorAll(".seg [data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.filter)));
+  const items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
   const box = $("#queue");
+  box.setAttribute("aria-busy", "false");
   if (!items.length) {
-    box.innerHTML = `<p class="muted">Nada por aqui.</p>`;
+    box.innerHTML = emptyHtml();
     return;
   }
   box.innerHTML = items.map((i) => {
-    const [label, cls] = STATUS[i.status] || [i.status, "draft"];
+    const [label, cls, ic] = STATUS[i.status] || [i.status, "draft", "dot"];
     const thumb = i.cover && !["youtube", "none"].includes(i.cover) ? repoFileUrl(i.cover) : ytThumb(i);
-    const when = i.publish_at ? `🗓 ${fmtDate(i.publish_at)}` : "";
-    const extra = [];
+    const title = i.title || i.yt?.title || i.url;
+    const meta = [];
+    if (i.yt?.channel) meta.push(esc(i.yt.channel));
+    const when = whenHtml(i);
+    if (when) meta.push(when);
     const hasProgress = i.status === "uploading" && state.progress?.id === i.id;
-    if (i.step && !hasProgress) extra.push(esc(i.step));
-    if (i.status === "new" && i.auto_approve) extra.push("vai subir para a Bilibili assim que os dados chegarem");
+    const notes = [];
+    if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
+    if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
     if (i.status === "done") {
-      extra.push(i.bvid ? `<a href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener">${esc(i.bvid)}</a>`
-        : `<a href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">ver no painel da Bilibili</a>`);
+      notes.push(i.bvid ? `<a href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener">Abrir ${esc(i.bvid)} na Bilibili</a>`
+        : `<a href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">Ver no painel da Bilibili</a>`);
     }
-    if (i.run_url && ["uploading", "error"].includes(i.status)) extra.push(`<a href="${esc(i.run_url)}" target="_blank" rel="noopener">log</a>`);
+    if (i.run_url && i.status === "uploading") notes.push(`<a href="${esc(i.run_url)}" target="_blank" rel="noopener">log</a>`);
+    const dur = fmtDuration(i.yt?.duration);
     return `
-      <article class="item" data-id="${esc(i.id)}">
-        <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <article class="item" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}">
+        <div class="thumb">
+          <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          ${dur ? `<span class="dur"><span class="sr-only">Duração </span>${dur}</span>` : ""}
+        </div>
         <div class="body">
-          <div class="row space">
-            <span class="badge ${cls}">${label}</span>
-            <span class="muted small">${when}</span>
-          </div>
-          <h3>${esc(i.title || i.yt?.title || i.url)}</h3>
-          <p class="muted small">${extra.join(" · ")}</p>
+          <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}">${esc(title)}</h3>
+          ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
+          ${stepsHtml(i)}
+          ${notes.length ? `<p class="meta">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
           ${i.status === "uploading" ? progressHtml(i) : ""}
-          ${i.status === "error" ? `<pre class="error">${esc(i.error)}</pre>` : ""}
-          <div class="row wrap">
-            ${i.status === "draft" ? `<button class="primary small" data-act="approve">⬆ Upar para a Bilibili</button>` : ""}
-            ${i.status === "new" && !i.auto_approve ? `<button class="primary small" data-act="autoup" title="Sobe com os dados do YouTube assim que forem buscados">⬆ Upar para a Bilibili</button>` : ""}
-            ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
-            ${cutsButton(i)}
-            ${i.status !== "uploading" ? `<button class="ghost small" data-act="edit">Editar</button>` : ""}
-            ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
-            ${i.status === "error" ? `<button class="primary small" data-act="retry">Tentar de novo</button>` : ""}
-            ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
+          ${i.status === "error" ? errorHtml(i.error, i.run_url) : ""}
+          <div class="item-foot">
+            ${badgeHtml(label, cls, ic)}
+            <div class="btns">
+              ${cutsButton(i)}
+              ${i.status !== "uploading" ? `<button class="ghost small" data-act="edit">${icon("pen")}Editar</button>` : ""}
+              ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
+              ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
+              ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
+              ${i.status === "draft" ? `<button class="primary small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
+              ${i.status === "new" && !i.auto_approve ? `<button class="primary small" data-act="autoup" title="Sobe com os dados do YouTube assim que forem buscados">${icon("up")}Upar para a Bilibili</button>` : ""}
+              ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
+            </div>
           </div>
         </div>
       </article>`;
@@ -449,6 +500,38 @@ function syncEditorVisibility() {
   } else {
     preview.src = ytThumbMax(it);
   }
+  updatePreview();
+}
+
+/** Prévia do card como aparece na Bilibili: título, duração e quando publica. */
+function updatePreview() {
+  const it = state.editing;
+  if (!it) return;
+  const title = $("#ed-title").value.trim();
+  const pt = $("#pv-title");
+  pt.textContent = title || "Sem título ainda";
+  pt.classList.toggle("placeholder", !title);
+  const dur = fmtDuration(it.yt?.duration);
+  $("#pv-dur").textContent = dur;
+  $("#pv-dur").classList.toggle("hidden", !dur);
+  let when = "publica assim que o envio terminar";
+  if (radio("ed-when") === "schedule" && $("#ed-publish").value) {
+    const iso = new Date($("#ed-publish").value).toISOString();
+    when = `publica ${fmtAhead(iso)}`;
+  }
+  $("#pv-meta").textContent = `Seu canal · ${when}`;
+}
+
+const TABS = ["texto", "thumb", "pub", "adv"];
+function selectTab(name, focus = false) {
+  for (const t of TABS) {
+    const on = t === name;
+    const tab = $(`#tb-${t}`);
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+    $(`#tab-${t}`).hidden = !on;
+    if (on && focus) tab.focus();
+  }
 }
 
 function openEditor(id) {
@@ -479,16 +562,24 @@ function openEditor(id) {
   radio("ed-when", it.publish_at ? "schedule" : "now");
   $("#ed-publish").value = toLocalInput(it.publish_at);
   $("#ed-error").classList.add("hidden");
+  document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
+  selectTab("texto");
   $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)" : "Salvar e aprovar envio";
   updateCounters();
   syncEditorVisibility();
   $("#editor").showModal();
 }
 
-function editorError(msg) {
+/** Mostra o erro no editor; se o campo está em outra aba, abre essa aba e foca o campo. */
+function editorError(msg, tab, field) {
   const el = $("#ed-error");
   el.textContent = msg;
   el.classList.remove("hidden");
+  if (tab) {
+    selectTab(tab);
+    $(`#tb-${tab}`).classList.add("has-error");
+    if (field) $(field)?.focus();
+  }
 }
 
 async function saveEditor(approve) {
@@ -498,18 +589,18 @@ async function saveEditor(approve) {
   const tid = Number($("#ed-tid-num").value);
   let publishAt = null;
   if (radio("ed-when") === "schedule") {
-    if (!$("#ed-publish").value) return editorError("Escolha a data e hora da publicação.");
+    if (!$("#ed-publish").value) return editorError("Escolha a data e hora da publicação.", "pub", "#ed-publish");
     const d = new Date($("#ed-publish").value);
-    if (d.getTime() < Date.now() + 5 * 60 * 1000) return editorError("A data de publicação precisa estar no futuro.");
+    if (d.getTime() < Date.now() + 5 * 60 * 1000) return editorError("A data de publicação precisa estar no futuro.", "pub", "#ed-publish");
     publishAt = d.toISOString();
   }
   if (approve) {
-    if (!title) return editorError("Preencha o título.");
-    if (!tid) return editorError("Escolha a categoria.");
+    if (!title) return editorError("Preencha o título.", "texto", "#ed-title");
+    if (!tid) return editorError("Escolha a categoria.", "texto", "#ed-tid");
   }
   const coverMode = radio("ed-cover");
   if (coverMode === "custom" && !state.coverFile && (!it.cover || it.cover === "youtube")) {
-    return editorError("Escolha a imagem da thumb ou marque a original do YouTube.");
+    return editorError("Escolha a imagem da thumb ou marque a original do YouTube.", "thumb", "#ed-cover-file");
   }
 
   const buttons = document.querySelectorAll("#ed-form button");
@@ -551,19 +642,30 @@ async function saveEditor(approve) {
   }
 }
 
+/** Exclui na hora e oferece "Desfazer" por alguns segundos. */
 async function deleteItem() {
   const it = state.editing;
   if (!it) return;
-  if ($("#ed-delete").dataset.confirm !== "1") {
-    $("#ed-delete").dataset.confirm = "1";
-    $("#ed-delete").textContent = "Clique de novo para excluir";
-    setTimeout(() => { $("#ed-delete").dataset.confirm = ""; $("#ed-delete").textContent = "Excluir"; }, 4000);
-    return;
-  }
+  let removed = null, index = -1;
   try {
-    await mutateQueue((q) => { q.items = q.items.filter((x) => x.id !== it.id); }, `fila: excluir ${it.id}`);
+    await mutateQueue((q) => {
+      index = q.items.findIndex((x) => x.id === it.id);
+      if (index < 0) return;
+      if (q.items[index].status === "uploading") throw new Error("Esse vídeo está sendo enviado agora; espere terminar para excluir.");
+      [removed] = q.items.splice(index, 1);
+    }, `fila: excluir ${it.id}`);
     $("#editor").close();
-    toast("Excluído da fila.");
+    if (!removed) return;
+    toast("Vídeo excluído da fila.", {
+      action: {
+        label: "Desfazer",
+        fn: () => mutateQueue((q) => {
+          if (!q.items.some((x) => x.id === removed.id)) q.items.splice(Math.min(index, q.items.length), 0, removed);
+        }, `fila: desfazer exclusão ${removed.id}`)
+          .then(() => toast("Exclusão desfeita."))
+          .catch((e) => toast(e.message, true)),
+      },
+    });
   } catch (e) {
     editorError(e.message);
   }
@@ -582,8 +684,60 @@ function guessRepo() {
 
 function showSettings(show) {
   $("#settings").classList.toggle("hidden", !show);
+  $("#btn-settings").setAttribute("aria-expanded", String(show));
   $("#cfg-repo").value = state.repo || guessRepo();
   $("#cfg-token").value = state.token;
+  $("#cfg-status").classList.add("hidden");
+  updateTokenLink();
+  if (show) $("#settings").scrollIntoView({ block: "nearest" });
+}
+
+/** Link que abre a criação do token no GitHub já com as permissões certas. */
+function updateTokenLink() {
+  const owner = $("#cfg-repo").value.trim().replace(/^https:\/\/github\.com\//, "").split("/")[0];
+  const q = new URLSearchParams({
+    name: "Site YT-Bili", description: "Usado pelo site da fila YouTube -> Bilibili",
+    expires_in: "366", contents: "write", actions: "write",
+  });
+  if (owner) q.set("target_name", owner);
+  $("#cfg-token-link").href = `https://github.com/settings/personal-access-tokens/new?${q}`;
+}
+
+function cfgStatus(ok, text) {
+  const el = $("#cfg-status");
+  el.className = `cfg-status ${ok ? "ok" : "bad"}`;
+  el.innerHTML = `${icon(ok ? "check" : "alert")}<span></span>`;
+  el.querySelector("span").textContent = text;
+}
+
+/** Testa repositório + token lendo a fila; só salva se funcionar. */
+async function testAndSave() {
+  const repo = $("#cfg-repo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
+  const token = $("#cfg-token").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return cfgStatus(false, "Escreva o repositório no formato dono/nome, por exemplo forkxx/bilibili.");
+  if (!token) return cfgStatus(false, "Cole o token do GitHub no passo 3.");
+  const prev = { repo: state.repo, token: state.token };
+  Object.assign(state, { repo, token });
+  $("#cfg-save").disabled = true;
+  try {
+    await loadQueue();
+    localStorage.setItem("yt2bili.repo", repo);
+    localStorage.setItem("yt2bili.token", token);
+    const n = state.queue.items.length;
+    cfgStatus(true, `Conectado a ${repo} · fila com ${n} vídeo${n === 1 ? "" : "s"}.`);
+    showApp();
+    refresh();
+    setTimeout(() => { if ($("#cfg-status").classList.contains("ok")) $("#settings").classList.add("hidden"); }, 2500);
+  } catch (e) {
+    Object.assign(state, prev);
+    const msg = e.status === 401 ? "O GitHub recusou o token: ele está errado ou expirou."
+      : e.status === 404 ? "Não achei a fila nesse repositório. Confira o nome e se o token tem acesso a ele."
+        : e.status === 403 ? "O token não tem permissão. Ele precisa de Contents e Actions com leitura e escrita."
+          : `Não consegui testar: ${e.message}`;
+    cfgStatus(false, msg);
+  } finally {
+    $("#cfg-save").disabled = false;
+  }
 }
 
 function showApp() {
@@ -602,28 +756,30 @@ function init() {
   showApp();
 
   $("#btn-settings").onclick = () => showSettings($("#settings").classList.contains("hidden"));
-  $("#cfg-save").onclick = () => {
-    state.repo = $("#cfg-repo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
-    state.token = $("#cfg-token").value.trim();
-    localStorage.setItem("yt2bili.repo", state.repo);
-    localStorage.setItem("yt2bili.token", state.token);
-    showSettings(false);
-    showApp();
-    refresh();
-  };
+  $("#cfg-save").onclick = testAndSave;
+  $("#cfg-repo").addEventListener("input", updateTokenLink);
+  $("#cfg-close").onclick = () => showSettings(false);
+  if (location.hash === "#configurar") showSettings(true);
   $("#cfg-logout").onclick = () => {
     localStorage.removeItem("yt2bili.token");
     state.token = "";
     showSettings(true);
     showApp();
+    toast("Token apagado deste navegador.");
   };
   $("#add-btn").onclick = addUrls;
   $("#btn-refresh").onclick = refresh;
-  $("#filter").onchange = render;
+  document.querySelectorAll(".seg [data-filter]").forEach((b) => {
+    b.onclick = () => {
+      state.filter = b.dataset.filter;
+      localStorage.setItem("yt2bili.filter", state.filter);
+      render();
+    };
+  });
   $("#btn-run").onclick = async () => {
     try {
       await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
-      toast("Workflow disparado.");
+      toast("Processamento disparado. Começa em alguns segundos.");
       setTimeout(loadRuns, 4000);
     } catch (e) { toast(e.message, true); }
   };
@@ -631,6 +787,7 @@ function init() {
   $("#queue").onclick = (ev) => {
     const btn = ev.target.closest("button[data-act]");
     if (!btn) return;
+    if (btn.dataset.act === "focus-add") { $("#add-urls").focus(); return; }
     const id = btn.closest(".item").dataset.id;
     const it = state.queue.items.find((x) => x.id === id);
     switch (btn.dataset.act) {
@@ -667,6 +824,18 @@ function init() {
     if ($("#ed-desc").value === state.titleBefore) $("#ed-desc").value = $("#ed-title").value;
     state.titleBefore = $("#ed-title").value;
     updateCounters();
+  });
+  $("#ed-title").addEventListener("input", updatePreview);
+  $("#ed-publish").addEventListener("input", updatePreview);
+  // Abas do editor: clique e setas do teclado
+  TABS.forEach((t, i) => {
+    $(`#tb-${t}`).onclick = () => selectTab(t);
+    $(`#tb-${t}`).onkeydown = (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectTab(TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true);
+      }
+    };
   });
   $("#ed-tid").onchange = () => { if ($("#ed-tid").value !== "custom") $("#ed-tid-num").value = $("#ed-tid").value; };
   $("#ed-tid-num").oninput = () => {

@@ -57,3 +57,9 @@
 @media (max-width: 640px) {
   .vid .pf-row, .pf-row { grid-template-columns: 96px minmax(0, 1fr) 112px; }
 }
+.plat.pf-dailymotion { background: #e9ecf1; color: #2b3443; }
+.plat.pf-facebook { background: #e3edfd; color: #0b4fb3; }
+@media (prefers-color-scheme: dark) {
+  .plat.pf-dailymotion { background: #2a2f38; color: #c9d1dd; }
+  .plat.pf-facebook { background: #10264a; color: #8db8ff; }
+}

@@ -86,18 +86,24 @@
     <!-- Adicionar -->
     <section id="add" class="card hidden" aria-labelledby="add-h">
       <h2 id="add-h">Adicionar vídeos</h2>
+      <button type="button" class="ghost icon-only sheet-close" id="add-close" aria-label="Fechar"><i data-icon="x"></i></button>
       <label for="add-urls" class="sr-only">Links do YouTube</label>
       <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha)"></textarea>
-      <div class="row wrap space">
+      <div id="link-previews" class="link-previews" aria-live="polite"></div>
+      <div class="row wrap space" style="margin-top:8px">
         <label class="inline"><input type="checkbox" id="add-auto"> Enviar automaticamente com os dados do YouTube (sem revisar)</label>
         <span class="pf-pick" role="group" aria-label="Também publicar em">
           <span class="muted small">Também publicar em:</span>
           <label class="inline"><input type="checkbox" id="add-pf-dailymotion"> Dailymotion</label>
           <label class="inline"><input type="checkbox" id="add-pf-facebook"> Facebook</label>
         </span>
-        <button id="add-btn" class="primary"><i data-icon="plus"></i>Adicionar à fila</button>
+        <button id="add-btn" class="primary"><i data-icon="plus"></i><span id="add-btn-label">Adicionar à fila</span></button>
       </div>
     </section>
+    <div id="sheet-backdrop" class="sheet-backdrop"></div>
+
+    <!-- Números -->
+    <section id="stats" class="stats hidden" aria-label="Resumo"></section>
 
     <!-- Fila -->
     <section id="queue-wrap" class="hidden" aria-labelledby="queue-h">
@@ -108,6 +114,10 @@
             <button type="button" data-filter="active" aria-pressed="true">Pendentes <b id="cnt-active">0</b></button>
             <button type="button" data-filter="done" aria-pressed="false">Enviados <b id="cnt-done">0</b></button>
             <button type="button" data-filter="all" aria-pressed="false">Todos <b id="cnt-all">0</b></button>
+          </div>
+          <div class="seg view-toggle" role="group" aria-label="Visualização">
+            <button type="button" data-view="list" aria-pressed="true" aria-label="Lista" title="Lista"><i data-icon="list"></i></button>
+            <button type="button" data-view="grid" aria-pressed="false" aria-label="Grade" title="Grade"><i data-icon="grid"></i></button>
           </div>
           <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
         </div>
@@ -154,25 +164,33 @@
           <label>Título <span class="counter" data-for="ed-title" data-max="80"></span>
             <input id="ed-title" maxlength="80">
           </label>
+          <div class="meter" data-for="ed-title" aria-hidden="true"><i></i></div>
 
           <label>Descrição <span class="counter" data-for="ed-desc" data-max="2000"></span>
             <textarea id="ed-desc" rows="6" maxlength="2000"></textarea>
           </label>
+          <div class="meter" data-for="ed-desc" aria-hidden="true"><i></i></div>
           <button type="button" id="ed-desc-yt" class="ghost small">Usar descrição original do YouTube</button>
 
-          <label>Tags (opcional; separadas por vírgula, até 12) <span id="ed-tags-count" class="counter"></span>
-            <input id="ed-tags" placeholder="deixe vazio se não quiser tags" aria-describedby="ed-tags-help">
-          </label>
-          <p id="ed-tags-help" class="muted small help">A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
-
-          <div class="grid2">
-            <label>Categoria (分区)
-              <select id="ed-tid"></select>
-            </label>
-            <label>Número do 分区 (tid)
-              <input id="ed-tid-num" type="number" min="1">
-            </label>
+          <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
+          <div class="tagbox" id="ed-tagbox">
+            <span id="ed-tag-pills" class="row wrap" style="gap:6px"></span>
+            <input id="ed-tag-new" placeholder="digite e aperte Enter" maxlength="20" autocomplete="off" aria-describedby="ed-tags-help">
           </div>
+          <input type="hidden" id="ed-tags">
+          <p id="ed-tags-help" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
+
+          <div class="cat-picker">
+            <label for="cat-search" style="margin-bottom:0">Categoria (分区)</label>
+            <p class="cat-current" id="cat-current"></p>
+            <input id="cat-search" type="search" placeholder="Buscar: jogo, música, culinária, 171…" autocomplete="off" aria-controls="cat-results">
+            <div id="cat-results" class="cat-results" role="group" aria-label="Categorias"></div>
+            <p class="cat-hint" id="cat-hint"></p>
+            <select id="ed-tid" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+          </div>
+          <label>Número do 分区 (tid), se não estiver na lista
+            <input id="ed-tid-num" type="number" min="1" style="max-width:180px">
+          </label>
         </div>
 
         <div id="tab-thumb" role="tabpanel" aria-labelledby="tb-thumb" hidden>
@@ -244,6 +262,7 @@
     <p id="install-help" class="muted small hidden"></p>
   </footer>
 
+  <button id="fab-add" type="button" class="hidden" aria-label="Adicionar vídeos" aria-controls="add" aria-expanded="false"><i data-icon="plus"></i></button>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
   <script src="app.js"></script>

@@ -290,7 +290,7 @@ function jobCard(job) {
   if (job.yt && job.status === "ready" && !job.yt.has_heatmap) info.push("sem gráfico de mais assistidos (vídeo novo ou com poucas views)");
   if (job.run_url && ["analyzing", "error"].includes(job.status)) info.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
   return `
-    <section class="card job" data-job="${esc(job.id)}">
+    <section class="card job" id="job-${esc(job.id)}" data-job="${esc(job.id)}">
       <div class="job-head">
         ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.style.visibility='hidden'">` : ""}
         <div class="body">
@@ -318,6 +318,15 @@ function render() {
   const items = [...state.data.items].reverse();
   $("#jobs").innerHTML = items.length ? items.map(jobCard).join("") :
     `<p class="muted">Nenhum vídeo analisado ainda. Cole um link acima.</p>`;
+  // Veio da fila com "Checar cortes": rola até o vídeo uma vez
+  if (!state.jumped && location.hash.startsWith("#job-")) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) {
+      state.jumped = true;
+      el.classList.add("highlight");
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 }
 
 // ------------------------------------------------------------------ actions

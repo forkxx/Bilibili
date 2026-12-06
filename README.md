@@ -169,6 +169,7 @@ GitHub, apague a variável.
 | `BILIBILI_SESSDATA` / `BILIBILI_BILI_JCT` | secret | alternativa | Login pelos cookies do navegador |
 | `YOUTUBE_COOKIES` | secret | recomendado | cookies.txt do YouTube contra bloqueio de bot |
 | `YTDLP_PROXY` | secret | não | Proxy para o yt-dlp (ex.: `socks5://usuario:senha@host:porta`) |
+| `BILIBILI_DEFAULT_TAG` | variável | não | Tag usada quando o vídeo não tem nenhuma (padrão `YouTube`; a Bilibili exige ao menos uma) |
 | `RUNNER_LABEL` | variável | não | `self-hosted` para rodar no seu computador |
 
 ## Estrutura

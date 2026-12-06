@@ -34,7 +34,9 @@ jobs:
           import json, os
           p = "shorts/jobs.json"
           jobs = json.load(open(p, encoding="utf-8")).get("items", []) if os.path.exists(p) else []
-          work = any(j.get("status") == "new" or any(c.get("status") == "approved" for c in j.get("clips") or [])
+          work = any(j.get("status") == "new" or any(c.get("status") == "approved" or
+                                                     (c.get("fb_reel") or {}).get("status") == "pending"
+                                                     for c in j.get("clips") or [])
                      for j in jobs)
           print("work=" + ("true" if work else "false"))
           PY
@@ -82,4 +84,8 @@ jobs:
           WHISPER_LANGUAGE: ${{ vars.WHISPER_LANGUAGE || 'pt' }}
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+          # Reels no Facebook (opcional; veja o README)
+          FACEBOOK_APP_ID: ${{ secrets.FACEBOOK_APP_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
         run: python worker/shorts.py

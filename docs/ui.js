@@ -22,6 +22,8 @@ const ICONS = {
   spinner: '<path d="M8 2a6 6 0 1 1-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   dot: '<circle cx="8" cy="8" r="3" fill="currentColor"/>',
   plus: '<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  chart: '<path d="M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 11V8M8 11V4M11.5 11V6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  copy: '<rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3.5A1 1 0 0 1 4 2.5h6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
 };
 
 function icon(name) {

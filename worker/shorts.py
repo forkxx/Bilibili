@@ -638,6 +638,45 @@ def render(job: dict, clip: dict) -> None:
         shutil.rmtree(dest, ignore_errors=True)
 
 
+# ---------------------------------------------------------------- Reels
+
+def reel_caption(job: dict, clip: dict) -> str:
+    title = (clip.get("title") or "").strip()
+    if re.fullmatch(r"Corte [\d:]+", title):
+        title = ""
+    parts = [title or (job.get("yt") or {}).get("title") or ""]
+    parts.append(f"Vídeo completo: {job['url']}")
+    return "\n\n".join(p for p in parts if p)
+
+
+def publish_reel(job: dict, clip: dict) -> None:
+    import platforms
+    import requests
+
+    job_id, clip_id = job["id"], clip["id"]
+    if not platforms.configured("facebook"):
+        raise RuntimeError(platforms.missing_help("facebook"))
+    if clip.get("status") != "done" or not clip.get("file_url"):
+        raise RuntimeError("O corte precisa estar gerado (Pronto) antes de virar Reel")
+    if not 3 <= float(clip["end"]) - float(clip["start"]) <= 90:
+        raise RuntimeError("O Facebook só aceita Reels de 3 a 90 segundos")
+    set_clip(job_id, clip_id, f"{job_id}/{clip_id} reel -> uploading",
+             fb_reel={"status": "uploading", "run_url": RUN_URL})
+    dest = WORK / f"reel-{job_id}-{clip_id}.mp4"
+    try:
+        with requests.get(clip["file_url"], stream=True, timeout=(30, 600)) as r:
+            r.raise_for_status()
+            with open(dest, "wb") as fh:
+                for chunk in r.iter_content(1024 * 1024):
+                    fh.write(chunk)
+        res = platforms.facebook_publish_reel(dest, reel_caption(job, clip))
+        set_clip(job_id, clip_id, f"{job_id}/{clip_id} reel -> done",
+                 fb_reel={"status": "done", "id": res["id"], "url": res["url"], "uploaded_at": now_iso()})
+        log(f"[reel] {job_id}/{clip_id}: {res['url']}")
+    finally:
+        dest.unlink(missing_ok=True)
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -661,6 +700,19 @@ def main() -> int:
             failures += 1
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} -> error", status="error", step=None,
                      error=str(e)[:1500], run_url=RUN_URL)
+
+    # 1b) Publicar como Reel no Facebook os cortes prontos marcados no site
+    for job, clip in [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []
+                      if (c.get("fb_reel") or {}).get("status") == "pending"]:
+        if out_of_time():
+            break
+        try:
+            publish_reel(job, clip)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            failures += 1
+            set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} reel -> error",
+                     fb_reel={"status": "error", "error": str(e)[:1500], "run_url": RUN_URL})
 
     # 2) Analisar vídeos novos
     for job in [j for j in load_jobs()["items"] if j.get("status") == "new"]:

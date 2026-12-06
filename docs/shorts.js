@@ -212,6 +212,37 @@ function previewBox(job, c) {
     ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho no YouTube">${icon("play")}</button>`}</div>`;
 }
 
+/** Texto pronto para colar no TikTok, Reels, Kwai ou Shorts. */
+function captionFor(job, clip) {
+  let title = (clip.title || "").trim();
+  if (/^Corte( manual)? [\d:]+$/.test(title)) title = "";
+  return [title || job.yt?.title || "", `Vídeo completo: ${job.url}`].filter(Boolean).join("\n\n");
+}
+
+const REEL_STATUS = {
+  pending: ["Reel: na fila", "ready", "clock"],
+  uploading: ["Reel: enviando", "busy", "up"],
+  done: ["Reel publicado", "done", "check"],
+  error: ["Reel: erro", "error", "alert"],
+};
+
+/** Baixar, copiar legenda e publicar como Reel: só para cortes prontos. */
+function postHtml(c) {
+  if (c.status !== "done" || !c.file_url) return "";
+  const r = c.fb_reel || {};
+  const [label, cls, ic] = REEL_STATUS[r.status] || [];
+  let reel = `<button class="ghost small" data-act="reel" title="Publica na sua Página do Facebook como Reel">${icon("up")}Publicar como Reel</button>`;
+  if (r.status === "error") reel = `${badgeHtml(label, cls, ic)}<button class="ghost small" data-act="reel">${icon("refresh")}Tentar Reel de novo</button>`;
+  else if (r.status) reel = `${badgeHtml(label, cls, ic)}${r.status === "done" && r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">Ver no Facebook</a>` : ""}`;
+  return `<div class="post-box">
+      <p class="muted small">Pronto para TikTok, Reels, Kwai e Shorts</p>
+      <a class="btn primary small" href="${esc(c.file_url)}" download>${icon("download")}Baixar MP4${c.file_size ? ` <span class="sz">${(c.file_size / 1e6).toFixed(0)} MB</span>` : ""}</a>
+      <button class="ghost small" data-act="caption">${icon("copy")}Copiar legenda</button>
+      <div class="reel">${reel}</div>
+      ${r.status === "error" ? errorHtml(`Facebook: ${r.error || ""}`, r.run_url) : ""}
+    </div>`;
+}
+
 function clipCard(job, clip) {
   const c = view(job, clip);
   const key = clipKey(job.id, clip.id);
@@ -226,7 +257,7 @@ function clipCard(job, clip) {
     <article class="clip ${c.status === "rejected" ? "rejected" : ""}" id="clip-${esc(key)}" data-job="${esc(job.id)}" data-clip="${esc(clip.id)}">
       <div class="clip-media">
         ${showVideo ? `<video src="${esc(c.file_url)}" controls preload="metadata" playsinline style="width:${PREVIEW_W}px"></video>` : previewBox(job, c)}
-        ${c.status === "done" && c.file_url ? `<a class="btn primary small" href="${esc(c.file_url)}" download>${icon("download")}Baixar MP4</a>` : ""}
+        ${postHtml(c)}
         ${showVideo ? `<button class="ghost small" data-act="play">Ver no YouTube (prévia da edição)</button>` : ""}
       </div>
       <div class="clip-body">
@@ -300,6 +331,10 @@ function jobCard(job) {
           <div class="row wrap">
             ${["ready", "error"].includes(job.status) ? `<button class="ghost small" data-act="reanalyze">Analisar de novo</button>` : ""}
             ${job.yt?.duration ? `<button class="ghost small" data-act="manual">${icon("plus")}Corte manual</button>` : ""}
+            ${(() => {
+              const n = (job.clips || []).filter((c) => c.status === "done" && c.file_url).length;
+              return n > 1 ? `<button class="ghost small" data-act="download-all">${icon("download")}Baixar os ${n} cortes prontos</button>` : "";
+            })()}
             <button class="ghost small danger" data-act="delete-job">${icon("trash")}Excluir</button>
           </div>
         </div>
@@ -459,6 +494,43 @@ async function onAction(btn) {
     case "focus-add":
       $("#add-url").focus();
       break;
+    case "caption": {
+      const [job, clip] = findClip(state.data, jobId, clipId);
+      if (!clip) break;
+      try {
+        await navigator.clipboard.writeText(captionFor(job, clip));
+        toast("Legenda copiada. Cole no TikTok, Reels ou Kwai junto com o vídeo.");
+      } catch (_) {
+        toast("Não consegui copiar. Seu navegador bloqueou a área de transferência.", true);
+      }
+      break;
+    }
+    case "reel":
+      try {
+        await mutate((d) => {
+          const [, cur] = findClip(d, jobId, clipId);
+          if (!cur) throw new Error("Esse corte foi removido.");
+          if (cur.status !== "done") throw new Error("Gere o corte antes de publicar como Reel.");
+          cur.fb_reel = { status: "pending" };
+        }, `shorts: reel ${jobId}/${clipId}`);
+        toast("Na fila. O Reel sai na sua Página do Facebook em alguns minutos.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    case "download-all": {
+      const job = state.data.items.find((x) => x.id === jobId);
+      const files = (job?.clips || []).filter((c) => c.status === "done" && c.file_url);
+      toast(`Baixando ${files.length} cortes. Se o navegador perguntar, permita vários downloads.`);
+      for (const c of files) {
+        const a = document.createElement("a");
+        a.href = c.file_url;
+        a.download = "";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        await new Promise((r) => setTimeout(r, 900));
+      }
+      break;
+    }
     case "delete-job": {
       // Exclui na hora e oferece "Desfazer"
       let removed = null, index = -1;
@@ -546,7 +618,8 @@ function init() {
     if (document.visibilityState !== "visible" || state.playing) return;
     if (document.activeElement?.matches?.("#jobs input, #jobs select")) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) ||
-      (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status)));
+      (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||
+        ["pending", "uploading"].includes(c.fb_reel?.status)));
     if (busy) refresh(false);
   }, 20000);
 }

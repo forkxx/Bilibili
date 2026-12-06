@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plataformas.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -25,8 +26,9 @@
         <span class="brand-text"><b>Vitrine</b><small>Fila de envio</small></span>
       </a>
       <nav class="pages" aria-label="Páginas">
-        <a href="./" aria-current="page"><i data-icon="list"></i>Fila</a>
-        <a href="shorts.html"><i data-icon="cut"></i>Cortes</a>
+        <a href="./" aria-current="page"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
       </nav>
       <div class="actions">
         <button id="btn-run" class="ghost" title="Dispara o processamento da fila agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
@@ -88,6 +90,11 @@
       <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha)"></textarea>
       <div class="row wrap space">
         <label class="inline"><input type="checkbox" id="add-auto"> Enviar automaticamente com os dados do YouTube (sem revisar)</label>
+        <span class="pf-pick" role="group" aria-label="Também publicar em">
+          <span class="muted small">Também publicar em:</span>
+          <label class="inline"><input type="checkbox" id="add-pf-dailymotion"> Dailymotion</label>
+          <label class="inline"><input type="checkbox" id="add-pf-facebook"> Facebook</label>
+        </span>
         <button id="add-btn" class="primary"><i data-icon="plus"></i>Adicionar à fila</button>
       </div>
     </section>
@@ -194,6 +201,15 @@
             <p class="muted small">Horário do seu navegador. A Bilibili aceita agendamento de 2h a 15 dias depois do envio;
               para datas mais distantes o envio começa automaticamente 15 dias antes.</p>
           </fieldset>
+
+          <fieldset id="ed-platforms">
+            <legend>Também publicar em</legend>
+            <label class="inline"><input type="checkbox" id="ed-pf-dailymotion"> Dailymotion <span id="ed-pf-dailymotion-st" class="muted small"></span></label>
+            <label class="inline"><input type="checkbox" id="ed-pf-facebook"> Página do Facebook <span id="ed-pf-facebook-st" class="muted small"></span></label>
+            <p class="muted small">Vai o mesmo arquivo, com o título, a descrição e as tags originais do YouTube.
+              Sobe depois da Bilibili; se o vídeo estiver agendado, sobe no horário marcado.
+              Para vídeos já enviados, marque aqui e clique em Salvar: só as plataformas novas recebem o vídeo (a Bilibili não é reenviada).</p>
+          </fieldset>
         </div>
 
         <div id="tab-adv" role="tabpanel" aria-labelledby="tb-adv" hidden>
@@ -222,7 +238,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stats.html">Desempenho</a></span>
       <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>

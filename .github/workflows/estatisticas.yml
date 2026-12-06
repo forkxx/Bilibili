@@ -1,0 +1,51 @@
+name: Estatísticas
+
+on:
+  # Uma vez por dia (06:17 em Brasília)
+  schedule:
+    - cron: "17 9 * * *"
+  # Botão "Run workflow" manual / botão "Atualizar números" da página Desempenho
+  workflow_dispatch:
+
+permissions:
+  contents: write # gravar stats/stats.json
+
+concurrency:
+  group: estatisticas
+  cancel-in-progress: false
+
+jobs:
+  estatisticas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
+
+      # yt-dlp precisa de um runtime JavaScript para o YouTube
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Instalar dependências
+        run: pip install --upgrade -r worker/requirements.txt
+
+      - name: Coletar números
+        env:
+          BRANCH: main
+          GITHUB_TOKEN: ${{ github.token }}
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+          YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          BILIBILI_COOKIES_JSON: ${{ secrets.BILIBILI_COOKIES_JSON }}
+          BILIBILI_SESSDATA: ${{ secrets.BILIBILI_SESSDATA }}
+          BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
+          FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
+        run: python worker/stats.py

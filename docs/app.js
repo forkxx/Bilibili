@@ -33,6 +33,15 @@ const STATUS = {
   error: ["Erro", "error", "alert"],
 };
 
+// Outras plataformas que recebem o mesmo vídeo depois da Bilibili (worker/platforms.py)
+const PLATFORMS = { dailymotion: "Dailymotion", facebook: "Facebook" };
+const TARGET_STATUS = {
+  pending: ["aguardando", "info", "clock"],
+  uploading: ["enviando", "busy", "up"],
+  done: ["publicado", "done", "check"],
+  error: ["erro", "error", "alert"],
+};
+
 // Etapas mostradas no card: índice de cada status
 const STEPS = ["Dados", "Revisão", "Aprovado", "Enviando", "Publicado"];
 const STEP_OF = { new: 0, draft: 1, ready: 2, uploading: 3, done: 4 };
@@ -356,6 +365,29 @@ function whenHtml(i) {
   return "";
 }
 
+/** Selos das outras plataformas (Dailymotion, Facebook) com link, motivo da espera e erro. */
+function targetsHtml(i) {
+  const t = i.targets || {};
+  const keys = Object.keys(PLATFORMS).filter((p) => t[p]);
+  if (!keys.length) return "";
+  const future = i.publish_at && new Date(i.publish_at).getTime() > Date.now();
+  const rows = keys.map((p) => {
+    const x = t[p];
+    let [label, cls, ic] = TARGET_STATUS[x.status] || [x.status, "info", "dot"];
+    if (x.status === "pending") label = x.step || (i.status !== "done" ? "depois da Bilibili" : future ? "no horário agendado" : "na fila");
+    const badge = badgeHtml(`${PLATFORMS[p]}: ${label}`, cls, ic);
+    const link = x.status === "done" && x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">Abrir</a>` : "";
+    const retry = x.status === "error" ? ` <button class="ghost small" data-act="retry-target" data-p="${esc(p)}">${icon("refresh")}Tentar ${esc(PLATFORMS[p])} de novo</button>` : "";
+    return `<span class="target">${badge}${link}${retry}</span>`;
+  }).join("");
+  const errs = keys.filter((p) => t[p].status === "error").map((p) => errorHtml(`${PLATFORMS[p]}: ${t[p].error || ""}`, t[p].run_url)).join("");
+  return `<div class="targets" aria-label="Outras plataformas">${rows}</div>${errs}`;
+}
+
+function busyTarget(i) {
+  return Object.values(i.targets || {}).some((t) => t && t.status === "uploading");
+}
+
 function render() {
   const all = state.queue.items;
   for (const k of Object.keys(FILTERS)) $(`#cnt-${k}`).textContent = all.filter(FILTERS[k]).length;
@@ -375,7 +407,7 @@ function render() {
     if (i.yt?.channel) meta.push(esc(i.yt.channel));
     const when = whenHtml(i);
     if (when) meta.push(when);
-    const hasProgress = i.status === "uploading" && state.progress?.id === i.id;
+    const hasProgress = (i.status === "uploading" || busyTarget(i)) && state.progress?.id === i.id;
     const notes = [];
     if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
     if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
@@ -396,7 +428,8 @@ function render() {
           ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
           ${stepsHtml(i)}
           ${notes.length ? `<p class="meta">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
-          ${i.status === "uploading" ? progressHtml(i) : ""}
+          ${targetsHtml(i)}
+          ${i.status === "uploading" || busyTarget(i) ? progressHtml(i) : ""}
           ${i.status === "error" ? errorHtml(i.error, i.run_url) : ""}
           <div class="item-foot">
             ${badgeHtml(label, cls, ic)}
@@ -405,6 +438,7 @@ function render() {
               ${i.status !== "uploading" ? `<button class="ghost small" data-act="edit">${icon("pen")}Editar</button>` : ""}
               ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
               ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
+              ${i.status === "done" ? `<button class="ghost small" data-act="platforms">${icon("up")}Outras plataformas</button>` : ""}
               ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
               ${i.status === "draft" ? `<button class="primary small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
               ${i.status === "new" && !i.auto_approve ? `<button class="primary small" data-act="autoup" title="Sobe com os dados do YouTube assim que forem buscados">${icon("up")}Upar para a Bilibili</button>` : ""}
@@ -420,7 +454,7 @@ function render() {
 async function refresh() {
   try {
     await Promise.all([loadQueue(), loadShorts()]);
-    if (state.queue.items.some((i) => i.status === "uploading")) await loadProgress();
+    if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
     render();
     loadRuns();
   } catch (e) {
@@ -435,6 +469,9 @@ async function addUrls() {
   const invalid = lines.filter((l) => !youtubeId(l));
   if (!valid.length) { toast("Nenhum link do YouTube válido.", true); return; }
   const auto = $("#add-auto").checked;
+  const wanted = Object.keys(PLATFORMS).filter((p) => $(`#add-pf-${p}`)?.checked);
+  localStorage.setItem("vitrine.platforms", wanted.join(","));
+  const targets = () => Object.fromEntries(wanted.map((p) => [p, { status: "pending" }]));
   $("#add-btn").disabled = true;
   try {
     await mutateQueue((q) => {
@@ -442,6 +479,7 @@ async function addUrls() {
         q.items.push({
           id: newId(), url, status: "new", auto_approve: auto, created_at: new Date().toISOString(),
           title: "", desc: "", tags: [], tid: 171, copyright: 1, cover: "youtube", publish_at: null,
+          ...(wanted.length ? { targets: targets() } : {}),
         });
       }
     }, `fila: adicionar ${valid.length} vídeo(s)`);
@@ -560,11 +598,21 @@ function openEditor(id) {
   radio("ed-cover", it.cover && it.cover !== "youtube" ? "custom" : "youtube");
   $("#ed-cover-file").value = "";
   radio("ed-when", it.publish_at ? "schedule" : "now");
+  for (const p of Object.keys(PLATFORMS)) {
+    const t = it.targets?.[p];
+    const box = $(`#ed-pf-${p}`);
+    box.checked = !!t;
+    box.disabled = t?.status === "done" || t?.status === "uploading";
+    $(`#ed-pf-${p}-st`).textContent = t?.status === "done" ? "(já publicado)" : t?.status === "uploading" ? "(enviando agora)" : "";
+  }
   $("#ed-publish").value = toLocalInput(it.publish_at);
   $("#ed-error").classList.add("hidden");
   document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
   selectTab("texto");
-  $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)" : "Salvar e aprovar envio";
+  $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)"
+    : it.status === "done" ? "Salvar" : "Salvar e aprovar envio";
+  // Vídeo já na Bilibili: salvar não reenvia (para isso existe "Enviar de novo"); só manda às plataformas novas
+  $("#ed-save").classList.toggle("hidden", it.status === "done");
   updateCounters();
   syncEditorVisibility();
   $("#editor").showModal();
@@ -623,18 +671,31 @@ async function saveEditor(approve) {
       source: $("#ed-source").value.trim(),
       cover, publish_at: publishAt, updated_at: new Date().toISOString(),
     };
+    const wantedPf = Object.keys(PLATFORMS).filter((p) => $(`#ed-pf-${p}`).checked);
     await mutateQueue((q) => {
       const cur = q.items.find((x) => x.id === it.id);
       if (!cur) throw new Error("Esse item foi removido.");
       if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
       Object.assign(cur, fields);
+      // Outras plataformas: marca as novas como pendentes e tira as desmarcadas que ainda não foram
+      const tg = { ...(cur.targets || {}) };
+      for (const p of Object.keys(PLATFORMS)) {
+        const keep = tg[p] && ["done", "uploading"].includes(tg[p].status);
+        if (wantedPf.includes(p) && !tg[p]) tg[p] = { status: "pending" };
+        else if (wantedPf.includes(p) && tg[p].status === "error") tg[p] = { status: "pending" };
+        else if (!wantedPf.includes(p) && !keep) delete tg[p];
+      }
+      if (Object.keys(tg).length) cur.targets = tg; else delete cur.targets;
       if (approve) {
         if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
-        else if (["draft", "error", "done"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
+        else if (["draft", "error"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
       }
     }, `fila: editar ${it.id}`);
     $("#editor").close();
-    toast(approve ? "Aprovado. O envio começa em instantes (ou no horário agendado)." : "Salvo.");
+    const newPf = wantedPf.filter((p) => !it.targets?.[p] || it.targets[p].status === "error");
+    toast(it.status === "done"
+      ? (newPf.length ? `Salvo. O vídeo vai para ${newPf.map((p) => PLATFORMS[p]).join(" e ")} em instantes.` : "Salvo.")
+      : approve ? "Aprovado. O envio começa em instantes (ou no horário agendado)." : "Salvo.");
   } catch (e) {
     editorError(e.message);
   } finally {
@@ -768,6 +829,8 @@ function init() {
     toast("Token apagado deste navegador.");
   };
   $("#add-btn").onclick = addUrls;
+  const savedPf = (localStorage.getItem("vitrine.platforms") || "").split(",");
+  for (const p of Object.keys(PLATFORMS)) { const b = $(`#add-pf-${p}`); if (b) b.checked = savedPf.includes(p); }
   $("#btn-refresh").onclick = refresh;
   document.querySelectorAll(".seg [data-filter]").forEach((b) => {
     b.onclick = () => {
@@ -813,6 +876,17 @@ function init() {
       case "cuts": openCuts(it, btn); break;
       case "retry": setStatus(id, it.failed_status || (it.yt ? "ready" : "new")); break;
       case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null }); break;
+      case "platforms": openEditor(id); selectTab("pub"); $("#ed-platforms").scrollIntoView({ block: "nearest" }); break;
+      case "retry-target": {
+        const p = btn.dataset.p;
+        mutateQueue((q) => {
+          const cur = q.items.find((x) => x.id === id);
+          if (cur?.targets?.[p]) cur.targets[p] = { status: "pending" };
+        }, `fila: ${id} ${p} de novo`)
+          .then(() => toast(`${PLATFORMS[p]} volta para a fila de envio.`))
+          .catch((e) => toast(e.message, true));
+        break;
+      }
     }
   };
 
@@ -858,7 +932,7 @@ function init() {
   // Enquanto algum vídeo estiver sendo enviado, atualiza a barra de progresso a cada 5 s
   setInterval(async () => {
     if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;
-    if (!state.queue.items.some((i) => i.status === "uploading")) return;
+    if (!state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) return;
     const before = state.progress?.id;
     await loadProgress();
     // O worker limpa o progresso quando termina: recarrega a fila para mostrar o novo status

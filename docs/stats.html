@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Desempenho · Vitrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plataformas.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vitrine">
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>Vitrine</b><small>Desempenho</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="stats.html" aria-current="page"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
+      </nav>
+      <div class="actions">
+        <button id="btn-run" class="ghost" title="Busca os números de novo agora"><i data-icon="refresh"></i><span class="lbl">Atualizar números</span></button>
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
+          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Desempenho dos vídeos em cada plataforma</h1>
+
+    <section id="need-token" class="card hidden">
+      <h2>Falta configurar</h2>
+      <p>Para ver os números, conecte o site ao GitHub primeiro.</p>
+      <a href="./#configurar" class="btn primary"><i data-icon="gear"></i>Abrir a configuração</a>
+    </section>
+
+    <section id="summary" class="card hidden" aria-labelledby="sum-h"></section>
+
+    <section id="videos" class="card hidden" aria-labelledby="vid-h">
+      <div class="row space wrap">
+        <h2 id="vid-h">Por vídeo</h2>
+        <div class="seg" role="group" aria-label="Ordenar">
+          <button type="button" data-sort="views" aria-pressed="true">Mais vistos</button>
+          <button type="button" data-sort="recent" aria-pressed="false">Mais recentes</button>
+        </div>
+      </div>
+      <div id="video-list" aria-live="polite"></div>
+    </section>
+
+    <section id="reels" class="card hidden" aria-labelledby="reel-h">
+      <h2 id="reel-h">Reels dos cortes</h2>
+      <div id="reel-list"></div>
+    </section>
+
+    <p id="runs" class="muted small"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stats.html">Desempenho</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="stats.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

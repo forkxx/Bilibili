@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plataformas.css">
   <link rel="stylesheet" href="shorts.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
@@ -26,8 +27,9 @@
         <span class="brand-text"><b>Vitrine</b><small>Cortes para Shorts</small></span>
       </a>
       <nav class="pages" aria-label="Páginas">
-        <a href="./"><i data-icon="list"></i>Fila</a>
-        <a href="shorts.html" aria-current="page"><i data-icon="cut"></i>Cortes</a>
+        <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html" aria-current="page"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
       </nav>
       <div class="actions">
         <button id="btn-run" class="ghost" title="Dispara a análise e a geração de cortes agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
@@ -90,7 +92,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stats.html">Desempenho</a></span>
       <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>

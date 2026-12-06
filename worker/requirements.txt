@@ -1,0 +1,5 @@
+# yt-dlp sempre na versão mais nova (o YouTube muda com frequência)
+yt-dlp[default]
+# biliup: 1.2.9 é a última versão com wheels prontos (as mais novas exigem compilar Rust)
+biliup==1.2.9
+requests

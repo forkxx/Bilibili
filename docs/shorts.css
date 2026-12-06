@@ -50,3 +50,5 @@ a.btn.small { font-size: 13px; padding: 4px 10px; }
   .job-head img { width: 100%; }
   .clip { grid-template-columns: 1fr; }
 }
+
+.job.highlight { outline: 2px solid var(--pink); outline-offset: 2px; }

@@ -83,5 +83,6 @@ jobs:
           BILIBILI_SESSDATA: ${{ secrets.BILIBILI_SESSDATA }}
           BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+          BILIBILI_DEFAULT_TAG: ${{ vars.BILIBILI_DEFAULT_TAG }}
           YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
         run: python worker/run.py

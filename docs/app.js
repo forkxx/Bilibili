@@ -34,7 +34,7 @@ const STATUS = {
 };
 
 const $ = (s) => document.querySelector(s);
-const state = { repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null };
+const state = { repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null, shorts: [] };
 
 // ------------------------------------------------------------------ utils
 function toast(msg, isError = false) {
@@ -182,6 +182,73 @@ async function uploadCover(itemId, file) {
   return path;
 }
 
+const SHORTS_PATH = "shorts/jobs.json";
+
+async function loadShorts() {
+  try {
+    const f = await gh(`/contents/${SHORTS_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    state.shorts = JSON.parse(b64decodeUtf8(f.content)).items || [];
+  } catch (e) {
+    state.shorts = [];
+  }
+}
+
+function shortsJobFor(item) {
+  const vid = item.yt?.id || youtubeId(item.url);
+  return state.shorts.find((j) => (j.yt?.id || youtubeId(j.url)) === vid) || null;
+}
+
+/** Abre a análise de cortes do vídeo; cria a análise se ainda não existir. */
+async function openCuts(item, btn) {
+  let job = null;
+  await loadShorts();
+  job = shortsJobFor(item);
+  if (!job) {
+    btn.disabled = true;
+    try {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        let data = { items: [] };
+        let sha;
+        try {
+          const f = await gh(`/contents/${SHORTS_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+          data = JSON.parse(b64decodeUtf8(f.content));
+          data.items ||= [];
+          sha = f.sha;
+        } catch (e) {
+          if (e.status !== 404) throw e;
+        }
+        job = data.items.find((j) => (j.yt?.id || youtubeId(j.url)) === (item.yt?.id || youtubeId(item.url)));
+        if (job) break;
+        job = {
+          id: newId(), url: item.url, status: "new", options: { count: 8, min: 20, max: 60 },
+          created_at: new Date().toISOString(), clips: [], queue_id: item.id,
+        };
+        data.items.push(job);
+        try {
+          await gh(`/contents/${SHORTS_PATH}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              message: "shorts: analisar vídeo", branch: BRANCH, ...(sha ? { sha } : {}),
+              content: b64encodeUtf8(JSON.stringify(data, null, 2) + "\n"),
+            }),
+          });
+          break;
+        } catch (e) {
+          if (e.status !== 409 && e.status !== 422) throw e;
+          job = null;
+          await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+        }
+      }
+      if (!job) throw new Error("Conflito ao criar a análise de cortes. Tente de novo.");
+    } catch (e) {
+      btn.disabled = false;
+      toast(e.message, true);
+      return;
+    }
+  }
+  location.href = `shorts.html#job-${encodeURIComponent(job.id)}`;
+}
+
 async function loadProgress() {
   try {
     const data = await gh(`/contents/progress.json?ref=status&t=${Date.now()}`);
@@ -241,6 +308,14 @@ async function loadRuns() {
 }
 
 // ------------------------------------------------------------------ render
+function cutsButton(item) {
+  const job = shortsJobFor(item);
+  if (!job) return `<button class="ghost small" data-act="cuts">✂ Checar cortes</button>`;
+  const n = (job.clips || []).filter((c) => c.status !== "rejected").length;
+  const label = ["new", "analyzing"].includes(job.status) ? "✂ Cortes (analisando)" : `✂ Ver cortes${n ? ` (${n})` : ""}`;
+  return `<button class="ghost small" data-act="cuts">${label}</button>`;
+}
+
 function render() {
   const filter = $("#filter").value;
   const items = [...state.queue.items].reverse().filter((i) =>
@@ -257,6 +332,7 @@ function render() {
     const extra = [];
     const hasProgress = i.status === "uploading" && state.progress?.id === i.id;
     if (i.step && !hasProgress) extra.push(esc(i.step));
+    if (i.status === "new" && i.auto_approve) extra.push("vai subir para a Bilibili assim que os dados chegarem");
     if (i.status === "done") {
       extra.push(i.bvid ? `<a href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener">${esc(i.bvid)}</a>`
         : `<a href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">ver no painel da Bilibili</a>`);
@@ -275,8 +351,11 @@ function render() {
           ${i.status === "uploading" ? progressHtml(i) : ""}
           ${i.status === "error" ? `<pre class="error">${esc(i.error)}</pre>` : ""}
           <div class="row wrap">
+            ${i.status === "draft" ? `<button class="primary small" data-act="approve">⬆ Upar para a Bilibili</button>` : ""}
+            ${i.status === "new" && !i.auto_approve ? `<button class="primary small" data-act="autoup" title="Sobe com os dados do YouTube assim que forem buscados">⬆ Upar para a Bilibili</button>` : ""}
+            ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
+            ${cutsButton(i)}
             ${i.status !== "uploading" ? `<button class="ghost small" data-act="edit">Editar</button>` : ""}
-            ${i.status === "draft" ? `<button class="primary small" data-act="approve">Aprovar envio</button>` : ""}
             ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">Tentar de novo</button>` : ""}
             ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
@@ -289,7 +368,7 @@ function render() {
 // ------------------------------------------------------------------ actions
 async function refresh() {
   try {
-    await loadQueue();
+    await Promise.all([loadQueue(), loadShorts()]);
     if (state.queue.items.some((i) => i.status === "uploading")) await loadProgress();
     render();
     loadRuns();
@@ -426,7 +505,6 @@ async function saveEditor(approve) {
   }
   if (approve) {
     if (!title) return editorError("Preencha o título.");
-    if (!tags.length) return editorError("A Bilibili exige pelo menos uma tag.");
     if (!tid) return editorError("Escolha a categoria.");
   }
   const coverMode = radio("ed-cover");
@@ -558,9 +636,24 @@ function init() {
     switch (btn.dataset.act) {
       case "edit": openEditor(id); break;
       case "approve":
-        if (!it.title || !(it.tags || []).length) { openEditor(id); toast("Confira título e tags antes de aprovar."); break; }
+        if (!it.title) { openEditor(id); toast("Preencha o título antes de upar."); break; }
         setStatus(id, "ready"); break;
       case "unapprove": setStatus(id, "draft"); break;
+      case "autoup":
+      case "noautoup": {
+        const on = btn.dataset.act === "autoup";
+        mutateQueue((q) => {
+          const cur = q.items.find((x) => x.id === id);
+          if (!cur) return;
+          cur.auto_approve = on;
+          // Se os dados já chegaram nesse meio-tempo, aprova direto
+          if (on && cur.status === "draft") Object.assign(cur, { status: "ready", error: null, step: null });
+        }, `fila: ${id} envio automático ${on ? "on" : "off"}`)
+          .then(() => on && toast("Vai subir para a Bilibili assim que os dados do YouTube chegarem."))
+          .catch((e) => toast(e.message, true));
+        break;
+      }
+      case "cuts": openCuts(it, btn); break;
       case "retry": setStatus(id, it.failed_status || (it.yt ? "ready" : "new")); break;
       case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null }); break;
     }
@@ -568,6 +661,13 @@ function init() {
 
   // editor
   ["#ed-title", "#ed-desc", "#ed-tags"].forEach((s) => $(s).addEventListener("input", updateCounters));
+  // Descrição acompanha o título enquanto as duas forem iguais
+  $("#ed-title").addEventListener("focus", () => { state.titleBefore = $("#ed-title").value; });
+  $("#ed-title").addEventListener("input", () => {
+    if ($("#ed-desc").value === state.titleBefore) $("#ed-desc").value = $("#ed-title").value;
+    state.titleBefore = $("#ed-title").value;
+    updateCounters();
+  });
   $("#ed-tid").onchange = () => { if ($("#ed-tid").value !== "custom") $("#ed-tid-num").value = $("#ed-tid").value; };
   $("#ed-tid-num").oninput = () => {
     const v = $("#ed-tid-num").value;

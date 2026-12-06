@@ -256,12 +256,12 @@ def fetch_info(item: dict) -> None:
     status = "ready" if cur.get("auto_approve") else "draft"
     fields = {"yt": yt, "status": status, "error": None}
     # Só preenche o que você ainda não editou
+    # Padrão: título do YouTube, descrição igual ao título e tags vazias
+    title = cur.get("title") or yt["title"][:TITLE_MAX]
     if not cur.get("title"):
-        fields["title"] = yt["title"][:TITLE_MAX]
+        fields["title"] = title
     if not cur.get("desc"):
-        fields["desc"] = yt["description"][:DESC_MAX]
-    if not cur.get("tags"):
-        fields["tags"] = clean_tags(yt["tags"])
+        fields["desc"] = title
     update_item(item["id"], **fields)
 
 
@@ -494,7 +494,8 @@ def upload(item: dict, dtime: int | None) -> None:
         item = current(item_id) or item  # pega edições feitas enquanto baixava
         cover = prepare_cover(item, yt_thumb, dest)
         title = (item.get("title") or item.get("yt", {}).get("title") or "Sem título")[:TITLE_MAX]
-        tags = clean_tags(item.get("tags")) or ["YouTube"]
+        # A Bilibili não aceita envio sem nenhuma tag: se ficou vazio, usa uma tag padrão
+        tags = clean_tags(item.get("tags")) or [os.environ.get("BILIBILI_DEFAULT_TAG", "").strip() or "YouTube"]
         copyright = int(item.get("copyright") or 1)
         source = item.get("source") or (item["url"] if copyright == 2 else "")
         update_item(item_id, step="enviando para a Bilibili")

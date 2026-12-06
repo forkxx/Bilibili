@@ -1,0 +1,6 @@
+# yt-dlp sempre na versão mais nova (o YouTube muda com frequência)
+yt-dlp[default]
+# Transcrição local na CPU (sem chave de API)
+faster-whisper
+numpy
+requests

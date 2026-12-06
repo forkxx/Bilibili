@@ -105,6 +105,31 @@ plano B abaixo.
 Adicione um link no site. Em ~1 minuto o status muda para **Rascunho** (acompanhe em **Execuções**).
 Revise, aprove e aguarde o envio.
 
+## Cortes para Shorts
+
+A página **Cortes p/ Shorts** (`docs/shorts.html`, link no topo do site) sugere trechos dos vídeos longos
+para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
+
+1. Cole o link do vídeo (ou escolha um da fila) e clique em **Analisar**.
+2. O workflow **Cortes para Shorts** (`.github/workflows/shorts.yml`) baixa só o áudio e pontua cada segundo
+   do vídeo com três sinais:
+   - **Mais assistidos:** o gráfico de "momentos mais revistos" do YouTube (só existe em vídeos com views
+     suficientes; sem ele, os outros sinais ganham mais peso);
+   - **Áudio:** volume alto e subidas bruscas (batalhas, gritos, narração empolgada);
+   - **Transcrição:** feita com o Whisper (`faster-whisper`) na própria CPU do runner, sem chave de API.
+     Conta ritmo da fala, exclamações e expressões como "nossa", "olha isso", "não acredito".
+3. O site mostra os melhores trechos com nota, motivos, a fala transcrita e um gráfico do vídeo inteiro.
+   A prévia toca o trecho do YouTube já no enquadramento vertical escolhido.
+4. Ajuste início/fim, formato (**vídeo inteiro com fundo desfocado**, bom para RTS, ou **tela cheia**
+   cortando as laterais), posição, zoom e legenda, e clique em **Aprovar e gerar**.
+5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional) aparece com o botão **Baixar MP4**.
+   Os arquivos ficam na release `shorts` do repositório (Releases), que pode ser limpa quando quiser.
+
+Um vídeo de 1 hora leva uns 15 a 25 minutos para analisar. Usa o mesmo secret `YOUTUBE_COOKIES`.
+Variáveis opcionais: `WHISPER_MODEL` (`small` por padrão; `base` é mais rápido, `medium` mais preciso)
+e `WHISPER_LANGUAGE` (`pt` por padrão). A transcrição fica salva em `shorts/transcripts/` e, como a fila,
+é pública se o repositório for público.
+
 ## Plano B: rodar no seu computador (runner self-hosted)
 
 Se o YouTube bloquear o GitHub, dá para manter tudo igual (site, fila, botões) e só fazer o processamento
@@ -153,6 +178,8 @@ docs/                     site (GitHub Pages)
 queue/queue.json          fila
 queue/covers/             thumbs enviadas pelo site
 worker/run.py             download + upload
+worker/shorts.py          análise e geração dos cortes para Shorts
+shorts/jobs.json          vídeos analisados e cortes sugeridos
 .github/workflows/        GitHub Actions
 ```
 

@@ -17,6 +17,18 @@ from typing import Callable, TypeVar
 
 T = TypeVar("T")
 
+# Mensagens que indicam bloqueio do IP/servidor pelo YouTube (não é problema do vídeo)
+BLOCK_SIGNS = (
+    "Failed to extract any player response",
+    "confirm you’re not a bot", "confirm you're not a bot",
+    "HTTP Error 429", "Too Many Requests",
+    "This content isn’t available", "This content isn't available",
+)
+
+
+class YouTubeBlocked(RuntimeError):
+    """O YouTube recusou o servidor em todas as tentativas (IP bloqueado/limitado)."""
+
 
 def attempts(opts: dict) -> list[tuple[str, dict]]:
     out: list[tuple[str, dict]] = [("padrão", dict(opts))]
@@ -54,5 +66,6 @@ def run_with_fallbacks(opts: dict, action: Callable[[dict], T], log=print,
             if any(s in msg for s in ("Private video", "has been removed", "copyright claim",
                                       "account associated with this video has been terminated")):
                 break
-    raise RuntimeError(errors[0] + (f"\n(+{len(errors) - 1} tentativa(s) alternativa(s) também falharam: "
+    blocked = errors and all(any(b in e for b in BLOCK_SIGNS) for e in errors)
+    raise (YouTubeBlocked if blocked else RuntimeError)(errors[0] + (f"\n(+{len(errors) - 1} tentativa(s) alternativa(s) também falharam: "
                                     + " | ".join(errors[1:]) + ")" if len(errors) > 1 else ""))

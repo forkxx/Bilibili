@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths: ["shorts/jobs.json"]
+  # Nova tentativa automática quando o YouTube bloqueou o servidor
+  schedule:
+    - cron: "53 * * * *"
   # Botão "Run workflow" manual / botão "Processar agora" da página de cortes
   workflow_dispatch:
 
@@ -32,9 +35,12 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
+          from datetime import datetime, timezone
           p = "shorts/jobs.json"
           jobs = json.load(open(p, encoding="utf-8")).get("items", []) if os.path.exists(p) else []
-          work = any(j.get("status") == "new" or any(c.get("status") == "approved" or
+          now = datetime.now(timezone.utc)
+          due = lambda o: not o.get("next_try_at") or datetime.fromisoformat(o["next_try_at"]) <= now
+          work = any((j.get("status") == "new" and due(j)) or any((c.get("status") == "approved" and due(c)) or
                                                      (c.get("fb_reel") or {}).get("status") == "pending"
                                                      for c in j.get("clips") or [])
                      for j in jobs)

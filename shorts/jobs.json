@@ -3,7 +3,7 @@
     {
       "id": "mxcdoxsmttg8",
       "url": "https://www.youtube.com/watch?v=HkCZjaVUC-A",
-      "status": "new",
+      "status": "analyzing",
       "options": {
         "count": 8,
         "min": 20,
@@ -11,7 +11,11 @@
       },
       "created_at": "2026-12-06T21:53:39.862Z",
       "clips": [],
-      "queue_id": "mxcd2yuqzo33"
+      "queue_id": "mxcd2yuqzo33",
+      "step": "baixando o áudio do YouTube",
+      "error": null,
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47706730723",
+      "updated_at": "2026-12-06T21:54:56+00:00"
     }
   ]
 }

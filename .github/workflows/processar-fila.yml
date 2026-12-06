@@ -38,7 +38,17 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           items = json.load(open("queue/queue.json", encoding="utf-8")).get("items", [])
-          print("work=" + ("true" if any(i.get("status") in ("new", "ready") for i in items) else "false"))
+          from datetime import datetime, timezone
+          def due(i):
+              # Já está na Bilibili mas falta enviar para Dailymotion/Facebook (e o horário já chegou)
+              if i.get("status") != "done":
+                  return False
+              if not any((t or {}).get("status") == "pending" for t in (i.get("targets") or {}).values()):
+                  return False
+              p = i.get("publish_at")
+              return not p or datetime.fromisoformat(p.replace("Z", "+00:00")) <= datetime.now(timezone.utc)
+          work = any(i.get("status") in ("new", "ready") or due(i) for i in items)
+          print("work=" + ("true" if work else "false"))
           PY
 
       - name: Liberar espaço em disco (runner do GitHub)
@@ -85,4 +95,12 @@ jobs:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           BILIBILI_DEFAULT_TAG: ${{ vars.BILIBILI_DEFAULT_TAG }}
           YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+          # Outras plataformas (opcional; veja o README)
+          DAILYMOTION_API_KEY: ${{ secrets.DAILYMOTION_API_KEY }}
+          DAILYMOTION_API_SECRET: ${{ secrets.DAILYMOTION_API_SECRET }}
+          DAILYMOTION_PROFILE_ID: ${{ vars.DAILYMOTION_PROFILE_ID }}
+          FACEBOOK_APP_ID: ${{ secrets.FACEBOOK_APP_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
+          FACEBOOK_USER_TOKEN: ${{ secrets.FACEBOOK_USER_TOKEN }}
         run: python worker/run.py

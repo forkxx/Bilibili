@@ -130,6 +130,62 @@ Variáveis opcionais: `WHISPER_MODEL` (`small` por padrão; `base` é mais rápi
 e `WHISPER_LANGUAGE` (`pt` por padrão). A transcrição fica salva em `shorts/transcripts/` e, como a fila,
 é pública se o repositório for público.
 
+## Outras plataformas: Dailymotion e Facebook
+
+O mesmo vídeo que vai para a Bilibili pode subir também no **Dailymotion** e na sua **Página do Facebook**.
+Marque as plataformas ao adicionar o link (a escolha fica lembrada) ou no editor, aba **Publicação →
+Também publicar em**. O arquivo já baixado é reaproveitado, com o título, a descrição e as tags originais
+do YouTube. Se o vídeo estiver agendado, as outras plataformas recebem o vídeo no horário marcado (o
+workflow roda de hora em hora). Para um vídeo que já está na Bilibili, use **Outras plataformas** no card:
+só as plataformas novas recebem o vídeo, a Bilibili não é reenviada.
+
+Cada plataforma aparece no card com o próprio selo (aguardando, enviando, publicado, erro) e o link.
+Uma falha numa plataforma não afeta as outras e tem o próprio botão **Tentar de novo**.
+
+### Dailymotion
+
+1. Entre em <https://www.dailymotion.com/partner/api-keys/> com a conta dona do canal.
+2. **Create API key → Private API key**, marque o seu canal e a permissão de gerenciar vídeos.
+3. Copie a chave e o segredo (o segredo só aparece uma vez) para os secrets `DAILYMOTION_API_KEY` e
+   `DAILYMOTION_API_SECRET`.
+4. Se a chave tiver mais de um canal, crie a variável `DAILYMOTION_PROFILE_ID` com o canal certo; sem ela
+   o worker usa o primeiro.
+
+### Facebook (vídeo na Página e Reels dos cortes)
+
+1. Em <https://developers.facebook.com/apps> crie um app do tipo **Business** e copie o **ID do app** para
+   o secret `FACEBOOK_APP_ID`.
+2. No **Graph API Explorer**, escolha o app, peça as permissões `pages_show_list`, `pages_read_engagement`,
+   `pages_manage_posts` e `read_insights`, e gere um token de usuário.
+3. Troque por um token de longa duração (Access Token Debugger → **Extend Access Token**) e, com ele,
+   chame `GET /me/accounts`: o `access_token` da sua Página não expira. Salve no secret
+   `FACEBOOK_PAGE_TOKEN` e o `id` da Página no secret `FACEBOOK_PAGE_ID`.
+4. Opcional: `FACEBOOK_USER_TOKEN` com o token de usuário de longa duração, usado só se o Facebook recusar
+   o token da Página para abrir o upload.
+
+Os cortes prontos ganham o botão **Publicar como Reel** na página de cortes. O Facebook aceita Reels de 3 a
+90 segundos e no máximo 30 publicações pela API a cada 24 horas.
+
+## Cortes: baixar e postar no TikTok, Reels e Kwai
+
+Cada corte pronto mostra **Baixar MP4** (1080×1920, o formato que TikTok, Reels, Kwai e Shorts pedem),
+**Copiar legenda** (título do corte e link do vídeo completo) e **Publicar como Reel**. No topo de cada
+vídeo, **Baixar os N cortes prontos** baixa todos de uma vez (o navegador pode pedir permissão para vários
+downloads). A postagem automática no TikTok e no Kwai fica para depois: o TikTok só libera posts públicos
+pela API depois de aprovar o app, e o Kwai não tem API aberta.
+
+## Desempenho
+
+A página **Desempenho** (`docs/stats.html`) mostra as visualizações de cada vídeo no YouTube, na Bilibili,
+no Dailymotion e no Facebook, lado a lado, com curtidas, comentários e quanto cresceu nos últimos 7 dias.
+Os Reels dos cortes aparecem numa lista à parte.
+
+O workflow **Estatísticas** (`.github/workflows/estatisticas.yml`) coleta os números todo dia às 06:17
+(horário de Brasília) e grava em `stats/stats.json`; o botão **Atualizar números** roda na hora.
+Sem configuração extra ele usa o yt-dlp para o YouTube e o login da Bilibili que já existe. Se a Bilibili
+não devolveu o BV no envio, a coleta procura pelo título e grava o BV na fila. Opcional: o secret
+`YOUTUBE_API_KEY` (YouTube Data API v3, cota grátis) deixa a parte do YouTube mais rápida e estável.
+
 ## Plano B: rodar no seu computador (runner self-hosted)
 
 Se o YouTube bloquear o GitHub, dá para manter tudo igual (site, fila, botões) e só fazer o processamento
@@ -171,6 +227,11 @@ GitHub, apague a variável.
 | `YTDLP_PROXY` | secret | não | Proxy para o yt-dlp (ex.: `socks5://usuario:senha@host:porta`) |
 | `BILIBILI_DEFAULT_TAG` | variável | não | Tag usada quando o vídeo não tem nenhuma (padrão `YouTube`; a Bilibili exige ao menos uma) |
 | `RUNNER_LABEL` | variável | não | `self-hosted` para rodar no seu computador |
+| `DAILYMOTION_API_KEY` / `DAILYMOTION_API_SECRET` | secret | para o Dailymotion | Chave privada da API do Dailymotion |
+| `DAILYMOTION_PROFILE_ID` | variável | não | Canal do Dailymotion, se a chave tiver mais de um |
+| `FACEBOOK_APP_ID` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | secret | para o Facebook | App da Meta, Página e token da Página |
+| `FACEBOOK_USER_TOKEN` | secret | não | Token de usuário de longa duração, reserva para abrir o upload |
+| `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
 
 ## Estrutura
 
@@ -179,7 +240,10 @@ docs/                     site (GitHub Pages)
 queue/queue.json          fila
 queue/covers/             thumbs enviadas pelo site
 worker/run.py             download + upload
-worker/shorts.py          análise e geração dos cortes para Shorts
+worker/shorts.py          análise e geração dos cortes para Shorts (e Reels no Facebook)
+worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números
+worker/stats.py           coleta diária para a página Desempenho
+stats/stats.json          números de cada vídeo por plataforma (criado pelo workflow)
 shorts/jobs.json          vídeos analisados e cortes sugeridos
 .github/workflows/        GitHub Actions
 ```

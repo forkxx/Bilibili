@@ -5,6 +5,7 @@ const CACHE = "vitrine-v3";
 const SHELL = [
   "./", "index.html", "app.js", "style.css",
   "shorts.html", "shorts.js", "shorts.css",
+  "stats.html", "stats.js", "plataformas.css",
   "ui.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
 ];
 

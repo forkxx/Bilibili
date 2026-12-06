@@ -535,6 +535,83 @@ def upload(item: dict, dtime: int | None) -> None:
             scheduled_dtime=dtime,
         )
         log(f"[ok] {item_id} enviado" + (f" ({bvid})" if bvid else ""))
+        # Outras plataformas marcadas para este vídeo (aproveita o arquivo já baixado)
+        send_targets(current(item_id) or item, video)
+    finally:
+        PROGRESS.clear()
+        shutil.rmtree(dest, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- outras plataformas
+
+def targets_due(item: dict) -> list[str]:
+    """Plataformas extras que esperam envio e cujo horário de publicação já chegou."""
+    pending = [p for p, t in (item.get("targets") or {}).items() if (t or {}).get("status") == "pending"]
+    if not pending:
+        return []
+    publish_at = parse_dt(item.get("publish_at"))
+    if publish_at and publish_at > datetime.now(timezone.utc):
+        return []  # publica junto com a Bilibili: o cron de hora em hora envia quando chegar a hora
+    return pending
+
+
+def set_target(item_id: str, platform: str, **fields) -> None:
+    cur = current(item_id) or {}
+    targets = dict(cur.get("targets") or {})
+    targets[platform] = {**(targets.get(platform) or {}), **fields}
+    update_item(item_id, targets=targets)
+
+
+def send_targets(item: dict, video: Path) -> int:
+    """Envia o vídeo já baixado para cada plataforma extra pendente. Retorna o nº de falhas."""
+    import platforms
+
+    failures = 0
+    yt = item.get("yt") or {}
+    title = (yt.get("title") or item.get("title") or "Vídeo")
+    desc = yt.get("description") or item.get("desc") or title
+    tags = [str(t) for t in (yt.get("tags") or item.get("tags") or [])][:10]
+    for p in targets_due(item):
+        name = platforms.NAMES.get(p, p)
+        try:
+            set_target(item["id"], p, status="uploading", step=None, error=None, run_url=RUN_URL)
+            label = f"Enviando para o {name}"
+            PROGRESS.publish({"id": item["id"], "phase": "upload", "label": label, "percent": 0}, force=True)
+            t0 = time.monotonic()
+
+            def prog(done: int, total: int, label=label) -> None:
+                el = time.monotonic() - t0
+                speed = done / el if el > 1 else None
+                PROGRESS.publish({
+                    "id": item["id"], "phase": "upload", "label": label,
+                    "percent": round(min(99.0, 100.0 * done / total), 1) if total else None,
+                    "done_bytes": done, "total_bytes": total or None, "speed": speed,
+                    "eta": (total - done) / speed if speed and total else None,
+                })
+
+            log(f"[{p}] enviando {video.name}")
+            res = platforms.upload_to(p, video, title, desc, tags, prog)
+            set_target(item["id"], p, status="done", error=None, id=res.get("id"), url=res.get("url"),
+                       uploaded_at=now_iso())
+            log(f"[{p}] ok {res}")
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            failures += 1
+            set_target(item["id"], p, status="error", error=str(e)[:1500], run_url=RUN_URL)
+    PROGRESS.clear()
+    return failures
+
+
+def extra_only(item: dict) -> int:
+    """Vídeo já está na Bilibili e só falta mandar para outras plataformas: baixa e envia."""
+    item_id = item["id"]
+    dest = WORK / f"{item_id}-extra"
+    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        for p in targets_due(item):
+            set_target(item_id, p, status="pending", step="baixando do YouTube", run_url=RUN_URL)
+        video, _ = download(item, dest)
+        return send_targets(current(item_id) or item, video)
     finally:
         PROGRESS.clear()
         shutil.rmtree(dest, ignore_errors=True)
@@ -581,6 +658,18 @@ def main() -> int:
             failures += 1
             update_item(item["id"], status="error", failed_status="ready", step=None,
                         error=str(e)[:1500], run_url=RUN_URL)
+
+    # 3) Vídeos já enviados à Bilibili que ainda faltam em outras plataformas
+    for item in [i for i in load_queue()["items"] if i.get("status") == "done" and targets_due(i)]:
+        if datetime.now(timezone.utc) - START >= TIME_BUDGET:
+            break
+        try:
+            failures += extra_only(item)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            failures += 1
+            for p in targets_due(current(item["id"]) or item):
+                set_target(item["id"], p, status="error", error=str(e)[:1500], run_url=RUN_URL)
 
     return 1 if failures else 0
 

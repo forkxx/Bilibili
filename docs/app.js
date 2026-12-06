@@ -1131,7 +1131,7 @@ function init() {
       }
       case "cuts": openCuts(it, btn); break;
       case "retry": setStatus(id, it.failed_status || (it.yt ? "ready" : "new")); break;
-      case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null }); break;
+      case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null, force_reupload: true }); break;
       case "platforms": openEditor(id); selectTab("pub"); $("#ed-platforms").scrollIntoView({ block: "nearest" }); break;
       case "retry-target": {
         const p = btn.dataset.p;

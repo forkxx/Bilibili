@@ -44,6 +44,9 @@ DTIME_MAX = timedelta(days=15) - timedelta(hours=1)
 YT_BLOCK_RETRIES = int(os.environ.get("YT_BLOCK_RETRIES", "6"))
 YT_BLOCK_WAIT = timedelta(minutes=int(os.environ.get("YT_BLOCK_WAIT_MIN", "40")))
 
+# Não envia de novo se já houver na Bilibili um vídeo com o mesmo título enviado nesse intervalo
+DUPLICATE_WINDOW_HOURS = float(os.environ.get("DUPLICATE_WINDOW_HOURS", "24"))
+
 # Tempo máximo de execução antes de parar de pegar novos itens (job do Actions = 6h)
 TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
 START = datetime.now(timezone.utc)
@@ -76,11 +79,25 @@ def write_queue(data: dict) -> None:
     QUEUE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 
-def update_item(item_id: str, **fields) -> dict | None:
+def sync_queue() -> None:
+    """Atualiza a cópia local da fila para a versão mais nova do repositório.
+
+    Importante: uma execução pode ter ficado esperando outra terminar (concurrency)
+    e o checkout dela fica velho. Sem isso, um vídeo já enviado pela execução
+    anterior ainda apareceria como "Aprovado" e seria enviado de novo.
+    """
+    if os.environ.get("NO_PUSH") == "1":
+        return
+    git("fetch", "--quiet", "origin")
+    git("reset", "--quiet", "--hard", "origin/" + os.environ.get("BRANCH", "main"))
+
+
+def update_item(item_id: str, expect: tuple[str, ...] | None = None, **fields) -> dict | None:
     """Aplica `fields` ao item na versão mais recente da fila e faz push.
 
     Sempre parte do estado remoto mais novo para não sobrescrever edições feitas
-    pelo site enquanto o worker rodava.
+    pelo site enquanto o worker rodava. Com `expect`, só grava se o status atual
+    (no remoto) for um dos esperados; senão não muda nada e retorna None.
     """
     fields["updated_at"] = now_iso()
     push = os.environ.get("NO_PUSH") != "1"
@@ -92,6 +109,9 @@ def update_item(item_id: str, **fields) -> dict | None:
         item = next((i for i in data["items"] if i.get("id") == item_id), None)
         if item is None:
             log(f"Item {item_id} foi removido da fila; ignorando.")
+            return None
+        if expect and item.get("status") not in expect:
+            log(f"Item {item_id} está '{item.get('status')}' (esperado {'/'.join(expect)}); não mexi.")
             return None
         item.update(fields)
         write_queue(data)
@@ -485,8 +505,11 @@ def bilibili_cookie_file() -> str:
     )
 
 
-def find_bvid(cookie_file: str, title: str) -> str | None:
-    """Tenta achar o BV do vídeo recém-enviado pela lista de envios. Melhor esforço."""
+def find_bvid(cookie_file: str, title: str, max_age_hours: float | None = None) -> str | None:
+    """Procura na lista de envios da Bilibili um vídeo com esse título. Melhor esforço.
+
+    Com `max_age_hours`, só considera envios feitos nas últimas N horas.
+    """
     try:
         import requests
 
@@ -501,8 +524,13 @@ def find_bvid(cookie_file: str, title: str) -> str | None:
         )
         for a in (r.json().get("data") or {}).get("arc_audits") or []:
             arc = a.get("Archive") or {}
-            if arc.get("title") == title:
-                return arc.get("bvid")
+            if arc.get("title") != title:
+                continue
+            if max_age_hours is not None:
+                ctime = int(arc.get("ctime") or arc.get("ptime") or 0)
+                if not ctime or time.time() - ctime > max_age_hours * 3600:
+                    continue
+            return arc.get("bvid")
     except Exception as e:  # noqa: BLE001
         log(f"Não consegui descobrir o BV automaticamente: {e}")
     return None
@@ -514,7 +542,22 @@ def upload(item: dict, dtime: int | None) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     try:
         cookie_file = bilibili_cookie_file()
-        update_item(item_id, status="uploading", error=None, step="baixando do YouTube", run_url=RUN_URL)
+        # Trava: só envia se o item ainda estiver "ready" no repositório (evita envio duplo)
+        claimed = update_item(item_id, expect=("ready",), status="uploading", error=None,
+                              step="baixando do YouTube", run_url=RUN_URL)
+        if claimed is None:
+            return
+        item = claimed
+        # Segurança extra: se já existe na Bilibili um envio recente com o mesmo título, não envia de novo
+        title_check = (item.get("title") or item.get("yt", {}).get("title") or "")[:TITLE_MAX]
+        existing = find_bvid(cookie_file, title_check, max_age_hours=DUPLICATE_WINDOW_HOURS) if title_check else None
+        if existing and not item.get("force_reupload"):
+            log(f"[duplicado] já existe {existing} com o mesmo título enviado nas últimas "
+                f"{DUPLICATE_WINDOW_HOURS}h; não vou enviar de novo")
+            update_item(item_id, status="done", step=None, error=None, bvid=existing,
+                        uploaded_at=item.get("uploaded_at") or now_iso(),
+                        note=f"Já havia um envio recente com este título ({existing}); não foi enviado de novo.")
+            return
         video, yt_thumb = download(item, dest)
         log(f"Vídeo: {video} ({video.stat().st_size / 1e9:.2f} GB)")
 
@@ -560,6 +603,7 @@ def upload(item: dict, dtime: int | None) -> None:
             uploaded_at=now_iso(),
             bvid=bvid,
             scheduled_dtime=dtime,
+            force_reupload=False,
         )
         log(f"[ok] {item_id} enviado" + (f" ({bvid})" if bvid else ""))
         # Outras plataformas marcadas para este vídeo (aproveita o arquivo já baixado)
@@ -654,6 +698,7 @@ def main() -> int:
 
     from ytdl import YouTubeBlocked
 
+    sync_queue()
     failures = 0
     yt_blocked = False  # depois de um bloqueio, não insiste com o YouTube nesta execução
 
@@ -693,6 +738,7 @@ def main() -> int:
 
     # 2) Enviar os aprovados
     while not yt_blocked and datetime.now(timezone.utc) - START < TIME_BUDGET:
+        sync_queue()
         candidates = []
         for item in load_queue()["items"]:
             if item.get("status") != "ready":

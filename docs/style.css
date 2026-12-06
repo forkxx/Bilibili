@@ -134,8 +134,9 @@ button.icon-only .ic { width: 18px; height: 18px; }
 .queue-head { margin-bottom: 6px; }
 @media (max-width: 480px) {
   .queue-tools { width: 100%; }
-  .queue-tools .seg { flex: 1; }
-  .seg button { flex: 1; padding: 4px 6px; }
+  .queue-tools .seg { flex: 1; min-width: 0; display: flex; }
+  .seg button { flex: 1; min-width: 0; padding: 4px 4px; gap: 4px; }
+  .seg button b { min-width: 0; padding: 0 5px; }
 }
 .seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .seg button { border: 0; background: transparent; min-height: 34px; padding: 4px 12px; color: var(--muted); }

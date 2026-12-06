@@ -696,7 +696,7 @@ function showSettings(show) {
 function updateTokenLink() {
   const owner = $("#cfg-repo").value.trim().replace(/^https:\/\/github\.com\//, "").split("/")[0];
   const q = new URLSearchParams({
-    name: "Site YT-Bili", description: "Usado pelo site da fila YouTube -> Bilibili",
+    name: "Site Vitrine", description: "Usado pelo site Vitrine (fila e cortes)",
     expires_in: "366", contents: "write", actions: "write",
   });
   if (owner) q.set("target_name", owner);

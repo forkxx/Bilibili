@@ -147,6 +147,9 @@ def set_clip(job_id: str, clip_id: str, message: str, **fields):
 
 # ---------------------------------------------------------------- yt-dlp
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ytdl import run_with_fallbacks  # noqa: E402
+
 def ydl_base_opts() -> dict:
     opts: dict = {"noplaylist": True, "retries": 10, "fragment_retries": 10}
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
@@ -165,8 +168,11 @@ def download_audio(url: str, dest: Path) -> tuple[dict, Path]:
 
     opts = ydl_base_opts()
     opts.update({"format": "bestaudio/best", "outtmpl": str(dest / "audio.%(ext)s")})
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
+    def dl(o: dict) -> dict:
+        with yt_dlp.YoutubeDL(o) as ydl:
+            return ydl.extract_info(url, download=True)
+
+    info = run_with_fallbacks(opts, dl, log=print)
     files = [p for p in dest.glob("audio.*") if p.suffix not in (".part", ".ytdl")]
     if not files:
         raise RuntimeError("yt-dlp terminou mas o áudio não foi encontrado")
@@ -185,8 +191,13 @@ def download_section(url: str, start: float, end: float, dest: Path) -> Path:
         "download_ranges": download_range_func(None, [(start, end)]),
         "force_keyframes_at_cuts": True,
     })
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.download([url])
+    def dl(o: dict) -> None:
+        with yt_dlp.YoutubeDL(o) as ydl:
+            if ydl.download([url]):
+                raise yt_dlp.utils.DownloadError("yt-dlp não conseguiu baixar o trecho")
+
+    run_with_fallbacks(opts, dl, log=print,
+                       before_retry=lambda: [p.unlink(missing_ok=True) for p in dest.glob("section.*")])
     files = [p for p in dest.glob("section.*") if p.suffix not in (".part", ".ytdl")]
     if not files:
         raise RuntimeError("yt-dlp terminou mas o trecho de vídeo não foi encontrado")

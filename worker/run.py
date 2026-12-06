@@ -234,9 +234,15 @@ def ydl_base_opts() -> dict:
 def fetch_info(item: dict) -> None:
     import yt_dlp
 
+    from ytdl import run_with_fallbacks
+
     log(f"[info] {item['id']} {item['url']}")
-    with yt_dlp.YoutubeDL(ydl_base_opts()) as ydl:
-        info = ydl.extract_info(item["url"], download=False)
+
+    def extract(o: dict) -> dict:
+        with yt_dlp.YoutubeDL(o) as ydl:
+            return ydl.extract_info(item["url"], download=False)
+
+    info = run_with_fallbacks(ydl_base_opts(), extract, log=log)
     thumbs = sorted(
         (t for t in info.get("thumbnails") or [] if t.get("url")),
         key=lambda t: (t.get("preference") or 0, (t.get("width") or 0) * (t.get("height") or 0)),
@@ -340,10 +346,23 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
             "noprogress": True,
         }
     )
+    from ytdl import run_with_fallbacks
+
     log(f"[download] {item['url']}")
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.add_post_processor(SizeProbe(ydl), when="before_dl")
-        ydl.download([item["url"]])
+
+    def dl(o: dict) -> None:
+        with yt_dlp.YoutubeDL(o) as ydl:
+            ydl.add_post_processor(SizeProbe(ydl), when="before_dl")
+            ret = ydl.download([item["url"]])
+        if ret:
+            raise yt_dlp.utils.DownloadError("yt-dlp não conseguiu baixar o vídeo")
+
+    def cleanup() -> None:
+        state.update({"expected": 0, "done_files": {}})
+        for p in dest.glob("video.*"):
+            p.unlink(missing_ok=True)
+
+    run_with_fallbacks(opts, dl, log=log, before_retry=cleanup)
     PROGRESS.publish({"id": item["id"], "phase": "download", "label": "Download concluído", "percent": 100}, force=True)
     videos = [
         Path(p)

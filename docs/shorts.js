@@ -23,7 +23,7 @@ const CLIP_STATUS = {
 };
 
 const $ = (s, el = document) => el.querySelector(s);
-const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null };
+const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {} };
 
 // ------------------------------------------------------------------ utils
 function esc(s) {
@@ -269,6 +269,34 @@ function clipCard(job, clip) {
     </article>`;
 }
 
+/** Miniatura 9:16 de um corte na grade. */
+function clipTile(job, clip, open) {
+  const c = view(job, clip);
+  const vid = job.yt?.id || youtubeId(job.url);
+  const [label, cls, ic] = CLIP_STATUS[c.status] || [c.status, "draft", "dot"];
+  const pos = Math.round((c.crop_x ?? 0.5) * 100);
+  const desc = c.title && !/^Corte manual/.test(c.title) ? c.title : (c.reasons || [])[0] || "";
+  return `<button type="button" class="clip-tile ${c.status === "rejected" ? "rejected" : ""}" data-open="${esc(clip.id)}" aria-expanded="${open}"
+      aria-label="Corte de ${fmtT(c.start)} a ${fmtT(c.end)}, ${esc(label)}${c.score != null ? `, nota ${c.score}` : ""}">
+      ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg" alt="" loading="lazy" style="object-position:${pos}% center">` : ""}
+      ${c.score != null ? `<span class="t-score">${esc(c.score)}</span>` : ""}
+      <span class="t-st">${badgeHtml(label, cls, ic)}</span>
+      <span class="t-info"><b>${fmtT(c.start)}–${fmtT(c.end)}</b><span>${esc(desc)}</span></span>
+    </button>`;
+}
+
+/** Cortes em grade; o editor completo abre só para o corte escolhido. */
+function clipsHtml(job, clips) {
+  if (!clips.length) return job.status === "ready" ? `<p class="muted">Nenhum corte para mostrar.</p>` : "";
+  let openId = state.open[job.id];
+  if (openId === undefined || (openId && !clips.some((c) => c.id === openId))) openId = clips[0].id;
+  const open = clips.find((c) => c.id === openId);
+  return `<div class="clip-grid">${clips.map((c) => clipTile(job, c, c.id === openId)).join("")}</div>
+    ${open ? `<div class="clip-open"><div class="clip-open-head"><span>Editando o corte ${fmtT(view(job, open).start)}–${fmtT(view(job, open).end)}</span>
+      <button type="button" class="ghost small" data-open="">Fechar</button></div>${clipCard(job, open)}</div>`
+      : `<p class="muted small" style="margin-top:8px">Toque num corte para ver e editar.</p>`}`;
+}
+
 function jobCard(job) {
   const [label, cls, ic] = JOB_STATUS[job.status] || [job.status, "draft", "dot"];
   const vid = job.yt?.id || youtubeId(job.url);
@@ -285,8 +313,8 @@ function jobCard(job) {
   return `
     <section class="card job" id="job-${esc(job.id)}" data-job="${esc(job.id)}">
       <div class="job-head">
-        <div class="thumb">
-          ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.style.visibility='hidden'">` : ""}
+        <div class="thumb${vid ? "" : " noimg"}">
+          ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.parentNode.classList.add('noimg')">` : ""}
           ${job.yt?.duration ? `<span class="dur"><span class="sr-only">Duração </span>${fmtT(job.yt.duration)}</span>` : ""}
         </div>
         <div class="body">
@@ -305,8 +333,7 @@ function jobCard(job) {
         </div>
       </div>
       ${curveSvg(job)}
-      <div class="clips">${clips.map((c) => clipCard(job, c)).join("") ||
-        (job.status === "ready" ? `<p class="muted">Nenhum corte para mostrar.</p>` : "")}</div>
+      ${clipsHtml(job, clips)}
     </section>`;
 }
 
@@ -529,7 +556,19 @@ function init() {
     const jump = ev.target.closest("[data-jump]");
     if (jump) {
       const jobId = jump.closest("[data-job]").dataset.job;
+      state.open[jobId] = jump.dataset.jump;
+      render();
       document.getElementById(`clip-${jobId}/${jump.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const tile = ev.target.closest("[data-open]");
+    if (tile) {
+      const jobId = tile.closest("[data-job]").dataset.job;
+      const id = tile.dataset.open;
+      state.open[jobId] = id && state.open[jobId] !== id ? id : null;
+      if (state.playing && !state.playing.startsWith(`${jobId}/${id}`)) state.playing = null;
+      render();
+      if (id && state.open[jobId]) document.getElementById(`clip-${jobId}/${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
     const btn = ev.target.closest("button[data-act]");

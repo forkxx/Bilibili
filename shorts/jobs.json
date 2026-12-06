@@ -3,7 +3,7 @@
     {
       "id": "mxcdoxsmttg8",
       "url": "https://www.youtube.com/watch?v=HkCZjaVUC-A",
-      "status": "error",
+      "status": "new",
       "options": {
         "count": 8,
         "min": 20,
@@ -13,7 +13,7 @@
       "clips": [],
       "queue_id": "mxcd2yuqzo33",
       "step": null,
-      "error": "open() got an unexpected keyword argument 'metadata_errors'",
+      "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47706730723",
       "updated_at": "2026-12-06T21:55:18+00:00",
       "yt": {

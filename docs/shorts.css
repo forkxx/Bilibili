@@ -81,3 +81,20 @@ input[type=range] { width: 100%; }
 .clip-open { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--bg); }
 .clip-open .clip { border-top: 0; }
 .clip-open-head { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; font-size: var(--t-sm); color: var(--muted); }
+
+/* Formato câmera em cima */
+.preview .pv-top, .preview .pv-bot { position: absolute; left: 0; right: 0; overflow: hidden; }
+.preview .pv-top { top: 0; border-bottom: 1px solid rgba(0, 0, 0, .6); }
+.preview .pv-top img, .preview .pv-bot img, .preview .pv-top iframe, .preview .pv-bot iframe { max-width: none; border: 0; }
+.cam-edit { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.cam-edit p { margin: 0 0 8px; }
+.cam-pick {
+  position: relative; max-width: 440px; overflow: hidden; border-radius: 6px; cursor: crosshair;
+  user-select: none; -webkit-user-select: none; touch-action: none; background: #000;
+}
+.cam-pick.disabled { cursor: not-allowed; opacity: .7; }
+.cam-pick img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.cam-rect {
+  position: absolute; border: 2px solid var(--pink); pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45);
+}

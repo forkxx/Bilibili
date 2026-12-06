@@ -124,8 +124,14 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
      Conta ritmo da fala, exclamações e expressões como "nossa", "olha isso", "não acredito".
 3. O site mostra os melhores trechos com nota, motivos, a fala transcrita e um gráfico do vídeo inteiro.
    A prévia toca o trecho do YouTube já no enquadramento vertical escolhido.
-4. Ajuste início/fim, formato (**vídeo inteiro com fundo desfocado**, bom para RTS, ou **tela cheia**
-   cortando as laterais), posição, zoom e legenda, e clique em **Aprovar e gerar**.
+4. Ajuste início/fim e o formato, e clique em **Aprovar e gerar**. Formatos:
+   - **Tela cheia + câmera em cima** (padrão quando o vídeo tem webcam): a sua câmera em cima e o
+     gameplay em tela cheia embaixo, como os clipes da Twitch. Na análise, o worker procura a webcam
+     (rosto parado no mesmo lugar + a moldura ao redor) e recorta só o conteúdo dela, sem a moldura.
+     Se errar, arraste sobre o frame no editor para marcar a área certa; vale para todos os cortes
+     do vídeo. Vídeos analisados antes disso passam pela detecção sozinhos (ou em **Procurar minha câmera**).
+   - **Tela cheia**: corta as laterais (padrão quando não há webcam).
+   - **Vídeo inteiro com fundo desfocado**: bom quando a ação está espalhada pela tela.
 5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional) aparece com o botão **Baixar MP4**.
    Os arquivos ficam na release `shorts` do repositório (Releases), que pode ser limpa quando quiser.
 

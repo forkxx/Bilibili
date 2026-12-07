@@ -195,6 +195,20 @@
       "bvid": null,
       "scheduled_dtime": null,
       "force_reupload": false
+    },
+    {
+      "id": "mxcntq1kgoyb",
+      "url": "https://www.youtube.com/watch?v=BTfBCwy6ZzA",
+      "status": "new",
+      "auto_approve": false,
+      "created_at": "2026-12-07T02:37:19.256Z",
+      "title": "",
+      "desc": "",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null
     }
   ]
 }

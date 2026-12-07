@@ -233,7 +233,7 @@ summary { cursor: pointer; color: var(--muted); }
 .sk-line.w60 { width: 60%; } .sk-line.w40 { width: 40%; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .empty { text-align: center; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.empty svg { width: 84px; height: 62px; margin-bottom: 4px; }
+.empty > svg { width: 84px; height: 62px; margin-bottom: 4px; } /* só o desenho; o ícone do botão fica do tamanho normal */
 .empty p { margin: 0; }
 .empty b { font-size: var(--t-md); }
 
@@ -523,3 +523,106 @@ a.btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: no
 .grp-wait { flex-wrap: wrap; }
 .grp-wait .grp-hint { font-weight: 400; }
 .grp-wait button { margin-left: auto; }
+
+/* ================================================================== rodada da tela inicial */
+
+/* ---------- 2. caixa de adicionar compacta */
+#add { padding: 12px; }
+#add .add-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.add-row { display: flex; gap: 8px; align-items: flex-start; }
+.add-row textarea { margin: 0; flex: 1; min-height: 42px; height: 42px; resize: none; line-height: 1.45; padding: 9px 11px; overflow-y: auto; }
+.add-row #add-btn { flex: none; min-height: 42px; }
+.add-help { margin: 6px 2px 0; display: none; }
+#add:focus-within .add-help, #add.multi .add-help { display: block; }
+@media (max-width: 640px) {
+  #add { padding: 18px; }
+  #add .add-h { position: static; width: auto; height: auto; clip: auto; margin-bottom: 10px; }
+  .add-row { flex-direction: column; align-items: stretch; }
+  .add-row textarea { min-height: 96px; }
+  .add-help { display: block; }
+}
+
+/* ---------- 4. faixa de situação */
+.strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius); background: var(--card); font-size: 14px; }
+.strip p { margin: 0; flex: 1 1 260px; }
+.strip .muted { font-weight: 400; }
+.strip-ic { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none; }
+.strip-ic .ic { width: 14px; height: 14px; }
+.strip.s-ok { border-left-color: var(--green); }
+.strip.s-ok .strip-ic { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.strip.s-warn { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); border-left-color: var(--amber); }
+.strip.s-warn .strip-ic { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+.strip.s-fail { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); border-left-color: var(--red); }
+.strip.s-fail .strip-ic { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
+.strip.s-run { border-left-color: var(--brand); }
+.strip-dot { width: 10px; height: 10px; margin: 0 7px; border-radius: 50%; background: var(--brand); flex: none; animation: brandpulse 1.6s infinite; }
+@keyframes brandpulse { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, .55); } 100% { box-shadow: 0 0 0 9px rgba(139, 92, 246, 0); } }
+[data-elapsed] { font-variant-numeric: tabular-nums; }
+
+/* ---------- 6. números com ícone, zero em cinza */
+.stat-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stat-top .ic { width: 18px; height: 18px; color: var(--muted); }
+.stat.s-busy .ic { color: var(--bili); } .stat.s-done .ic { color: var(--green); } .stat.s-cuts .ic { color: var(--accent); }
+.stat.zero b, .stat.zero .ic { color: var(--muted) !important; }
+.stat.zero b { opacity: .8; }
+@media (prefers-color-scheme: dark) { .stat.s-busy .ic { color: #ff9cbc; } .stat.s-done .ic { color: #7ddc92; } .stat.s-cuts .ic { color: #c4b5fd; } }
+
+/* ---------- 12. selo "ao vivo / atualizado há" */
+button.fresh { font-size: var(--t-sm); padding: 6px 12px; min-height: 40px; color: var(--muted); font-variant-numeric: tabular-nums; }
+button.fresh .ic { width: 15px; height: 15px; }
+button.fresh.loading .ic { animation: spin 1s linear infinite; }
+button.fresh.is-live { color: var(--text); }
+button.fresh.is-live .ic { display: none; }
+button.fresh.is-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: greenpulse 1.6s infinite; }
+@keyframes greenpulse { 0% { box-shadow: 0 0 0 0 rgba(47, 158, 68, .55); } 100% { box-shadow: 0 0 0 8px rgba(47, 158, 68, 0); } }
+@media (max-width: 480px) { button.fresh { padding: 0; width: 44px; } button.fresh #fresh-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* ---------- 7. execuções em linha do tempo */
+.runs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 12px; }
+.run-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.run-chip { min-height: 32px; padding: 4px 11px; border-radius: 999px; font-size: var(--t-sm); font-weight: 500; gap: 7px; }
+.run-chip[aria-expanded="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.run-chip.ok .rdot { background: var(--green); }
+.run-chip.fail .rdot { background: var(--red); }
+.run-chip.run .rdot, .run-chip.wait .rdot { background: var(--brand); animation: brandpulse 1.6s infinite; }
+.run-detail { flex: 1 1 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.run-detail p { margin: 0; }
+@media (pointer: coarse) { .run-chip { min-height: 40px; } }
+
+/* ---------- 8. Processar agora com estado */
+#btn-run.running { cursor: progress; border-color: var(--brand); color: var(--text); }
+#btn-run [data-elapsed] { display: inline-block; min-width: 2.6em; text-align: left; }
+.spin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--brand) 30%, transparent); border-top-color: var(--brand); animation: spin .9s linear infinite; flex: none; }
+.run-pop { position: fixed; z-index: 40; width: min(320px, calc(100vw - 16px)); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .22); display: flex; flex-direction: column; gap: 8px; }
+.run-pop p { margin: 0; }
+.run-pop-t { font-weight: 600; }
+
+/* ---------- 13. movimento suave */
+.item.enter { animation: enter .38s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .strip-dot, .rdot, button.fresh.is-live::before, .spin-dot { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- 15. seleção e ações em lote */
+.pick { position: absolute; left: 6px; top: 6px; z-index: 2; margin: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px;
+  background: rgba(0, 0, 0, .55); cursor: pointer; opacity: 0; transition: opacity .15s; }
+.pick input { width: 18px; height: 18px; cursor: pointer; }
+.item:hover .pick, .item:focus-within .pick, body.picking .pick, .item.sel .pick { opacity: 1; }
+@media (hover: none) { .pick { opacity: 1; } }
+.item.sel { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.bulk { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 28; width: max-content; max-width: calc(100vw - 24px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 10px 10px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 36px rgba(0, 0, 0, .25); }
+.bulk-n { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.bulk-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+body.has-bulk #toast { bottom: 96px; }
+body.has-bulk main { padding-bottom: 110px; }
+@media (max-width: 640px) {
+  .bulk { left: 12px; right: 12px; transform: none; width: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+  body.has-bulk #fab-add { display: none; }
+  body.has-bulk #toast { bottom: 150px; }
+}

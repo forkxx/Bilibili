@@ -52,7 +52,11 @@ const state = {
   repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null, shorts: [],
   loaded: false, filter: localStorage.getItem("yt2bili.filter") || "active",
   view: localStorage.getItem("vitrine.view") || "list",
+  raw: { items: [] },      // fila como está no GitHub
+  pending: [],             // ações com "Desfazer" que ainda não foram gravadas
+  selected: new Set(),     // vídeos marcados para ações em lote
 };
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ------------------------------------------------------------------ utils
 function esc(s) {
@@ -141,30 +145,46 @@ async function gh(path, opts = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-async function loadQueue() {
+async function fetchQueue() {
   const data = await gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}&t=${Date.now()}`);
-  state.queue = JSON.parse(b64decodeUtf8(data.content));
-  state.queue.items ||= [];
-  state.sha = data.sha;
+  const q = JSON.parse(b64decodeUtf8(data.content));
+  q.items ||= [];
+  return { q, sha: data.sha };
+}
+
+/** Cópia da fila com as ações ainda não gravadas (as que têm "Desfazer") já aplicadas. */
+function withPending(raw) {
+  const q = structuredClone(raw);
+  for (const p of state.pending) { try { p.fn(q); } catch (_) { /* vale na hora de gravar */ } }
+  return q;
+}
+
+async function loadQueue() {
+  const { q, sha } = await fetchQueue();
+  state.raw = q;
+  state.sha = sha;
+  state.queue = withPending(q);
   return state.queue;
 }
 
 /** Lê a fila mais recente, aplica `fn` e grava. Repete em caso de conflito. */
 async function mutateQueue(fn, message) {
   for (let attempt = 0; attempt < 5; attempt++) {
-    await loadQueue();
-    fn(state.queue);
+    const { q, sha } = await fetchQueue();
+    fn(q);
     try {
       const res = await gh(`/contents/${QUEUE_PATH}`, {
         method: "PUT",
         body: JSON.stringify({
           message,
           branch: BRANCH,
-          sha: state.sha,
-          content: b64encodeUtf8(JSON.stringify(state.queue, null, 2) + "\n"),
+          sha,
+          content: b64encodeUtf8(JSON.stringify(q, null, 2) + "\n"),
         }),
       });
+      state.raw = q;
       state.sha = res.content.sha;
+      state.queue = withPending(q);
       render();
       renderCatalog(); // a lista de vídeos das playlists marca o que acabou de entrar
       return;
@@ -316,14 +336,353 @@ async function loadRuns() {
         if (cur) state.activeStep = STEP_LABELS[cur.name] || cur.name;
       } catch (_) { /* sem detalhes */ }
     }
-    if (!runs.length) { $("#runs").textContent = "Nenhuma execução ainda."; return; }
-    const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "ok" : r.conclusion === "cancelled" ? "cancelada" : "falhou") :
-      r.status === "in_progress" ? "rodando agora" : "na fila do GitHub";
-    $("#runs").innerHTML = liveHtml() + "Últimas execuções: " + runs.map((r) =>
-      `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${timeHtml(r.created_at, fmtAgo(r.created_at))} · ${esc(label(r))}</a>`).join(" · ");
+    // Terminou a execução que estava rodando: o botão mostra "Concluído" por alguns segundos
+    if (state.hadRun && !state.activeRun) state.runFinished = Date.now();
+    if (state.activeRun) state.runStarting = 0;
+    state.hadRun = !!state.activeRun;
+    $("#runs").innerHTML = runsHtml();
   } catch (e) {
-    $("#runs").textContent = "";
+    $("#runs").innerHTML = "";
   }
+  renderRunBtn();
+}
+
+// ------------------------------------------------------------------ execuções em linha do tempo
+function runInfo(r) {
+  if (r.status !== "completed") return r.status === "in_progress" ? ["run", "rodando agora"] : ["wait", "na fila do GitHub"];
+  if (r.conclusion === "success") return ["ok", "ok"];
+  if (r.conclusion === "cancelled" || r.conclusion === "skipped") return ["cancel", "cancelada"];
+  return ["fail", "falhou"];
+}
+
+function runDuration(r) {
+  if (r.status !== "completed" || !r.run_started_at) return "";
+  return fmtEta((new Date(r.updated_at) - new Date(r.run_started_at)) / 1000);
+}
+
+/** Vídeos que foram publicados durante essa execução. */
+function sentIn(r) {
+  const a = new Date(r.run_started_at || r.created_at).getTime();
+  const b = r.status === "completed" ? new Date(r.updated_at).getTime() + 60000 : Date.now();
+  return state.queue.items.filter((i) => i.uploaded_at && (() => { const t = new Date(i.uploaded_at).getTime(); return t >= a && t <= b; })());
+}
+
+function runsHtml() {
+  const runs = state.runs || [];
+  if (!runs.length) return `<span class="muted small">Nenhuma execução ainda.</span>`;
+  const chips = runs.map((r) => {
+    const [cls, label] = runInfo(r);
+    const sent = sentIn(r).length;
+    const what = cls === "ok" && sent ? `${sent} enviado${sent === 1 ? "" : "s"}` : label;
+    const parts = [timeHtml(r.created_at, fmtAgo(r.created_at)), esc(what)];
+    const dur = runDuration(r);
+    if (dur) parts.push(esc(dur));
+    const open = state.openRun === r.id;
+    return `<button type="button" class="run-chip ${cls}" data-run="${esc(r.id)}" aria-expanded="${open}" aria-controls="run-detail">
+      <span class="rdot" aria-hidden="true"></span><span><span class="sr-only">Execução </span>${parts.join(" · ")}</span></button>`;
+  }).join("");
+  const r = runs.find((x) => x.id === state.openRun);
+  let detail = "";
+  if (r) {
+    const [, label] = runInfo(r);
+    const sent = sentIn(r);
+    const how = r.event === "schedule" ? "automática" : r.event === "workflow_dispatch" ? "manual (Processar agora)" : esc(r.event);
+    const dur = runDuration(r);
+    detail = `<div id="run-detail" class="run-detail">
+      <p><b>${esc(fmtFull(r.created_at))}</b></p>
+      <p class="muted small">Execução ${how} · ${esc(label)}${dur ? ` · durou ${esc(dur)}` : ""}</p>
+      <p class="small">${sent.length ? `Publicou: ${sent.map((i) => esc(i.title || i.yt?.title || i.url)).join(", ")}` : "Nenhum vídeo foi publicado nessa execução."}</p>
+      <a class="btn ghost small" href="${esc(r.html_url)}" target="_blank" rel="noopener">${icon("external")}Abrir no GitHub</a>
+    </div>`;
+  }
+  return `<span class="runs-lbl muted small">Execuções recentes</span><div class="run-chips">${chips}</div>${detail}`;
+}
+
+// ------------------------------------------------------------------ faixa "como está tudo agora"
+/** O processamento automático roda de hora em hora no minuto 23 (UTC); o GitHub costuma atrasar alguns minutos. */
+function nextCron() {
+  const d = new Date();
+  d.setUTCSeconds(0, 0);
+  d.setUTCMinutes(23);
+  if (d.getTime() <= Date.now()) d.setUTCHours(d.getUTCHours() + 1);
+  return d;
+}
+const hhmm = (d) => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+function fmtClock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+function fmtUntil(iso) {
+  const min = Math.max(0, Math.round((new Date(iso) - Date.now()) / 60000));
+  return min < 1 ? "em instantes" : `em ${min} min`;
+}
+
+const needsAttention = (i) => GROUPS[1][2](i);
+
+function renderStrip() {
+  const el = $("#strip");
+  if (!state.lastRefresh) return;
+  const all = state.queue.items;
+  const r = state.activeRun;
+  const lastDone = (state.runs || []).find((x) => x.status === "completed");
+  const attn = all.filter(needsAttention).length;
+  const waiting = all.filter((i) => i.status === "waiting").length;
+  let kind, html;
+  if (r) {
+    const since = r.run_started_at || r.created_at;
+    kind = "run";
+    html = `<span class="strip-dot" aria-hidden="true"></span><p><b>${r.status === "in_progress" ? "Executando agora" : "Esperando o GitHub começar"}</b>
+      <span class="muted">${state.activeStep ? `${esc(state.activeStep)} · ` : ""}${r.status === "in_progress" ? `<span data-elapsed="${esc(since)}">${fmtClock((Date.now() - new Date(since)) / 1000)}</span>` : "costuma levar menos de 1 minuto"}</span></p>
+      <a class="btn ghost small" href="${esc(r.html_url)}" target="_blank" rel="noopener">${icon("external")}Acompanhar</a>`;
+  } else if (lastDone && lastDone.conclusion === "failure") {
+    kind = "fail";
+    html = `<span class="strip-ic">${icon("alert")}</span><p><b>A última execução falhou</b> <span class="muted">${timeHtml(lastDone.updated_at, fmtAgo(lastDone.updated_at))}</span></p>
+      <a class="btn ghost small" href="${esc(lastDone.html_url)}" target="_blank" rel="noopener">${icon("external")}Ver o erro</a>`;
+  } else if (attn) {
+    kind = "warn";
+    html = `<span class="strip-ic">${icon("alert")}</span><p><b>${attn === 1 ? "1 vídeo precisa" : `${attn} vídeos precisam`} de atenção</b> <span class="muted">erro no envio, repetido ou recusado na análise</span></p>
+      <button type="button" class="ghost small" data-strip="attn">Ver</button>`;
+  } else {
+    kind = "ok";
+    const next = nextCron();
+    const pubs = all.filter((i) => i.publish_at && new Date(i.publish_at).getTime() > Date.now() && ["ready", "done"].includes(i.status))
+      .map((i) => i.publish_at).sort();
+    html = `<span class="strip-ic">${icon("check")}</span><p><b>Tudo em dia.</b>
+      <span class="muted">Próxima execução automática por volta das ${hhmm(next)} (<span data-until="${next.toISOString()}">${fmtUntil(next)}</span>)${pubs.length ? `. Próxima publicação ${esc(fmtAhead(pubs[0]))}` : ""}.</span></p>
+      ${waiting ? `<button type="button" class="ghost small" data-strip="wait">${waiting} na lista de espera</button>` : ""}`;
+  }
+  el.className = `strip s-${kind}`;
+  el.innerHTML = html;
+}
+
+// ------------------------------------------------------------------ selo "ao vivo / atualizado há"
+function renderFresh() {
+  const b = $("#btn-refresh");
+  if (!b) return;
+  const live = isBusy();
+  const ago = state.lastRefresh ? Math.round((Date.now() - state.lastRefresh) / 1000) : null;
+  const agoTxt = ago === null ? "" : ago < 5 ? "agora" : ago < 60 ? `há ${ago} s` : `há ${Math.round(ago / 60)} min`;
+  b.classList.toggle("is-live", live);
+  $("#fresh-lbl").textContent = live ? "Ao vivo" : ago === null ? "Atualizar" : `Atualizado ${agoTxt}`;
+  b.setAttribute("aria-label", (live ? "Ao vivo: atualiza a cada 8 segundos. " : "") +
+    (ago === null ? "Atualizar" : `Atualizado ${agoTxt}. Clique para atualizar agora.`));
+}
+
+/** Uma vez por segundo: relógios da faixa, do botão e do selo. Só troca texto. */
+function tick() {
+  document.querySelectorAll("[data-elapsed]").forEach((el) => { el.textContent = fmtClock((Date.now() - new Date(el.dataset.elapsed)) / 1000); });
+  document.querySelectorAll("[data-until]").forEach((el) => { el.textContent = fmtUntil(el.dataset.until); });
+  renderFresh();
+  if (state.runFinished && Date.now() - state.runFinished > 10000 && !state.activeRun) { state.runFinished = 0; renderRunBtn(); }
+  if (state.runStarting && Date.now() - state.runStarting > 90000) { state.runStarting = 0; renderRunBtn(); }
+}
+
+// ------------------------------------------------------------------ "Processar agora" com estado
+function renderRunBtn() {
+  const b = $("#btn-run");
+  const r = state.activeRun;
+  let html, busy = false, title = "Dispara o processamento da fila agora";
+  if (r) {
+    busy = true;
+    const since = r.run_started_at || r.created_at;
+    html = `<span class="spin-dot" aria-hidden="true"></span><span class="lbl">${r.status === "in_progress"
+      ? `Executando · <span data-elapsed="${esc(since)}">${fmtClock((Date.now() - new Date(since)) / 1000)}</span>` : "Na fila do GitHub"}</span>`;
+    title = "Uma execução está em andamento";
+  } else if (state.runStarting) {
+    busy = true;
+    html = `<span class="spin-dot" aria-hidden="true"></span><span class="lbl">Iniciando…</span>`;
+    title = "Pedindo ao GitHub para começar";
+  } else if (state.runFinished) {
+    html = `${icon("check")}<span class="lbl">Concluído</span>`;
+  } else {
+    html = `${icon("play")}<span class="lbl">Processar agora</span>`;
+  }
+  if (b.dataset.html !== html) { b.innerHTML = html; b.dataset.html = html; }
+  b.setAttribute("aria-disabled", String(busy));
+  b.classList.toggle("running", busy);
+  b.title = title;
+  b.setAttribute("aria-label", busy ? title : "Processar agora");
+}
+
+function openRunPop() {
+  const btn = $("#btn-run"), pop = $("#run-pop");
+  if (btn.getAttribute("aria-disabled") === "true") { toast(btn.title); return; }
+  const all = state.queue.items;
+  const ready = all.filter((i) => i.status === "ready" && !(i.publish_at && new Date(i.publish_at) - Date.now() > 15 * DAY)).length;
+  const fetching = all.filter((i) => i.status === "new").length;
+  const bits = [];
+  if (ready) bits.push(`${ready === 1 ? "1 vídeo aprovado" : `${ready} vídeos aprovados`} para enviar`);
+  if (fetching) bits.push(`${fetching === 1 ? "1 vídeo" : `${fetching} vídeos`} buscando dados do YouTube`);
+  pop.innerHTML = `<p id="run-pop-t" class="run-pop-t">${bits.length ? "Processar agora?" : "Não há nada aprovado esperando"}</p>
+    <p class="muted small">${bits.length ? `Vai cuidar de ${esc(bits.join(" e "))}.` : "A execução ainda confere a análise da Bilibili, as outras plataformas e as playlists."}
+      Sem isso, a próxima execução automática é por volta das ${hhmm(nextCron())}.</p>
+    <div class="row wrap"><button type="button" class="primary small" data-pop="go">${icon("play")}${bits.length ? "Processar agora" : "Rodar mesmo assim"}</button>
+      <button type="button" class="ghost small" data-pop="no">Cancelar</button></div>`;
+  const rect = btn.getBoundingClientRect();
+  pop.style.top = `${Math.round(rect.bottom + 8)}px`;
+  pop.style.right = `${Math.max(8, Math.round(innerWidth - rect.right))}px`;
+  pop.classList.remove("hidden");
+  btn.setAttribute("aria-expanded", "true");
+  pop.querySelector("[data-pop=go]").focus();
+}
+
+function closeRunPop(focus = true) {
+  if ($("#run-pop").classList.contains("hidden")) return;
+  $("#run-pop").classList.add("hidden");
+  $("#btn-run").setAttribute("aria-expanded", "false");
+  if (focus) $("#btn-run").focus();
+}
+
+async function dispatchRun() {
+  closeRunPop();
+  state.runStarting = Date.now();
+  renderRunBtn();
+  try {
+    await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
+    toast("Processamento disparado. Começa em alguns segundos.");
+    setTimeout(loadRuns, 4000);
+  } catch (e) {
+    state.runStarting = 0;
+    renderRunBtn();
+    toast(e.message, true);
+  }
+}
+
+// ------------------------------------------------------------------ desfazer: a ação vale na hora e só é gravada depois
+const UNDO_MS = 6000;
+let commitChain = Promise.resolve();
+
+/** Aplica `fn` na tela agora e grava no GitHub depois de UNDO_MS, se ninguém clicar em Desfazer. */
+function later(fn, message, msg) {
+  const p = { fn, message };
+  state.pending.push(p);
+  state.queue = withPending(state.raw);
+  render();
+  p.timer = setTimeout(() => commitPending([p]), UNDO_MS);
+  toast(msg, {
+    ms: UNDO_MS,
+    action: {
+      label: "Desfazer",
+      fn: () => {
+        if (!state.pending.includes(p)) { toast("Já foi salvo; não dá mais para desfazer.", true); return; }
+        clearTimeout(p.timer);
+        state.pending = state.pending.filter((x) => x !== p);
+        state.queue = withPending(state.raw);
+        render();
+        toast("Desfeito.");
+      },
+    },
+  });
+}
+
+function commitPending(list) {
+  list = list.filter((p) => state.pending.includes(p));
+  if (!list.length) return commitChain;
+  list.forEach((p) => clearTimeout(p.timer));
+  state.pending = state.pending.filter((p) => !list.includes(p));
+  const errors = [];
+  commitChain = commitChain
+    .then(() => mutateQueue((q) => {
+      errors.length = 0;
+      for (const p of list) { try { p.fn(q); } catch (e) { errors.push(e.message); } }
+    }, list.map((p) => p.message).join(" + ")))
+    .then(() => { if (errors.length) toast(errors[0], true); })
+    .catch((e) => { toast(e.message, true); state.queue = withPending(state.raw); render(); });
+  return commitChain;
+}
+
+const flushPending = () => commitPending([...state.pending]);
+
+/** Muda o status de um vídeo com "Desfazer". */
+function setStatusLater(ids, status, extra, msg) {
+  ids = [].concat(ids);
+  later((q) => {
+    for (const it of q.items) {
+      if (ids.includes(it.id) && it.status !== "uploading") Object.assign(it, { status, error: null, step: null, updated_at: new Date().toISOString() }, extra);
+    }
+  }, `fila: ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`} -> ${status}`, msg);
+}
+
+/** Tira vídeos da fila com "Desfazer" (nunca o que está subindo agora). */
+function removeLater(ids, msg) {
+  later((q) => {
+    const busy = q.items.find((x) => ids.includes(x.id) && x.status === "uploading");
+    q.items = q.items.filter((x) => !ids.includes(x.id) || x.status === "uploading");
+    if (busy && ids.length === 1) throw new Error("Esse vídeo está sendo enviado agora; espere terminar para excluir.");
+  }, `fila: excluir ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`}`, msg);
+}
+
+// ------------------------------------------------------------------ seleção e ações em lote
+function syncPicks() {
+  for (const id of [...state.selected]) if (!state.queue.items.some((i) => i.id === id)) state.selected.delete(id);
+  document.querySelectorAll("#queue .item").forEach((el) => {
+    const on = state.selected.has(el.dataset.id);
+    el.classList.toggle("sel", on);
+    const cb = el.querySelector("input[data-pick]");
+    if (cb) cb.checked = on;
+  });
+  document.body.classList.toggle("picking", state.selected.size > 0);
+  renderBulk();
+}
+
+function visibleIds() {
+  return [...document.querySelectorAll("#queue .item")].map((el) => el.dataset.id);
+}
+
+function renderBulk() {
+  const bar = $("#bulk");
+  const sel = state.queue.items.filter((i) => state.selected.has(i.id));
+  document.body.classList.toggle("has-bulk", sel.length > 0);
+  if (!sel.length) { bar.classList.add("hidden"); bar.innerHTML = ""; return; }
+  const n = (f) => sel.filter(f).length;
+  const waiting = n((i) => i.status === "waiting");
+  const drafts = n((i) => i.status === "draft" && !i.dup_bvid);
+  const ready = n((i) => i.status === "ready");
+  const del = n((i) => i.status !== "uploading");
+  const vis = visibleIds().length;
+  const html = `<p class="bulk-n"><b>${sel.length === 1 ? "1 selecionado" : `${sel.length} selecionados`}</b>
+      ${sel.length < vis ? `<button type="button" class="link-btn small" data-bulk="all">Selecionar os ${vis}</button>` : ""}</p>
+    <div class="bulk-btns">
+      ${waiting ? `<button type="button" class="primary small" data-bulk="start">${icon("play")}Iniciar${waiting > 1 ? ` (${waiting})` : ""}</button>` : ""}
+      ${drafts ? `<button type="button" class="primary bili small" data-bulk="approve">${icon("up")}Upar${drafts > 1 ? ` (${drafts})` : ""}</button>` : ""}
+      ${ready ? `<button type="button" class="ghost small" data-bulk="unapprove">Voltar a rascunho${ready > 1 ? ` (${ready})` : ""}</button>` : ""}
+      ${del ? `<button type="button" class="ghost small danger" data-bulk="delete">${icon("trash")}Excluir${del > 1 ? ` (${del})` : ""}</button>` : ""}
+      <button type="button" class="ghost icon-only small" data-bulk="clear" aria-label="Limpar seleção" title="Limpar seleção (Esc)">${icon("x")}</button>
+    </div>`;
+  if (bar.dataset.html !== html) { bar.innerHTML = html; bar.dataset.html = html; }
+  bar.classList.remove("hidden");
+}
+
+function bulkAction(act) {
+  const sel = state.queue.items.filter((i) => state.selected.has(i.id));
+  const ids = (f) => sel.filter(f).map((i) => i.id);
+  const plural = (k, one, many) => (k === 1 ? one : many.replace("#", k));
+  switch (act) {
+    case "all": visibleIds().forEach((id) => state.selected.add(id)); syncPicks(); return;
+    case "clear": state.selected.clear(); syncPicks(); return;
+    case "start": startWaiting(ids((i) => i.status === "waiting")); break;
+    case "approve": {
+      const ok = ids((i) => i.status === "draft" && !i.dup_bvid && i.title);
+      const noTitle = sel.filter((i) => i.status === "draft" && !i.dup_bvid && !i.title).length;
+      if (!ok.length) { toast("Preencha o título antes de upar: nenhum dos selecionados tem título.", true); return; }
+      setStatusLater(ok, "ready", {}, plural(ok.length, "1 vídeo aprovado.", "# vídeos aprovados.") + " Sobem para a Bilibili em instantes." +
+        (noTitle ? ` ${plural(noTitle, "1 ficou de fora por não ter título.", "# ficaram de fora por não terem título.")}` : ""));
+      break;
+    }
+    case "unapprove": {
+      const r = ids((i) => i.status === "ready");
+      setStatusLater(r, "draft", {}, plural(r.length, "1 vídeo voltou para rascunho.", "# vídeos voltaram para rascunho."));
+      break;
+    }
+    case "delete": {
+      const d = ids((i) => i.status !== "uploading");
+      removeLater(d, plural(d.length, "1 vídeo excluído da fila.", "# vídeos excluídos da fila."));
+      break;
+    }
+  }
+  state.selected.clear();
+  syncPicks();
 }
 
 // Nomes amigáveis dos passos do workflow
@@ -339,18 +698,10 @@ const STEP_LABELS = {
   "Processar": "processando",
 };
 
-function liveHtml() {
-  const r = state.activeRun;
-  if (!r) return "";
-  const what = r.status === "in_progress" ? (state.activeStep ? `rodando: ${state.activeStep}` : "rodando") : "esperando o GitHub começar";
-  const ago = state.lastRefresh ? Math.max(0, Math.round((Date.now() - state.lastRefresh) / 1000)) : 0;
-  return `<span class="live"><span class="live-dot"></span>Ao vivo · execução ${esc(what)} · atualizado há ${ago}s</span><br>`;
-}
-
 /** Algo em andamento? Então atualiza a cada poucos segundos. */
 function isBusy() {
   const recent = (i) => Date.now() - new Date(i.updated_at || i.created_at || 0).getTime() < 3 * 60 * 1000;
-  return !!state.activeRun || state.queue.items.some((i) => (["new", "uploading"].includes(i.status) && !i.next_try_at) || busyTarget(i) ||
+  return !!state.activeRun || !!state.runStarting || state.queue.items.some((i) => (["new", "uploading"].includes(i.status) && !i.next_try_at) || busyTarget(i) ||
     // acabou de ser aprovado: a execução deve aparecer em instantes
     (i.status === "ready" && !i.publish_at && !i.next_try_at && recent(i)));
 }
@@ -548,8 +899,9 @@ function itemHtml(i) {
   if (i.run_url && i.status === "uploading") notes.push(`<a href="${esc(i.run_url)}" target="_blank" rel="noopener">log</a>`);
   const dur = fmtDuration(i.yt?.duration);
   return `
-    <article class="item" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}">
+    <article class="item${state.selected.has(i.id) ? " sel" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}"${state.vtNames ? ` style="view-transition-name:v-${esc(String(i.id).replace(/[^\w-]/g, ""))}"` : ""}>
       <div class="thumb${thumb ? "" : " noimg"}">
+        <label class="pick" title="Selecionar (Shift+clique marca um intervalo)"><input type="checkbox" data-pick${state.selected.has(i.id) ? " checked" : ""}><span class="sr-only">Selecionar ${esc(title)}</span></label>
         ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}
         ${dur && i.status !== "uploading" ? `<span class="dur"><span class="sr-only">Duração </span>${dur}</span>` : ""}
         ${thumbRingHtml(i)}
@@ -592,11 +944,32 @@ function renderStats() {
   const pct = up.length && typeof state.progress?.percent === "number" ? ` · ${Math.round(state.progress.percent)}%` : "";
   const week = all.filter((i) => i.status === "done" && i.uploaded_at && Date.now() - new Date(i.uploaded_at).getTime() < 7 * DAY).length;
   const cuts = state.shorts.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "done").length, 0);
-  $("#stats").innerHTML = `
-    <button type="button" class="stat" data-goto="active"><b>${pend}</b><span>pendente${pend === 1 ? "" : "s"}</span></button>
-    <button type="button" class="stat s-busy" data-goto="active"><b>${up.length}</b><span>enviando${pct}</span></button>
-    <button type="button" class="stat s-done" data-goto="done"><b>${week}</b><span>publicado${week === 1 ? "" : "s"} na semana</span></button>
-    <a class="stat s-cuts" href="shorts.html"><b>${cuts}</b><span>corte${cuts === 1 ? "" : "s"} pronto${cuts === 1 ? "" : "s"}</span></a>`;
+  // Número zero fica cinza (não parece erro) e cada cartão tem ícone e texto próprios, não só cor
+  const card = (key, n, label, ic, cls, attrs, tag = "button") =>
+    `<${tag} ${tag === "button" ? 'type="button" ' : ""}class="stat ${cls}${n ? "" : " zero"}" ${attrs}>
+      <span class="stat-top"><b data-k="${key}">${n}</b>${icon(ic)}</span><span>${label}</span></${tag}>`;
+  const vals = { pend, up: up.length, week, cuts };
+  $("#stats").innerHTML =
+    card("pend", pend, pend ? `pendente${pend === 1 ? "" : "s"}` : "nada pendente", "clock", "s-pend", 'data-goto="active"') +
+    card("up", up.length, up.length ? `enviando${pct}` : "nada subindo agora", "up", "s-busy", 'data-goto="active"') +
+    card("week", week, `publicado${week === 1 ? "" : "s"} na semana`, "check", "s-done", 'data-goto="done"') +
+    card("cuts", cuts, `corte${cuts === 1 ? "" : "s"} pronto${cuts === 1 ? "" : "s"}`, "cut", "s-cuts", 'href="shorts.html"', "a");
+  // Os números contam até o valor novo quando mudam
+  const prev = state.statVals;
+  state.statVals = vals;
+  if (!prev || reduceMotion()) return;
+  for (const [k, to] of Object.entries(vals)) {
+    const from = prev[k];
+    if (from === to) continue;
+    const el = $(`#stats [data-k="${k}"]`);
+    const t0 = performance.now();
+    const step = (t) => {
+      const f = Math.min(1, (t - t0) / 450);
+      el.textContent = Math.round(from + (to - from) * (1 - (1 - f) ** 3));
+      if (f < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
 }
 
 /** Título da aba e ícone com ponto rosa enquanto algo está subindo. */
@@ -621,12 +994,40 @@ function render() {
   document.querySelectorAll(".view-toggle [data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
   renderStats();
   updateTabStatus();
+  renderStrip();
+  renderFresh();
+  if (state.runs) $("#runs").innerHTML = runsHtml();
   const items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
   const box = $("#queue");
   box.setAttribute("aria-busy", "false");
   box.classList.toggle("grid", state.view === "grid");
+  // Movimento: só quando a lista mudou de verdade (entrou, saiu ou mudou de status)
+  const sig = `${state.filter}|${state.view}|` + items.map((i) => `${i.id}:${i.status}`).join(",");
+  const changed = state.sig !== undefined && state.sig !== sig;
+  state.sig = sig;
+  const prevIds = state.seenIds;
+  state.seenIds = new Set(all.map((i) => i.id));
+  const animate = changed && !reduceMotion() && !document.hidden;
+  state.vtNames = animate && !!document.startViewTransition && items.length <= 60;
+  const paint = (html) => {
+    box.innerHTML = html;
+    if (animate && prevIds) box.querySelectorAll(".item").forEach((el) => { if (!prevIds.has(el.dataset.id)) el.classList.add("enter"); });
+    syncPicks();
+    // Itens na espera ainda não têm os dados do YouTube: mostra o título pelo oEmbed
+    box.querySelectorAll("[data-oembed]").forEach((el) => {
+      fetchYtTitle(el.dataset.oembed).then((info) => {
+        if (!info || !el.isConnected) return;
+        el.textContent = info.title;
+        el.title = info.title;
+      });
+    });
+  };
+  const show = (html) => {
+    if (!state.vtNames) return paint(html);
+    try { document.startViewTransition(() => paint(html)); } catch (_) { paint(html); }
+  };
   if (!items.length) {
-    box.innerHTML = emptyHtml();
+    show(emptyHtml());
     return;
   }
   // Agrupa por situação; um vídeo entra só no primeiro grupo que combina
@@ -637,25 +1038,18 @@ function render() {
     if (!g.length) continue;
     g.forEach((i) => left.delete(i));
     if (key === "waiting" && state.filter !== "done") {
-      html.push(`<h3 class="grp grp-wait">${name} <b>${g.length}</b><span class="muted small grp-hint">Links que você colou e ainda não começaram</span>
+      html.push(`<h3 class="grp grp-wait" data-grp="${key}">${name} <b>${g.length}</b><span class="muted small grp-hint">Links que você colou e ainda não começaram</span>
         <button type="button" class="primary small" data-act="start-all">${icon("play")}${g.length === 1 ? "Iniciar" : `Iniciar todos (${g.length})`}</button></h3>`);
-    } else if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp">${name} <b>${g.length}</b></h3>`);
+    } else if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp" data-grp="${key}">${name} <b>${g.length}</b></h3>`);
     html.push(g.map(itemHtml).join(""));
   }
   if (left.size) html.push([...left].map(itemHtml).join(""));
-  box.innerHTML = html.join("");
-  // Itens na espera ainda não têm os dados do YouTube: mostra o título pelo oEmbed
-  box.querySelectorAll("[data-oembed]").forEach((el) => {
-    fetchYtTitle(el.dataset.oembed).then((info) => {
-      if (!info || !el.isConnected) return;
-      el.textContent = info.title;
-      el.title = info.title;
-    });
-  });
+  show(html.join(""));
 }
 
 // ------------------------------------------------------------------ actions
 async function refresh() {
+  $("#btn-refresh").classList.add("loading");
   try {
     await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {})]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
@@ -668,6 +1062,8 @@ async function refresh() {
     const f = friendlyError(e.message);
     toast(e.status ? `${f.title}. ${f.hint}` : e.message, true);
     if (e.status === 401 || e.status === 404) showSettings(true);
+  } finally {
+    $("#btn-refresh").classList.remove("loading");
   }
 }
 
@@ -742,62 +1138,29 @@ async function addUrls() {
   }
 }
 
-async function setStatus(id, status, extra = {}) {
-  try {
-    await mutateQueue((q) => {
-      const it = q.items.find((x) => x.id === id);
-      if (it) Object.assign(it, { status, error: null, step: null, updated_at: new Date().toISOString() }, extra);
-    }, `fila: ${id} -> ${status}`);
-  } catch (e) {
-    toast(e.message, true);
-  }
-}
-
-/** Tira da lista de espera e coloca no processo (status "new"). Agendamentos que já passaram viram "publicar na hora". */
-async function startWaiting(ids) {
-  const minAhead = Date.now() + 2 * 3600000;
-  let started = 0, unscheduled = 0;
-  try {
-    await mutateQueue((q) => {
-      started = 0; unscheduled = 0;
-      for (const it of q.items) {
-        if (!ids.includes(it.id) || it.status !== "waiting") continue;
-        const extra = {};
-        if (it.publish_at && new Date(it.publish_at).getTime() < minAhead) { extra.publish_at = null; unscheduled++; }
-        Object.assign(it, { status: "new", error: null, step: null, updated_at: new Date().toISOString() }, extra);
-        started++;
-      }
-    }, `fila: iniciar ${ids.length} vídeo(s) da lista de espera`);
-    if (!started) return;
-    toast(`${started === 1 ? "1 vídeo iniciado" : `${started} vídeos iniciados`}. O GitHub Actions vai buscar os dados em ~1 min.` +
-      (unscheduled ? ` ${unscheduled} tinha(m) data de publicação que já passou e vai(ão) publicar sem agendamento; ajuste no Editar se quiser.` : ""));
-  } catch (e) {
-    toast(e.message, true);
-  }
+/** Tira da lista de espera e coloca no processo (status "new"), com "Desfazer". Agendamentos que já passaram viram "publicar na hora". */
+function startWaiting(ids) {
+  const minAhead = () => Date.now() + 2 * 3600000;
+  const list = state.queue.items.filter((it) => ids.includes(it.id) && it.status === "waiting");
+  if (!list.length) return;
+  const unscheduled = list.filter((it) => it.publish_at && new Date(it.publish_at).getTime() < minAhead()).length;
+  later((q) => {
+    for (const it of q.items) {
+      if (!ids.includes(it.id) || it.status !== "waiting") continue;
+      const extra = {};
+      if (it.publish_at && new Date(it.publish_at).getTime() < minAhead()) extra.publish_at = null;
+      Object.assign(it, { status: "new", error: null, step: null, updated_at: new Date().toISOString() }, extra);
+    }
+  }, `fila: iniciar ${list.length} vídeo(s) da lista de espera`,
+  `${list.length === 1 ? "1 vídeo iniciado" : `${list.length} vídeos iniciados`}. O GitHub Actions vai buscar os dados em ~1 min.` +
+    (unscheduled ? ` ${unscheduled} tinha(m) data de publicação que já passou e vai(ão) publicar sem agendamento; ajuste no Editar se quiser.` : ""));
 }
 
 /** Remove da lista de espera, com "Desfazer". */
-async function removeWaiting(id) {
-  let removed = null, index = -1;
-  try {
-    await mutateQueue((q) => {
-      index = q.items.findIndex((x) => x.id === id && (x.status === "waiting" || (x.status === "draft" && x.dup_bvid)));
-      if (index >= 0) [removed] = q.items.splice(index, 1);
-    }, `fila: tirar ${id} da lista de espera`);
-    if (!removed) return;
-    toast(removed.status === "waiting" ? "Removido da lista de espera." : "Removido da fila.", {
-      action: {
-        label: "Desfazer",
-        fn: () => mutateQueue((q) => {
-          if (!q.items.some((x) => x.id === removed.id)) q.items.splice(Math.min(index, q.items.length), 0, removed);
-        }, `fila: desfazer remoção ${removed.id}`)
-          .then(() => toast("Remoção desfeita."))
-          .catch((e) => toast(e.message, true)),
-      },
-    });
-  } catch (e) {
-    toast(e.message, true);
-  }
+function removeWaiting(id) {
+  const it = state.queue.items.find((x) => x.id === id);
+  if (!it) return;
+  removeLater([id], it.status === "waiting" ? "Removido da lista de espera." : "Removido da fila.");
 }
 
 // ------------------------------------------------------------------ prévia dos links e caixa de adicionar
@@ -817,6 +1180,7 @@ function addLines() {
 }
 
 function renderLinkPreviews() {
+  growAdd();
   const lines = addLines();
   const box = $("#link-previews");
   const seen = new Set();
@@ -853,11 +1217,20 @@ function renderLinkPreviews() {
   });
 }
 
+/** A caixa de adicionar tem uma linha e cresce conforme os links colados (até 8 linhas). */
+function growAdd() {
+  const ta = $("#add-urls");
+  ta.style.height = "auto";
+  ta.style.height = `${Math.min(ta.scrollHeight + 2, 220)}px`;
+  $("#add").classList.toggle("multi", ta.value.includes("\n") || ta.scrollHeight > 60);
+}
+
 function removeLine(n) {
   const lines = addLines();
   lines.splice(n, 1);
   $("#add-urls").value = lines.join("\n");
   renderLinkPreviews();
+  growAdd();
 }
 
 /** No celular a caixa de adicionar vira um painel que sobe de baixo. */
@@ -1260,33 +1633,14 @@ async function saveEditor(approve) {
   }
 }
 
-/** Exclui na hora e oferece "Desfazer" por alguns segundos. */
-async function deleteItem() {
+/** Some da tela na hora e só é gravado depois de alguns segundos, com "Desfazer". */
+function deleteItem() {
   const it = state.editing;
   if (!it) return;
-  let removed = null, index = -1;
-  try {
-    await mutateQueue((q) => {
-      index = q.items.findIndex((x) => x.id === it.id);
-      if (index < 0) return;
-      if (q.items[index].status === "uploading") throw new Error("Esse vídeo está sendo enviado agora; espere terminar para excluir.");
-      [removed] = q.items.splice(index, 1);
-    }, `fila: excluir ${it.id}`);
-    $("#editor").close();
-    if (!removed) return;
-    toast("Vídeo excluído da fila.", {
-      action: {
-        label: "Desfazer",
-        fn: () => mutateQueue((q) => {
-          if (!q.items.some((x) => x.id === removed.id)) q.items.splice(Math.min(index, q.items.length), 0, removed);
-        }, `fila: desfazer exclusão ${removed.id}`)
-          .then(() => toast("Exclusão desfeita."))
-          .catch((e) => toast(e.message, true)),
-      },
-    });
-  } catch (e) {
-    editorError(e.message);
-  }
+  const cur = state.queue.items.find((x) => x.id === it.id);
+  if (cur?.status === "uploading") return editorError("Esse vídeo está sendo enviado agora; espere terminar para excluir.");
+  $("#editor").close();
+  removeLater([it.id], "Vídeo excluído da fila.");
 }
 
 // ------------------------------------------------------------------ settings
@@ -1391,6 +1745,49 @@ function init() {
   $("#add-btn").onclick = addUrls;
   initCatalog();
   $("#btn-refresh").onclick = refresh;
+  // Faixa de situação: "Ver" leva ao grupo certo da lista
+  $("#strip").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-strip]");
+    if (!b) return;
+    state.filter = "active";
+    localStorage.setItem("yt2bili.filter", state.filter);
+    render();
+    const g = $(`#queue .grp[data-grp="${b.dataset.strip === "attn" ? "error" : "waiting"}"]`) || $("#queue-wrap");
+    g.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+  });
+  // Execuções: cada pílula abre o resumo ali mesmo
+  $("#runs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-run]");
+    if (!b) return;
+    const id = Number(b.dataset.run);
+    state.openRun = state.openRun === id ? null : id;
+    $("#runs").innerHTML = runsHtml();
+    $(`#runs [data-run="${id}"]`)?.focus();
+  });
+  // Seleção: caixinha em cada vídeo, Shift+clique marca o intervalo
+  $("#queue").addEventListener("click", (e) => {
+    const cb = e.target.closest("input[data-pick]");
+    if (!cb) return;
+    const id = cb.closest(".item").dataset.id;
+    if (e.shiftKey && state.lastPick && state.lastPick !== id) {
+      const ids = visibleIds();
+      const [a, b] = [ids.indexOf(state.lastPick), ids.indexOf(id)].sort((x, y) => x - y);
+      if (a >= 0) ids.slice(a, b + 1).forEach((x) => (cb.checked ? state.selected.add(x) : state.selected.delete(x)));
+    }
+    if (cb.checked) state.selected.add(id); else state.selected.delete(id);
+    state.lastPick = id;
+    syncPicks();
+  });
+  $("#bulk").addEventListener("click", (e) => { const b = e.target.closest("[data-bulk]"); if (b) bulkAction(b.dataset.bulk); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("#editor").open) return;
+    if (!$("#run-pop").classList.contains("hidden")) { closeRunPop(); return; }
+    if (state.selected.size && !e.target.closest("input, textarea")) { state.selected.clear(); syncPicks(); }
+  });
+  // Ações com "Desfazer" ainda não gravadas: grava antes de sair da página
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushPending(); });
+  addEventListener("pagehide", flushPending);
+  addEventListener("beforeunload", (e) => { if (state.pending.length) { flushPending(); e.preventDefault(); } });
   // Painel de números, visão lista/grade, caixa de adicionar e prévia dos links
   $("#stats").addEventListener("click", (e) => {
     const b = e.target.closest("[data-goto]");
@@ -1408,7 +1805,11 @@ function init() {
   $("#sheet-backdrop").onclick = () => setAddSheet(false);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#add").classList.contains("open")) setAddSheet(false); });
   let previewTimer;
-  $("#add-urls").addEventListener("input", () => { clearTimeout(previewTimer); previewTimer = setTimeout(renderLinkPreviews, 250); });
+  $("#add-urls").addEventListener("input", () => { clearTimeout(previewTimer); previewTimer = setTimeout(renderLinkPreviews, 250); growAdd(); });
+  // Caixa compacta: uma linha que cresce com os links; Enter adiciona, Shift+Enter quebra a linha
+  $("#add-urls").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$("#add-btn").disabled) addUrls(); }
+  });
   $("#link-previews").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (b) removeLine(Number(b.dataset.rm)); });
   document.querySelectorAll(".seg [data-filter]").forEach((b) => {
     b.onclick = () => {
@@ -1417,13 +1818,22 @@ function init() {
       render();
     };
   });
-  $("#btn-run").onclick = async () => {
-    try {
-      await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
-      toast("Processamento disparado. Começa em alguns segundos.");
-      setTimeout(loadRuns, 4000);
-    } catch (e) { toast(e.message, true); }
+  // Processar agora: confirma o que vai acontecer, depois mostra o andamento no próprio botão
+  $("#btn-run").setAttribute("aria-haspopup", "dialog");
+  $("#btn-run").setAttribute("aria-expanded", "false");
+  $("#btn-run").setAttribute("aria-controls", "run-pop");
+  $("#btn-run").onclick = (e) => {
+    e.stopPropagation();
+    if ($("#run-pop").classList.contains("hidden")) openRunPop(); else closeRunPop();
   };
+  $("#run-pop").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pop]");
+    if (!b) return;
+    if (b.dataset.pop === "go") dispatchRun(); else closeRunPop();
+  });
+  document.addEventListener("click", (e) => {
+    if (!$("#run-pop").classList.contains("hidden") && !e.target.closest("#run-pop, #btn-run")) closeRunPop(false);
+  });
 
   $("#queue").onclick = (ev) => {
     const btn = ev.target.closest("button[data-act]");
@@ -1440,13 +1850,18 @@ function init() {
       case "edit": openEditor(id); break;
       case "approve":
         if (!it.title) { openEditor(id); toast("Preencha o título antes de upar."); break; }
-        setStatus(id, "ready", it.dup_bvid ? { force_reupload: true } : {}); break;
-      case "unapprove": setStatus(id, "draft"); break;
+        setStatusLater(id, "ready", it.dup_bvid ? { force_reupload: true } : {}, "Aprovado. Sobe para a Bilibili em instantes (ou no horário agendado)."); break;
+      case "unapprove": setStatusLater(id, "draft", {}, "Voltou para rascunho."); break;
       case "start": btn.disabled = true; startWaiting([id]); break;
       case "unwait": removeWaiting(id); break;
       case "autoup":
       case "noautoup": {
         const on = btn.dataset.act === "autoup";
+        if (!on) {
+          later((q) => { const cur = q.items.find((x) => x.id === id); if (cur) cur.auto_approve = false; },
+            `fila: ${id} envio automático off`, "Envio automático cancelado. Fica como rascunho quando os dados chegarem.");
+          break;
+        }
         mutateQueue((q) => {
           const cur = q.items.find((x) => x.id === id);
           if (!cur) return;
@@ -1459,8 +1874,8 @@ function init() {
         break;
       }
       case "cuts": openCuts(it, btn); break;
-      case "retry": setStatus(id, it.failed_status || (it.yt ? "ready" : "new")); break;
-      case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null, force_reupload: true }); break;
+      case "retry": setStatusLater(id, it.failed_status || (it.yt ? "ready" : "new"), {}, "Vai tentar de novo na próxima execução."); break;
+      case "reupload": setStatusLater(id, "draft", { bvid: null, uploaded_at: null, force_reupload: true }, "Voltou para rascunho. Revise e clique em Upar para enviar de novo."); break;
       case "recheck-review":
         mutateQueue((q) => {
           const cur = q.items.find((x) => x.id === id);
@@ -1561,7 +1976,7 @@ function init() {
     if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;
     const every = isBusy() ? 8000 : 30000;
     if (Date.now() - lastPoll >= every) { lastPoll = Date.now(); refresh(); }
-    else if (state.activeRun) { const el = $("#runs .live"); if (el) el.outerHTML = liveHtml().replace("<br>", ""); }
+    tick();
   }, 1000);
   // Ao voltar para a aba, atualiza na hora
   document.addEventListener("visibilitychange", () => {

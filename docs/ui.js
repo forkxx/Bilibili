@@ -51,7 +51,7 @@ function toast(msg, opts = {}) {
   if (typeof opts === "boolean") opts = { error: opts };
   const box = document.getElementById("toast");
   if (!box) return;
-  const ms = opts.action ? 8000 : Math.min(12000, Math.max(opts.error ? 7000 : 4000, String(msg).length * 70));
+  const ms = opts.ms || (opts.action ? 8000 : 0) || Math.min(12000, Math.max(opts.error ? 7000 : 4000, String(msg).length * 70));
   box.innerHTML = `<div class="toast-card${opts.error ? " error" : ""}">
       ${icon(opts.error ? "alert" : "check")}<span class="toast-msg"></span>
       ${opts.action ? `<button type="button" class="toast-action"></button>` : ""}

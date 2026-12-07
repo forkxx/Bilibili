@@ -984,7 +984,7 @@
     {
       "id": "mxdgsdpkwq3s",
       "url": "https://www.youtube.com/watch?v=w2yNINHVjAs",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T16:08:05.480Z",
       "title": "BFME2: PBR VS. GABRIEL B.R.! Grande Final Brasileirão Valfenda",
@@ -1004,9 +1004,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-07T16:41:11+00:00",
+      "updated_at": "2026-12-07T16:42:56+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "w2yNINHVjAs",
         "title": "BATTLE FOR MIDDLE EARTH 2: PBR VS. GABRIEL B.R.! Grande Final Brasileirão Valfenda! BFME2",
@@ -1040,7 +1040,11 @@
         "upload_date": "20261207"
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47867315374",
-      "failed_status": "ready"
+      "failed_status": "ready",
+      "uploaded_at": "2026-12-07T16:42:56+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false
     },
     {
       "id": "mxdhojhsua87",

@@ -84,12 +84,7 @@ function takenWhy(e) {
 
 function formOf(r) {
   if (!catalog.form[r.id]) {
-    const d = new Date(Date.now() + DAY);
-    const pad = (n) => String(n).padStart(2, "0");
-    catalog.form[r.id] = {
-      order: "old", hideShort: true, start: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-      time: "20:00", every: "1", mode: "ready", profile: "",
-    };
+    catalog.form[r.id] = { order: "old", hideShort: true, profile: "" };
   }
   return catalog.form[r.id];
 }
@@ -114,44 +109,17 @@ function selOf(r) {
   return catalog.sel[r.id];
 }
 
-/** Horários de publicação: a partir do início, a cada N dias, pulando horários já ocupados na fila. */
-function catalogSlots(r, count) {
-  const f = formOf(r);
-  const [y, m, d] = f.start.split("-").map(Number);
-  const [hh, mm] = (f.time || "20:00").split(":").map(Number);
-  const busy = state.queue.items.filter((i) => i.publish_at && i.status !== "done").map((i) => new Date(i.publish_at).getTime());
-  const step = Number(f.every) || 1;
-  const out = [];
-  let t = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0);
-  const minStart = Date.now() + 3 * 3600000; // a Bilibili pede pelo menos 2 h de antecedência
-  let guard = 0;
-  while (out.length < count && guard++ < 5000) {
-    const ms = t.getTime();
-    if (ms >= minStart && !busy.some((b) => Math.abs(b - ms) < 2 * 3600000)) out.push(new Date(ms));
-    t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + step, hh || 0, mm || 0);
-  }
-  return out;
-}
-
 function chosenIds(r) {
   const sel = selOf(r);
   const q = takenIds(r);
   return orderedEntries(r).flatMap((g) => g.list).filter((e) => sel.has(e.id) && !q.has(e.id)).map((e) => e.id);
 }
 
-function fmtSlot(d) {
-  return d.toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(".", "");
-}
-
 // ------------------------------------------------------------------ tela
 function catalogSummary(r) {
-  const ids = chosenIds(r);
-  if (!ids.length) return "Nenhum vídeo marcado.";
-  const slots = catalogSlots(r, ids.length);
-  if (!slots.length) return "Escolha uma data de início válida.";
-  const first = slots[0], last = slots[slots.length - 1];
-  return ids.length === 1 ? `1 vídeo, publicado ${fmtSlot(first)}.`
-    : `${ids.length} vídeos, de ${fmtSlot(first)} até ${fmtSlot(last)}.`;
+  const n = chosenIds(r).length;
+  if (!n) return "Nenhum vídeo marcado.";
+  return `${n === 1 ? "1 vídeo vai" : `${n} vídeos vão`} para a lista de espera. Nada é baixado nem enviado até você clicar em Subir em cada um.`;
 }
 
 function catalogCard(r) {
@@ -201,20 +169,10 @@ function catalogCard(r) {
     </div>
     <div class="cat-list">${rows || `<p class="muted small">Nenhum vídeo com esses filtros.</p>`}</div>
     <div class="cat-plan">
-      <label>Começar em<input type="date" data-cat-f="start" value="${esc(f.start)}"></label>
-      <label>Horário<input type="time" data-cat-f="time" value="${esc(f.time)}"></label>
-      <label>Ritmo<select data-cat-f="every">
-        ${[["1", "1 por dia"], ["2", "1 a cada 2 dias"], ["3", "1 a cada 3 dias"], ["7", "1 por semana"]]
-          .map(([v, l]) => `<option value="${v}" ${f.every === v ? "selected" : ""}>${l}</option>`).join("")}
-      </select></label>
       <label>Tags<select data-cat-f="profile"><option value="">Sem perfil (tags padrão)</option>${profOpts}</select></label>
     </div>
-    <div class="row wrap cat-mode" role="radiogroup" aria-label="Como os vídeos entram na fila">
-      <label class="inline"><input type="radio" name="cat-mode-${esc(r.id)}" value="ready" data-cat-f="mode" ${f.mode === "ready" ? "checked" : ""}>Aprovados: depois de iniciados, sobem sozinhos no horário, com os dados do YouTube</label>
-      <label class="inline"><input type="radio" name="cat-mode-${esc(r.id)}" value="draft" data-cat-f="mode" ${f.mode === "draft" ? "checked" : ""}>Rascunhos com a data marcada: você revisa cada um</label>
-    </div>
     <div class="row space wrap cat-foot">
-      <p class="small cat-sum">${icon("clock")}${esc(catalogSummary(r))}</p>
+      <p class="small cat-sum">${icon("list")}${esc(catalogSummary(r))}</p>
       <button type="button" class="primary" data-cat-act="schedule" ${n ? "" : "disabled"}>${icon("plus")}Pôr ${n} vídeo${n === 1 ? "" : "s"} na espera</button>
     </div>
   </article>`;
@@ -229,14 +187,14 @@ function renderCatalog(force = false) {
   catalog.sig = sig;
   box.classList.toggle("hidden", !catalog.requests.length || !state.token);
   box.innerHTML = catalog.requests.length
-    ? `<h2>Catálogo antigo</h2><p class="muted small">Escolha os vídeos e o ritmo. Cada um vai para a lista de espera com a data de publicação marcada; nada começa até você clicar em Iniciar.</p>
+    ? `<h2>Catálogo antigo</h2><p class="muted small">Marque os vídeos que vão para a lista de espera. Lá você clica em Subir em cada um, revisa as informações e aprova.</p>
        ${catalog.requests.map(catalogCard).join("")}`
     : "";
 }
 
 function updateCatalogFoot(card, r) {
   const n = chosenIds(r).length;
-  card.querySelector(".cat-sum").innerHTML = icon("clock") + esc(catalogSummary(r));
+  card.querySelector(".cat-sum").innerHTML = icon("list") + esc(catalogSummary(r));
   const b = card.querySelector('[data-cat-act="schedule"]');
   b.disabled = !n;
   b.innerHTML = `${icon("plus")}Pôr ${n} vídeo${n === 1 ? "" : "s"} na espera`;
@@ -244,29 +202,31 @@ function updateCatalogFoot(card, r) {
 
 async function scheduleCatalog(r, btn) {
   const ids = chosenIds(r);
-  const slots = catalogSlots(r, ids.length);
-  if (!ids.length || slots.length < ids.length) { toast("Confira a data de início.", true); return; }
+  if (!ids.length) return;
   const f = formOf(r);
+  const titles = new Map((r.groups || []).flatMap((g) => g.entries).map((e) => [e.id, e.t || ""]));
   const prof = (profiles.list || []).find((p) => p.name === f.profile);
   const tags = prof ? parseTags(prof.tags.join(",")) : [];
   btn.disabled = true;
   try {
     await mutateQueue((q) => {
       const have = new Set(q.items.map((i) => i.yt?.id || youtubeId(i.url)));
-      ids.forEach((vid, k) => {
+      // A lista mostra o mais recente no topo: entra de trás para frente para ficar na ordem escolhida
+      [...ids].reverse().forEach((vid) => {
         if (have.has(vid)) return;
+        const title = titles.get(vid).slice(0, 80);
         q.items.push({
-          id: newId(), url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: f.mode === "ready",
-          created_at: new Date().toISOString(), title: "", desc: "", tags, tid: 171, copyright: 1, cover: "youtube",
-          publish_at: slots[k].toISOString(), catalog: r.id,
+          id: newId(), url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: false,
+          created_at: new Date().toISOString(), title, desc: title, tags, tid: 171, copyright: 1, cover: "youtube",
+          publish_at: null, catalog: r.id,
         });
       });
     }, `fila: catálogo, ${ids.length} vídeo(s) na lista de espera`);
     await mutateCatalog((list) => { const i = list.findIndex((x) => x.id === r.id); if (i >= 0) list.splice(i, 1); },
-      `catálogo: ${r.id} agendado`);
+      `catálogo: ${r.id} na lista de espera`);
     delete catalog.sel[r.id];
     delete catalog.form[r.id];
-    toast(`${ids.length} vídeo(s) na lista de espera, com datas de ${fmtSlot(slots[0])} até ${fmtSlot(slots[ids.length - 1])}. Nada começa até você clicar em Iniciar.`);
+    toast(`${ids.length} vídeo(s) na lista de espera. Clique em Subir em cada um para revisar e começar.`);
   } catch (e) {
     toast(e.message, true);
     btn.disabled = false;

@@ -66,6 +66,22 @@ function inQueueIds() {
   return new Set(state.queue.items.map((i) => i.yt?.id || youtubeId(i.url)).filter(Boolean));
 }
 
+/** Vídeos que não podem entrar: já na fila/lista de espera/enviados, ou achados na conta da Bilibili pelo worker. */
+function takenIds(r) {
+  const q = inQueueIds();
+  for (const g of r.groups || []) for (const e of g.entries) if (e.bili) q.add(e.id);
+  return q;
+}
+
+/** Motivo de um vídeo da playlist estar bloqueado. */
+function takenWhy(e) {
+  const it = state.queue.items.find((i) => (i.yt?.id || youtubeId(i.url)) === e.id);
+  if (it?.status === "done") return "já enviado para a Bilibili";
+  if (it?.status === "waiting") return "já está na lista de espera";
+  if (it) return "já está na fila";
+  return e.bili ? `já está na Bilibili (${e.bili})` : "";
+}
+
 function formOf(r) {
   if (!catalog.form[r.id]) {
     const d = new Date(Date.now() + DAY);
@@ -91,7 +107,7 @@ function orderedEntries(r) {
 
 function selOf(r) {
   if (!catalog.sel[r.id]) {
-    const q = inQueueIds();
+    const q = takenIds(r);
     catalog.sel[r.id] = new Set((r.groups || []).flatMap((g) => g.entries)
       .filter((e) => !q.has(e.id) && (!e.d || e.d >= SHORT_SEC)).map((e) => e.id));
   }
@@ -119,7 +135,7 @@ function catalogSlots(r, count) {
 
 function chosenIds(r) {
   const sel = selOf(r);
-  const q = inQueueIds();
+  const q = takenIds(r);
   return orderedEntries(r).flatMap((g) => g.list).filter((e) => sel.has(e.id) && !q.has(e.id)).map((e) => e.id);
 }
 
@@ -155,7 +171,7 @@ function catalogCard(r) {
   }
   const f = formOf(r);
   const sel = selOf(r);
-  const q = inQueueIds();
+  const q = takenIds(r);
   const all = (r.groups || []).flatMap((g) => g.entries);
   const queued = all.filter((e) => q.has(e.id)).length;
   const groups = orderedEntries(r);
@@ -166,13 +182,14 @@ function catalogCard(r) {
         return `<label class="cat-row${dup ? " dup" : ""}">
           <input type="checkbox" data-cat-pick="${esc(e.id)}" ${sel.has(e.id) && !dup ? "checked" : ""} ${dup ? "disabled" : ""}>
           <span class="thumb"><img src="https://i.ytimg.com/vi/${esc(e.id)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')"></span>
-          <span class="cat-t"><span class="clamp">${esc(e.t || e.id)}</span><span class="muted small">${dup ? "já está na fila ou na espera" : esc(fmtDuration(e.d))}</span></span>
+          <span class="cat-t"><span class="clamp">${esc(e.t || e.id)}</span><span class="muted small">${dup ? esc(takenWhy(e)) : esc(fmtDuration(e.d))}</span></span>
         </label>`;
       }).join("")}`).join("");
   const n = chosenIds(r).length;
   const profOpts = (profiles.list || []).map((p) => `<option value="${esc(p.name)}" ${f.profile === p.name ? "selected" : ""}>${esc(p.name)}</option>`).join("");
   return `<article class="cat" data-cat="${esc(r.id)}">
-    ${head(r.title || "Playlist", `${all.length} vídeos${queued ? ` · ${queued} já na fila` : ""} · ${link}`)}
+    ${head(r.title || "Playlist", `${all.length} vídeos${queued ? ` · ${queued} já enviados, na fila ou na espera (ficam de fora)` : ""} · ${link}`)}
+    ${r.bili_error ? `<p class="muted small">Não consegui conferir a conta da Bilibili desta vez; só os vídeos já registrados na Vitrine ficam de fora.</p>` : ""}
     <div class="row wrap cat-tools">
       <select data-cat-f="order" aria-label="Ordem">
         <option value="old" ${f.order === "old" ? "selected" : ""}>Mais antigos primeiro</option>
@@ -207,7 +224,7 @@ function catalogCard(r) {
 function renderCatalog(force = false) {
   const box = $("#catalog");
   if (!box) return;
-  const sig = JSON.stringify(catalog.requests) + "|" + state.queue.items.length;
+  const sig = JSON.stringify(catalog.requests) + "|" + state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
   if (!force && sig === catalog.sig) return;
   catalog.sig = sig;
   box.classList.toggle("hidden", !catalog.requests.length || !state.token);
@@ -283,7 +300,7 @@ function initCatalog() {
     const act = b.dataset.catAct;
     if (act === "all" || act === "none") {
       const s = selOf(r);
-      const q = inQueueIds();
+      const q = takenIds(r);
       for (const e2 of orderedEntries(r).flatMap((g) => g.list)) {
         if (act === "all" && !q.has(e2.id)) s.add(e2.id); else s.delete(e2.id);
       }

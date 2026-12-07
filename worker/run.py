@@ -50,6 +50,8 @@ YT_BLOCK_WAIT = timedelta(minutes=int(os.environ.get("YT_BLOCK_WAIT_MIN", "40"))
 
 # Não envia de novo se já houver na Bilibili um vídeo com o mesmo título enviado nesse intervalo
 DUPLICATE_WINDOW_HOURS = float(os.environ.get("DUPLICATE_WINDOW_HOURS", "24"))
+# Quantas páginas (de 20) da lista de envios da Bilibili ler para achar vídeos repetidos
+BILI_INDEX_PAGES = int(os.environ.get("BILI_INDEX_PAGES", "100"))
 
 # Tempo máximo de execução antes de parar de pegar novos itens (job do Actions = 6h)
 TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
@@ -322,6 +324,16 @@ def fetch_info(item: dict) -> None:
     cur = current(item["id"]) or item
     status = "ready" if cur.get("auto_approve") else "draft"
     fields = {"yt": yt, "status": status, "error": None}
+    # Já está na conta da Bilibili (enviado antes, pela Vitrine ou não)? Então não sobe sozinho
+    if not cur.get("force_reupload"):
+        try:
+            dup = bili_match(yt["id"], yt["title"])
+        except Exception as e:  # noqa: BLE001
+            dup = None
+            log(f"[bilibili] não consegui conferir repetidos: {e}")
+        if dup:
+            log(f"[duplicado] {item['id']} já está na Bilibili como {dup}; fica como rascunho")
+            fields.update(status="draft", auto_approve=False, dup_bvid=dup)
     # Só preenche o que você ainda não editou
     # Padrão: título do YouTube, descrição igual ao título e tags vazias
     title = cur.get("title") or yt["title"][:TITLE_MAX]
@@ -716,6 +728,58 @@ def bili_archives(cookie_file: str, pages: int = 5, page_size: int = 20):
             return
 
 
+_BILI_INDEX: dict | None = None
+_BILI_INDEX_ERROR: Exception | None = None
+
+
+def norm_title(t: str) -> str:
+    """Título para comparar: sem espaços, pontuação e maiúsculas, cortado no limite da Bilibili."""
+    import re
+
+    return re.sub(r"[\W_]+", "", (t or "")[:TITLE_MAX].lower())
+
+
+def bili_index(cookie_file: str | None = None) -> dict:
+    """Vídeos que já estão na conta da Bilibili: {"ids": {youtube_id: bv}, "titles": {titulo: bv}}.
+
+    Lê a lista de envios uma vez por execução. Os IDs do YouTube vêm do campo "fonte" (repost) e da descrição.
+    """
+    global _BILI_INDEX, _BILI_INDEX_ERROR
+    if _BILI_INDEX is not None:
+        return _BILI_INDEX
+    import re
+
+    if _BILI_INDEX_ERROR is not None:
+        raise _BILI_INDEX_ERROR  # já falhou nesta execução: não insiste
+    ids, titles = {}, {}
+    yt_re = re.compile(r"(?:youtu\.be/|youtube\.com/(?:watch\?(?:[^\s]*&)?v=|shorts/|live/|embed/))([\w-]{11})")
+    try:
+        for arc, _videos in bili_archives(cookie_file or bilibili_cookie_file(), pages=BILI_INDEX_PAGES):
+            bv = arc.get("bvid") or ""
+            for vid in yt_re.findall(f"{arc.get('source') or ''} {arc.get('desc') or ''}"):
+                ids.setdefault(vid, bv)
+            t = norm_title(arc.get("title") or "")
+            if t:
+                titles.setdefault(t, bv)
+    except Exception as e:  # noqa: BLE001
+        _BILI_INDEX_ERROR = e
+        raise
+    _BILI_INDEX = {"ids": ids, "titles": titles}
+    log(f"[bilibili] {len(titles)} vídeo(s) na conta para conferir repetidos")
+    return _BILI_INDEX
+
+
+def bili_match(yt_id: str | None, title: str | None) -> str | None:
+    """BV de um vídeo da conta que corresponde a esse vídeo do YouTube (pelo ID ou pelo título)."""
+    idx = bili_index()
+    if yt_id and yt_id in idx["ids"]:
+        return idx["ids"][yt_id] or "?"
+    t = norm_title(title or "")
+    if t and t in idx["titles"]:
+        return idx["titles"][t] or "?"
+    return None
+
+
 def check_reviews() -> None:
     """Consulta na Bilibili a análise dos vídeos enviados recentemente e grava no card."""
     import due
@@ -850,6 +914,20 @@ def process_catalog() -> None:
         try:
             result = list_catalog(req)
             n = sum(len(g["entries"]) for g in result["groups"])
+            # Marca os vídeos que já estão na conta da Bilibili: o site deixa esses de fora
+            try:
+                hits = 0
+                for g in result["groups"]:
+                    for e in g["entries"]:
+                        bv = bili_match(e["id"], e.get("t"))
+                        if bv:
+                            e["bili"] = bv
+                            hits += 1
+                result["bili_error"] = None
+                log(f"[catálogo] {hits} de {n} já estão na Bilibili")
+            except Exception as e:  # noqa: BLE001
+                log(f"[catálogo] não consegui conferir a Bilibili: {e}")
+                result["bili_error"] = str(e)[:300]
             update_json(CATALOG_REL, lambda d: setr(d, status="ready", error=None, listed_at=now_iso(), **result),
                         f"catálogo: {rid} -> {n} vídeos")
         except Exception as e:  # noqa: BLE001

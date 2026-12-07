@@ -166,6 +166,7 @@ async function mutateQueue(fn, message) {
       });
       state.sha = res.content.sha;
       render();
+      renderCatalog(); // a lista de vídeos das playlists marca o que acabou de entrar
       return;
     } catch (e) {
       if (e.status !== 409 && e.status !== 422) throw e;
@@ -505,7 +506,7 @@ function reviewHtml(i) {
 // Grupos da lista, na ordem em que aparecem
 const GROUPS = [
   ["busy", "Enviando agora", (i) => i.status === "uploading"],
-  ["error", "Precisam de atenção", (i) => i.status === "error" || ["rejected", "blocked", "failed"].includes(i.review?.kind)],
+  ["error", "Precisam de atenção", (i) => i.status === "error" || (i.status === "draft" && i.dup_bvid) || ["rejected", "blocked", "failed"].includes(i.review?.kind)],
   ["waiting", "Lista de espera", (i) => i.status === "waiting"],
   ["sched", "Agendados", (i) => i.status === "ready" && i.publish_at],
   ["ready", "Prontos para enviar", (i) => i.status === "ready" || (i.status === "new" && i.auto_approve)],
@@ -528,6 +529,9 @@ function itemHtml(i) {
   const notes = [];
   if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
   if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
+  if (i.status === "draft" && i.dup_bvid) {
+    notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (<a href="https://www.bilibili.com/video/${esc(i.dup_bvid)}" target="_blank" rel="noopener">${esc(i.dup_bvid)}</a>); não vai subir sozinho`);
+  }
   if (i.status === "waiting") {
     notes.push(i.auto_approve ? "nada começa até você clicar em Iniciar; depois sobe sozinho com os dados do YouTube"
       : "nada começa até você clicar em Iniciar");
@@ -568,7 +572,9 @@ function itemHtml(i) {
             ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
             ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
             ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
-            ${i.status === "draft" ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
+            ${i.status === "draft" && i.dup_bvid ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
+              <button class="ghost small" data-act="approve">${icon("up")}Enviar mesmo assim</button>` : ""}
+            ${i.status === "draft" && !i.dup_bvid ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
             ${i.status === "waiting" ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
               <button class="primary small" data-act="start">${icon("play")}Iniciar</button>` : ""}
@@ -665,12 +671,39 @@ async function refresh() {
   }
 }
 
+/** Item da fila (qualquer status) com esse vídeo do YouTube. */
+function queuedByVid(vid) {
+  return state.queue.items.find((i) => (i.yt?.id || youtubeId(i.url)) === vid) || null;
+}
+
+/** Por que esse vídeo não entra de novo ("" se pode entrar). */
+function dupWhy(it) {
+  if (!it) return "";
+  if (it.status === "done") return "já enviado para a Bilibili";
+  if (it.status === "waiting") return "já está na lista de espera";
+  return "já está na fila";
+}
+
 async function addUrls() {
   const lines = $("#add-urls").value.split(/\s+/).map((s) => s.trim()).filter(Boolean);
   const lists = lines.filter(catalogUrl);
-  const valid = lines.filter(youtubeId);
   const invalid = lines.filter((l) => !youtubeId(l) && !catalogUrl(l));
-  if (!valid.length && !lists.length) { toast("Nenhum link do YouTube válido.", true); return; }
+  // Tira os repetidos: já enviados, já na lista de espera/fila ou colados duas vezes
+  const seen = new Set(), skipped = {};
+  const valid = lines.filter((l) => {
+    const vid = youtubeId(l);
+    if (!vid) return false;
+    const why = dupWhy(queuedByVid(vid)) || (seen.has(vid) ? "repetido na caixa" : "");
+    seen.add(vid);
+    if (why) skipped[why] = (skipped[why] || 0) + 1;
+    return !why;
+  });
+  const skippedMsg = Object.entries(skipped).map(([why, n]) => `${n} ${why}`).join(", ");
+  if (!valid.length && !lists.length) {
+    if (skippedMsg) { $("#add-urls").value = invalid.join("\n"); renderLinkPreviews(); toast(`Nada novo para adicionar: ${skippedMsg}.`, true); }
+    else toast("Nenhum link do YouTube válido.", true);
+    return;
+  }
   $("#add-btn").disabled = true;
   try {
     if (lists.length) {
@@ -679,13 +712,16 @@ async function addUrls() {
         $("#add-urls").value = invalid.join("\n");
         renderLinkPreviews();
         if (!invalid.length) setAddSheet(false);
-        toast(`Listando os vídeos de ${lists.length === 1 ? "1 playlist/canal" : `${lists.length} playlists/canais`}. Em 1 a 2 minutos você escolhe quais vão para a lista de espera.`);
+        toast(`Listando os vídeos de ${lists.length === 1 ? "1 playlist/canal" : `${lists.length} playlists/canais`}. Em 1 a 2 minutos você escolhe quais vão para a lista de espera.` +
+          (skippedMsg ? ` Ficaram de fora: ${skippedMsg}.` : ""));
         $("#catalog").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
     }
     await mutateQueue((q) => {
+      const have = new Set(q.items.map((i) => i.yt?.id || youtubeId(i.url)));
       for (const url of valid) {
+        if (have.has(youtubeId(url))) continue; // entrou por outro aparelho nesse meio-tempo
         q.items.push({
           id: newId(), url, status: "waiting", auto_approve: false, created_at: new Date().toISOString(),
           title: "", desc: "", tags: [], tid: 171, copyright: 1, cover: "youtube", publish_at: null,
@@ -697,6 +733,7 @@ async function addUrls() {
     if (!invalid.length) setAddSheet(false);
     toast(`${valid.length} vídeo(s) na lista de espera. Nada começa até você clicar em Iniciar.` +
       (lists.length ? ` ${lists.length} playlist(s)/canal(is) sendo listados no Catálogo antigo.` : "") +
+      (skippedMsg ? ` Ficaram de fora: ${skippedMsg}.` : "") +
       (invalid.length ? ` ${invalid.length} link(s) inválido(s) ficaram na caixa.` : ""));
   } catch (e) {
     toast(e.message, true);
@@ -744,11 +781,11 @@ async function removeWaiting(id) {
   let removed = null, index = -1;
   try {
     await mutateQueue((q) => {
-      index = q.items.findIndex((x) => x.id === id && x.status === "waiting");
+      index = q.items.findIndex((x) => x.id === id && (x.status === "waiting" || (x.status === "draft" && x.dup_bvid)));
       if (index >= 0) [removed] = q.items.splice(index, 1);
     }, `fila: tirar ${id} da lista de espera`);
     if (!removed) return;
-    toast("Removido da lista de espera.", {
+    toast(removed.status === "waiting" ? "Removido da lista de espera." : "Removido da fila.", {
       action: {
         label: "Desfazer",
         fn: () => mutateQueue((q) => {
@@ -782,7 +819,6 @@ function addLines() {
 function renderLinkPreviews() {
   const lines = addLines();
   const box = $("#link-previews");
-  const inQueue = new Set(state.queue.items.map((i) => i.yt?.id || youtubeId(i.url)));
   const seen = new Set();
   let valid = 0, lists = 0;
   box.innerHTML = lines.slice(0, 20).map((line, n) => {
@@ -797,12 +833,13 @@ function renderLinkPreviews() {
       return `<div class="lnk bad" data-line="${n}"><div class="thumb noimg"></div><div><p class="lnk-title">Link inválido</p><p class="lnk-sub">${esc(line)}</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
     }
-    const dup = inQueue.has(id) || seen.has(id);
+    const why = dupWhy(queuedByVid(id)) || (seen.has(id) ? "repetido na caixa" : "");
+    const dup = !!why;
     seen.add(id);
     if (!dup) valid++;
     return `<div class="lnk${dup ? " dup" : ""}" data-line="${n}" data-vid="${esc(id)}">
         <div class="thumb"><img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div>
-        <div><p class="lnk-title clamp">Vídeo do YouTube</p><p class="lnk-sub">${dup ? "já está na fila" : esc(id)}</p></div>
+        <div><p class="lnk-title clamp">Vídeo do YouTube</p><p class="lnk-sub">${dup ? `${esc(why)}, fica de fora` : esc(id)}</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
   }).join("");
   $("#add-btn-label").textContent = lists && !valid ? (lists > 1 ? `Listar ${lists} playlists` : "Listar os vídeos")
@@ -1403,7 +1440,7 @@ function init() {
       case "edit": openEditor(id); break;
       case "approve":
         if (!it.title) { openEditor(id); toast("Preencha o título antes de upar."); break; }
-        setStatus(id, "ready"); break;
+        setStatus(id, "ready", it.dup_bvid ? { force_reupload: true } : {}); break;
       case "unapprove": setStatus(id, "draft"); break;
       case "start": btn.disabled = true; startWaiting([id]); break;
       case "unwait": removeWaiting(id); break;

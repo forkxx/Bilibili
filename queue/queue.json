@@ -807,7 +807,7 @@
     {
       "id": "mxcx8tues2lm",
       "url": "https://www.youtube.com/watch?v=pijR4SI_FG0",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "AGE OF EMPIRES 2: GoKu vs. Lyx | AOE2 Brazilian Dynasty Qualifier",
@@ -832,9 +832,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-07T07:11:51+00:00",
+      "updated_at": "2026-12-07T07:14:24+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "pijR4SI_FG0",
         "title": "AGE OF EMPIRES 2: GoKu vs. Lyx | AOE2 Brazilian Dynasty International Qualifier 1",
@@ -864,7 +864,11 @@
         "channel": "Forkxx",
         "upload_date": "20260520"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47768650316"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47768650316",
+      "uploaded_at": "2026-12-07T07:14:24+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false
     },
     {
       "id": "mxcx8tuep0rc",

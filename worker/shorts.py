@@ -20,6 +20,8 @@ Sinais usados para pontuar cada segundo do vídeo:
   * heatmap "mais assistidos" do YouTube (quando o vídeo tem visualizações suficientes)
   * volume do áudio e subidas bruscas de volume (batalhas, gritos, narração empolgada)
   * transcrição (faster-whisper, roda na CPU): ritmo da fala, exclamações e expressões de empolgação
+  * chat da live (quando o vídeo foi uma live no YouTube com o chat salvo): mensagens por segundo e reações
+    como "KKKK", "GG" e 😂, adiantadas alguns segundos porque o chat reage depois do lance
 """
 
 from __future__ import annotations
@@ -70,6 +72,19 @@ HYPE_WORDS = [
 ]
 HYPE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in sorted(HYPE_WORDS, key=len, reverse=True)) + r")(?!\w)",
                      re.IGNORECASE)
+
+
+# Reações típicas no chat de live (pt/en), incluindo os atalhos de emoji do YouTube
+REACT_RE = re.compile(
+    r"(?<!\w)(k{3,}|(?:ha){2,}h?|(?:rs){2,}|g{2,}|gg\s?wp|pog\w*|lul|lol|lmao|wtf|omg|nossa|caraca|caramba|"
+    r"misericórdia|absurdo|insano|monstro|brabo|que isso|clip(?:a|e|ar)?)(?!\w)"
+    r"|[😂🤣😱🔥😮🤯👏]|!{2,}|:(?:face[-_]with[-_]tears[-_]of[-_]joy|rolling[-_]on[-_]the[-_]floor[-_]laughing|fire|"
+    r"face[-_]screaming[-_]in[-_]fear|clapping[-_]hands|exploding[-_]head):",
+    re.IGNORECASE,
+)
+CHAT_DELAY = int(os.environ.get("CHAT_DELAY_SEC", "6"))  # o chat reage alguns segundos depois do lance
+CHAT_MIN_MESSAGES = 50  # com menos que isso o chat não diz muita coisa
+CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT_MIN", "20")) * 60
 
 
 def log(*a):
@@ -213,6 +228,136 @@ def download_section(url: str, start: float, end: float, dest: Path) -> Path:
     return files[0]
 
 
+# ---------------------------------------------------------------- chat da live
+
+def react_key(m: str) -> str:
+    """Normaliza a reação para contar: "kkkkkk" -> "kkk", ":fire:" -> "🔥"."""
+    m = m.lower()
+    if re.fullmatch(r"k{3,}", m):
+        return "kkk"
+    if re.fullmatch(r"(?:ha){2,}h?", m):
+        return "haha"
+    if re.fullmatch(r"(?:rs){2,}", m):
+        return "rsrs"
+    if re.fullmatch(r"g{2,}", m):
+        return "gg"
+    if m.startswith("!"):
+        return "!!"
+    emoji = {"tears": "😂", "rolling": "🤣", "fire": "🔥", "screaming": "😱", "clapping": "👏", "exploding": "🤯"}
+    if m.startswith(":"):
+        return next((v for k, v in emoji.items() if k in m), m)
+    return m
+
+
+def parse_chat(path: Path, duration: int) -> dict | None:
+    """Lê o arquivo .live_chat.json do yt-dlp (uma ação por linha) e conta por segundo."""
+    import numpy as np
+
+    n = max(1, int(duration))
+    count = np.zeros(n)
+    react = np.zeros(n)
+    words: dict[int, list[str]] = {}
+    total = 0
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue  # última linha cortada quando o download para no tempo limite
+            act = obj.get("replayChatItemAction") or {}
+            off = act.get("videoOffsetTimeMsec") or obj.get("videoOffsetTimeMsec")
+            if off is None:
+                continue
+            sec = int(int(off) / 1000)
+            if not 0 <= sec < n:
+                continue
+            for a in act.get("actions") or []:
+                item = (a.get("addChatItemAction") or {}).get("item") or {}
+                weight, rend = 0, None
+                if "liveChatTextMessageRenderer" in item:
+                    weight, rend = 1, item["liveChatTextMessageRenderer"]
+                elif "liveChatPaidMessageRenderer" in item:  # Super Chat vale mais
+                    weight, rend = 3, item["liveChatPaidMessageRenderer"]
+                elif "liveChatMembershipItemRenderer" in item or "liveChatPaidStickerRenderer" in item:
+                    weight = 2
+                if not weight:
+                    continue
+                total += 1
+                count[sec] += weight
+                if rend:
+                    parts = []
+                    for run in (rend.get("message") or {}).get("runs") or []:
+                        if "text" in run:
+                            parts.append(run["text"])
+                        elif run.get("emoji"):
+                            parts.append(" " + ((run["emoji"].get("shortcuts") or [""])[0]) + " ")
+                    hits = [m.group(0) for m in REACT_RE.finditer(" ".join(parts))]
+                    if hits:
+                        react[sec] += 1
+                        words.setdefault(sec, []).extend(react_key(h) for h in hits[:3])
+    if total < CHAT_MIN_MESSAGES:
+        log(f"[chat] só {total} mensagens; não vou usar o chat")
+        return None
+    log(f"[chat] {total} mensagens")
+    return {"count": count, "react": react, "words": words, "total": total}
+
+
+def download_chat(url: str, dest: Path, duration: int) -> dict | None:
+    """Baixa o replay do chat da live com o yt-dlp (sem o vídeo). Melhor esforço."""
+    cmd = [sys.executable, "-m", "yt_dlp", "--skip-download", "--write-subs", "--sub-langs", "live_chat",
+           "--no-playlist", "--no-warnings", "-o", str(dest / "chat.%(ext)s")]
+    opts = ydl_base_opts()
+    if opts.get("cookiefile"):
+        cmd += ["--cookies", opts["cookiefile"]]
+    if opts.get("proxy"):
+        cmd += ["--proxy", opts["proxy"]]
+    try:
+        subprocess.run(cmd + [url], check=False, timeout=CHAT_TIMEOUT, capture_output=True, text=True)
+    except subprocess.TimeoutExpired:
+        log(f"[chat] passou de {CHAT_TIMEOUT // 60} min; uso o que já baixou")
+    files = sorted(dest.glob("chat*.json*"), key=lambda p: p.stat().st_size, reverse=True)
+    if not files:
+        log("[chat] o yt-dlp não salvou o chat")
+        return None
+    return parse_chat(files[0], duration)
+
+
+def chat_signal(chat: dict, n: int):
+    """0..1 por segundo: volume de mensagens e reações, adiantado CHAT_DELAY segundos."""
+    import numpy as np
+
+    def shift(x):
+        x = np.asarray(x[:n], dtype=float)
+        x = np.pad(x, (0, n - len(x)))
+        return np.concatenate([x[CHAT_DELAY:], np.zeros(min(CHAT_DELAY, n))])[:n]
+
+    def norm(x):
+        top = np.percentile(x[x > 0], 98) if (x > 0).any() else 0
+        return np.clip(x / top, 0, 1) if top else np.zeros_like(x)
+
+    rate = smooth(shift(chat["count"]), 7)
+    react = smooth(shift(chat["react"]), 7)
+    # Volume relativo à média da live (picos se destacam) + quantidade de reações
+    return 0.6 * norm(np.clip(rate - smooth(rate, 121) * 0.8, 0, None) + rate * 0.2) + 0.4 * norm(react)
+
+
+def chat_reason(chat: dict, start: float, end: float) -> str | None:
+    """Ex.: "Chat: 84 mensagens em 10 s · “kkk”, “gg”" para o trecho."""
+    import numpy as np
+
+    a, b = max(0, int(start)), int(end) + CHAT_DELAY + 1
+    c = chat["count"][a:b]
+    if not len(c):
+        return None
+    peak = int(np.convolve(c, np.ones(10), mode="valid").max()) if len(c) >= 10 else int(c.sum())
+    tally: dict[str, int] = {}
+    for sec in range(a, b):
+        for w in chat["words"].get(sec, []):
+            tally[w] = tally.get(w, 0) + 1
+    top = [w for w, _ in sorted(tally.items(), key=lambda x: -x[1])[:3]]
+    return f"Chat: {peak} mensagens em 10 s" + (" · " + ", ".join(f"“{w}”" for w in top) if top else "")
+
+
 # ---------------------------------------------------------------- sinais
 
 def audio_rms_per_second(path: Path, duration: float | None = None):
@@ -298,7 +443,7 @@ def fmt_t(sec: float) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
-def build_signals(duration: int, heatmap: list | None, db, transcript: dict) -> dict:
+def build_signals(duration: int, heatmap: list | None, db, transcript: dict, chat: dict | None = None) -> dict:
     import numpy as np
 
     n = duration
@@ -334,13 +479,18 @@ def build_signals(duration: int, heatmap: list | None, db, transcript: dict) -> 
             hype[a:b] += min(hits, 3)
     if wps.any():
         sig["speech"] = 0.6 * pct_rank(smooth(wps, 5)) + 0.4 * np.clip(smooth(hype, 5) / 1.5, 0, 1)
+
+    # 4) chat da live
+    if chat:
+        sig["chat"] = chat_signal(chat, n)
     return sig
 
 
 def combine(sig: dict):
     import numpy as np
 
-    weights = {"heat": 0.45, "audio": 0.30, "speech": 0.25}
+    # Sem chat, os pesos ficam como antes; com chat, ele entra com peso forte (é a reação do público ao vivo)
+    weights = {"heat": 0.45, "audio": 0.30, "speech": 0.25, "chat": 0.35}
     present = {k: w for k, w in weights.items() if k in sig}
     total = sum(present.values())
     score = sum(sig[k] * (w / total) for k, w in present.items())
@@ -379,7 +529,7 @@ def snap(start: float, end: float, segments: list, duration: float, max_len: flo
     return round(start, 1), round(min(end, duration), 1)
 
 
-def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, list]:
+def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None = None) -> tuple[list, list, list | None]:
     import numpy as np
 
     opts = job.get("options") or {}
@@ -388,7 +538,7 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, li
     mx = int(opts.get("max") or 60)
     mn, mx = max(5, min(mn, mx)), max(mn, min(mx, 180))
     duration = int(np.ceil(info.get("duration") or len(db)))
-    sig = build_signals(duration, info.get("heatmap"), db, transcript)
+    sig = build_signals(duration, info.get("heatmap"), db, transcript, chat)
     score = combine(sig)
     lengths = sorted({mn, (mn + mx) // 2, mx})
     segments = transcript.get("segments", [])
@@ -412,6 +562,10 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, li
             reasons.append("Pico de áudio")
         if "speech" in sig and sig["speech"][seg].mean() >= 0.65:
             reasons.append("Narração empolgada")
+        if "chat" in sig and (sig["chat"][seg].max() >= 0.9 or sig["chat"][seg].mean() >= 0.55):
+            why = chat_reason(chat, start, end)
+            if why:
+                reasons.insert(0, why)
         in_win = [s for s in segments if s[1] > start and s[0] < end]
         text = " ".join(s[2] for s in in_win).strip()
         hype = []
@@ -441,7 +595,11 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict) -> tuple[list, li
     pts = 300
     edges = np.linspace(0, len(score), min(pts, len(score)) + 1).astype(int)
     curve = [int(round(score[edges[k]:max(edges[k] + 1, edges[k + 1])].mean() * 100)) for k in range(len(edges) - 1)]
-    return clips, curve
+    chat_curve = None
+    if "chat" in sig:
+        cs = sig["chat"]
+        chat_curve = [int(round(cs[edges[k]:max(edges[k] + 1, edges[k + 1])].mean() * 100)) for k in range(len(edges) - 1)]
+    return clips, curve, chat_curve
 
 
 # ---------------------------------------------------------------- etapa 1: analisar
@@ -558,7 +716,9 @@ def analyze(job: dict) -> None:
             duration = len(db)
             info["duration"] = duration
         heat = bool(info.get("heatmap"))
-        log(f"[analise] {info.get('title')!r} {fmt_t(duration)} heatmap={'sim' if heat else 'não'}")
+        has_chat = "live_chat" in (info.get("subtitles") or {})
+        log(f"[analise] {info.get('title')!r} {fmt_t(duration)} heatmap={'sim' if heat else 'não'} "
+            f"chat={'sim' if has_chat else 'não'}")
 
         set_job(job_id, f"{job_id} transcrevendo",
                 step=f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
@@ -579,7 +739,19 @@ def analyze(job: dict) -> None:
         transcript = transcribe(audio)
         log(f"[whisper] {len(transcript['segments'])} trechos em {time.time() - t0:.0f}s, idioma {transcript['language']}")
 
-        clips, curve = suggest_clips(job, info, db, transcript)
+        chat = None
+        local_chat = os.environ.get("SHORTS_LOCAL_CHAT")  # testes: arquivo .live_chat.json local
+        try:
+            if local_chat:
+                chat = parse_chat(Path(local_chat), int(duration))
+            elif has_chat:
+                set_job(job_id, f"{job_id} chat", step="baixando o chat da live (pode levar alguns minutos)")
+                chat = download_chat(job["url"], dest, int(duration))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()  # sem o chat, os outros sinais continuam valendo
+            chat = None
+
+        clips, curve, chat_curve = suggest_clips(job, info, db, transcript, chat)
         layout = "cam" if (cam_fields or {}).get("cam") else "crop"
         for c in clips:
             c["layout"] = layout
@@ -603,8 +775,10 @@ def analyze(job: dict) -> None:
             j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve,
                      yt_blocks=0, next_try_at=None,
                      transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
+                     chat_curve=chat_curve, chat_total=(chat or {}).get("total"),
                      signals=[s for s, ok in (("heatmap", heat), ("audio", True),
-                                              ("transcricao", bool(transcript["segments"]))) if ok])
+                                              ("transcricao", bool(transcript["segments"])),
+                                              ("chat", bool(chat))) if ok])
         update_job(job_id, finish, f"{job_id} -> ready ({len(clips)} cortes)", files=files)
         log(f"[ok] {job_id}: {len(clips)} cortes sugeridos")
     finally:

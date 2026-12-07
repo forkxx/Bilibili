@@ -452,10 +452,59 @@ function thumbRingHtml(item) {
     <svg viewBox="0 0 64 64" aria-hidden="true">${ring}</svg><span>${pct === null ? "" : `${Math.round(pct)}%`}</span></div>`;
 }
 
+// Análise (审核) da Bilibili: o que a Vitrine viu no Creator Center depois do envio
+const REVIEW_KIND = {
+  review: ["Em análise na Bilibili", "info", "clock"],
+  live: ["No ar na Bilibili", "done", "check"],
+  scheduled: ["Aprovado na análise", "ready", "check"],
+  rejected: ["Recusado na análise", "error", "alert"],
+  blocked: ["Bloqueado na Bilibili", "error", "alert"],
+  failed: ["Falha no processamento da Bilibili", "error", "alert"],
+  removed: ["Removido da Bilibili", "info", "trash"],
+  unknown: ["Não encontrado na Bilibili", "info", "search"],
+};
+// Palavras comuns nos motivos de recusa -> explicação em português
+const REVIEW_HINTS = [
+  [/封面/, "a capa (thumb)"], [/标题/, "o título"], [/简介/, "a descrição"], [/标签|tag/i, "as tags"],
+  [/分区/, "a categoria (分区) escolhida"], [/引流|站外|二维码|联系方式|外链/, "links, @ ou QR code de outras plataformas"],
+  [/版权|转载|搬运|来源|授权|自制/, "direitos autorais: confira se é original (自制) ou repost (转载) com a fonte"],
+  [/画质|低质|清晰度/, "a qualidade do vídeo"], [/重复/, "vídeo repetido"], [/敏感|违规|不适宜|政治|暴力|血腥/, "conteúdo sensível"],
+  [/音频|声音|无声/, "o áudio"], [/广告|商业|推广/, "propaganda"],
+];
+
+function reviewHtml(i) {
+  const r = i.review;
+  if (i.status !== "done" || !r?.kind) return "";
+  const [label, cls, ic] = REVIEW_KIND[r.kind] || [r.label || r.kind, "info", "dot"];
+  const extra = [];
+  if (r.kind === "scheduled") extra.push(i.publish_at ? `publica ${esc(fmtAhead(i.publish_at))}` : "publicação agendada");
+  if (r.checked_at) extra.push(`conferido ${timeHtml(r.checked_at, fmtAgo(r.checked_at))}`);
+  const bad = ["rejected", "blocked", "failed"].includes(r.kind);
+  let box = "";
+  if (bad || (r.reason && r.kind !== "live")) {
+    const hints = [...new Set(REVIEW_HINTS.filter(([re]) => re.test(r.reason || "")).map(([, h]) => h))];
+    const tr = r.reason ? `https://translate.google.com/?sl=zh-CN&tl=pt&op=translate&text=${encodeURIComponent(r.reason)}` : "";
+    box = `<div class="err-box review-box">
+        <p class="err-title">${icon("alert")}${esc(label)}${hints.length ? `: problema com ${esc(hints.join(", "))}` : ""}</p>
+        ${r.reason ? `<p class="err-hint"><b>Motivo da Bilibili:</b> <span lang="zh">${esc(r.reason)}</span> <a href="${tr}" target="_blank" rel="noopener">Traduzir</a></p>` : ""}
+        <p class="err-hint">Corrija no painel da Bilibili (编辑) e reenvie por lá, ou ajuste aqui e use Enviar de novo.</p>
+        <div class="row wrap" style="margin-top:8px">
+          <a class="btn ghost small" href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">${icon("external")}Abrir no painel da Bilibili</a>
+          <button class="ghost small" data-act="recheck-review">${icon("refresh")}Verificar de novo</button>
+        </div>
+      </div>`;
+  }
+  const again = !bad && ["review", "unknown", "removed"].includes(r.kind) && !r.recheck
+    ? ` <button class="link-btn small" data-act="recheck-review">Verificar agora</button>` : "";
+  const wait = r.recheck ? ` <span class="muted small">verificando…</span>` : "";
+  return `<div class="review" aria-label="Análise da Bilibili">${badgeHtml(label, cls, ic)}
+      ${extra.length ? `<span class="muted small">${extra.join(" · ")}</span>` : ""}${again}${wait}</div>${box}`;
+}
+
 // Grupos da lista, na ordem em que aparecem
 const GROUPS = [
   ["busy", "Enviando agora", (i) => i.status === "uploading"],
-  ["error", "Precisam de atenção", (i) => i.status === "error"],
+  ["error", "Precisam de atenção", (i) => i.status === "error" || ["rejected", "blocked", "failed"].includes(i.review?.kind)],
   ["sched", "Agendados", (i) => i.status === "ready" && i.publish_at],
   ["ready", "Prontos para enviar", (i) => i.status === "ready" || (i.status === "new" && i.auto_approve)],
   ["draft", "Rascunhos", (i) => i.status === "draft" || i.status === "new"],
@@ -499,6 +548,7 @@ function itemHtml(i) {
         ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
         ${stepsHtml(i)}
         ${notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
+        ${reviewHtml(i)}
         ${targetsHtml(i)}
         ${i.status === "uploading" || busyTarget(i) ? progressHtml(i) : ""}
         ${i.status === "error" ? errorHtml(i.error, i.run_url) : ""}
@@ -580,11 +630,13 @@ function render() {
 // ------------------------------------------------------------------ actions
 async function refresh() {
   try {
-    await Promise.all([loadQueue(), loadShorts()]);
+    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {})]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
+    if (catalog.requests.some((r) => r.status === "ready") && !profiles.loaded) await loadProfiles().catch(() => { profiles.loaded = true; });
     state.lastRefresh = Date.now();
     await loadRuns();
     render();
+    renderCatalog();
   } catch (e) {
     const f = friendlyError(e.message);
     toast(e.status ? `${f.title}. ${f.hint}` : e.message, true);
@@ -594,11 +646,23 @@ async function refresh() {
 
 async function addUrls() {
   const lines = $("#add-urls").value.split(/\s+/).map((s) => s.trim()).filter(Boolean);
+  const lists = lines.filter(catalogUrl);
   const valid = lines.filter(youtubeId);
-  const invalid = lines.filter((l) => !youtubeId(l));
-  if (!valid.length) { toast("Nenhum link do YouTube válido.", true); return; }
+  const invalid = lines.filter((l) => !youtubeId(l) && !catalogUrl(l));
+  if (!valid.length && !lists.length) { toast("Nenhum link do YouTube válido.", true); return; }
   $("#add-btn").disabled = true;
   try {
+    if (lists.length) {
+      await addCatalogUrls(lists);
+      if (!valid.length) {
+        $("#add-urls").value = invalid.join("\n");
+        renderLinkPreviews();
+        if (!invalid.length) setAddSheet(false);
+        toast(`Listando os vídeos de ${lists.length === 1 ? "1 playlist/canal" : `${lists.length} playlists/canais`}. Em 1 a 2 minutos você escolhe quais agendar.`);
+        $("#catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
     await mutateQueue((q) => {
       for (const url of valid) {
         q.items.push({
@@ -611,6 +675,7 @@ async function addUrls() {
     renderLinkPreviews();
     if (!invalid.length) setAddSheet(false);
     toast(`${valid.length} vídeo(s) adicionados. O GitHub Actions vai buscar os dados em ~1 min.` +
+      (lists.length ? ` ${lists.length} playlist(s)/canal(is) sendo listados no Catálogo antigo.` : "") +
       (invalid.length ? ` ${invalid.length} link(s) inválido(s) ficaram na caixa.` : ""));
   } catch (e) {
     toast(e.message, true);
@@ -651,9 +716,15 @@ function renderLinkPreviews() {
   const box = $("#link-previews");
   const inQueue = new Set(state.queue.items.map((i) => i.yt?.id || youtubeId(i.url)));
   const seen = new Set();
-  let valid = 0;
+  let valid = 0, lists = 0;
   box.innerHTML = lines.slice(0, 20).map((line, n) => {
     const id = youtubeId(line);
+    if (!id && catalogUrl(line)) {
+      lists++;
+      return `<div class="lnk list" data-line="${n}"><div class="thumb noimg"></div><div><p class="lnk-title">Playlist ou canal</p>
+        <p class="lnk-sub">A Vitrine lista os vídeos e você escolhe quais agendar, num ritmo fixo</p></div>
+        <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
+    }
     if (!id) {
       return `<div class="lnk bad" data-line="${n}"><div class="thumb noimg"></div><div><p class="lnk-title">Link inválido</p><p class="lnk-sub">${esc(line)}</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
@@ -666,7 +737,8 @@ function renderLinkPreviews() {
         <div><p class="lnk-title clamp">Vídeo do YouTube</p><p class="lnk-sub">${dup ? "já está na fila" : esc(id)}</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
   }).join("");
-  $("#add-btn-label").textContent = valid > 1 ? `Adicionar ${valid} vídeos` : valid === 1 ? "Adicionar 1 vídeo" : "Adicionar à fila";
+  $("#add-btn-label").textContent = lists && !valid ? (lists > 1 ? `Listar ${lists} playlists` : "Listar os vídeos")
+    : valid > 1 ? `Adicionar ${valid} vídeos` : valid === 1 ? "Adicionar 1 vídeo" : "Adicionar à fila";
   box.querySelectorAll("[data-vid]").forEach((el) => {
     fetchYtTitle(el.dataset.vid).then((info) => {
       if (!info || !el.isConnected) return;
@@ -1185,6 +1257,7 @@ function showApp() {
   $("#queue-wrap").classList.toggle("hidden", !ok);
   $("#stats").classList.toggle("hidden", !ok);
   $("#fab-add").classList.toggle("hidden", !ok);
+  if (!ok) $("#catalog").classList.add("hidden");
   $("#link-actions").href = `https://github.com/${state.repo}/actions/workflows/${WORKFLOW}`;
   if (!ok) showSettings(true);
 }
@@ -1209,6 +1282,7 @@ function init() {
     toast("Token apagado deste navegador.");
   };
   $("#add-btn").onclick = addUrls;
+  initCatalog();
   $("#btn-refresh").onclick = refresh;
   // Painel de números, visão lista/grade, caixa de adicionar e prévia dos links
   $("#stats").addEventListener("click", (e) => {
@@ -1273,6 +1347,14 @@ function init() {
       case "cuts": openCuts(it, btn); break;
       case "retry": setStatus(id, it.failed_status || (it.yt ? "ready" : "new")); break;
       case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null, force_reupload: true }); break;
+      case "recheck-review":
+        mutateQueue((q) => {
+          const cur = q.items.find((x) => x.id === id);
+          if (cur) cur.review = { ...(cur.review || {}), recheck: true };
+        }, `fila: ${id} conferir análise da Bilibili`)
+          .then(() => toast("Vou conferir na Bilibili. O resultado aparece em 1 a 2 minutos."))
+          .catch((e) => toast(e.message, true));
+        break;
       case "retry-target": {
         const p = btn.dataset.p;
         mutateQueue((q) => {

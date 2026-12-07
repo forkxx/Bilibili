@@ -88,13 +88,16 @@
       <h2 id="add-h">Adicionar vídeos</h2>
       <button type="button" class="ghost icon-only sheet-close" id="add-close" aria-label="Fechar"><i data-icon="x"></i></button>
       <label for="add-urls" class="sr-only">Links do YouTube</label>
-      <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha)"></textarea>
+      <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha). Link de playlist ou do canal lista os vídeos para agendar aos poucos."></textarea>
       <div id="link-previews" class="link-previews" aria-live="polite"></div>
       <div class="row wrap space" style="margin-top:8px">
         <button id="add-btn" class="primary"><i data-icon="plus"></i><span id="add-btn-label">Adicionar à fila</span></button>
       </div>
     </section>
     <div id="sheet-backdrop" class="sheet-backdrop"></div>
+
+    <!-- Catálogo antigo: playlist ou canal agendado num ritmo fixo -->
+    <section id="catalog" class="card hidden" aria-label="Catálogo antigo"></section>
 
     <!-- Números -->
     <section id="stats" class="stats hidden" aria-label="Resumo"></section>
@@ -263,6 +266,7 @@
   <button id="fab-add" type="button" class="hidden" aria-label="Adicionar vídeos" aria-controls="add" aria-expanded="false"><i data-icon="plus"></i></button>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
+  <script src="catalog.js"></script>
   <script src="app.js"></script>
   <script src="pwa.js"></script>
 </body>

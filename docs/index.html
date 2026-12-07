@@ -83,16 +83,20 @@
       </div>
     </section>
 
+    <!-- Situação agora: tudo em dia, execução rodando, falha ou vídeos pedindo atenção -->
+    <section id="strip" class="strip hidden" aria-label="Situação agora"></section>
+
     <!-- Adicionar -->
     <section id="add" class="card hidden" aria-labelledby="add-h">
-      <h2 id="add-h">Adicionar vídeos</h2>
+      <h2 id="add-h" class="add-h">Adicionar vídeos</h2>
       <button type="button" class="ghost icon-only sheet-close" id="add-close" aria-label="Fechar"><i data-icon="x"></i></button>
-      <label for="add-urls" class="sr-only">Links do YouTube</label>
-      <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha). Link de playlist ou do canal lista os vídeos para agendar aos poucos."></textarea>
-      <div id="link-previews" class="link-previews" aria-live="polite"></div>
-      <div class="row wrap space" style="margin-top:8px">
-        <button id="add-btn" class="primary"><i data-icon="plus"></i><span id="add-btn-label">Adicionar à fila</span></button>
+      <div class="add-row">
+        <label for="add-urls" class="sr-only">Links do YouTube</label>
+        <textarea id="add-urls" rows="1" aria-describedby="add-help" placeholder="Cole um link do YouTube, de playlist ou de canal"></textarea>
+        <button id="add-btn" class="primary"><i data-icon="plus"></i><span id="add-btn-label">Pôr na lista de espera</span></button>
       </div>
+      <p id="add-help" class="muted small add-help">Enter adiciona · Shift+Enter para colar mais de um link · playlist ou canal lista os vídeos para agendar aos poucos</p>
+      <div id="link-previews" class="link-previews" aria-live="polite"></div>
     </section>
     <div id="sheet-backdrop" class="sheet-backdrop"></div>
 
@@ -116,10 +120,10 @@
             <button type="button" data-view="list" aria-pressed="true" aria-label="Lista" title="Lista"><i data-icon="list"></i></button>
             <button type="button" data-view="grid" aria-pressed="false" aria-label="Grade" title="Grade"><i data-icon="grid"></i></button>
           </div>
-          <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
+          <button id="btn-refresh" class="ghost fresh" title="Atualizar agora"><i data-icon="refresh"></i><span id="fresh-lbl">Atualizar</span></button>
         </div>
       </div>
-      <p id="runs" class="muted small"></p>
+      <div id="runs" class="runs"></div>
       <div id="queue" aria-live="polite" aria-busy="true">
         <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
         <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
@@ -264,6 +268,8 @@
   </footer>
 
   <button id="fab-add" type="button" class="hidden" aria-label="Adicionar vídeos" aria-controls="add" aria-expanded="false"><i data-icon="plus"></i></button>
+  <div id="bulk" class="bulk hidden" role="region" aria-label="Ações para os vídeos selecionados"></div>
+  <div id="run-pop" class="run-pop hidden" role="dialog" aria-labelledby="run-pop-t"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
   <script src="catalog.js"></script>

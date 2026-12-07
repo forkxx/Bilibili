@@ -14,6 +14,9 @@ def main() -> int:
     args_file, err_file = sys.argv[1], sys.argv[2]
     with open(args_file, encoding="utf-8") as f:
         kwargs = json.load(f)
+    line = kwargs.pop("line", None)
+    if line:
+        kwargs["line"] = getattr(stream_gears.UploadLine, line)
     try:
         stream_gears.upload(**kwargs)
     except Exception as e:  # noqa: BLE001

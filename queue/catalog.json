@@ -3,8 +3,139 @@
     {
       "id": "mxcva5rr99j4",
       "url": "https://www.youtube.com/playlist?list=PL2ZY5yNh48SJV5u4ntfBO5RfHpxjKmepy",
-      "status": "new",
-      "created_at": "2026-12-07T06:06:03.447Z"
+      "status": "ready",
+      "created_at": "2026-12-07T06:06:03.447Z",
+      "error": null,
+      "listed_at": "2026-12-07T06:08:54+00:00",
+      "title": "Forkxx",
+      "groups": [
+        {
+          "tab": "playlist",
+          "entries": [
+            {
+              "id": "E0mE5eUhQ7I",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Mihai06 | AOE2 Warlords V by MembTV Qualifier 2",
+              "d": 4562
+            },
+            {
+              "id": "qJ4H51hUH48",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Capoch | AOE2 Warlords V by MembTV Qualifier 2",
+              "d": 3083
+            },
+            {
+              "id": "W1ejP5KjydY",
+              "t": "AGE OF EMPIRES 2: Dogao vs. MbL | AOE2 Warlords V by MembTV Qualifier 1",
+              "d": 5235
+            },
+            {
+              "id": "XF6wATRI6n0",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Barles | AOE2 Warlords V by MembTV Qualifier 1",
+              "d": 7932
+            },
+            {
+              "id": "yQmRsXU2f04",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Daniel | AOE2 Warlords V by MembTV Qualifier 1",
+              "d": 2569
+            },
+            {
+              "id": "4oyCD0TOxOA",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Nicov | AOE2 Brazilian Dynasty Regional Qualifier",
+              "d": 4098
+            },
+            {
+              "id": "pZ4eIsyFZY0",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Kingstone | AOE2 Brazilian Dynasty Regional Qualifier",
+              "d": 7699
+            },
+            {
+              "id": "GABzshMt1N0",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Monoz | AOE2 Brazilian Dynasty Regional Qualifier",
+              "d": 2432
+            },
+            {
+              "id": "c9CrvyifPkc",
+              "t": "AGE OF EMPIRES 2: Dogao vs. TaToH | AOE2 Brazilian Dynasty International Qualifier 2",
+              "d": 7365
+            },
+            {
+              "id": "nMOFujVmGGI",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Dragonstar | AOE2 Brazilian Dynasty International Qualifier 2",
+              "d": 5764
+            },
+            {
+              "id": "MY1E_f548p0",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Lewis | AOE2 Brazilian Dynasty International Qualifier 1",
+              "d": 7020
+            },
+            {
+              "id": "MbfyTG0cWgM",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Kingstone | AOE2 Brazilian Dynasty International Qualifier 1",
+              "d": 6093
+            },
+            {
+              "id": "ZgKy_5dgE4A",
+              "t": "AGE OF EMPIRES 2: Dogao vs. St4rk | AOE2 Brazilian Dynasty International Qualifier 1",
+              "d": 7065
+            },
+            {
+              "id": "paLMPQ870Po",
+              "t": "AGE OF EMPIRES 2: BRASIL NA SÉRIE A?! Dogao vs. Kasva | TTL 5: Gold League Promotion",
+              "d": 4980
+            },
+            {
+              "id": "XxRVGIpyU2Y",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Uzzi | AOE2:DE TTL 5: Gold League",
+              "d": 5731
+            },
+            {
+              "id": "gGVZdLkosJU",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Margougou | TTL 5: Gold League",
+              "d": 4014
+            },
+            {
+              "id": "EgdQS4080KE",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Kingstone | TTL 5: Gold League",
+              "d": 5097
+            },
+            {
+              "id": "9LQ_4z_jTO4",
+              "t": "AGE OF EMPIRES 2: DOGAO JOGOU MUITO NO RED BULL WOLOLO! Assistindo todas as partidas! AOE2: DE",
+              "d": 13928
+            },
+            {
+              "id": "wxvkQOzphCg",
+              "t": "AGE OF EMPIRES 2: DOGAO E GABI NA LUTA PELA RANKED DO RED BULL WOLOLO! AOE2 DE Empire Wars",
+              "d": 3351
+            },
+            {
+              "id": "VoOvykvgcK8",
+              "t": "AGE OF EMPIRES 2: DOGAO NA MEGA LAN MÉXICO! Todas as partidas de AOE2 no presencial!",
+              "d": 11984
+            },
+            {
+              "id": "vQ-mlN-gC3U",
+              "t": "AGE OF EMPIRES 2: dogao vs. KingstoNe | AOE2 The Garrison Qualifier",
+              "d": 6355
+            },
+            {
+              "id": "qxd8amVRGt4",
+              "t": "AGE OF EMPIRES 2: Dogao vs. JorDan | AOE2 Red Bull Wololo: Legacy, fase de grupos PT-BR",
+              "d": 4350
+            },
+            {
+              "id": "DgEx5tzp3mg",
+              "t": "AGE OF EMPIRES 2: Dogao vs. Villese | AOE2 Red Bull Wololo: Legacy, fase de grupos PT-BR",
+              "d": 5273
+            },
+            {
+              "id": "MX3IiN8dXRY",
+              "t": "AGE OF EMPIRES 2: Dogao vs. DauT | AOE2 Red Bull Wololo: Legacy, fase de grupos PT-BR",
+              "d": 2375
+            }
+          ]
+        }
+      ],
+      "bili_error": null
     }
   ]
 }

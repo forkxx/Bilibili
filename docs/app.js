@@ -509,10 +509,8 @@ function itemHtml(i) {
             ${i.status !== "uploading" ? `<button class="ghost small act-edit" data-act="edit">${icon("pen")}Editar</button>` : ""}
             ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
             ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
-            ${i.status === "done" ? `<button class="ghost small" data-act="platforms">${icon("up")}Outras plataformas</button>` : ""}
             ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
             ${i.status === "draft" ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
-            ${i.status === "new" && !i.auto_approve ? `<button class="primary bili small" data-act="autoup" title="Sobe com os dados do YouTube assim que forem buscados">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
           </div>
         </div>
@@ -599,18 +597,13 @@ async function addUrls() {
   const valid = lines.filter(youtubeId);
   const invalid = lines.filter((l) => !youtubeId(l));
   if (!valid.length) { toast("Nenhum link do YouTube válido.", true); return; }
-  const auto = $("#add-auto").checked;
-  const wanted = Object.keys(PLATFORMS).filter((p) => $(`#add-pf-${p}`)?.checked);
-  localStorage.setItem("vitrine.platforms", wanted.join(","));
-  const targets = () => Object.fromEntries(wanted.map((p) => [p, { status: "pending" }]));
   $("#add-btn").disabled = true;
   try {
     await mutateQueue((q) => {
       for (const url of valid) {
         q.items.push({
-          id: newId(), url, status: "new", auto_approve: auto, created_at: new Date().toISOString(),
+          id: newId(), url, status: "new", auto_approve: false, created_at: new Date().toISOString(),
           title: "", desc: "", tags: [], tid: 171, copyright: 1, cover: "youtube", publish_at: null,
-          ...(wanted.length ? { targets: targets() } : {}),
         });
       }
     }, `fila: adicionar ${valid.length} vídeo(s)`);
@@ -999,13 +992,6 @@ function openEditor(id) {
   radio("ed-cover", it.cover && it.cover !== "youtube" ? "custom" : "youtube");
   $("#ed-cover-file").value = "";
   radio("ed-when", it.publish_at ? "schedule" : "now");
-  for (const p of Object.keys(PLATFORMS)) {
-    const t = it.targets?.[p];
-    const box = $(`#ed-pf-${p}`);
-    box.checked = !!t;
-    box.disabled = t?.status === "done" || t?.status === "uploading";
-    $(`#ed-pf-${p}-st`).textContent = t?.status === "done" ? "(já publicado)" : t?.status === "uploading" ? "(enviando agora)" : "";
-  }
   $("#ed-publish").value = toLocalInput(it.publish_at);
   $("#ed-error").classList.add("hidden");
   document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
@@ -1073,21 +1059,11 @@ async function saveEditor(approve) {
       source: $("#ed-source").value.trim(),
       cover, publish_at: publishAt, updated_at: new Date().toISOString(),
     };
-    const wantedPf = Object.keys(PLATFORMS).filter((p) => $(`#ed-pf-${p}`).checked);
     await mutateQueue((q) => {
       const cur = q.items.find((x) => x.id === it.id);
       if (!cur) throw new Error("Esse item foi removido.");
       if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
       Object.assign(cur, fields);
-      // Outras plataformas: marca as novas como pendentes e tira as desmarcadas que ainda não foram
-      const tg = { ...(cur.targets || {}) };
-      for (const p of Object.keys(PLATFORMS)) {
-        const keep = tg[p] && ["done", "uploading"].includes(tg[p].status);
-        if (wantedPf.includes(p) && !tg[p]) tg[p] = { status: "pending" };
-        else if (wantedPf.includes(p) && tg[p].status === "error") tg[p] = { status: "pending" };
-        else if (!wantedPf.includes(p) && !keep) delete tg[p];
-      }
-      if (Object.keys(tg).length) cur.targets = tg; else delete cur.targets;
       if (approve) {
         if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
         else if (["draft", "error"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
@@ -1095,9 +1071,8 @@ async function saveEditor(approve) {
     }, `fila: editar ${it.id}`);
     rememberCat(tid);
     $("#editor").close();
-    const newPf = wantedPf.filter((p) => !it.targets?.[p] || it.targets[p].status === "error");
     toast(it.status === "done"
-      ? (newPf.length ? `Salvo. O vídeo vai para ${newPf.map((p) => PLATFORMS[p]).join(" e ")} em instantes.` : "Salvo.")
+      ? "Salvo."
       : approve ? "Aprovado. O envio começa em instantes (ou no horário agendado)." : "Salvo.");
   } catch (e) {
     editorError(e.message);
@@ -1234,8 +1209,6 @@ function init() {
     toast("Token apagado deste navegador.");
   };
   $("#add-btn").onclick = addUrls;
-  const savedPf = (localStorage.getItem("vitrine.platforms") || "").split(",");
-  for (const p of Object.keys(PLATFORMS)) { const b = $(`#add-pf-${p}`); if (b) b.checked = savedPf.includes(p); }
   $("#btn-refresh").onclick = refresh;
   // Painel de números, visão lista/grade, caixa de adicionar e prévia dos links
   $("#stats").addEventListener("click", (e) => {
@@ -1300,7 +1273,6 @@ function init() {
       case "cuts": openCuts(it, btn); break;
       case "retry": setStatus(id, it.failed_status || (it.yt ? "ready" : "new")); break;
       case "reupload": setStatus(id, "draft", { bvid: null, uploaded_at: null, force_reupload: true }); break;
-      case "platforms": openEditor(id); selectTab("pub"); $("#ed-platforms").scrollIntoView({ block: "nearest" }); break;
       case "retry-target": {
         const p = btn.dataset.p;
         mutateQueue((q) => {

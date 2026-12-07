@@ -40,6 +40,14 @@ cabeçalho do grupo tem **Iniciar todos**. Dá para editar e aprovar antes de in
 e, quando iniciado, sobe sozinho. Se a data de publicação marcada já passou (ou falta menos de 2 h) quando você
 inicia, o agendamento é removido e o vídeo publica na hora; ajuste no **Editar** se quiser outra data.
 
+**Repetidos ficam de fora:** ao colar links, a Vitrine não adiciona vídeos que já foram enviados, que já estão
+na lista de espera ou na fila, nem links colados duas vezes (a prévia mostra o motivo e o aviso diz quantos ficaram
+de fora). Nas playlists e canais, o workflow também confere a lista de envios da sua conta da Bilibili (pelo link
+do YouTube no campo fonte/descrição ou pelo título) e esses vídeos aparecem desmarcados com "já está na Bilibili".
+Um link avulso que já existe na conta, mas não na Vitrine, vira um rascunho em **Precisam de atenção** com o BV e
+não sobe sozinho; você pode **Remover** ou **Enviar mesmo assim**. A busca lê até 2000 envios
+(variável `BILI_INDEX_PAGES`, páginas de 20).
+
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
 **Agendamento:** a Bilibili aceita publicação agendada de 2 horas a 15 dias depois do envio.

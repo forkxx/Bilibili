@@ -935,7 +935,7 @@
     {
       "id": "mxdgsdpkwq3s",
       "url": "https://www.youtube.com/watch?v=w2yNINHVjAs",
-      "status": "error",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T16:08:05.480Z",
       "title": "BFME2: PBR VS. GABRIEL B.R.! Grande Final Brasileirão Valfenda",
@@ -955,8 +955,8 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-07T16:24:42+00:00",
-      "error": "Unknown Error: error sending request: client error (SendRequest): connection closed before message completed",
+      "updated_at": "2026-12-07T16:30:01.855Z",
+      "error": null,
       "step": null,
       "yt": {
         "id": "w2yNINHVjAs",

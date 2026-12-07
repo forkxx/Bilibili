@@ -96,7 +96,7 @@
       "failed_status": "ready",
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47708692200",
-      "updated_at": "2026-12-07T16:53:33+00:00",
+      "updated_at": "2026-12-07T23:07:08+00:00",
       "step": null,
       "yt": {
         "id": "HkCZjaVUC-A",
@@ -142,9 +142,9 @@
       "scheduled_dtime": null,
       "review": {
         "recheck": false,
-        "checked_at": "2026-12-07T16:53:33+00:00",
-        "kind": "review",
-        "label": "Em análise",
+        "checked_at": "2026-12-07T23:07:08+00:00",
+        "kind": "unknown",
+        "label": "Não encontrado na Bilibili",
         "reason": null
       }
     },

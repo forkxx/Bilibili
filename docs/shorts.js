@@ -126,6 +126,7 @@ async function loadJobs() {
     state.data = JSON.parse(b64decodeUtf8(f.content));
     state.data.items ||= [];
     state.sha = f.sha;
+    cachePut("cortes", state.data);
     return changed;
   } catch (e) {
     if (e.status !== 404) throw e;
@@ -314,6 +315,64 @@ function camEditor(job, busy) {
     </div>`;
 }
 
+// ------------------------------------------------------------------ régua do corte (arrastar início e fim)
+/** Janela da régua: o corte com uma folga dos dois lados, dentro do vídeo. */
+function rulerWindow(c, dur) {
+  const len = Math.max(1, c.end - c.start);
+  const pad = Math.max(15, len * 0.6);
+  return [Math.max(0, Math.floor(c.start - pad)), Math.min(dur, Math.ceil(c.end + pad))];
+}
+
+function lenText(len, opt) {
+  const bad = opt && (len < opt.min || len > opt.max);
+  return [`duração ${Math.round(len)} s${bad ? ` (limite ${opt.min}–${opt.max} s)` : ""}`, bad];
+}
+
+function rulerHtml(job, c, busy) {
+  const dur = job.yt?.duration;
+  if (!dur || !(c.end > c.start)) return "";
+  const [w0, w1] = rulerWindow(c, dur);
+  const curve = job.curve || [];
+  const n = 120, W = 1000, H = 70;
+  let pts = "";
+  if (curve.length) {
+    const at = (t) => {
+      const x = Math.min(curve.length - 1, Math.max(0, (t / dur) * curve.length - 0.5));
+      const i = Math.floor(x), f = x - i;
+      return (curve[i] ?? 0) * (1 - f) + (curve[Math.min(curve.length - 1, i + 1)] ?? 0) * f;
+    };
+    const vals = Array.from({ length: n + 1 }, (_, k) => at(w0 + (k / n) * (w1 - w0)));
+    // Escala vertical da própria janela, para os picos do trecho aparecerem
+    const lo = Math.min(...vals), hi = Math.max(lo + 15, Math.max(...vals));
+    pts = vals.map((v, k) => `${((k / n) * W).toFixed(1)},${(H - 6 - ((v - lo) / (hi - lo)) * (H - 14)).toFixed(1)}`).join(" ");
+  }
+  const pct = (t) => `${(((t - w0) / (w1 - w0)) * 100).toFixed(2)}%`;
+  const opt = job.options?.min && job.options?.max ? { min: job.options.min, max: job.options.max } : null;
+  const [lt, bad] = lenText(c.end - c.start, opt);
+  const nudge = (edge, val) => `<span class="nudge">
+      <button type="button" class="ghost" data-act="nudge" data-edge="${edge}" data-d="-1" aria-label="${edge === "start" ? "Início" : "Fim"} 1 segundo antes" ${busy ? "disabled" : ""}>−1 s</button>
+      <b data-rl="${edge}">${fmtT(val)}</b>
+      <button type="button" class="ghost" data-act="nudge" data-edge="${edge}" data-d="1" aria-label="${edge === "start" ? "Início" : "Fim"} 1 segundo depois" ${busy ? "disabled" : ""}>+1 s</button></span>`;
+  return `<div class="ruler-wrap">
+      <div class="ruler${busy ? " disabled" : ""}" data-w0="${w0}" data-w1="${w1}" data-dur="${dur}" data-s="${c.start}" data-e="${c.end}"${opt ? ` data-min="${opt.min}" data-max="${opt.max}"` : ""}>
+        ${pts ? `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" /></svg>` : ""}
+        <div class="sel" data-drag="move" style="left:${pct(c.start)};width:calc(${pct(c.end)} - ${pct(c.start)})" title="Arraste para mover o corte inteiro"></div>
+        <button type="button" class="h" data-drag="start" style="left:${pct(c.start)}" aria-label="Início do corte: ${fmtT(c.start)}. Setas mudam 1 segundo, com Shift 5" ${busy ? "disabled" : ""}></button>
+        <button type="button" class="h" data-drag="end" style="left:${pct(c.end)}" aria-label="Fim do corte: ${fmtT(c.end)}. Setas mudam 1 segundo, com Shift 5" ${busy ? "disabled" : ""}></button>
+      </div>
+      <div class="ruler-scale" aria-hidden="true"><span>${fmtT(w0)}</span><span>arraste as alças roxas ou o trecho</span><span>${fmtT(w1)}</span></div>
+      <div class="ruler-row">${nudge("start", c.start)}<span class="ruler-len${bad ? " bad" : ""}" data-rl="len">${lt}</span>${nudge("end", c.end)}</div>
+    </div>`;
+}
+
+/** Grava o novo início/fim como edição do corte (o mesmo caminho dos campos de tempo). */
+function setClipTimes(key, start, end) {
+  const r = (v) => Math.round(v * 10) / 10;
+  state.edits[key] = { ...(state.edits[key] || {}), start: r(start), end: r(end) };
+  if (state.playing === key) state.playing = null;
+  render();
+}
+
 function clipCard(job, clip) {
   const c = view(job, clip);
   const key = clipKey(job.id, clip.id);
@@ -345,6 +404,7 @@ function clipCard(job, clip) {
         <label>Título (para você se organizar)
           <input data-f="title" value="${esc(c.title)}" ${busy ? "disabled" : ""}>
         </label>
+        ${rulerHtml(job, c, busy)}
         <div class="grid3">
           <label>Início <input data-f="start" value="${fmtT(c.start)}" ${busy ? "disabled" : ""}></label>
           <label>Fim <input data-f="end" value="${fmtT(c.end)}" ${busy ? "disabled" : ""}></label>
@@ -402,6 +462,77 @@ function clipsHtml(job, clips) {
       : `<p class="muted small" style="margin-top:8px">Toque num corte para ver e editar.</p>`}`;
 }
 
+// ------------------------------------------------------------------ etapas da análise
+const STAGES = [
+  ["audio", "Baixar o áudio"],
+  ["camera", "Procurar a sua câmera"],
+  ["transcribe", "Transcrever a narração"],
+  ["chat", "Baixar o chat da live"],
+  ["suggest", "Escolher os melhores trechos"],
+];
+// Segundos de cada etapa por segundo de vídeo, até haver análises anteriores para aprender (1 h de vídeo ≈ 18 min)
+const STAGE_RATIO = { audio: 0.04, camera: 0.012, transcribe: 0.24, chat: 0.03, suggest: 0.005 };
+
+/** Quanto cada etapa costuma levar por segundo de vídeo, a partir das análises que já terminaram. */
+function stageRatios() {
+  const acc = {};
+  for (const j of state.data.items) {
+    const st = j.stages || [], dur = j.yt?.duration;
+    if (j.status !== "ready" || !dur || st.at(-1)?.k !== "done") continue;
+    for (let i = 0; i < st.length - 1; i++) {
+      const sec = (Date.parse(st[i + 1].at) - Date.parse(st[i].at)) / 1000;
+      if (sec >= 0) (acc[st[i].k] ||= []).push(sec / dur);
+    }
+  }
+  const out = { ...STAGE_RATIO };
+  for (const [k, list] of Object.entries(acc)) {
+    list.sort((a, b) => a - b);
+    out[k] = list[Math.floor(list.length / 2)];
+  }
+  return out;
+}
+
+const fmtDur = (sec) => {
+  sec = Math.max(0, Math.round(sec));
+  return sec >= 3600 ? `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`
+    : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+};
+
+/** Lista das etapas: feitas (com o tempo que levaram), a atual (girando, com o tempo correndo) e as que faltam. */
+function stagesHtml(job) {
+  const st = job.stages || [];
+  if (job.status !== "analyzing" || !st.length) return "";
+  const now = Date.now();
+  const cur = st.at(-1);
+  const seen = new Set(st.map((x) => x.k));
+  const dur = job.yt?.duration;
+  const ratio = stageRatios();
+  // "chat" só existe em lives; aparece quando a análise chega nele
+  const list = STAGES.filter(([k]) => k !== "chat" || seen.has("chat"));
+  let remaining = 0, elapsedAll = (now - Date.parse(st[0].at)) / 1000;
+  const rows = list.map(([k, label]) => {
+    const i = st.findIndex((x) => x.k === k);
+    if (i >= 0 && i < st.length - 1) {
+      const sec = (Date.parse(st[i + 1].at) - Date.parse(st[i].at)) / 1000;
+      return `<li class="stg done">${icon("check")}<span>${label}</span><span class="stg-t">${fmtDur(sec)}</span></li>`;
+    }
+    if (k === cur.k) {
+      const el = (now - Date.parse(cur.at)) / 1000;
+      if (dur) remaining += Math.max(0, ratio[k] * dur - el);
+      return `<li class="stg now" aria-current="step"><span class="spin-dot" aria-hidden="true"></span><b>${label}</b><span class="stg-t" data-since="${esc(cur.at)}">${fmtDur(el)}</span></li>`;
+    }
+    if (dur) remaining += ratio[k] * dur;
+    return `<li class="stg todo"><span class="stg-o" aria-hidden="true"></span><span>${label}</span><span class="stg-t"></span></li>`;
+  }).join("");
+  const est = dur ? (remaining < 60 ? "falta menos de 1 min" : `faltam uns ${Math.round(remaining / 60)} min`) : "calculando o tempo…";
+  const pct = dur ? Math.min(97, Math.max(3, Math.round(100 * elapsedAll / (elapsedAll + remaining)))) : 3;
+  return `<div class="stages">
+      <div class="row space small"><span class="muted">Analisando há <span data-since="${esc(st[0].at)}">${fmtDur(elapsedAll)}</span></span><b>${est}</b></div>
+      <div class="stg-bar" role="progressbar" aria-label="Andamento da análise" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <ol class="stg-list">${rows}</ol>
+    </div>`;
+}
+
 function jobCard(job) {
   const [label, cls, ic] = JOB_STATUS[job.status] || [job.status, "draft", "dot"];
   const vid = job.yt?.id || youtubeId(job.url);
@@ -411,7 +542,7 @@ function jobCard(job) {
   clips.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.score ?? -1) - (a.score ?? -1));
   const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição", chat: "chat da live" };
   const info = [];
-  if (job.step) info.push(esc(job.step));
+  if (job.step && !(job.status === "analyzing" && job.stages?.length)) info.push(esc(job.step));
   if (job.signals) info.push("sinais: " + job.signals.map((s) => signals[s] || s).join(", "));
   if (job.yt && job.status === "ready" && !job.yt.has_heatmap) info.push("sem gráfico de mais assistidos (vídeo novo ou com poucas views)");
   if (job.run_url && job.status === "analyzing") info.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
@@ -430,6 +561,7 @@ function jobCard(job) {
           <h3 class="clamp"><a href="${esc(job.url)}" target="_blank" rel="noopener">${esc(job.yt?.title || job.url)}</a></h3>
           <p class="muted small">${info.join(" · ")}</p>
           ${job.status === "error" ? errorHtml(job.error, job.run_url) : ""}
+          ${stagesHtml(job)}
           <div class="row wrap">
             ${["ready", "error"].includes(job.status) ? `<button class="ghost small" data-act="reanalyze">Analisar de novo</button>` : ""}
             ${job.yt?.duration ? `<button class="ghost small" data-act="manual">${icon("plus")}Corte manual</button>` : ""}
@@ -552,6 +684,16 @@ async function onAction(btn) {
       state.playing = state.playing === key ? null : key;
       render();
       break;
+    case "nudge": {
+      const job = state.data.items.find((x) => x.id === jobId);
+      const clip = job?.clips.find((x) => x.id === clipId);
+      if (!clip) break;
+      const c = view(job, clip), d = Number(btn.dataset.d), dur = job.yt?.duration || Infinity;
+      if (btn.dataset.edge === "start") setClipTimes(key, Math.min(Math.max(0, c.start + d), c.end - 1), c.end);
+      else setClipTimes(key, c.start, Math.max(Math.min(dur, c.end + d), c.start + 1));
+      document.querySelector(`[id="clip-${CSS.escape(key)}"] [data-act=nudge][data-edge="${btn.dataset.edge}"][data-d="${btn.dataset.d}"]`)?.focus();
+      break;
+    }
     case "approve":
       await saveClip(jobId, clipId, { status: "approved", error: null, step: null, next_try_at: null, yt_blocks: 0 }, `shorts: aprovar ${jobId}/${clipId}`);
       toast("Aprovado. O vídeo fica pronto em alguns minutos.");
@@ -755,6 +897,74 @@ function init() {
     const btn = ev.target.closest("button[data-act]");
     if (btn) onAction(btn);
   });
+  // Régua do corte: arrastar as alças (início/fim) ou o trecho inteiro
+  let rdrag = null;
+  $("#jobs").addEventListener("pointerdown", (ev) => {
+    const grip = ev.target.closest(".ruler [data-drag]");
+    if (!grip || grip.disabled) return;
+    const ruler = grip.closest(".ruler");
+    ev.preventDefault();
+    const d = ruler.dataset;
+    rdrag = {
+      ruler, mode: grip.dataset.drag, w0: +d.w0, w1: +d.w1, dur: +d.dur, s: +d.s, e: +d.e,
+      min: d.min ? +d.min : null, max: d.max ? +d.max : null, x0: ev.clientX, s0: +d.s, e0: +d.e, moved: false,
+      card: ruler.closest(".clip"),
+    };
+    grip.setPointerCapture(ev.pointerId);
+    if (grip.matches("button")) grip.focus();
+  });
+  $("#jobs").addEventListener("pointermove", (ev) => {
+    if (!rdrag) return;
+    const r = rdrag, box = r.ruler.getBoundingClientRect();
+    const dt = ((ev.clientX - r.x0) / box.width) * (r.w1 - r.w0);
+    if (Math.abs(ev.clientX - r.x0) > 2) r.moved = true;
+    const snap = (v) => Math.round(v); // passos de 1 segundo
+    if (r.mode === "start") r.s = Math.min(Math.max(r.w0, snap(r.s0 + dt)), r.e - 1);
+    else if (r.mode === "end") r.e = Math.max(Math.min(r.w1, snap(r.e0 + dt)), r.s + 1);
+    else {
+      const len = r.e0 - r.s0;
+      r.s = Math.min(Math.max(r.w0, snap(r.s0 + dt)), r.w1 - len);
+      r.e = r.s + len;
+    }
+    const pct = (t) => `${(((t - r.w0) / (r.w1 - r.w0)) * 100).toFixed(2)}%`;
+    const [hs, he] = r.ruler.querySelectorAll(".h");
+    hs.style.left = pct(r.s);
+    he.style.left = pct(r.e);
+    const sel = r.ruler.querySelector(".sel");
+    sel.style.left = pct(r.s);
+    sel.style.width = `calc(${pct(r.e)} - ${pct(r.s)})`;
+    const q = (k) => r.card.querySelector(`[data-rl="${k}"]`);
+    q("start").textContent = fmtT(r.s);
+    q("end").textContent = fmtT(r.e);
+    const [lt, bad] = lenText(r.e - r.s, r.min != null ? { min: r.min, max: r.max } : null);
+    q("len").textContent = lt;
+    q("len").classList.toggle("bad", bad);
+    const fs = r.card.querySelector('input[data-f="start"]'), fe = r.card.querySelector('input[data-f="end"]');
+    if (fs) fs.value = fmtT(r.s);
+    if (fe) fe.value = fmtT(r.e);
+  });
+  const endRuler = () => {
+    if (!rdrag) return;
+    const r = rdrag;
+    rdrag = null;
+    if (r.moved && (r.s !== r.s0 || r.e !== r.e0)) setClipTimes(clipKey(r.card.dataset.job, r.card.dataset.clip), r.s, r.e);
+  };
+  $("#jobs").addEventListener("pointerup", endRuler);
+  $("#jobs").addEventListener("pointercancel", endRuler);
+  // Teclado nas alças: setas mudam 1 s (Shift: 5 s)
+  $("#jobs").addEventListener("keydown", (ev) => {
+    const h = ev.target.closest?.(".ruler .h");
+    if (!h || !["ArrowLeft", "ArrowRight"].includes(ev.key)) return;
+    ev.preventDefault();
+    const card = h.closest(".clip"), d = h.closest(".ruler").dataset;
+    const step = (ev.key === "ArrowLeft" ? -1 : 1) * (ev.shiftKey ? 5 : 1);
+    let s0 = +d.s, e0 = +d.e;
+    if (h.dataset.drag === "start") s0 = Math.min(Math.max(0, s0 + step), e0 - 1);
+    else e0 = Math.max(Math.min(+d.dur, e0 + step), s0 + 1);
+    const key = clipKey(card.dataset.job, card.dataset.clip);
+    setClipTimes(key, s0, e0);
+    document.querySelector(`[id="clip-${CSS.escape(key)}"] .ruler .h[data-drag="${h.dataset.drag}"]`)?.focus();
+  });
   // Marcar a área da câmera arrastando sobre o frame
   let drag = null;
   $("#jobs").addEventListener("pointerdown", (ev) => {
@@ -791,11 +1001,21 @@ function init() {
     if (ev.target.matches("[data-f]")) onFieldChange(ev.target);
   });
 
+  // Volta de outra página: mostra os vídeos da última visita na hora e atualiza em seguida
+  const cached = cacheGet("cortes");
+  if (cached?.items) {
+    state.data = cached;
+    try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
+  }
   refresh(true);
   loadQueueVideos();
+  // Relógio das etapas da análise corre a cada segundo, sem redesenhar a página
+  setInterval(() => {
+    document.querySelectorAll("#jobs [data-since]").forEach((el) => { el.textContent = fmtDur((Date.now() - Date.parse(el.dataset.since)) / 1000); });
+  }, 1000);
   // Atualiza sozinho enquanto algo estiver em andamento, sem atrapalhar edição ou prévia tocando
   setInterval(() => {
-    if (document.visibilityState !== "visible" || state.playing) return;
+    if (document.visibilityState !== "visible" || state.playing || rdrag) return;
     if (document.activeElement?.matches?.("#jobs input, #jobs select")) return;
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||

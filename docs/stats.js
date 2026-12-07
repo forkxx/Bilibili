@@ -158,6 +158,7 @@ async function load() {
   try {
     const f = await gh(`/contents/${STATS_PATH}?ref=${BRANCH}&t=${Date.now()}`);
     state.data = JSON.parse(b64decodeUtf8(f.content));
+    cachePut("desempenho", state.data);
     render();
   } catch (e) {
     if (e.status === 404) renderEmpty();
@@ -203,6 +204,12 @@ function init() {
       render();
     }
   });
+  // Volta de outra página: mostra os números da última visita na hora e atualiza em seguida
+  const cached = cacheGet("desempenho");
+  if (cached) {
+    state.data = cached;
+    try { render(); } catch (_) { /* load() desenha de novo */ }
+  }
   load();
 }
 

@@ -26,6 +26,9 @@ const ICONS = {
   copy: '<rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3.5A1 1 0 0 1 4 2.5h6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
   grid: '<rect x="2" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>',
   search: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  left: '<path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  right: '<path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  key: '<circle cx="5.5" cy="10.5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.7 8.3L13.5 2.5M11 5l1.8 1.8M9.5 6.5l1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   yt: '<rect x="1.5" y="3.5" width="13" height="9" rx="2.5" fill="currentColor"/><path d="M6.5 6v4l3.5-2z" fill="#fff"/>',
 };
 
@@ -164,8 +167,33 @@ function hydrateIcons(root = document) {
   root.querySelectorAll("i[data-icon]").forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 }
 
+// ------------------------------------------------------------------ dados da última visita (só nesta aba)
+/** Guarda a última versão dos dados de cada página para mostrar na hora ao voltar, antes de atualizar. */
+function cacheGet(key) {
+  try { return JSON.parse(sessionStorage.getItem(`vitrine.c.${key}`) || "null"); } catch (_) { return null; }
+}
+function cachePut(key, value) {
+  try { sessionStorage.setItem(`vitrine.c.${key}`, JSON.stringify(value)); } catch (_) { /* cheio ou bloqueado */ }
+}
+
+// ------------------------------------------------------------------ ponto na engrenagem quando uma conexão pede atenção
+/** level: "ok" | "warn" | "bad". Guardado no navegador para as outras páginas mostrarem o ponto também. */
+function markHealth(level) {
+  if (level) { try { localStorage.setItem("vitrine.health", level); } catch (_) { /* bloqueado */ } }
+  else { try { level = localStorage.getItem("vitrine.health") || "ok"; } catch (_) { level = "ok"; } }
+  document.querySelectorAll('#btn-settings, .more a[href$="#configurar"], #btn-menu').forEach((el) => {
+    el.classList.toggle("alert-dot", level === "warn" || level === "bad");
+    el.classList.toggle("bad", level === "bad");
+    if (el.id !== "btn-menu") el.title = level === "bad" ? "Uma conexão parou de funcionar" : level === "warn" ? "Uma conexão pede atenção" : "";
+  });
+}
+
 function initHeader() {
   hydrateIcons();
+  markHealth();
+  // Traço da aba atual: um elemento próprio, para deslizar até a aba nova ao trocar de página
+  const cur = document.querySelector('.pages a[aria-current="page"]');
+  if (cur && !cur.querySelector(".tab-ul")) cur.insertAdjacentHTML("beforeend", '<span class="tab-ul" aria-hidden="true"></span>');
   const btn = document.getElementById("btn-menu");
   const more = document.getElementById("more");
   if (!btn || !more) return;

@@ -161,6 +161,19 @@ def set_job(job_id: str, message: str, files: dict[str, str] | None = None, **fi
     return update_job(job_id, lambda j: j.update(fields), message, files)
 
 
+def set_stage(job_id: str, key: str, step: str, message: str | None = None, reset: bool = False, **fields):
+    """Muda a etapa da análise e anota quando ela começou (o site mostra as etapas e estima quanto falta)."""
+    at = now_iso()
+
+    def fn(j):
+        stages = [] if reset else list(j.get("stages") or [])
+        if not stages or stages[-1].get("k") != key:
+            stages.append({"k": key, "at": at})
+        j.update(fields)
+        j.update(step=step, stages=stages)
+    return update_job(job_id, fn, message or f"{job_id} {key}")
+
+
 def set_clip(job_id: str, clip_id: str, message: str, **fields):
     def fn(job):
         for c in job.get("clips") or []:
@@ -702,8 +715,8 @@ def analyze(job: dict) -> None:
     dest = WORK / job_id
     dest.mkdir(parents=True, exist_ok=True)
     try:
-        set_job(job_id, f"{job_id} -> analyzing", status="analyzing", step="baixando o áudio do YouTube",
-                error=None, run_url=RUN_URL)
+        set_stage(job_id, "audio", "baixando o áudio do YouTube", f"{job_id} -> analyzing", reset=True,
+                  status="analyzing", error=None, run_url=RUN_URL)
         local = os.environ.get("SHORTS_LOCAL_MEDIA")  # testes: usa um arquivo local em vez do YouTube
         if local:
             info = json.loads(os.environ.get("SHORTS_LOCAL_INFO") or "{}")
@@ -720,21 +733,19 @@ def analyze(job: dict) -> None:
         log(f"[analise] {info.get('title')!r} {fmt_t(duration)} heatmap={'sim' if heat else 'não'} "
             f"chat={'sim' if has_chat else 'não'}")
 
-        set_job(job_id, f"{job_id} transcrevendo",
-                step=f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
-                yt={"id": info.get("id"), "title": info.get("title") or "", "duration": duration,
-                    "has_heatmap": heat})
+        set_stage(job_id, "camera", "procurando a sua câmera no vídeo",
+                  yt={"id": info.get("id"), "title": info.get("title") or "", "duration": duration,
+                      "has_heatmap": heat})
         cam_fields = None
         try:
-            set_job(job_id, f"{job_id} camera", step="procurando a sua câmera no vídeo")
             cam_fields = detect_camera(job, duration, dest)
         except Exception as e:  # noqa: BLE001
             if any(b in str(e) for b in BLOCK_HTTP) or type(e).__name__ == "YouTubeBlocked":
                 raise
             traceback.print_exc()
             cam_fields = {"cam_status": "error", "cam_error": str(e)[:500]}
-        set_job(job_id, f"{job_id} transcrevendo",
-                step=f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)")
+        set_stage(job_id, "transcribe", f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
+                  f"{job_id} transcrevendo")
         t0 = time.time()
         transcript = transcribe(audio)
         log(f"[whisper] {len(transcript['segments'])} trechos em {time.time() - t0:.0f}s, idioma {transcript['language']}")
@@ -745,12 +756,13 @@ def analyze(job: dict) -> None:
             if local_chat:
                 chat = parse_chat(Path(local_chat), int(duration))
             elif has_chat:
-                set_job(job_id, f"{job_id} chat", step="baixando o chat da live (pode levar alguns minutos)")
+                set_stage(job_id, "chat", "baixando o chat da live (pode levar alguns minutos)")
                 chat = download_chat(job["url"], dest, int(duration))
         except Exception:  # noqa: BLE001
             traceback.print_exc()  # sem o chat, os outros sinais continuam valendo
             chat = None
 
+        suggest_at = now_iso()
         clips, curve, chat_curve = suggest_clips(job, info, db, transcript, chat)
         layout = "cam" if (cam_fields or {}).get("cam") else "crop"
         for c in clips:
@@ -772,7 +784,11 @@ def analyze(job: dict) -> None:
                 used.add(c["id"])
             if cam_fields and not (j.get("cam_source") == "manual" and j.get("cam")):
                 j.update(cam_fields)
-            j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve,
+            stages = list(j.get("stages") or [])
+            if stages:
+                stages.append({"k": "suggest", "at": suggest_at})
+                stages.append({"k": "done", "at": now_iso()})
+            j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve, stages=stages,
                      yt_blocks=0, next_try_at=None,
                      transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
                      chat_curve=chat_curve, chat_total=(chat or {}).get("total"),

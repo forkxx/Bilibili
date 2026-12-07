@@ -1,6 +1,16 @@
 {
   "profiles": [
     {
+      "name": "AOE2",
+      "tags": [
+        "Age of Empires 2",
+        "AOE2",
+        "RTS",
+        "AOE",
+        "Age of Empires"
+      ]
+    },
+    {
       "name": "WC3",
       "tags": [
         "Warcraft 3",

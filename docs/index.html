@@ -91,12 +91,6 @@
       <textarea id="add-urls" rows="3" placeholder="Cole um ou mais links do YouTube (um por linha)"></textarea>
       <div id="link-previews" class="link-previews" aria-live="polite"></div>
       <div class="row wrap space" style="margin-top:8px">
-        <label class="inline"><input type="checkbox" id="add-auto"> Enviar automaticamente com os dados do YouTube (sem revisar)</label>
-        <span class="pf-pick" role="group" aria-label="Também publicar em">
-          <span class="muted small">Também publicar em:</span>
-          <label class="inline"><input type="checkbox" id="add-pf-dailymotion"> Dailymotion</label>
-          <label class="inline"><input type="checkbox" id="add-pf-facebook"> Facebook</label>
-        </span>
         <button id="add-btn" class="primary"><i data-icon="plus"></i><span id="add-btn-label">Adicionar à fila</span></button>
       </div>
     </section>
@@ -232,14 +226,6 @@
               para datas mais distantes o envio começa automaticamente 15 dias antes.</p>
           </fieldset>
 
-          <fieldset id="ed-platforms">
-            <legend>Também publicar em</legend>
-            <label class="inline"><input type="checkbox" id="ed-pf-dailymotion"> Dailymotion <span id="ed-pf-dailymotion-st" class="muted small"></span></label>
-            <label class="inline"><input type="checkbox" id="ed-pf-facebook"> Página do Facebook <span id="ed-pf-facebook-st" class="muted small"></span></label>
-            <p class="muted small">Vai o mesmo arquivo, com o título, a descrição e as tags originais do YouTube.
-              Sobe depois da Bilibili; se o vídeo estiver agendado, sobe no horário marcado.
-              Para vídeos já enviados, marque aqui e clique em Salvar: só as plataformas novas recebem o vídeo (a Bilibili não é reenviada).</p>
-          </fieldset>
         </div>
 
         <div id="tab-adv" role="tabpanel" aria-labelledby="tb-adv" hidden>

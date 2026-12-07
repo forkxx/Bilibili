@@ -636,7 +636,6 @@ function renderBulk() {
   document.body.classList.toggle("has-bulk", sel.length > 0);
   if (!sel.length) { bar.classList.add("hidden"); bar.innerHTML = ""; return; }
   const n = (f) => sel.filter(f).length;
-  const waiting = n((i) => i.status === "waiting");
   const drafts = n((i) => i.status === "draft" && !i.dup_bvid);
   const ready = n((i) => i.status === "ready");
   const del = n((i) => i.status !== "uploading");
@@ -644,7 +643,6 @@ function renderBulk() {
   const html = `<p class="bulk-n"><b>${sel.length === 1 ? "1 selecionado" : `${sel.length} selecionados`}</b>
       ${sel.length < vis ? `<button type="button" class="link-btn small" data-bulk="all">Selecionar os ${vis}</button>` : ""}</p>
     <div class="bulk-btns">
-      ${waiting ? `<button type="button" class="primary small" data-bulk="start">${icon("play")}Iniciar${waiting > 1 ? ` (${waiting})` : ""}</button>` : ""}
       ${drafts ? `<button type="button" class="primary bili small" data-bulk="approve">${icon("up")}Upar${drafts > 1 ? ` (${drafts})` : ""}</button>` : ""}
       ${ready ? `<button type="button" class="ghost small" data-bulk="unapprove">Voltar a rascunho${ready > 1 ? ` (${ready})` : ""}</button>` : ""}
       ${del ? `<button type="button" class="ghost small danger" data-bulk="delete">${icon("trash")}Excluir${del > 1 ? ` (${del})` : ""}</button>` : ""}
@@ -661,7 +659,6 @@ function bulkAction(act) {
   switch (act) {
     case "all": visibleIds().forEach((id) => state.selected.add(id)); syncPicks(); return;
     case "clear": state.selected.clear(); syncPicks(); return;
-    case "start": startWaiting(ids((i) => i.status === "waiting")); break;
     case "approve": {
       const ok = ids((i) => i.status === "draft" && !i.dup_bvid && i.title);
       const noTitle = sel.filter((i) => i.status === "draft" && !i.dup_bvid && !i.title).length;
@@ -752,7 +749,7 @@ function emptyHtml() {
 
 function whenHtml(i) {
   if (i.status === "done" && i.uploaded_at) return `<span>${icon("check")} Enviado ${timeHtml(i.uploaded_at, fmtAgo(i.uploaded_at))}</span>`;
-  if (i.publish_at) {
+  if (i.publish_at && i.status !== "waiting") {
     const past = new Date(i.publish_at).getTime() < Date.now();
     return `<span>${icon("clock")} ${past ? "Agendado para" : "Publica"} ${timeHtml(i.publish_at, past ? fmtFull(i.publish_at) : fmtAhead(i.publish_at))}</span>`;
   }
@@ -884,8 +881,7 @@ function itemHtml(i) {
     notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (<a href="https://www.bilibili.com/video/${esc(i.dup_bvid)}" target="_blank" rel="noopener">${esc(i.dup_bvid)}</a>); não vai subir sozinho`);
   }
   if (i.status === "waiting") {
-    notes.push(i.auto_approve ? "nada começa até você clicar em Iniciar; depois sobe sozinho com os dados do YouTube"
-      : "nada começa até você clicar em Iniciar");
+    notes.push("esperando você clicar em Subir");
   }
   if (["ready", "new"].includes(i.status) && !i.next_try_at && state.activeRun) {
     notes.push(state.activeRun.status === "in_progress"
@@ -929,7 +925,7 @@ function itemHtml(i) {
             ${i.status === "draft" && !i.dup_bvid ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
             ${i.status === "waiting" ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
-              <button class="primary small" data-act="start">${icon("play")}Iniciar</button>` : ""}
+              <button class="primary bili small" data-act="start">${icon("up")}Subir para a Bilibili</button>` : ""}
           </div>
         </div>
       </div>
@@ -1038,8 +1034,7 @@ function render() {
     if (!g.length) continue;
     g.forEach((i) => left.delete(i));
     if (key === "waiting" && state.filter !== "done") {
-      html.push(`<h3 class="grp grp-wait" data-grp="${key}">${name} <b>${g.length}</b><span class="muted small grp-hint">Links que você colou e ainda não começaram</span>
-        <button type="button" class="primary small" data-act="start-all">${icon("play")}${g.length === 1 ? "Iniciar" : `Iniciar todos (${g.length})`}</button></h3>`);
+      html.push(`<h3 class="grp grp-wait" data-grp="${key}">${name} <b>${g.length}</b><span class="muted small grp-hint">Nada é baixado nem enviado até você clicar em Subir, revisar e aprovar</span></h3>`);
     } else if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp" data-grp="${key}">${name} <b>${g.length}</b></h3>`);
     html.push(g.map(itemHtml).join(""));
   }
@@ -1127,7 +1122,7 @@ async function addUrls() {
     $("#add-urls").value = invalid.join("\n");
     renderLinkPreviews();
     if (!invalid.length) setAddSheet(false);
-    toast(`${valid.length} vídeo(s) na lista de espera. Nada começa até você clicar em Iniciar.` +
+    toast(`${valid.length} vídeo(s) na lista de espera. Clique em Subir em cada um para revisar e começar.` +
       (lists.length ? ` ${lists.length} playlist(s)/canal(is) sendo listados no Catálogo antigo.` : "") +
       (skippedMsg ? ` Ficaram de fora: ${skippedMsg}.` : "") +
       (invalid.length ? ` ${invalid.length} link(s) inválido(s) ficaram na caixa.` : ""));
@@ -1136,24 +1131,6 @@ async function addUrls() {
   } finally {
     $("#add-btn").disabled = false;
   }
-}
-
-/** Tira da lista de espera e coloca no processo (status "new"), com "Desfazer". Agendamentos que já passaram viram "publicar na hora". */
-function startWaiting(ids) {
-  const minAhead = () => Date.now() + 2 * 3600000;
-  const list = state.queue.items.filter((it) => ids.includes(it.id) && it.status === "waiting");
-  if (!list.length) return;
-  const unscheduled = list.filter((it) => it.publish_at && new Date(it.publish_at).getTime() < minAhead()).length;
-  later((q) => {
-    for (const it of q.items) {
-      if (!ids.includes(it.id) || it.status !== "waiting") continue;
-      const extra = {};
-      if (it.publish_at && new Date(it.publish_at).getTime() < minAhead()) extra.publish_at = null;
-      Object.assign(it, { status: "new", error: null, step: null, updated_at: new Date().toISOString() }, extra);
-    }
-  }, `fila: iniciar ${list.length} vídeo(s) da lista de espera`,
-  `${list.length === 1 ? "1 vídeo iniciado" : `${list.length} vídeos iniciados`}. O GitHub Actions vai buscar os dados em ~1 min.` +
-    (unscheduled ? ` ${unscheduled} tinha(m) data de publicação que já passou e vai(ão) publicar sem agendamento; ajuste no Editar se quiser.` : ""));
 }
 
 /** Remove da lista de espera, com "Desfazer". */
@@ -1515,11 +1492,23 @@ function openEditor(id) {
   state.editing = it;
   state.coverFile = null;
   $("#ed-heading").textContent = it.status === "new" ? "Editar (ainda buscando dados do YouTube)"
-    : it.status === "waiting" ? "Editar (na lista de espera)" : "Editar";
+    : it.status === "waiting" ? "Revisar e subir para a Bilibili" : "Editar";
   $("#ed-url").textContent = it.url;
   $("#ed-url").href = it.url;
   $("#ed-title").value = it.title || "";
   $("#ed-desc").value = it.desc || "";
+  // Na lista de espera ainda não há dados do YouTube: preenche título e descrição com o título do vídeo (o padrão)
+  const vid = youtubeId(it.url);
+  if (it.status === "waiting" && !it.title && vid) {
+    fetchYtTitle(vid).then((info) => {
+      if (!info || state.editing !== it) return;
+      const t = info.title.slice(0, 80);
+      if (!$("#ed-title").value) $("#ed-title").value = t;
+      if (!$("#ed-desc").value) $("#ed-desc").value = t;
+      updateCounters();
+      updatePreview();
+    });
+  }
   $("#ed-desc-yt").classList.toggle("hidden", !it.yt?.description);
   $("#ed-tags").value = (it.tags || []).join(", ");
   $("#ed-tag-new").value = "";
@@ -1542,13 +1531,15 @@ function openEditor(id) {
   $("#ed-source").value = it.source || "";
   radio("ed-cover", it.cover && it.cover !== "youtube" ? "custom" : "youtube");
   $("#ed-cover-file").value = "";
-  radio("ed-when", it.publish_at ? "schedule" : "now");
-  $("#ed-publish").value = toLocalInput(it.publish_at);
+  // Lista de espera não tem horário marcado: começa "publicar na hora" (dá para agendar aqui se quiser)
+  const pubAt = it.status === "waiting" ? null : it.publish_at;
+  radio("ed-when", pubAt ? "schedule" : "now");
+  $("#ed-publish").value = toLocalInput(pubAt);
   $("#ed-error").classList.add("hidden");
   document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
   selectTab("texto");
   $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)"
-    : it.status === "done" ? "Salvar" : it.status === "waiting" ? "Salvar e aprovar (sobe ao iniciar)" : "Salvar e aprovar envio";
+    : it.status === "done" ? "Salvar" : it.status === "waiting" ? "Aprovar e começar" : "Salvar e aprovar envio";
   // Vídeo já na Bilibili: salvar não reenvia (para isso existe "Enviar de novo"); só manda às plataformas novas
   $("#ed-save").classList.toggle("hidden", it.status === "done");
   updateCounters();
@@ -1616,7 +1607,9 @@ async function saveEditor(approve) {
       if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
       Object.assign(cur, fields);
       if (approve) {
-        if (["new", "waiting"].includes(cur.status)) cur.auto_approve = true; // aprova assim que os dados chegarem
+        if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
+        // Da lista de espera: começa agora (busca os dados, baixa e sobe sozinho)
+        else if (cur.status === "waiting") Object.assign(cur, { status: "new", auto_approve: true, error: null, step: null });
         else if (["draft", "error"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
       }
     }, `fila: editar ${it.id}`);
@@ -1624,7 +1617,7 @@ async function saveEditor(approve) {
     $("#editor").close();
     toast(it.status === "done"
       ? "Salvo."
-      : approve ? (it.status === "waiting" ? "Aprovado. Continua na lista de espera até você clicar em Iniciar."
+      : approve ? (it.status === "waiting" ? "Aprovado. Vai baixar do YouTube e subir para a Bilibili em instantes."
         : "Aprovado. O envio começa em instantes (ou no horário agendado).") : "Salvo.");
   } catch (e) {
     editorError(e.message);
@@ -1839,11 +1832,6 @@ function init() {
     const btn = ev.target.closest("button[data-act]");
     if (!btn) return;
     if (btn.dataset.act === "focus-add") { if (isPhone()) setAddSheet(true); else $("#add-urls").focus(); return; }
-    if (btn.dataset.act === "start-all") {
-      btn.disabled = true;
-      startWaiting(state.queue.items.filter((i) => i.status === "waiting").map((i) => i.id));
-      return;
-    }
     const id = btn.closest(".item").dataset.id;
     const it = state.queue.items.find((x) => x.id === id);
     switch (btn.dataset.act) {
@@ -1852,7 +1840,7 @@ function init() {
         if (!it.title) { openEditor(id); toast("Preencha o título antes de upar."); break; }
         setStatusLater(id, "ready", it.dup_bvid ? { force_reupload: true } : {}, "Aprovado. Sobe para a Bilibili em instantes (ou no horário agendado)."); break;
       case "unapprove": setStatusLater(id, "draft", {}, "Voltou para rascunho."); break;
-      case "start": btn.disabled = true; startWaiting([id]); break;
+      case "start": openEditor(id); break; // revisa as informações e aprova; só então começa
       case "unwait": removeWaiting(id); break;
       case "autoup":
       case "noautoup": {

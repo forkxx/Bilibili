@@ -21,7 +21,7 @@ Site (Pages) ──grava──▶ queue/queue.json ──dispara──▶ Action
 
 | Status | O que significa |
 |---|---|
-| Na espera | Link colado, mas nada começou. Fica na **Lista de espera** até você clicar em **Iniciar** (ou **Iniciar todos**) |
+| Na espera | Link colado, mas nada começou. Fica na **Lista de espera** até você clicar em **Subir para a Bilibili** e aprovar |
 | Buscando dados | Link adicionado; o Actions vai ler título, descrição, tags e thumb do YouTube |
 | Rascunho | Dados preenchidos. Revise e clique em **Aprovar envio** |
 | Aprovado | Na fila para enviar (agora ou no horário agendado) |
@@ -35,10 +35,10 @@ histórico (não precisa mexer nela). O % do upload é estimado pelo tráfego de
 biliup não informa o progresso; num runner self-hosted outros downloads/uploads do PC podem distorcer o número.
 
 **Lista de espera:** todo link colado (e cada vídeo escolhido de uma playlist ou canal) entra primeiro na
-**Lista de espera** e o workflow não mexe nele. Cada card tem **Iniciar** e **Remover** (com Desfazer), e o
-cabeçalho do grupo tem **Iniciar todos**. Dá para editar e aprovar antes de iniciar: o vídeo continua esperando
-e, quando iniciado, sobe sozinho. Se a data de publicação marcada já passou (ou falta menos de 2 h) quando você
-inicia, o agendamento é removido e o vídeo publica na hora; ajuste no **Editar** se quiser outra data.
+**Lista de espera**, sem data marcada, e o workflow não mexe nele. Cada card tem **Subir para a Bilibili** e
+**Remover** (com Desfazer). **Subir** abre a tela de informações (título já preenchido com o do YouTube); ao clicar
+em **Aprovar e começar**, o vídeo sai da lista e o workflow busca os dados, baixa e sobe. **Salvar** guarda as
+edições e deixa o vídeo esperando. Se quiser agendar a publicação, escolha a data na aba de publicação da mesma tela.
 
 **Repetidos ficam de fora:** ao colar links, a Vitrine não adiciona vídeos que já foram enviados, que já estão
 na lista de espera ou na fila, nem links colados duas vezes (a prévia mostra o motivo e o aviso diz quantos ficaram
@@ -71,14 +71,9 @@ botões **Abrir no painel da Bilibili** e **Verificar de novo**. Vídeos recusad
 Cole na caixa de adicionar o link de uma **playlist** ou do **canal** (`youtube.com/@seucanal`). Em vez de
 entrar na fila, o link vai para a seção **Catálogo antigo**: o workflow lista os vídeos sem baixar nada
 (no canal, as abas Vídeos e Lives, até 500 de cada; variável `CATALOG_MAX`) e, em 1 a 2 minutos, aparece a
-lista para marcar. Escolha a ordem (mais antigos primeiro por padrão), a data de início, o horário, o ritmo
-(1 por dia, a cada 2 ou 3 dias, ou 1 por semana) e, se quiser, um perfil de tags. Vídeos com menos de 3 min
-e os que já estão na fila ficam de fora. **Agendar** cria um item por vídeo com a data de publicação já
-marcada, pulando horários que já têm outro vídeo agendado, e coloca todos na **Lista de espera** (nada começa
-até você clicar em **Iniciar**). Depois de iniciados:
-- **Aprovados**: sobem sozinhos com o título e a descrição do YouTube, seguindo as regras de agendamento acima
-  (cada um é enviado quando faltar menos de 15 dias para a data).
-- **Rascunhos com a data marcada**: você revisa e aprova cada um.
+lista para marcar. Escolha a ordem (mais antigos primeiro por padrão) e, se quiser, um perfil de tags. Vídeos com
+menos de 3 min e os que já estão na fila ficam de fora. **Pôr na espera** coloca os marcados na **Lista de espera**,
+na ordem escolhida e sem data; depois você sobe um por um, revisando cada um.
 
 A execução de hora em hora só instala as ferramentas quando há algo para fazer agora; vídeos agendados para
 daqui a mais de 15 dias não fazem o workflow rodar à toa.

@@ -661,6 +661,7 @@ function setEditorTags(tags) {
   $("#ed-tags").value = tags.join(", ");
   renderTagPills();
   updateCounters();
+  renderProfiles();
 }
 
 function renderTagPills() {
@@ -677,6 +678,123 @@ function commitTagInput() {
   if (!parts.length) { inp.value = ""; return; }
   setEditorTags(parseTags([...editorTags(), ...parts].join(",")));
   inp.value = "";
+}
+
+// ------------------------------------------------------------------ perfis de tags
+// Ficam no repositório (data/tag-profiles.json) para valer em qualquer aparelho.
+// Fora de queue/ de propósito: gravar ali dispararia o processamento da fila.
+const PROFILES_PATH = "data/tag-profiles.json";
+const profiles = { list: [], sha: null, loaded: false };
+
+async function loadProfiles() {
+  try {
+    const f = await gh(`/contents/${PROFILES_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    profiles.list = (JSON.parse(b64decodeUtf8(f.content)).profiles || [])
+      .filter((p) => p && p.name && Array.isArray(p.tags));
+    profiles.sha = f.sha;
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    profiles.list = [];
+    profiles.sha = null;
+  }
+  profiles.loaded = true;
+}
+
+/** Lê a versão mais nova dos perfis, aplica `fn` e grava. Repete em caso de conflito. */
+async function mutateProfiles(fn, message) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await loadProfiles();
+    fn(profiles.list);
+    profiles.list.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    try {
+      const body = { message, branch: BRANCH, content: b64encodeUtf8(JSON.stringify({ profiles: profiles.list }, null, 2) + "\n") };
+      if (profiles.sha) body.sha = profiles.sha;
+      const res = await gh(`/contents/${PROFILES_PATH}`, { method: "PUT", body: JSON.stringify(body) });
+      profiles.sha = res.content.sha;
+      renderProfiles();
+      return;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  throw new Error("Conflito ao salvar os perfis. Tente de novo.");
+}
+
+function renderProfiles() {
+  const box = $("#tag-profiles");
+  if (!profiles.loaded) { box.innerHTML = `<span class="muted small">Carregando perfis…</span>`; return; }
+  const cur = editorTags().join(",").toLowerCase();
+  box.innerHTML = profiles.list.length
+    ? profiles.list.map((p, n) => {
+      const on = p.tags.join(",").toLowerCase() === cur && cur;
+      return `<span class="tprof${on ? " on" : ""}">
+          <button type="button" class="tprof-apply" data-prof="${n}" title="${esc(p.tags.join(", "))}" aria-pressed="${!!on}">${icon("list")}${esc(p.name)} <span class="muted">${p.tags.length}</span></button>
+          <button type="button" class="tprof-rm" data-prof-rm="${n}" aria-label="Remover o perfil ${esc(p.name)}" title="Remover perfil">${icon("x")}</button>
+        </span>`;
+    }).join("")
+    : `<span class="muted small">Nenhum perfil ainda. Monte as tags acima e salve como perfil.</span>`;
+  $("#prof-save-open").disabled = !editorTags().length;
+}
+
+function openProfileSave(open) {
+  $("#prof-save").classList.toggle("hidden", !open);
+  $("#prof-save-open").classList.toggle("hidden", open);
+  if (open) {
+    const match = profiles.list.find((p) => p.tags.join(",").toLowerCase() === editorTags().join(",").toLowerCase());
+    $("#prof-name").value = match ? match.name : "";
+    $("#prof-name").focus();
+  }
+}
+
+async function saveProfile() {
+  const name = $("#prof-name").value.trim().slice(0, 40);
+  const tags = editorTags();
+  if (!name) { $("#prof-name").focus(); return; }
+  if (!tags.length) { toast("Adicione tags antes de salvar o perfil.", true); return; }
+  const exists = profiles.list.some((p) => p.name.toLowerCase() === name.toLowerCase());
+  $("#prof-save-btn").disabled = true;
+  try {
+    await mutateProfiles((list) => {
+      const i = list.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+      if (i >= 0) list[i] = { name, tags };
+      else list.push({ name, tags });
+    }, `perfis de tags: salvar ${name}`);
+    openProfileSave(false);
+    toast(exists ? `Perfil "${name}" atualizado.` : `Perfil "${name}" salvo.`);
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    $("#prof-save-btn").disabled = false;
+  }
+}
+
+function applyProfile(n) {
+  const p = profiles.list[n];
+  if (!p) return;
+  const before = editorTags();
+  setEditorTags(parseTags(p.tags.join(",")));
+  toast(`Tags do perfil "${p.name}" aplicadas.`, before.length ? { action: { label: "Desfazer", fn: () => setEditorTags(before) } } : {});
+}
+
+async function removeProfile(n) {
+  const p = profiles.list[n];
+  if (!p) return;
+  try {
+    await mutateProfiles((list) => {
+      const i = list.findIndex((x) => x.name === p.name);
+      if (i >= 0) list.splice(i, 1);
+    }, `perfis de tags: remover ${p.name}`);
+    toast(`Perfil "${p.name}" removido.`, {
+      action: {
+        label: "Desfazer",
+        fn: () => mutateProfiles((list) => { if (!list.some((x) => x.name === p.name)) list.push(p); }, `perfis de tags: restaurar ${p.name}`)
+          .catch((e) => toast(e.message, true)),
+      },
+    });
+  } catch (e) {
+    toast(e.message, true);
+  }
 }
 
 // ------------------------------------------------------------------ categoria com busca
@@ -815,6 +933,9 @@ function openEditor(id) {
   $("#ed-tags").value = (it.tags || []).join(", ");
   $("#ed-tag-new").value = "";
   renderTagPills();
+  openProfileSave(false);
+  renderProfiles();
+  if (!profiles.loaded) loadProfiles().then(renderProfiles).catch(() => { profiles.loaded = true; renderProfiles(); });
   const tid = Number(it.tid || 171);
   const known = CATEGORIES.some(([, opts]) => opts.some(([v]) => v === tid));
   $("#ed-tid").value = known ? String(tid) : "custom";
@@ -1149,6 +1270,20 @@ function init() {
   // editor
   ["#ed-title", "#ed-desc"].forEach((s) => $(s).addEventListener("input", updateCounters));
   // Tags como etiquetas
+  // Perfis de tags
+  $("#tag-profiles").addEventListener("click", (e) => {
+    const ap = e.target.closest("[data-prof]");
+    if (ap) return applyProfile(Number(ap.dataset.prof));
+    const rm = e.target.closest("[data-prof-rm]");
+    if (rm) removeProfile(Number(rm.dataset.profRm));
+  });
+  $("#prof-save-open").onclick = () => openProfileSave(true);
+  $("#prof-cancel").onclick = () => openProfileSave(false);
+  $("#prof-save-btn").onclick = saveProfile;
+  $("#prof-name").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); saveProfile(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); openProfileSave(false); }
+  });
   $("#ed-tagbox").addEventListener("click", (e) => {
     const rm = e.target.closest("[data-tag-rm]");
     if (rm) {

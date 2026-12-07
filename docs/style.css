@@ -518,3 +518,8 @@ a.btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: no
   .cat-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cat-foot button { width: 100%; justify-content: center; }
 }
+
+/* Lista de espera: botão "Iniciar todos" no cabeçalho do grupo */
+.grp-wait { flex-wrap: wrap; }
+.grp-wait .grp-hint { font-weight: 400; }
+.grp-wait button { margin-left: auto; }

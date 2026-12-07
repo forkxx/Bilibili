@@ -166,7 +166,7 @@ function catalogCard(r) {
         return `<label class="cat-row${dup ? " dup" : ""}">
           <input type="checkbox" data-cat-pick="${esc(e.id)}" ${sel.has(e.id) && !dup ? "checked" : ""} ${dup ? "disabled" : ""}>
           <span class="thumb"><img src="https://i.ytimg.com/vi/${esc(e.id)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')"></span>
-          <span class="cat-t"><span class="clamp">${esc(e.t || e.id)}</span><span class="muted small">${dup ? "já está na fila" : esc(fmtDuration(e.d))}</span></span>
+          <span class="cat-t"><span class="clamp">${esc(e.t || e.id)}</span><span class="muted small">${dup ? "já está na fila ou na espera" : esc(fmtDuration(e.d))}</span></span>
         </label>`;
       }).join("")}`).join("");
   const n = chosenIds(r).length;
@@ -193,12 +193,12 @@ function catalogCard(r) {
       <label>Tags<select data-cat-f="profile"><option value="">Sem perfil (tags padrão)</option>${profOpts}</select></label>
     </div>
     <div class="row wrap cat-mode" role="radiogroup" aria-label="Como os vídeos entram na fila">
-      <label class="inline"><input type="radio" name="cat-mode-${esc(r.id)}" value="ready" data-cat-f="mode" ${f.mode === "ready" ? "checked" : ""}>Aprovados: sobem sozinhos no horário, com os dados do YouTube</label>
+      <label class="inline"><input type="radio" name="cat-mode-${esc(r.id)}" value="ready" data-cat-f="mode" ${f.mode === "ready" ? "checked" : ""}>Aprovados: depois de iniciados, sobem sozinhos no horário, com os dados do YouTube</label>
       <label class="inline"><input type="radio" name="cat-mode-${esc(r.id)}" value="draft" data-cat-f="mode" ${f.mode === "draft" ? "checked" : ""}>Rascunhos com a data marcada: você revisa cada um</label>
     </div>
     <div class="row space wrap cat-foot">
       <p class="small cat-sum">${icon("clock")}${esc(catalogSummary(r))}</p>
-      <button type="button" class="primary" data-cat-act="schedule" ${n ? "" : "disabled"}>${icon("plus")}Agendar ${n} vídeo${n === 1 ? "" : "s"}</button>
+      <button type="button" class="primary" data-cat-act="schedule" ${n ? "" : "disabled"}>${icon("plus")}Pôr ${n} vídeo${n === 1 ? "" : "s"} na espera</button>
     </div>
   </article>`;
 }
@@ -212,7 +212,7 @@ function renderCatalog(force = false) {
   catalog.sig = sig;
   box.classList.toggle("hidden", !catalog.requests.length || !state.token);
   box.innerHTML = catalog.requests.length
-    ? `<h2>Catálogo antigo</h2><p class="muted small">Escolha os vídeos e o ritmo. Cada um entra na fila com a data de publicação marcada.</p>
+    ? `<h2>Catálogo antigo</h2><p class="muted small">Escolha os vídeos e o ritmo. Cada um vai para a lista de espera com a data de publicação marcada; nada começa até você clicar em Iniciar.</p>
        ${catalog.requests.map(catalogCard).join("")}`
     : "";
 }
@@ -222,7 +222,7 @@ function updateCatalogFoot(card, r) {
   card.querySelector(".cat-sum").innerHTML = icon("clock") + esc(catalogSummary(r));
   const b = card.querySelector('[data-cat-act="schedule"]');
   b.disabled = !n;
-  b.innerHTML = `${icon("plus")}Agendar ${n} vídeo${n === 1 ? "" : "s"}`;
+  b.innerHTML = `${icon("plus")}Pôr ${n} vídeo${n === 1 ? "" : "s"} na espera`;
 }
 
 async function scheduleCatalog(r, btn) {
@@ -239,17 +239,17 @@ async function scheduleCatalog(r, btn) {
       ids.forEach((vid, k) => {
         if (have.has(vid)) return;
         q.items.push({
-          id: newId(), url: `https://www.youtube.com/watch?v=${vid}`, status: "new", auto_approve: f.mode === "ready",
+          id: newId(), url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: f.mode === "ready",
           created_at: new Date().toISOString(), title: "", desc: "", tags, tid: 171, copyright: 1, cover: "youtube",
           publish_at: slots[k].toISOString(), catalog: r.id,
         });
       });
-    }, `fila: catálogo, agendar ${ids.length} vídeo(s)`);
+    }, `fila: catálogo, ${ids.length} vídeo(s) na lista de espera`);
     await mutateCatalog((list) => { const i = list.findIndex((x) => x.id === r.id); if (i >= 0) list.splice(i, 1); },
       `catálogo: ${r.id} agendado`);
     delete catalog.sel[r.id];
     delete catalog.form[r.id];
-    toast(`${ids.length} vídeo(s) agendados, de ${fmtSlot(slots[0])} até ${fmtSlot(slots[ids.length - 1])}.`);
+    toast(`${ids.length} vídeo(s) na lista de espera, com datas de ${fmtSlot(slots[0])} até ${fmtSlot(slots[ids.length - 1])}. Nada começa até você clicar em Iniciar.`);
   } catch (e) {
     toast(e.message, true);
     btn.disabled = false;

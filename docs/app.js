@@ -25,6 +25,7 @@ const CATEGORIES = [
 ];
 
 const STATUS = {
+  waiting: ["Na espera", "draft", "clock"],
   new: ["Buscando dados", "info", "clock"],
   draft: ["Rascunho", "draft", "pen"],
   ready: ["Aprovado", "ready", "check"],
@@ -505,6 +506,7 @@ function reviewHtml(i) {
 const GROUPS = [
   ["busy", "Enviando agora", (i) => i.status === "uploading"],
   ["error", "Precisam de atenção", (i) => i.status === "error" || ["rejected", "blocked", "failed"].includes(i.review?.kind)],
+  ["waiting", "Lista de espera", (i) => i.status === "waiting"],
   ["sched", "Agendados", (i) => i.status === "ready" && i.publish_at],
   ["ready", "Prontos para enviar", (i) => i.status === "ready" || (i.status === "new" && i.auto_approve)],
   ["draft", "Rascunhos", (i) => i.status === "draft" || i.status === "new"],
@@ -514,7 +516,9 @@ const GROUPS = [
 function itemHtml(i) {
   const [label, cls, ic] = STATUS[i.status] || [i.status, "draft", "dot"];
   const thumb = i.cover && !["youtube", "none"].includes(i.cover) ? repoFileUrl(i.cover) : ytThumb(i);
+  const vid = youtubeId(i.url);
   const title = i.title || i.yt?.title || (i.status === "new" ? "Buscando dados do vídeo…" : i.url);
+  const needsTitle = !i.title && !i.yt?.title && i.status === "waiting" && vid;
   const meta = [];
   if (i.yt?.channel) meta.push(esc(i.yt.channel));
   else if (!i.title && !i.yt?.title) meta.push(esc(i.url.replace(/^https?:\/\/(www\.)?/, "")));
@@ -524,6 +528,10 @@ function itemHtml(i) {
   const notes = [];
   if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
   if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
+  if (i.status === "waiting") {
+    notes.push(i.auto_approve ? "nada começa até você clicar em Iniciar; depois sobe sozinho com os dados do YouTube"
+      : "nada começa até você clicar em Iniciar");
+  }
   if (["ready", "new"].includes(i.status) && !i.next_try_at && state.activeRun) {
     notes.push(state.activeRun.status === "in_progress"
       ? `⟳ Execução em andamento${state.activeStep ? ` (${esc(state.activeStep)})` : ""}; o envio começa em instantes`
@@ -544,7 +552,7 @@ function itemHtml(i) {
       </div>
       <div class="body">
         ${platformsHtml(i)}
-        <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}">${esc(title)}</h3>
+        <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
         ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
         ${stepsHtml(i)}
         ${notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
@@ -562,6 +570,8 @@ function itemHtml(i) {
             ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
             ${i.status === "draft" ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
+            ${i.status === "waiting" ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
+              <button class="primary small" data-act="start">${icon("play")}Iniciar</button>` : ""}
           </div>
         </div>
       </div>
@@ -616,15 +626,26 @@ function render() {
   // Agrupa por situação; um vídeo entra só no primeiro grupo que combina
   const left = new Set(items);
   const html = [];
-  for (const [, name, test] of GROUPS) {
+  for (const [key, name, test] of GROUPS) {
     const g = items.filter((i) => left.has(i) && test(i));
     if (!g.length) continue;
     g.forEach((i) => left.delete(i));
-    if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp">${name} <b>${g.length}</b></h3>`);
+    if (key === "waiting" && state.filter !== "done") {
+      html.push(`<h3 class="grp grp-wait">${name} <b>${g.length}</b><span class="muted small grp-hint">Links que você colou e ainda não começaram</span>
+        <button type="button" class="primary small" data-act="start-all">${icon("play")}${g.length === 1 ? "Iniciar" : `Iniciar todos (${g.length})`}</button></h3>`);
+    } else if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp">${name} <b>${g.length}</b></h3>`);
     html.push(g.map(itemHtml).join(""));
   }
   if (left.size) html.push([...left].map(itemHtml).join(""));
   box.innerHTML = html.join("");
+  // Itens na espera ainda não têm os dados do YouTube: mostra o título pelo oEmbed
+  box.querySelectorAll("[data-oembed]").forEach((el) => {
+    fetchYtTitle(el.dataset.oembed).then((info) => {
+      if (!info || !el.isConnected) return;
+      el.textContent = info.title;
+      el.title = info.title;
+    });
+  });
 }
 
 // ------------------------------------------------------------------ actions
@@ -658,7 +679,7 @@ async function addUrls() {
         $("#add-urls").value = invalid.join("\n");
         renderLinkPreviews();
         if (!invalid.length) setAddSheet(false);
-        toast(`Listando os vídeos de ${lists.length === 1 ? "1 playlist/canal" : `${lists.length} playlists/canais`}. Em 1 a 2 minutos você escolhe quais agendar.`);
+        toast(`Listando os vídeos de ${lists.length === 1 ? "1 playlist/canal" : `${lists.length} playlists/canais`}. Em 1 a 2 minutos você escolhe quais vão para a lista de espera.`);
         $("#catalog").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
@@ -666,15 +687,15 @@ async function addUrls() {
     await mutateQueue((q) => {
       for (const url of valid) {
         q.items.push({
-          id: newId(), url, status: "new", auto_approve: false, created_at: new Date().toISOString(),
+          id: newId(), url, status: "waiting", auto_approve: false, created_at: new Date().toISOString(),
           title: "", desc: "", tags: [], tid: 171, copyright: 1, cover: "youtube", publish_at: null,
         });
       }
-    }, `fila: adicionar ${valid.length} vídeo(s)`);
+    }, `fila: ${valid.length} vídeo(s) na lista de espera`);
     $("#add-urls").value = invalid.join("\n");
     renderLinkPreviews();
     if (!invalid.length) setAddSheet(false);
-    toast(`${valid.length} vídeo(s) adicionados. O GitHub Actions vai buscar os dados em ~1 min.` +
+    toast(`${valid.length} vídeo(s) na lista de espera. Nada começa até você clicar em Iniciar.` +
       (lists.length ? ` ${lists.length} playlist(s)/canal(is) sendo listados no Catálogo antigo.` : "") +
       (invalid.length ? ` ${invalid.length} link(s) inválido(s) ficaram na caixa.` : ""));
   } catch (e) {
@@ -690,6 +711,53 @@ async function setStatus(id, status, extra = {}) {
       const it = q.items.find((x) => x.id === id);
       if (it) Object.assign(it, { status, error: null, step: null, updated_at: new Date().toISOString() }, extra);
     }, `fila: ${id} -> ${status}`);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+/** Tira da lista de espera e coloca no processo (status "new"). Agendamentos que já passaram viram "publicar na hora". */
+async function startWaiting(ids) {
+  const minAhead = Date.now() + 2 * 3600000;
+  let started = 0, unscheduled = 0;
+  try {
+    await mutateQueue((q) => {
+      started = 0; unscheduled = 0;
+      for (const it of q.items) {
+        if (!ids.includes(it.id) || it.status !== "waiting") continue;
+        const extra = {};
+        if (it.publish_at && new Date(it.publish_at).getTime() < minAhead) { extra.publish_at = null; unscheduled++; }
+        Object.assign(it, { status: "new", error: null, step: null, updated_at: new Date().toISOString() }, extra);
+        started++;
+      }
+    }, `fila: iniciar ${ids.length} vídeo(s) da lista de espera`);
+    if (!started) return;
+    toast(`${started === 1 ? "1 vídeo iniciado" : `${started} vídeos iniciados`}. O GitHub Actions vai buscar os dados em ~1 min.` +
+      (unscheduled ? ` ${unscheduled} tinha(m) data de publicação que já passou e vai(ão) publicar sem agendamento; ajuste no Editar se quiser.` : ""));
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+/** Remove da lista de espera, com "Desfazer". */
+async function removeWaiting(id) {
+  let removed = null, index = -1;
+  try {
+    await mutateQueue((q) => {
+      index = q.items.findIndex((x) => x.id === id && x.status === "waiting");
+      if (index >= 0) [removed] = q.items.splice(index, 1);
+    }, `fila: tirar ${id} da lista de espera`);
+    if (!removed) return;
+    toast("Removido da lista de espera.", {
+      action: {
+        label: "Desfazer",
+        fn: () => mutateQueue((q) => {
+          if (!q.items.some((x) => x.id === removed.id)) q.items.splice(Math.min(index, q.items.length), 0, removed);
+        }, `fila: desfazer remoção ${removed.id}`)
+          .then(() => toast("Remoção desfeita."))
+          .catch((e) => toast(e.message, true)),
+      },
+    });
   } catch (e) {
     toast(e.message, true);
   }
@@ -722,7 +790,7 @@ function renderLinkPreviews() {
     if (!id && catalogUrl(line)) {
       lists++;
       return `<div class="lnk list" data-line="${n}"><div class="thumb noimg"></div><div><p class="lnk-title">Playlist ou canal</p>
-        <p class="lnk-sub">A Vitrine lista os vídeos e você escolhe quais agendar, num ritmo fixo</p></div>
+        <p class="lnk-sub">A Vitrine lista os vídeos e você escolhe quais vão para a lista de espera</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
     }
     if (!id) {
@@ -738,7 +806,7 @@ function renderLinkPreviews() {
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
   }).join("");
   $("#add-btn-label").textContent = lists && !valid ? (lists > 1 ? `Listar ${lists} playlists` : "Listar os vídeos")
-    : valid > 1 ? `Adicionar ${valid} vídeos` : valid === 1 ? "Adicionar 1 vídeo" : "Adicionar à fila";
+    : valid > 1 ? `Pôr ${valid} vídeos na espera` : valid === 1 ? "Pôr 1 vídeo na espera" : "Pôr na lista de espera";
   box.querySelectorAll("[data-vid]").forEach((el) => {
     fetchYtTitle(el.dataset.vid).then((info) => {
       if (!info || !el.isConnected) return;
@@ -1036,7 +1104,8 @@ function openEditor(id) {
   if (!it) return;
   state.editing = it;
   state.coverFile = null;
-  $("#ed-heading").textContent = it.status === "new" ? "Editar (ainda buscando dados do YouTube)" : "Editar";
+  $("#ed-heading").textContent = it.status === "new" ? "Editar (ainda buscando dados do YouTube)"
+    : it.status === "waiting" ? "Editar (na lista de espera)" : "Editar";
   $("#ed-url").textContent = it.url;
   $("#ed-url").href = it.url;
   $("#ed-title").value = it.title || "";
@@ -1069,7 +1138,7 @@ function openEditor(id) {
   document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
   selectTab("texto");
   $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)"
-    : it.status === "done" ? "Salvar" : "Salvar e aprovar envio";
+    : it.status === "done" ? "Salvar" : it.status === "waiting" ? "Salvar e aprovar (sobe ao iniciar)" : "Salvar e aprovar envio";
   // Vídeo já na Bilibili: salvar não reenvia (para isso existe "Enviar de novo"); só manda às plataformas novas
   $("#ed-save").classList.toggle("hidden", it.status === "done");
   updateCounters();
@@ -1137,7 +1206,7 @@ async function saveEditor(approve) {
       if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
       Object.assign(cur, fields);
       if (approve) {
-        if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
+        if (["new", "waiting"].includes(cur.status)) cur.auto_approve = true; // aprova assim que os dados chegarem
         else if (["draft", "error"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
       }
     }, `fila: editar ${it.id}`);
@@ -1145,7 +1214,8 @@ async function saveEditor(approve) {
     $("#editor").close();
     toast(it.status === "done"
       ? "Salvo."
-      : approve ? "Aprovado. O envio começa em instantes (ou no horário agendado)." : "Salvo.");
+      : approve ? (it.status === "waiting" ? "Aprovado. Continua na lista de espera até você clicar em Iniciar."
+        : "Aprovado. O envio começa em instantes (ou no horário agendado).") : "Salvo.");
   } catch (e) {
     editorError(e.message);
   } finally {
@@ -1322,6 +1392,11 @@ function init() {
     const btn = ev.target.closest("button[data-act]");
     if (!btn) return;
     if (btn.dataset.act === "focus-add") { if (isPhone()) setAddSheet(true); else $("#add-urls").focus(); return; }
+    if (btn.dataset.act === "start-all") {
+      btn.disabled = true;
+      startWaiting(state.queue.items.filter((i) => i.status === "waiting").map((i) => i.id));
+      return;
+    }
     const id = btn.closest(".item").dataset.id;
     const it = state.queue.items.find((x) => x.id === id);
     switch (btn.dataset.act) {
@@ -1330,6 +1405,8 @@ function init() {
         if (!it.title) { openEditor(id); toast("Preencha o título antes de upar."); break; }
         setStatus(id, "ready"); break;
       case "unapprove": setStatus(id, "draft"); break;
+      case "start": btn.disabled = true; startWaiting([id]); break;
+      case "unwait": removeWaiting(id); break;
       case "autoup":
       case "noautoup": {
         const on = btn.dataset.act === "autoup";

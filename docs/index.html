@@ -179,6 +179,18 @@
           </div>
           <input type="hidden" id="ed-tags">
           <p id="ed-tags-help" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
+          <div class="tag-profiles-wrap">
+            <div class="row space wrap">
+              <span class="small" style="font-weight:600">Perfis de tags</span>
+              <button type="button" id="prof-save-open" class="ghost small"><i data-icon="plus"></i>Salvar tags atuais como perfil</button>
+            </div>
+            <div id="prof-save" class="row wrap hidden" style="margin-top:6px">
+              <input id="prof-name" maxlength="40" placeholder="Nome do perfil, ex.: Warcraft 3" aria-label="Nome do perfil" style="flex:1 1 200px;width:auto;margin:0">
+              <button type="button" id="prof-save-btn" class="primary small">Salvar perfil</button>
+              <button type="button" id="prof-cancel" class="ghost small">Cancelar</button>
+            </div>
+            <div id="tag-profiles" class="tag-profiles" aria-label="Perfis salvos"></div>
+          </div>
 
           <div class="cat-picker">
             <label for="cat-search" style="margin-bottom:0">Categoria (分区)</label>

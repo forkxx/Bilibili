@@ -3,7 +3,7 @@
     {
       "id": "mxcjwwg12qp8",
       "url": "https://www.youtube.com/watch?v=gWyFk7oBBu4",
-      "status": "new",
+      "status": "analyzing",
       "options": {
         "count": 8,
         "min": 20,
@@ -11,7 +11,17 @@
       },
       "created_at": "2026-12-07T00:47:49.058Z",
       "clips": [],
-      "queue_id": "mxchc3gwh9x8"
+      "queue_id": "mxchc3gwh9x8",
+      "step": "transcrevendo 12:24 de áudio (pode levar alguns minutos)",
+      "error": null,
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47724819849",
+      "updated_at": "2026-12-07T00:50:06+00:00",
+      "yt": {
+        "id": "gWyFk7oBBu4",
+        "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Shew (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
+        "duration": 744,
+        "has_heatmap": false
+      }
     }
   ]
 }

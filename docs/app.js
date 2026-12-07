@@ -340,62 +340,8 @@ async function loadRuns() {
     if (state.hadRun && !state.activeRun) state.runFinished = Date.now();
     if (state.activeRun) state.runStarting = 0;
     state.hadRun = !!state.activeRun;
-    $("#runs").innerHTML = runsHtml();
-  } catch (e) {
-    $("#runs").innerHTML = "";
-  }
+  } catch (e) { /* sem execuções: a faixa de situação só não mostra o andamento */ }
   renderRunBtn();
-}
-
-// ------------------------------------------------------------------ execuções em linha do tempo
-function runInfo(r) {
-  if (r.status !== "completed") return r.status === "in_progress" ? ["run", "rodando agora"] : ["wait", "na fila do GitHub"];
-  if (r.conclusion === "success") return ["ok", "ok"];
-  if (r.conclusion === "cancelled" || r.conclusion === "skipped") return ["cancel", "cancelada"];
-  return ["fail", "falhou"];
-}
-
-function runDuration(r) {
-  if (r.status !== "completed" || !r.run_started_at) return "";
-  return fmtEta((new Date(r.updated_at) - new Date(r.run_started_at)) / 1000);
-}
-
-/** Vídeos que foram publicados durante essa execução. */
-function sentIn(r) {
-  const a = new Date(r.run_started_at || r.created_at).getTime();
-  const b = r.status === "completed" ? new Date(r.updated_at).getTime() + 60000 : Date.now();
-  return state.queue.items.filter((i) => i.uploaded_at && (() => { const t = new Date(i.uploaded_at).getTime(); return t >= a && t <= b; })());
-}
-
-function runsHtml() {
-  const runs = state.runs || [];
-  if (!runs.length) return `<span class="muted small">Nenhuma execução ainda.</span>`;
-  const chips = runs.map((r) => {
-    const [cls, label] = runInfo(r);
-    const sent = sentIn(r).length;
-    const what = cls === "ok" && sent ? `${sent} enviado${sent === 1 ? "" : "s"}` : label;
-    const parts = [timeHtml(r.created_at, fmtAgo(r.created_at)), esc(what)];
-    const dur = runDuration(r);
-    if (dur) parts.push(esc(dur));
-    const open = state.openRun === r.id;
-    return `<button type="button" class="run-chip ${cls}" data-run="${esc(r.id)}" aria-expanded="${open}" aria-controls="run-detail">
-      <span class="rdot" aria-hidden="true"></span><span><span class="sr-only">Execução </span>${parts.join(" · ")}</span></button>`;
-  }).join("");
-  const r = runs.find((x) => x.id === state.openRun);
-  let detail = "";
-  if (r) {
-    const [, label] = runInfo(r);
-    const sent = sentIn(r);
-    const how = r.event === "schedule" ? "automática" : r.event === "workflow_dispatch" ? "manual (Processar agora)" : esc(r.event);
-    const dur = runDuration(r);
-    detail = `<div id="run-detail" class="run-detail">
-      <p><b>${esc(fmtFull(r.created_at))}</b></p>
-      <p class="muted small">Execução ${how} · ${esc(label)}${dur ? ` · durou ${esc(dur)}` : ""}</p>
-      <p class="small">${sent.length ? `Publicou: ${sent.map((i) => esc(i.title || i.yt?.title || i.url)).join(", ")}` : "Nenhum vídeo foi publicado nessa execução."}</p>
-      <a class="btn ghost small" href="${esc(r.html_url)}" target="_blank" rel="noopener">${icon("external")}Abrir no GitHub</a>
-    </div>`;
-  }
-  return `<span class="runs-lbl muted small">Execuções recentes</span><div class="run-chips">${chips}</div>${detail}`;
 }
 
 // ------------------------------------------------------------------ faixa "como está tudo agora"
@@ -992,7 +938,6 @@ function render() {
   updateTabStatus();
   renderStrip();
   renderFresh();
-  if (state.runs) $("#runs").innerHTML = runsHtml();
   const items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
   const box = $("#queue");
   box.setAttribute("aria-busy", "false");
@@ -1747,15 +1692,6 @@ function init() {
     render();
     const g = $(`#queue .grp[data-grp="${b.dataset.strip === "attn" ? "error" : "waiting"}"]`) || $("#queue-wrap");
     g.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-  });
-  // Execuções: cada pílula abre o resumo ali mesmo
-  $("#runs").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-run]");
-    if (!b) return;
-    const id = Number(b.dataset.run);
-    state.openRun = state.openRun === id ? null : id;
-    $("#runs").innerHTML = runsHtml();
-    $(`#runs [data-run="${id}"]`)?.focus();
   });
   // Seleção: caixinha em cada vídeo, Shift+clique marca o intervalo
   $("#queue").addEventListener("click", (e) => {

@@ -166,6 +166,7 @@ async function loadQueueVideos() {
 }
 
 async function loadRuns() {
+  if (!$("#runs")) return; // a linha "Últimas execuções" saiu da página
   try {
     const data = await gh(`/actions/workflows/${WORKFLOW}/runs?per_page=3`);
     const runs = data.workflow_runs || [];

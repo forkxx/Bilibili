@@ -674,7 +674,8 @@ function stepsHtml(item) {
 }
 
 const FILTERS = {
-  active: (i) => i.status !== "done",
+  active: (i) => i.status !== "done" && i.status !== "waiting",
+  waiting: (i) => i.status === "waiting",
   done: (i) => i.status === "done",
   all: () => true,
 };
@@ -684,13 +685,20 @@ function emptyHtml() {
     <rect x="14" y="15" width="56" height="34" rx="7" fill="var(--card)" stroke="#8b5cf6" stroke-width="2"/>
     <path d="M36 25l12 7-12 7z" fill="#fb7299"/></svg>`;
   const total = state.queue.items.length;
+  const waiting = state.queue.items.filter(FILTERS.waiting).length;
   const msg = state.filter === "done"
     ? ["Nenhum vídeo enviado ainda", "Os vídeos aparecem aqui depois de publicados na Bilibili."]
-    : total && state.filter === "active"
-      ? ["Nada pendente", "Tudo o que estava na fila já foi enviado. Cole um link para mandar mais."]
-      : ["A fila está vazia", "Cole um link do YouTube para começar."];
-  return `<div class="card empty">${art}<b>${msg[0]}</b><p class="muted">${msg[1]}</p>
-    ${state.filter !== "done" ? `<button class="primary small" data-act="focus-add">${icon("plus")}Colar um link</button>` : ""}</div>`;
+    : state.filter === "waiting"
+      ? ["A lista de espera está vazia", "Cole um link, uma playlist ou um canal. Os vídeos esperam aqui até você clicar em Subir."]
+      : total && state.filter === "active" && waiting
+        ? ["Nada andando agora", `${waiting === 1 ? "1 vídeo está" : `${waiting} vídeos estão`} na lista de espera, esperando você clicar em Subir.`]
+        : total && state.filter === "active"
+          ? ["Nada pendente", "Tudo o que estava na fila já foi enviado. Cole um link para mandar mais."]
+          : ["A fila está vazia", "Cole um link do YouTube para começar."];
+  const btn = state.filter === "active" && waiting
+    ? `<button class="primary small" data-wact="goto-wait">${icon("clock")}Ver a lista de espera</button>`
+    : state.filter !== "done" ? `<button class="primary small" data-act="focus-add">${icon("plus")}Colar um link</button>` : "";
+  return `<div class="card empty">${art}<b>${msg[0]}</b><p class="muted">${msg[1]}</p>${btn}</div>`;
 }
 
 function whenHtml(i) {
@@ -827,7 +835,8 @@ function itemHtml(i) {
     notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (<a href="https://www.bilibili.com/video/${esc(i.dup_bvid)}" target="_blank" rel="noopener">${esc(i.dup_bvid)}</a>); não vai subir sozinho`);
   }
   if (i.status === "waiting") {
-    notes.push("esperando você clicar em Subir");
+    const b = waitBadges(i);
+    if (b) meta.push(b);
   }
   if (["ready", "new"].includes(i.status) && !i.next_try_at && state.activeRun) {
     notes.push(state.activeRun.status === "in_progress"
@@ -878,10 +887,206 @@ function itemHtml(i) {
     </article>`;
 }
 
+// ------------------------------------------------------------------ lista de espera
+// Um grupo por playlist (abre e fecha), mosaico de capas, selos "novo" e "parado há dias"
+const WAIT_OPEN_KEY = "vitrine.waitOpen";
+const SEEN_KEY = "vitrine.seenWait";
+const STALE_DAYS = 7;
+
+function readJson(key, fallback) {
+  try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (_) { return fallback; }
+}
+
+// "Novo" = vídeo na espera que este navegador ainda não mostrou na tela.
+// A lista de vistos é lida uma vez ao abrir a página: o selo fica até a próxima visita.
+state.seenAtLoad = (() => { const v = readJson(SEEN_KEY, null); return Array.isArray(v) ? new Set(v) : null; })();
+state.seenNow = new Set(state.seenAtLoad || []);
+
+/** Na primeira visita depois desta mudança, o que já está na espera conta como visto. */
+function seedSeen() {
+  if (state.seenAtLoad || !state.loadedOnce) return;
+  const ids = state.queue.items.filter(FILTERS.waiting).map((i) => i.id);
+  state.seenAtLoad = new Set(ids);
+  state.seenNow = new Set(ids);
+  saveSeen();
+}
+
+function saveSeen() {
+  // Guarda só o que ainda está na fila, para a lista não crescer para sempre
+  const live = new Set(state.queue.items.map((i) => i.id));
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...state.seenNow].filter((id) => live.has(id)))); } catch (_) {}
+}
+
+const isNewWaiting = (i) => i.status === "waiting" && !!state.seenAtLoad && !state.seenAtLoad.has(i.id);
+
+function staleDays(i) {
+  const t = new Date(i.created_at || 0).getTime();
+  const d = t ? Math.floor((Date.now() - t) / DAY) : 0;
+  return d >= STALE_DAYS ? d : 0;
+}
+
+function waitBadges(i) {
+  const out = [];
+  if (isNewWaiting(i)) out.push(`<span class="wbadge new">novo</span>`);
+  const d = staleDays(i);
+  if (d) out.push(`<span class="wbadge old" title="Na lista de espera desde ${esc(new Date(i.created_at).toLocaleDateString("pt-BR"))}">parado há ${d} dias</span>`);
+  return out.join(" ");
+}
+
+/** Marca como visto o vídeo que ficou pelo menos meio segundo na tela. */
+let seenObserver = null, seenSaveTimer = null;
+function watchSeen(box) {
+  if (!("IntersectionObserver" in window) || !state.seenAtLoad) return;
+  if (!seenObserver) {
+    const timers = new Map();
+    seenObserver = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        const id = en.target.dataset.id;
+        if (en.isIntersecting) {
+          if (!timers.has(id)) timers.set(id, setTimeout(() => {
+            timers.delete(id);
+            if (state.seenNow.has(id)) return;
+            state.seenNow.add(id);
+            clearTimeout(seenSaveTimer);
+            seenSaveTimer = setTimeout(saveSeen, 400);
+          }, 500));
+        } else { clearTimeout(timers.get(id)); timers.delete(id); }
+      }
+    }, { threshold: 0.6 });
+  }
+  seenObserver.disconnect();
+  box.querySelectorAll(".wb-body .item").forEach((el) => { if (!state.seenNow.has(el.dataset.id)) seenObserver.observe(el); });
+}
+
+/** Separa a espera por playlist; vídeos colados um a um ficam juntos no fim. */
+function waitBlocks(list) {
+  const map = new Map();
+  for (const i of list) {
+    const key = i.catalog || "_solo";
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(i);
+  }
+  const blocks = [...map].map(([key, items]) => ({
+    key, items,
+    name: key === "_solo" ? "Colados um a um" : playlistName(items),
+    url: items.find((i) => i.catalog_url)?.catalog_url || "",
+    since: items.reduce((m, i) => (i.created_at && (!m || i.created_at < m) ? i.created_at : m), ""),
+  }));
+  return blocks.filter((b) => b.key !== "_solo").concat(blocks.filter((b) => b.key === "_solo"));
+}
+
+/** Nome da playlist; nos vídeos antigos (sem o nome guardado) usa o começo comum dos títulos. */
+function playlistName(items) {
+  const saved = items.find((i) => i.catalog_title)?.catalog_title;
+  if (saved) return saved;
+  const titles = items.map((i) => i.title || i.yt?.title || "").filter(Boolean);
+  if (titles.length < 2) return "Playlist";
+  let p = titles.reduce((a, t) => { let k = 0; while (k < a.length && k < t.length && a[k].toLowerCase() === t[k].toLowerCase()) k++; return a.slice(0, k); });
+  // Não corta palavra no meio
+  if (titles.some((t) => t.length > p.length && /\w/.test(t[p.length]))) p = p.replace(/\S*$/, "");
+  p = p.replace(/[\s:|\-–—·,.!?]+$/, "").trim();
+  return p.length >= 4 ? `Playlist: ${p}` : "Playlist";
+}
+
+function isWaitOpen(key, total) {
+  const m = readJson(WAIT_OPEN_KEY, {});
+  return key in m ? !!m[key] : total === 1; // com um grupo só, começa aberto
+}
+
+/** Capa pequena com título; ao passar o mouse (ou tocar) aparecem Subir e Remover. */
+function tileHtml(i) {
+  const thumb = i.cover && !["youtube", "none"].includes(i.cover) ? repoFileUrl(i.cover) : ytThumb(i);
+  const vid = youtubeId(i.url);
+  const title = i.title || i.yt?.title || i.url;
+  const needsTitle = !i.title && !i.yt?.title && vid;
+  const dur = fmtDuration(i.yt?.duration);
+  const d = staleDays(i);
+  return `<article class="item tile" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}">
+      <div class="tile-cover"><div class="thumb${thumb ? "" : " noimg"}">
+        ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}
+        ${dur ? `<span class="dur"><span class="sr-only">Duração </span>${dur}</span>` : ""}
+        ${isNewWaiting(i) ? `<span class="tile-new">novo</span>` : ""}
+      </div>
+      <div class="tile-acts">
+        <button class="primary bili small" data-act="start">${icon("up")}Subir</button>
+        <button class="ghost small" data-act="unwait" aria-label="Remover da lista de espera" title="Remover da lista de espera">${icon("trash")}<span class="tile-lbl">Remover</span></button>
+      </div></div>
+      <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
+      ${d ? `<span class="wbadge old">parado há ${d} dias</span>` : ""}
+    </article>`;
+}
+
+function waitingHtml(list, name) {
+  const mosaic = state.view === "grid"; // na visão em grade, a espera vira um mosaico de capas
+  const blocks = waitBlocks(list);
+  const body = (items) => `<div class="wb-body${mosaic ? " mosaic" : ""}">${items.map(mosaic ? tileHtml : itemHtml).join("")}</div>`;
+  const head = `<div class="grp grp-wait" data-grp="waiting">
+      <h3>${name} <b>${list.length}</b></h3>
+      <span class="muted small grp-hint">Nada é baixado nem enviado até você clicar em Subir, revisar e aprovar</span>
+    </div>`;
+  // Só vídeos colados um a um: sem grupos, como antes
+  if (blocks.length === 1 && blocks[0].key === "_solo") return head + body(list);
+  return head + blocks.map((b) => {
+    const open = isWaitOpen(b.key, blocks.length);
+    const n = b.items.length;
+    const fresh = b.items.filter(isNewWaiting).length;
+    const stale = b.items.filter(staleDays).length;
+    const since = !b.since ? "" : new Date(b.since).toDateString() === new Date().toDateString() ? "hoje"
+      : new Date(b.since).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const strip = open ? "" : `<span class="wb-strip" aria-hidden="true">${b.items.slice(0, 5).map((i) => {
+      const t = ytThumb(i);
+      return `<span class="thumb">${t ? `<img src="${esc(t)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}</span>`;
+    }).join("")}</span>`;
+    return `<section class="wblock${open ? " open" : ""}" data-wblock="${esc(b.key)}" aria-label="${esc(b.name)}">
+      <div class="wb-head">
+        <button type="button" class="wb-toggle" data-wact="toggle" aria-expanded="${open}">
+          ${icon("right")}<span class="wb-name">${esc(b.name)}</span><b>${n}</b>
+          ${fresh ? `<span class="wbadge new">${fresh === 1 ? "1 novo" : `${fresh} novos`}</span>` : ""}
+          ${stale && !open ? `<span class="wbadge old">${stale === 1 ? "1 parado" : `${stale} parados`}</span>` : ""}
+          ${since ? `<span class="muted small wb-since">${since === "hoje" ? "chegou hoje" : `desde ${since}`}</span>` : ""}
+        </button>
+        ${strip}
+        <details class="wb-menu">
+          <summary aria-label="Mais ações de ${esc(b.name)}" title="Mais ações">${icon("dots")}</summary>
+          <div class="wb-pop" role="menu">
+            ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener" role="menuitem">${icon("external")}Abrir a playlist no YouTube</a>` : ""}
+            <button type="button" class="danger" role="menuitem" data-wact="remove-all">${icon("trash")}Tirar ${n === 1 ? "o vídeo" : `os ${n}`} da espera</button>
+          </div>
+        </details>
+      </div>
+      ${open ? body(b.items) : ""}
+    </section>`;
+  }).join("");
+}
+
+function waitAction(el) {
+  const act = el.dataset.wact;
+  if (act === "goto-wait") {
+    state.filter = "waiting";
+    localStorage.setItem("yt2bili.filter", state.filter);
+    render();
+    return;
+  }
+  const key = el.closest("[data-wblock]")?.dataset.wblock;
+  if (!key) return;
+  if (act === "toggle") {
+    const m = readJson(WAIT_OPEN_KEY, {});
+    const total = document.querySelectorAll("#queue [data-wblock]").length;
+    m[key] = !isWaitOpen(key, total);
+    try { localStorage.setItem(WAIT_OPEN_KEY, JSON.stringify(m)); } catch (_) {}
+    render();
+    $(`#queue [data-wblock="${CSS.escape(key)}"] .wb-toggle`)?.focus();
+  } else if (act === "remove-all") {
+    const ids = state.queue.items.filter((i) => i.status === "waiting" && (i.catalog || "_solo") === key).map((i) => i.id);
+    if (!ids.length) return;
+    removeLater(ids, ids.length === 1 ? "1 vídeo saiu da lista de espera." : `${ids.length} vídeos saíram da lista de espera.`);
+  }
+}
+
 /** Painel de números no topo: cada um leva ao filtro ou à página certa. */
 function renderStats() {
   const all = state.queue.items;
-  const pend = all.filter((i) => i.status !== "done").length;
+  const pend = all.filter(FILTERS.active).length;
   const up = all.filter((i) => i.status === "uploading");
   const pct = up.length && typeof state.progress?.percent === "number" ? ` · ${Math.round(state.progress.percent)}%` : "";
   const week = all.filter((i) => i.status === "done" && i.uploaded_at && Date.now() - new Date(i.uploaded_at).getTime() < 7 * DAY).length;
@@ -931,6 +1136,12 @@ function updateTabStatus() {
 
 function render() {
   const all = state.queue.items;
+  seedSeen();
+  // Primeira vez depois que a espera ganhou aba própria: se só há vídeos na espera, abre nela
+  if (!state.filterChecked && state.loadedOnce) {
+    state.filterChecked = true;
+    if (state.filter === "active" && !all.some(FILTERS.active) && all.some(FILTERS.waiting)) state.filter = "waiting";
+  }
   for (const k of Object.keys(FILTERS)) $(`#cnt-${k}`).textContent = all.filter(FILTERS[k]).length;
   document.querySelectorAll(".seg [data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.filter)));
   document.querySelectorAll(".view-toggle [data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
@@ -943,7 +1154,7 @@ function render() {
   box.setAttribute("aria-busy", "false");
   box.classList.toggle("grid", state.view === "grid");
   // Movimento: só quando a lista mudou de verdade (entrou, saiu ou mudou de status)
-  const sig = `${state.filter}|${state.view}|` + items.map((i) => `${i.id}:${i.status}`).join(",");
+  const sig = `${state.filter}|${state.view}|${localStorage.getItem(WAIT_OPEN_KEY) || ""}|` + items.map((i) => `${i.id}:${i.status}`).join(",");
   const changed = state.sig !== undefined && state.sig !== sig;
   state.sig = sig;
   const prevIds = state.seenIds;
@@ -954,6 +1165,7 @@ function render() {
     box.innerHTML = html;
     if (animate && prevIds) box.querySelectorAll(".item").forEach((el) => { if (!prevIds.has(el.dataset.id)) el.classList.add("enter"); });
     syncPicks();
+    watchSeen(box);
     // Itens na espera ainda não têm os dados do YouTube: mostra o título pelo oEmbed
     box.querySelectorAll("[data-oembed]").forEach((el) => {
       fetchYtTitle(el.dataset.oembed).then((info) => {
@@ -978,9 +1190,8 @@ function render() {
     const g = items.filter((i) => left.has(i) && test(i));
     if (!g.length) continue;
     g.forEach((i) => left.delete(i));
-    if (key === "waiting" && state.filter !== "done") {
-      html.push(`<h3 class="grp grp-wait" data-grp="${key}">${name} <b>${g.length}</b><span class="muted small grp-hint">Nada é baixado nem enviado até você clicar em Subir, revisar e aprovar</span></h3>`);
-    } else if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp" data-grp="${key}">${name} <b>${g.length}</b></h3>`);
+    if (key === "waiting") { html.push(waitingHtml(g, name)); continue; }
+    if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp" data-grp="${key}">${name} <b>${g.length}</b></h3>`);
     html.push(g.map(itemHtml).join(""));
   }
   if (left.size) html.push([...left].map(itemHtml).join(""));
@@ -1865,7 +2076,7 @@ function init() {
   $("#strip").addEventListener("click", (e) => {
     const b = e.target.closest("[data-strip]");
     if (!b) return;
-    state.filter = "active";
+    state.filter = b.dataset.strip === "wait" ? "waiting" : "active";
     localStorage.setItem("yt2bili.filter", state.filter);
     render();
     const g = $(`#queue .grp[data-grp="${b.dataset.strip === "attn" ? "error" : "waiting"}"]`) || $("#queue-wrap");
@@ -1938,11 +2149,20 @@ function init() {
     if (!b) return;
     if (b.dataset.pop === "go") dispatchRun(); else closeRunPop();
   });
+  // Menu ⋯ dos grupos da lista de espera: fecha ao clicar fora ou com Esc
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll(".wb-menu[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.querySelectorAll(".wb-menu[open]").forEach((d) => { d.open = false; d.querySelector("summary").focus(); });
+  });
   document.addEventListener("click", (e) => {
     if (!$("#run-pop").classList.contains("hidden") && !e.target.closest("#run-pop, #btn-run")) closeRunPop(false);
   });
 
   $("#queue").onclick = (ev) => {
+    const w = ev.target.closest("[data-wact]");
+    if (w) { waitAction(w); return; }
     const btn = ev.target.closest("button[data-act]");
     if (!btn) return;
     if (btn.dataset.act === "focus-add") { if (isPhone()) setAddSheet(true); else $("#add-urls").focus(); return; }

@@ -182,14 +182,14 @@
         "upload_date": "20261206"
       },
       "error": null,
-      "updated_at": "2026-12-07T00:49:20+00:00",
+      "updated_at": "2026-12-07T00:49:59+00:00",
       "tid_v2": null,
       "dynamic": "",
       "no_reprint": false,
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "step": "baixando do YouTube",
+      "step": "enviando para a Bilibili",
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47724726160"
     }
   ]

@@ -21,6 +21,7 @@ Site (Pages) ──grava──▶ queue/queue.json ──dispara──▶ Action
 
 | Status | O que significa |
 |---|---|
+| Na espera | Link colado, mas nada começou. Fica na **Lista de espera** até você clicar em **Iniciar** (ou **Iniciar todos**) |
 | Buscando dados | Link adicionado; o Actions vai ler título, descrição, tags e thumb do YouTube |
 | Rascunho | Dados preenchidos. Revise e clique em **Aprovar envio** |
 | Aprovado | Na fila para enviar (agora ou no horário agendado) |
@@ -32,6 +33,12 @@ Durante o envio o card mostra uma barra com o % do download e do upload, velocid
 O progresso fica no arquivo `progress.json` da branch `status`, que o workflow sobrescreve sem guardar
 histórico (não precisa mexer nela). O % do upload é estimado pelo tráfego de saída da máquina, porque o
 biliup não informa o progresso; num runner self-hosted outros downloads/uploads do PC podem distorcer o número.
+
+**Lista de espera:** todo link colado (e cada vídeo escolhido de uma playlist ou canal) entra primeiro na
+**Lista de espera** e o workflow não mexe nele. Cada card tem **Iniciar** e **Remover** (com Desfazer), e o
+cabeçalho do grupo tem **Iniciar todos**. Dá para editar e aprovar antes de iniciar: o vídeo continua esperando
+e, quando iniciado, sobe sozinho. Se a data de publicação marcada já passou (ou falta menos de 2 h) quando você
+inicia, o agendamento é removido e o vídeo publica na hora; ajuste no **Editar** se quiser outra data.
 
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
@@ -59,7 +66,8 @@ entrar na fila, o link vai para a seção **Catálogo antigo**: o workflow lista
 lista para marcar. Escolha a ordem (mais antigos primeiro por padrão), a data de início, o horário, o ritmo
 (1 por dia, a cada 2 ou 3 dias, ou 1 por semana) e, se quiser, um perfil de tags. Vídeos com menos de 3 min
 e os que já estão na fila ficam de fora. **Agendar** cria um item por vídeo com a data de publicação já
-marcada, pulando horários que já têm outro vídeo agendado:
+marcada, pulando horários que já têm outro vídeo agendado, e coloca todos na **Lista de espera** (nada começa
+até você clicar em **Iniciar**). Depois de iniciados:
 - **Aprovados**: sobem sozinhos com o título e a descrição do YouTube, seguindo as regras de agendamento acima
   (cada um é enviado quando faltar menos de 15 dias para a data).
 - **Rascunhos com a data marcada**: você revisa e aprova cada um.

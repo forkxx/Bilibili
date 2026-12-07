@@ -466,3 +466,8 @@ label:has(+ .meter) { margin-bottom: 0; }
 .cat-hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 .thumb:has(.thumb-ring)::before { display: none; }
 .lnk p { margin: 0; }
+
+.live { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 500; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 0 rgba(229,72,77,.6); animation: livepulse 1.6s infinite; }
+@keyframes livepulse { 70% { box-shadow: 0 0 0 7px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

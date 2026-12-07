@@ -302,14 +302,55 @@ async function loadRuns() {
   try {
     const data = await gh(`/actions/workflows/${WORKFLOW}/runs?per_page=3`);
     const runs = data.workflow_runs || [];
+    state.runs = runs;
+    state.activeRun = runs.find((r) => r.status !== "completed") || null;
+    state.activeStep = null;
+    if (state.activeRun) {
+      // Qual passo do workflow está rodando agora (instalando, processando...)
+      try {
+        const jobs = await gh(`/actions/runs/${state.activeRun.id}/jobs`);
+        const steps = jobs.jobs?.[0]?.steps || [];
+        const cur = steps.find((st) => st.status === "in_progress") || steps.find((st) => st.status === "queued");
+        if (cur) state.activeStep = STEP_LABELS[cur.name] || cur.name;
+      } catch (_) { /* sem detalhes */ }
+    }
     if (!runs.length) { $("#runs").textContent = "Nenhuma execução ainda."; return; }
     const label = (r) => r.status === "completed" ? (r.conclusion === "success" ? "ok" : r.conclusion === "cancelled" ? "cancelada" : "falhou") :
       r.status === "in_progress" ? "rodando agora" : "na fila do GitHub";
-    $("#runs").innerHTML = "Últimas execuções: " + runs.map((r) =>
+    $("#runs").innerHTML = liveHtml() + "Últimas execuções: " + runs.map((r) =>
       `<a href="${esc(r.html_url)}" target="_blank" rel="noopener">${timeHtml(r.created_at, fmtAgo(r.created_at))} · ${esc(label(r))}</a>`).join(" · ");
   } catch (e) {
     $("#runs").textContent = "";
   }
+}
+
+// Nomes amigáveis dos passos do workflow
+const STEP_LABELS = {
+  "Set up job": "ligando o servidor do GitHub",
+  "Verificar se há algo a fazer": "verificando a fila",
+  "Liberar espaço em disco (runner do GitHub)": "preparando o servidor",
+  "Run actions/checkout@v5": "preparando o servidor",
+  "Run actions/setup-python@v6": "instalando ferramentas",
+  "Run denoland/setup-deno@v2": "instalando ferramentas",
+  "Instalar ffmpeg": "instalando ferramentas",
+  "Instalar dependências": "instalando ferramentas",
+  "Processar": "processando",
+};
+
+function liveHtml() {
+  const r = state.activeRun;
+  if (!r) return "";
+  const what = r.status === "in_progress" ? (state.activeStep ? `rodando: ${state.activeStep}` : "rodando") : "esperando o GitHub começar";
+  const ago = state.lastRefresh ? Math.max(0, Math.round((Date.now() - state.lastRefresh) / 1000)) : 0;
+  return `<span class="live"><span class="live-dot"></span>Ao vivo · execução ${esc(what)} · atualizado há ${ago}s</span><br>`;
+}
+
+/** Algo em andamento? Então atualiza a cada poucos segundos. */
+function isBusy() {
+  const recent = (i) => Date.now() - new Date(i.updated_at || i.created_at || 0).getTime() < 3 * 60 * 1000;
+  return !!state.activeRun || state.queue.items.some((i) => (["new", "uploading"].includes(i.status) && !i.next_try_at) || busyTarget(i) ||
+    // acabou de ser aprovado: a execução deve aparecer em instantes
+    (i.status === "ready" && !i.publish_at && !i.next_try_at && recent(i)));
 }
 
 // ------------------------------------------------------------------ render
@@ -434,6 +475,11 @@ function itemHtml(i) {
   const notes = [];
   if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
   if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
+  if (["ready", "new"].includes(i.status) && !i.next_try_at && state.activeRun) {
+    notes.push(state.activeRun.status === "in_progress"
+      ? `⟳ Execução em andamento${state.activeStep ? ` (${esc(state.activeStep)})` : ""}; o envio começa em instantes`
+      : "⏳ Esperando o GitHub iniciar a execução (costuma levar menos de 1 minuto)");
+  }
   if (i.status === "done") {
     notes.push(i.bvid ? `<a href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener">Abrir ${esc(i.bvid)} na Bilibili</a>`
       : `<a href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">Ver no painel da Bilibili</a>`);
@@ -538,8 +584,9 @@ async function refresh() {
   try {
     await Promise.all([loadQueue(), loadShorts()]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
+    state.lastRefresh = Date.now();
+    await loadRuns();
     render();
-    loadRuns();
   } catch (e) {
     const f = friendlyError(e.message);
     toast(e.status ? `${f.title}. ${f.hint}` : e.message, true);
@@ -1340,9 +1387,18 @@ function init() {
 
   if (state.repo && state.token) refresh();
   // Atualiza sozinho enquanto a aba estiver aberta
+  // A cada 8 s enquanto houver execução ou vídeo em andamento; a cada 30 s no resto do tempo
+  let lastPoll = Date.now();
   setInterval(() => {
-    if (document.visibilityState === "visible" && state.token && !$("#editor").open) refresh();
-  }, 30000);
+    if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;
+    const every = isBusy() ? 8000 : 30000;
+    if (Date.now() - lastPoll >= every) { lastPoll = Date.now(); refresh(); }
+    else if (state.activeRun) { const el = $("#runs .live"); if (el) el.outerHTML = liveHtml().replace("<br>", ""); }
+  }, 1000);
+  // Ao voltar para a aba, atualiza na hora
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && state.token && !$("#editor").open) { lastPoll = Date.now(); refresh(); }
+  });
   // Enquanto algum vídeo estiver sendo enviado, atualiza a barra de progresso a cada 5 s
   setInterval(async () => {
     if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;

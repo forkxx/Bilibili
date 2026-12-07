@@ -91,6 +91,9 @@ jobs:
           WHISPER_LANGUAGE: ${{ vars.WHISPER_LANGUAGE || 'pt' }}
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+          # VODs da Twitch: clipes do público como sinal extra (opcional; veja o README)
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
           # Reels no Facebook (opcional; veja o README)
           FACEBOOK_APP_ID: ${{ secrets.FACEBOOK_APP_ID }}
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}

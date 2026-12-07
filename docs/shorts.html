@@ -62,11 +62,12 @@
 
     <section id="add" class="card hidden" aria-labelledby="add-h">
       <h2 id="add-h">Analisar um vídeo</h2>
-      <p class="muted small">O GitHub Actions baixa o áudio, lê o gráfico de "mais assistidos" do YouTube,
-        mede os picos de áudio e transcreve a narração. Depois sugere os melhores trechos.
-        Um vídeo de 1 hora leva uns 15 a 25 minutos.</p>
-      <label for="add-url" class="sr-only">Link do YouTube</label>
-      <input id="add-url" list="queue-videos" placeholder="Link do YouTube (ou escolha um vídeo da fila)">
+      <p class="muted small">Funciona com vídeos do YouTube e VODs da Twitch. O GitHub Actions baixa o áudio, lê o gráfico de
+        "mais assistidos" do YouTube (ou os clipes que o público fez na Twitch), mede os picos de áudio e transcreve a narração.
+        Depois sugere os melhores trechos. Um vídeo de 1 hora leva uns 15 a 25 minutos; num VOD longo (mais de 1h30) só os
+        trechos mais animados são transcritos, então um VOD de 6 horas leva mais ou menos 1 hora.</p>
+      <label for="add-url" class="sr-only">Link do YouTube ou da Twitch</label>
+      <input id="add-url" list="queue-videos" placeholder="Link do YouTube, VOD da Twitch (twitch.tv/videos/…) ou um vídeo da fila">
       <datalist id="queue-videos"></datalist>
       <div class="grid3">
         <label>Quantos cortes sugerir

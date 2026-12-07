@@ -199,16 +199,51 @@
     {
       "id": "mxcntq1kgoyb",
       "url": "https://www.youtube.com/watch?v=BTfBCwy6ZzA",
-      "status": "new",
+      "status": "draft",
       "auto_approve": false,
       "created_at": "2026-12-07T02:37:19.256Z",
-      "title": "",
-      "desc": "",
+      "title": "WARCRAFT 3 REFORGED: HERÓI DO CAPIROTO NA RANKED?! 1v1 WC3 gameplay em português",
+      "desc": "WARCRAFT 3 REFORGED: HERÓI DO CAPIROTO NA RANKED?! 1v1 WC3 gameplay em português",
       "tags": [],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "yt": {
+        "id": "BTfBCwy6ZzA",
+        "title": "WARCRAFT 3 REFORGED: HERÓI DO CAPIROTO NA RANKED?! 1v1 WC3 gameplay em português PT-BR",
+        "description": "WARCRAFT 3 REFORGED: HERÓI DO CAPIROTO NA RANKED?! 1v1 WC3 gameplay em português PT-BR\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "warcraft 3 reforged",
+          "warcraft 3",
+          "warcraft 3 remastered",
+          "warcraft 3 reforged brasil",
+          "warcraft 3 brasil",
+          "warcraft 3 reforged gameplay",
+          "warcraft 3 reforged gameplay português",
+          "warcraft 3 reforged gameplay pt-br",
+          "reforged gameplay pt-br",
+          "reforged gameplay português",
+          "reforged gameplay",
+          "warcraft reforged gameplay",
+          "forkxx",
+          "ranked",
+          "1v1",
+          "warcraft 3 1v1",
+          "wc3 1v1",
+          "reforged 1v1",
+          "warcraft 3 ranked",
+          "wc3 ranked",
+          "reforged ranked"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/BTfBCwy6ZzA/maxresdefault.webp",
+        "duration": 1125,
+        "height": 1080,
+        "channel": "Forkxx",
+        "upload_date": "20260904"
+      },
+      "error": null,
+      "updated_at": "2026-12-07T02:39:09+00:00"
     }
   ]
 }

@@ -70,6 +70,38 @@ function youtubeId(url) {
   return null;
 }
 
+/** Número do VOD da Twitch (twitch.tv/videos/123, m.twitch.tv/videos/123, twitch.tv/canal/v/123). */
+function twitchVodId(url) {
+  try {
+    const u = new URL(String(url).trim());
+    if (!/(^|\.)twitch\.tv$/.test(u.hostname)) return null;
+    const m = u.pathname.match(/^\/(?:videos|[^/]+\/v(?:ideo)?)\/v?(\d+)/);
+    if (m) return m[1];
+    if (u.hostname === "player.twitch.tv" && /^v?\d+$/.test(u.searchParams.get("video") || "")) return u.searchParams.get("video").replace(/^v/, "");
+  } catch (_) { /* inválido */ }
+  return null;
+}
+
+const isTwitch = (job) => job.yt?.source === "twitch" || !!twitchVodId(job.url);
+
+/** Miniatura do vídeo: a da Twitch vem do worker (yt.thumb); a do YouTube sai do id. */
+function thumbOf(job, size = "hqdefault") {
+  if (isTwitch(job)) return job.yt?.thumb || "";
+  const vid = job.yt?.id || youtubeId(job.url);
+  return vid ? `https://i.ytimg.com/vi/${vid}/${size}.jpg` : "";
+}
+
+/** Player do trecho: YouTube com início e fim; Twitch só aceita o início (e exige o domínio do site em "parent"). */
+function embedSrc(job, c) {
+  if (isTwitch(job)) {
+    const t = Math.floor(c.start), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    const host = location.hostname || "localhost";
+    return `https://player.twitch.tv/?video=v${twitchVodId(job.url)}&parent=${encodeURIComponent(host)}&time=${h}h${m}m${s}s&autoplay=true`;
+  }
+  const vid = job.yt?.id || youtubeId(job.url);
+  return `https://www.youtube-nocookie.com/embed/${vid}?start=${Math.floor(c.start)}&end=${Math.ceil(c.end)}&autoplay=1&rel=0&playsinline=1`;
+}
+
 function fmtT(sec) {
   sec = Math.max(0, Number(sec) || 0);
   const whole = Math.floor(sec);
@@ -207,14 +239,13 @@ function curveSvg(job) {
 }
 
 function previewBox(job, c) {
-  const vid = job.yt?.id || youtubeId(job.url);
-  const thumb = vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : "";
+  const thumb = thumbOf(job);
   const W = PREVIEW_W, H = Math.round(W * 16 / 9);
   const cx = Number(c.crop_x ?? 0.5);
   const key = clipKey(job.id, c.id);
   const playing = state.playing === key;
   let inner;
-  const src = playing ? `https://www.youtube-nocookie.com/embed/${vid}?start=${Math.floor(c.start)}&end=${Math.ceil(c.end)}&autoplay=1&rel=0&playsinline=1` : "";
+  const src = playing ? embedSrc(job, c) : "";
   const media = (style) => playing
     ? `<iframe src="${esc(src)}" style="${style}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
     : `<img src="${esc(thumb)}" style="${style}" alt="">`;
@@ -222,7 +253,7 @@ function previewBox(job, c) {
   if (c.layout === "cam" && cam) {
     // Câmera em cima (recorte da webcam) e gameplay em tela cheia embaixo
     const far = frameAr(job);
-    const img = frameUrl(job) || (vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : "");
+    const img = frameUrl(job) || thumbOf(job, "mqdefault");
     const topP = Math.round(H * camTopShare(cam)), botP = H - topP;
     const s1 = Math.max(W / cam.w, (topP * far) / cam.h);
     const t = { w: s1, h: s1 / far, l: -cam.x * s1 - (cam.w * s1 - W) / 2, t: -cam.y * (s1 / far) - ((cam.h * s1) / far - topP) / 2 };
@@ -230,7 +261,7 @@ function previewBox(job, c) {
     const b = { w: s2, h: s2 / far, l: -(s2 - W) * cx, t: -(s2 / far - botP) / 2 };
     const geo = (g) => `position:absolute;left:${g.l.toFixed(0)}px;top:${g.t.toFixed(0)}px;width:${g.w.toFixed(0)}px;height:${g.h.toFixed(0)}px`;
     const part = (g, muted) => playing
-      ? `<iframe src="${esc(src + (muted ? "&mute=1" : ""))}" style="${geo(g)}" allow="autoplay; encrypted-media"></iframe>`
+      ? `<iframe src="${esc(src + (muted ? (isTwitch(job) ? "&muted=true" : "&mute=1") : ""))}" style="${geo(g)}" allow="autoplay; encrypted-media"></iframe>`
       : `<img src="${esc(img)}" style="${geo(g)};object-fit:fill" alt="">`;
     inner = `<div class="pv-top" style="height:${topP}px">${part(t, true)}</div>
       <div class="pv-bot" style="top:${topP}px;height:${botP}px">${part(b, false)}</div>`;
@@ -246,7 +277,7 @@ function previewBox(job, c) {
   const subStyle = c.layout === "cam" && cam ? ` style="top:${Math.round(H * camTopShare(cam)) + 40}px;bottom:auto"` : "";
   const sub = c.subs ? `<div class="subline"${subStyle}>LEGENDA AQUI</div>` : "";
   return `<div class="preview" style="width:${W}px;height:${H}px">${inner}${playing ? "" : sub}
-    ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho no YouTube">${icon("play")}</button>`}</div>`;
+    ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho ${isTwitch(job) ? "na Twitch" : "no YouTube"}">${icon("play")}</button>`}</div>`;
 }
 
 /** Texto pronto para colar no TikTok, Reels, Kwai ou Shorts. */
@@ -389,7 +420,7 @@ function clipCard(job, clip) {
       <div class="clip-media">
         ${showVideo ? `<video src="${esc(c.file_url)}" controls preload="metadata" playsinline style="width:${PREVIEW_W}px"></video>` : previewBox(job, c)}
         ${postHtml(c)}
-        ${showVideo ? `<button class="ghost small" data-act="play">Ver no YouTube (prévia da edição)</button>` : ""}
+        ${showVideo ? `<button class="ghost small" data-act="play">Ver ${isTwitch(job) ? "na Twitch" : "no YouTube"} (prévia da edição)</button>` : ""}
       </div>
       <div class="clip-body">
         <div class="row space">
@@ -437,13 +468,13 @@ function clipCard(job, clip) {
 /** Miniatura 9:16 de um corte na grade. */
 function clipTile(job, clip, open) {
   const c = view(job, clip);
-  const vid = job.yt?.id || youtubeId(job.url);
+  const thumb = thumbOf(job);
   const [label, cls, ic] = CLIP_STATUS[c.status] || [c.status, "draft", "dot"];
   const pos = Math.round((c.crop_x ?? 0.5) * 100);
   const desc = c.title && !/^Corte manual/.test(c.title) ? c.title : (c.reasons || [])[0] || "";
   return `<button type="button" class="clip-tile ${c.status === "rejected" ? "rejected" : ""}" data-open="${esc(clip.id)}" aria-expanded="${open}"
       aria-label="Corte de ${fmtT(c.start)} a ${fmtT(c.end)}, ${esc(label)}${c.score != null ? `, nota ${c.score}` : ""}">
-      ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg" alt="" loading="lazy" style="object-position:${pos}% center">` : ""}
+      ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" style="object-position:${pos}% center">` : ""}
       ${c.score != null ? `<span class="t-score">${esc(c.score)}</span>` : ""}
       <span class="t-st">${badgeHtml(label, cls, ic)}</span>
       <span class="t-info"><b>${fmtT(c.start)}–${fmtT(c.end)}</b><span>${esc(desc)}</span></span>
@@ -473,6 +504,9 @@ const STAGES = [
 // Segundos de cada etapa por segundo de vídeo, até haver análises anteriores para aprender (1 h de vídeo ≈ 18 min)
 const STAGE_RATIO = { audio: 0.04, camera: 0.012, transcribe: 0.24, chat: 0.03, suggest: 0.005 };
 
+/** VOD longo: só parte do áudio é transcrita (transcribe_sec), então a transcrição se mede por ela. */
+const stageBase = (j, k) => (k === "transcribe" && j.transcribe_sec) || j.yt?.duration || 0;
+
 /** Quanto cada etapa costuma levar por segundo de vídeo, a partir das análises que já terminaram. */
 function stageRatios() {
   const acc = {};
@@ -481,7 +515,7 @@ function stageRatios() {
     if (j.status !== "ready" || !dur || st.at(-1)?.k !== "done") continue;
     for (let i = 0; i < st.length - 1; i++) {
       const sec = (Date.parse(st[i + 1].at) - Date.parse(st[i].at)) / 1000;
-      if (sec >= 0) (acc[st[i].k] ||= []).push(sec / dur);
+      if (sec >= 0) (acc[st[i].k] ||= []).push(sec / stageBase(j, st[i].k));
     }
   }
   const out = { ...STAGE_RATIO };
@@ -518,10 +552,10 @@ function stagesHtml(job) {
     }
     if (k === cur.k) {
       const el = (now - Date.parse(cur.at)) / 1000;
-      if (dur) remaining += Math.max(0, ratio[k] * dur - el);
+      if (dur) remaining += Math.max(0, ratio[k] * stageBase(job, k) - el);
       return `<li class="stg now" aria-current="step"><span class="spin-dot" aria-hidden="true"></span><b>${label}</b><span class="stg-t" data-since="${esc(cur.at)}">${fmtDur(el)}</span></li>`;
     }
-    if (dur) remaining += ratio[k] * dur;
+    if (dur) remaining += ratio[k] * stageBase(job, k);
     return `<li class="stg todo"><span class="stg-o" aria-hidden="true"></span><span>${label}</span><span class="stg-t"></span></li>`;
   }).join("");
   const est = dur ? (remaining < 60 ? "falta menos de 1 min" : `faltam uns ${Math.round(remaining / 60)} min`) : "calculando o tempo…";
@@ -535,22 +569,23 @@ function stagesHtml(job) {
 
 function jobCard(job) {
   const [label, cls, ic] = JOB_STATUS[job.status] || [job.status, "draft", "dot"];
-  const vid = job.yt?.id || youtubeId(job.url);
+  const thumb = thumbOf(job, "mqdefault");
   const showRejected = $("#show-rejected").checked;
   const clips = (job.clips || []).filter((c) => showRejected || c.status !== "rejected");
   const order = { rendering: 0, approved: 1, done: 2, error: 3, suggested: 4, rejected: 5 };
   clips.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.score ?? -1) - (a.score ?? -1));
-  const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição", chat: "chat da live" };
+  const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição", transcricao_parcial: "transcrição dos melhores trechos",
+    chat: "chat da live", clips: "clipes da Twitch" };
   const info = [];
   if (job.step && !(job.status === "analyzing" && job.stages?.length)) info.push(esc(job.step));
   if (job.signals) info.push("sinais: " + job.signals.map((s) => signals[s] || s).join(", "));
-  if (job.yt && job.status === "ready" && !job.yt.has_heatmap) info.push("sem gráfico de mais assistidos (vídeo novo ou com poucas views)");
+  if (job.yt && job.status === "ready" && !job.yt.has_heatmap && !isTwitch(job)) info.push("sem gráfico de mais assistidos (vídeo novo ou com poucas views)");
   if (job.run_url && job.status === "analyzing") info.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
   return `
     <section class="card job" id="job-${esc(job.id)}" data-job="${esc(job.id)}">
       <div class="job-head">
-        <div class="thumb${vid ? "" : " noimg"}">
-          ${vid ? `<img src="https://i.ytimg.com/vi/${esc(vid)}/mqdefault.jpg" alt="" onerror="this.parentNode.classList.add('noimg')">` : ""}
+        <div class="thumb${thumb ? "" : " noimg"}">
+          ${thumb ? `<img src="${esc(thumb)}" alt="" onerror="this.parentNode.classList.add('noimg')">` : ""}
           ${job.yt?.duration ? `<span class="dur"><span class="sr-only">Duração </span>${fmtT(job.yt.duration)}</span>` : ""}
         </div>
         <div class="body">
@@ -584,7 +619,7 @@ function render() {
   $("#jobs").innerHTML = items.length ? items.map(jobCard).join("") :
     `<div class="card empty"><svg viewBox="0 0 84 62" aria-hidden="true"><rect x="4" y="8" width="76" height="48" rx="11" fill="#fb7299" opacity=".18"/>
       <rect x="30" y="12" width="24" height="40" rx="5" fill="var(--card)" stroke="#fb7299" stroke-width="2"/><path d="M38 26l9 6-9 6z" fill="#00aeec"/></svg>
-      <b>Nenhum vídeo analisado ainda</b><p class="muted">Cole um link do YouTube acima e clique em Analisar.</p>
+      <b>Nenhum vídeo analisado ainda</b><p class="muted">Cole um link do YouTube ou de um VOD da Twitch acima e clique em Analisar.</p>
       <button class="primary small" data-act="focus-add">${icon("plus")}Colar um link</button></div>`;
   // Veio da fila com "Checar cortes": rola até o vídeo uma vez
   if (!state.jumped && location.hash.startsWith("#job-")) {
@@ -610,8 +645,13 @@ async function refresh(force = true) {
 }
 
 async function addJob() {
-  const url = $("#add-url").value.trim();
-  if (!youtubeId(url)) { toast("Link do YouTube inválido.", true); return; }
+  let url = $("#add-url").value.trim();
+  const vod = twitchVodId(url);
+  if (vod) url = `https://www.twitch.tv/videos/${vod}`;
+  else if (!youtubeId(url)) {
+    toast(/twitch\.tv/i.test(url) ? "Use o link de um VOD da Twitch (twitch.tv/videos/…). Links de canal ou de clipe não servem." : "Link do YouTube ou da Twitch inválido.", true);
+    return;
+  }
   const count = Math.min(30, Math.max(1, Number($("#add-count").value) || 8));
   let min = Math.max(5, Number($("#add-min").value) || 20);
   let max = Math.min(180, Number($("#add-max").value) || 60);

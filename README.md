@@ -184,6 +184,24 @@ Variáveis opcionais: `WHISPER_MODEL` (`small` por padrão; `base` é mais rápi
 e `WHISPER_LANGUAGE` (`pt` por padrão). A transcrição fica salva em `shorts/transcripts/` e, como a fila,
 é pública se o repositório for público.
 
+### VODs da Twitch
+
+Cole o link de um VOD (`https://www.twitch.tv/videos/123456789`) no mesmo campo. Links de canal ou de clipe
+não servem: tem que ser o VOD. O VOD precisa estar público (não só para inscritos) e ainda existir: a Twitch
+apaga os VODs depois de alguns dias (de 7 a 60, conforme o tipo de conta). Se quiser guardar, transforme o VOD
+em destaque na Twitch.
+
+- O áudio do VOD inteiro é baixado e medido. Até 1h30 tudo é transcrito, como no YouTube. Acima disso, só os
+  trechos mais animados (pelo áudio) são transcritos, somando até 60 minutos, para caber no tempo do runner
+  (um VOD de 6 horas leva mais ou menos 1 hora). Mude com as variáveis `FULL_TRANSCRIBE_MAX_MIN` e `TRANSCRIBE_MAX_MIN`.
+  Se você aprovar um corte fora desses trechos, ele é transcrito na hora de gerar o vídeo.
+- Não há gráfico de "mais assistidos" na Twitch, e o chat do VOD não é baixado (a Twitch bloqueia o download
+  automático dele). No lugar, dá para usar os **clipes que o público fez** do VOD como sinal extra, pela API
+  oficial da Twitch: crie um app em [dev.twitch.tv/console](https://dev.twitch.tv/console/apps) (categoria
+  qualquer, URL de redirecionamento `http://localhost`) e salve o Client ID e um Client Secret nos secrets
+  `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET`. Sem eles, a análise usa só o áudio e a transcrição.
+- A prévia do corte no site abre o player da Twitch no começo do trecho (ele não para sozinho no fim).
+
 ## Outras plataformas: Dailymotion e Facebook
 
 O mesmo vídeo que vai para a Bilibili pode subir também na sua **Página do Facebook**. No editor, aba
@@ -285,6 +303,7 @@ GitHub, apague a variável.
 | `DAILYMOTION_PROFILE_ID` | variável | não | Canal do Dailymotion, se a chave tiver mais de um |
 | `FACEBOOK_APP_ID` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | secret | para o Facebook | App da Meta, Página e token da Página |
 | `FACEBOOK_USER_TOKEN` | secret | não | Token de usuário de longa duração, reserva para abrir o upload |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
 
 ## Estrutura

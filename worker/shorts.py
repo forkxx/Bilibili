@@ -1,4 +1,4 @@
-"""Sugere e gera cortes verticais (Shorts) a partir de vídeos longos do YouTube.
+"""Sugere e gera cortes verticais (Shorts) a partir de vídeos longos do YouTube e de VODs da Twitch.
 
 Arquivo de controle: shorts/jobs.json (editado pelo site em docs/shorts.html).
 
@@ -22,6 +22,12 @@ Sinais usados para pontuar cada segundo do vídeo:
   * transcrição (faster-whisper, roda na CPU): ritmo da fala, exclamações e expressões de empolgação
   * chat da live (quando o vídeo foi uma live no YouTube com o chat salvo): mensagens por segundo e reações
     como "KKKK", "GG" e 😂, adiantadas alguns segundos porque o chat reage depois do lance
+  * clipes da Twitch (VODs, opcional: secrets TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET): trechos que o público
+    clipou, pesados pelas visualizações de cada clipe
+
+VODs longos (mais de FULL_TRANSCRIBE_MAX_MIN minutos): o áudio inteiro é baixado e medido, mas só os trechos
+mais promissores (somando até TRANSCRIBE_MAX_MIN minutos) passam pelo Whisper, para caber no tempo do runner.
+Um corte aprovado fora desses trechos é transcrito na hora de gerar o vídeo.
 """
 
 from __future__ import annotations
@@ -85,6 +91,19 @@ REACT_RE = re.compile(
 CHAT_DELAY = int(os.environ.get("CHAT_DELAY_SEC", "6"))  # o chat reage alguns segundos depois do lance
 CHAT_MIN_MESSAGES = 50  # com menos que isso o chat não diz muita coisa
 CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT_MIN", "20")) * 60
+
+# VODs longos: acima disso, transcreve só os melhores trechos (até TRANSCRIBE_MAX_MIN minutos no total)
+FULL_TRANSCRIBE_MAX = int(os.environ.get("FULL_TRANSCRIBE_MAX_MIN", "90")) * 60
+TRANSCRIBE_MAX = int(os.environ.get("TRANSCRIBE_MAX_MIN", "60")) * 60
+TRANSCRIBE_PAD = 45  # segundos de folga em volta de cada trecho (o corte pode crescer ao ajustar no site)
+
+TWITCH_VOD_RE = re.compile(r"(?:^|[/.])twitch\.tv/(?:videos|[^/]+/v(?:ideo)?)/v?(\d+)", re.IGNORECASE)
+
+
+def twitch_vod_id(url: str) -> str | None:
+    m = TWITCH_VOD_RE.search(url or "")
+    return m.group(1) if m else None
+
 
 
 def log(*a):
@@ -188,7 +207,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ytdl import run_with_fallbacks  # noqa: E402
 
 def ydl_base_opts() -> dict:
-    opts: dict = {"noplaylist": True, "retries": 10, "fragment_retries": 10}
+    # VODs da Twitch vêm em milhares de pedaços HLS de 10 s: baixar vários ao mesmo tempo encurta muito o download
+    opts: dict = {"noplaylist": True, "retries": 10, "fragment_retries": 10, "concurrent_fragment_downloads": 8}
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if cookies:
         p = WORK / "yt-cookies.txt"
@@ -204,12 +224,24 @@ def download_audio(url: str, dest: Path) -> tuple[dict, Path]:
     import yt_dlp
 
     opts = ydl_base_opts()
-    opts.update({"format": "bestaudio/best", "outtmpl": str(dest / "audio.%(ext)s")})
+    # Twitch tem a faixa "Audio Only"; se faltar, pega a menor qualidade de vídeo (o áudio é o mesmo)
+    fmt = "bestaudio/worst" if twitch_vod_id(url) else "bestaudio/best"
+    opts.update({"format": fmt, "outtmpl": str(dest / "audio.%(ext)s")})
     def dl(o: dict) -> dict:
         with yt_dlp.YoutubeDL(o) as ydl:
             return ydl.extract_info(url, download=True)
 
-    info = run_with_fallbacks(opts, dl, log=print)
+    if twitch_vod_id(url):
+        try:
+            info = dl(opts)
+        except yt_dlp.utils.DownloadError as e:
+            msg = str(e)
+            if any(k in msg.lower() for k in ("subscriber", "does not exist", "not found", "404", "403", "unavailable")):
+                raise RuntimeError("VOD da Twitch indisponível: ele pode ter expirado, sido apagado ou ser só para "
+                                   "inscritos.\n\n" + msg) from e
+            raise
+    else:
+        info = run_with_fallbacks(opts, dl, log=print)
     files = [p for p in dest.glob("audio.*") if p.suffix not in (".part", ".ytdl")]
     if not files:
         raise RuntimeError("yt-dlp terminou mas o áudio não foi encontrado")
@@ -378,54 +410,156 @@ def audio_rms_per_second(path: Path, duration: float | None = None):
     import numpy as np
 
     sr = 8000
-    proc = subprocess.run(
+    # Lê aos poucos (10 min por vez): um VOD de 8 h inteiro na memória passaria de 1 GB
+    proc = subprocess.Popen(
         ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
-        check=True, capture_output=True,
+        stdout=subprocess.PIPE,
     )
-    pcm = np.frombuffer(proc.stdout, dtype=np.int16).astype(np.float32) / 32768.0
-    n = int(np.ceil(len(pcm) / sr)) if len(pcm) else 0
-    if duration:
-        n = max(n, int(np.ceil(duration)))
-    pcm = np.pad(pcm, (0, n * sr - len(pcm)))
-    rms = np.sqrt(np.mean(pcm.reshape(n, sr) ** 2, axis=1) + 1e-10)
+    sec_bytes = sr * 2
+    out, rest = [], b""
+    while True:
+        buf = proc.stdout.read(sec_bytes * 600)
+        if not buf:
+            break
+        buf = rest + buf
+        whole = len(buf) // sec_bytes * sec_bytes
+        rest = buf[whole:]
+        if whole:
+            pcm = np.frombuffer(buf[:whole], dtype=np.int16).astype(np.float32) / 32768.0
+            out.append(np.sqrt(np.mean(pcm.reshape(-1, sr) ** 2, axis=1) + 1e-10))
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg não conseguiu ler o áudio")
+    if len(rest) >= 2:
+        pcm = np.frombuffer(rest[: len(rest) // 2 * 2], dtype=np.int16).astype(np.float32) / 32768.0
+        pcm = np.pad(pcm, (0, sr - len(pcm)))
+        out.append(np.sqrt(np.mean(pcm.reshape(-1, sr) ** 2, axis=1) + 1e-10))
+    rms = np.concatenate(out) if out else np.zeros(0)
+    if duration and len(rms) < int(np.ceil(duration)):
+        rms = np.pad(rms, (0, int(np.ceil(duration)) - len(rms)))
     return 20 * np.log10(rms + 1e-6)
 
 
-def load_audio_16k(path: Path):
-    """Áudio mono 16 kHz em float32, o formato que o Whisper espera."""
+def load_audio_16k(path: Path, start: float | None = None, length: float | None = None):
+    """Áudio mono 16 kHz em float32, o formato que o Whisper espera (opcionalmente só um trecho)."""
     import numpy as np
 
+    seek = (["-ss", f"{start:.2f}"] if start else []) + (["-t", f"{length:.2f}"] if length else [])
     proc = subprocess.run(
-        ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+        ["ffmpeg", "-nostdin", "-loglevel", "error", *seek, "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
         check=True, capture_output=True,
     )
     return np.frombuffer(proc.stdout, dtype=np.float32).copy()
 
 
-def transcribe(path: Path) -> dict:
-    from faster_whisper import WhisperModel
+_WHISPER = None
 
-    log(f"[whisper] modelo {WHISPER_MODEL}")
-    model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
-    # Decodifica com o ffmpeg em vez de deixar o faster-whisper usar o PyAV: as versões novas do PyAV
-    # removeram o argumento `metadata_errors` que o faster-whisper ainda passa (TypeError em open()).
-    segments, info = model.transcribe(
-        load_audio_16k(path),
-        language=os.environ.get("WHISPER_LANGUAGE") or None,
-        word_timestamps=True,
-        vad_filter=True,
-        beam_size=1,
-        condition_on_previous_text=False,
-    )
+
+def whisper_model():
+    global _WHISPER
+    if _WHISPER is None:
+        from faster_whisper import WhisperModel
+
+        log(f"[whisper] modelo {WHISPER_MODEL}")
+        _WHISPER = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    return _WHISPER
+
+
+def transcribe(path: Path, ranges: list[tuple[float, float]] | None = None) -> dict:
+    """Transcreve o áudio inteiro ou só os trechos `ranges` (início, fim em segundos; os tempos seguem absolutos)."""
+    model = whisper_model()
     out = []
+    language = None
     last_log = time.time()
-    for s in segments:
-        words = [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in (s.words or []) if w.word.strip()]
-        out.append([round(s.start, 2), round(s.end, 2), s.text.strip(), words])
-        if time.time() - last_log > 60:
-            log(f"[whisper] {s.end / 60:.1f} min transcritos")
-            last_log = time.time()
-    return {"language": info.language, "model": WHISPER_MODEL, "segments": out}
+    done = 0.0
+    total = sum(b - a for a, b in ranges) if ranges else None
+    for a, b in ranges or [(0.0, None)]:
+        # Decodifica com o ffmpeg em vez de deixar o faster-whisper usar o PyAV: as versões novas do PyAV
+        # removeram o argumento `metadata_errors` que o faster-whisper ainda passa (TypeError em open()).
+        segments, info = model.transcribe(
+            load_audio_16k(path, a, (b - a) if b else None),
+            language=os.environ.get("WHISPER_LANGUAGE") or None,
+            word_timestamps=True,
+            vad_filter=True,
+            beam_size=1,
+            condition_on_previous_text=False,
+        )
+        language = language or info.language
+        for s in segments:
+            words = [[round(a + w.start, 2), round(a + w.end, 2), w.word.strip()] for w in (s.words or []) if w.word.strip()]
+            out.append([round(a + s.start, 2), round(a + s.end, 2), s.text.strip(), words])
+            if time.time() - last_log > 60:
+                prog = f"{(done + s.end) / 60:.1f} de {total / 60:.0f} min" if total else f"{s.end / 60:.1f} min"
+                log(f"[whisper] {prog} transcritos")
+                last_log = time.time()
+        if b:
+            done += b - a
+    res = {"language": language, "model": WHISPER_MODEL, "segments": out}
+    if ranges:
+        res["ranges"] = [[round(a, 1), round(b, 1)] for a, b in ranges]
+    return res
+
+
+def pick_transcribe_ranges(score, lengths: list[int], count: int, duration: int) -> list[tuple[float, float]]:
+    """VOD longo: escolhe os trechos mais promissores (sem olhar a fala) para transcrever, até TRANSCRIBE_MAX segundos."""
+    chosen: list[tuple[int, int]] = []
+    budget = TRANSCRIBE_MAX
+    for _, a, b in window_candidates(score, lengths):
+        if len(chosen) >= count * 4 or budget <= 0:
+            break
+        if any(min(b, cb) - max(a, ca) > 0 for ca, cb in chosen):
+            continue
+        a2, b2 = max(0, a - TRANSCRIBE_PAD), min(duration, b + TRANSCRIBE_PAD)
+        chosen.append((a2, b2))
+        budget -= b2 - a2
+    chosen.sort()
+    merged: list[list[float]] = []
+    for a, b in chosen:
+        if merged and a <= merged[-1][1] + 5:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([float(a), float(b)])
+    return [(a, b) for a, b in merged]
+
+
+# ---------------------------------------------------------------- clipes da Twitch (opcional)
+
+def twitch_clips(vod_id: str, duration: int) -> list[dict] | None:
+    """Clipes que o público fez deste VOD (API oficial Helix). Precisa de TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET."""
+    import requests
+
+    cid, secret = os.environ.get("TWITCH_CLIENT_ID", "").strip(), os.environ.get("TWITCH_CLIENT_SECRET", "").strip()
+    if not cid or not secret:
+        log("[twitch] sem TWITCH_CLIENT_ID/TWITCH_CLIENT_SECRET; não vou usar os clipes")
+        return None
+    r = requests.post("https://id.twitch.tv/oauth2/token", timeout=30,
+                      data={"client_id": cid, "client_secret": secret, "grant_type": "client_credentials"})
+    r.raise_for_status()
+    h = {"Client-Id": cid, "Authorization": f"Bearer {r.json()['access_token']}"}
+    r = requests.get("https://api.twitch.tv/helix/videos", params={"id": vod_id}, headers=h, timeout=30)
+    r.raise_for_status()
+    vids = r.json().get("data") or []
+    if not vids:
+        return None
+    v = vids[0]
+    created = datetime.fromisoformat(v["created_at"].replace("Z", "+00:00"))
+    iso = lambda d: d.replace(microsecond=0).isoformat().replace("+00:00", "Z")  # noqa: E731
+    params = {"broadcaster_id": v["user_id"], "first": 100, "started_at": iso(created),
+              "ended_at": iso(min(datetime.now(timezone.utc), created + timedelta(days=60)))}
+    out = []
+    for _ in range(15):  # até 1500 clipes
+        r = requests.get("https://api.twitch.tv/helix/clips", params=params, headers=h, timeout=30)
+        r.raise_for_status()
+        body = r.json()
+        for c in body.get("data") or []:
+            off = c.get("vod_offset")
+            if c.get("video_id") == vod_id and off is not None and 0 <= off < duration:
+                out.append({"start": int(off), "dur": float(c.get("duration") or 30), "views": int(c.get("view_count") or 0)})
+        cur = (body.get("pagination") or {}).get("cursor")
+        if not cur:
+            break
+        params["after"] = cur
+    log(f"[twitch] {len(out)} clipes deste VOD")
+    return out or None
 
 
 def pct_rank(x):
@@ -456,7 +590,8 @@ def fmt_t(sec: float) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
-def build_signals(duration: int, heatmap: list | None, db, transcript: dict, chat: dict | None = None) -> dict:
+def build_signals(duration: int, heatmap: list | None, db, transcript: dict, chat: dict | None = None,
+                  clips: list | None = None) -> dict:
     import numpy as np
 
     n = duration
@@ -496,6 +631,15 @@ def build_signals(duration: int, heatmap: list | None, db, transcript: dict, cha
     # 4) chat da live
     if chat:
         sig["chat"] = chat_signal(chat, n)
+
+    # 5) clipes da Twitch: cada clipe soma (1 + log das views) no trecho que ele cobre
+    if clips:
+        cl = np.zeros(n)
+        for c in clips:
+            a = max(0, c["start"])
+            cl[a:min(n, a + int(np.ceil(c["dur"])))] += 1 + np.log1p(c["views"])
+        if cl.any():
+            sig["clips"] = np.clip(smooth(cl, 5) / (np.percentile(cl[cl > 0], 90) or 1), 0, 1)
     return sig
 
 
@@ -503,7 +647,7 @@ def combine(sig: dict):
     import numpy as np
 
     # Sem chat, os pesos ficam como antes; com chat, ele entra com peso forte (é a reação do público ao vivo)
-    weights = {"heat": 0.45, "audio": 0.30, "speech": 0.25, "chat": 0.35}
+    weights = {"heat": 0.45, "audio": 0.30, "speech": 0.25, "chat": 0.35, "clips": 0.40}
     present = {k: w for k, w in weights.items() if k in sig}
     total = sum(present.values())
     score = sum(sig[k] * (w / total) for k, w in present.items())
@@ -542,16 +686,21 @@ def snap(start: float, end: float, segments: list, duration: float, max_len: flo
     return round(start, 1), round(min(end, duration), 1)
 
 
-def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None = None) -> tuple[list, list, list | None]:
-    import numpy as np
-
+def clip_opts(job: dict) -> tuple[int, int, int]:
     opts = job.get("options") or {}
     count = int(opts.get("count") or 8)
     mn = int(opts.get("min") or 20)
     mx = int(opts.get("max") or 60)
-    mn, mx = max(5, min(mn, mx)), max(mn, min(mx, 180))
+    return count, max(5, min(mn, mx)), max(mn, min(mx, 180))
+
+
+def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None = None,
+                  tclips: list | None = None) -> tuple[list, list, list | None]:
+    import numpy as np
+
+    count, mn, mx = clip_opts(job)
     duration = int(np.ceil(info.get("duration") or len(db)))
-    sig = build_signals(duration, info.get("heatmap"), db, transcript, chat)
+    sig = build_signals(duration, info.get("heatmap"), db, transcript, chat, tclips)
     score = combine(sig)
     lengths = sorted({mn, (mn + mx) // 2, mx})
     segments = transcript.get("segments", [])
@@ -575,6 +724,12 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None
             reasons.append("Pico de áudio")
         if "speech" in sig and sig["speech"][seg].mean() >= 0.65:
             reasons.append("Narração empolgada")
+        if "clips" in sig and sig["clips"][seg].max() >= 0.5:
+            n_cl = [c for c in tclips if c["start"] < b and c["start"] + c["dur"] > a]
+            if n_cl:
+                views = sum(c["views"] for c in n_cl)
+                reasons.insert(0, f"{len(n_cl)} clipe{'s' if len(n_cl) > 1 else ''} do público na Twitch"
+                                  + (f" ({views:,} views)".replace(",", ".") if views else ""))
         if "chat" in sig and (sig["chat"][seg].max() >= 0.9 or sig["chat"][seg].mean() >= 0.55):
             why = chat_reason(chat, start, end)
             if why:
@@ -715,8 +870,9 @@ def analyze(job: dict) -> None:
     dest = WORK / job_id
     dest.mkdir(parents=True, exist_ok=True)
     try:
-        set_stage(job_id, "audio", "baixando o áudio do YouTube", f"{job_id} -> analyzing", reset=True,
-                  status="analyzing", error=None, run_url=RUN_URL)
+        vod = twitch_vod_id(job["url"])
+        set_stage(job_id, "audio", f"baixando o áudio {'do VOD da Twitch' if vod else 'do YouTube'}",
+                  f"{job_id} -> analyzing", reset=True, status="analyzing", error=None, run_url=RUN_URL)
         local = os.environ.get("SHORTS_LOCAL_MEDIA")  # testes: usa um arquivo local em vez do YouTube
         if local:
             info = json.loads(os.environ.get("SHORTS_LOCAL_INFO") or "{}")
@@ -733,21 +889,45 @@ def analyze(job: dict) -> None:
         log(f"[analise] {info.get('title')!r} {fmt_t(duration)} heatmap={'sim' if heat else 'não'} "
             f"chat={'sim' if has_chat else 'não'}")
 
-        set_stage(job_id, "camera", "procurando a sua câmera no vídeo",
-                  yt={"id": info.get("id"), "title": info.get("title") or "", "duration": duration,
-                      "has_heatmap": heat})
+        partial = duration > FULL_TRANSCRIBE_MAX
+        yt = {"id": info.get("id"), "title": info.get("title") or "", "duration": duration, "has_heatmap": heat}
+        if vod:
+            yt.update(source="twitch", thumb=info.get("thumbnail") or "", channel=info.get("uploader") or "")
+        set_stage(job_id, "camera", "procurando a sua câmera no vídeo", yt=yt,
+                  transcribe_sec=min(duration, TRANSCRIBE_MAX) if partial else None)
         cam_fields = None
         try:
             cam_fields = detect_camera(job, duration, dest)
         except Exception as e:  # noqa: BLE001
-            if any(b in str(e) for b in BLOCK_HTTP) or type(e).__name__ == "YouTubeBlocked":
+            if not vod and (any(b in str(e) for b in BLOCK_HTTP) or type(e).__name__ == "YouTubeBlocked"):
                 raise
             traceback.print_exc()
             cam_fields = {"cam_status": "error", "cam_error": str(e)[:500]}
-        set_stage(job_id, "transcribe", f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
-                  f"{job_id} transcrevendo")
+
+        tclips = None
+        if vod:
+            try:
+                tclips = twitch_clips(vod, int(duration))
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()  # sem os clipes, os outros sinais continuam valendo
+
+        ranges = None
+        if partial:
+            # VOD longo: escolhe os trechos promissores só pelo áudio (e clipes) e transcreve só eles
+            import numpy as np
+
+            count, mn, mx = clip_opts(job)
+            pre = combine(build_signals(int(np.ceil(duration)), info.get("heatmap"), db, {"segments": []}, None, tclips))
+            ranges = pick_transcribe_ranges(pre, sorted({mn, mx}), count, int(np.ceil(duration)))
+            tsec = sum(b - a for a, b in ranges)
+            log(f"[whisper] VOD longo ({fmt_t(duration)}): transcrevendo {len(ranges)} trechos, {fmt_t(tsec)} no total")
+            set_stage(job_id, "transcribe", f"transcrevendo os {len(ranges)} trechos mais animados ({fmt_t(tsec)} de "
+                      f"{fmt_t(duration)} de áudio)", f"{job_id} transcrevendo", transcribe_sec=tsec)
+        else:
+            set_stage(job_id, "transcribe", f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
+                      f"{job_id} transcrevendo")
         t0 = time.time()
-        transcript = transcribe(audio)
+        transcript = transcribe(audio, ranges)
         log(f"[whisper] {len(transcript['segments'])} trechos em {time.time() - t0:.0f}s, idioma {transcript['language']}")
 
         chat = None
@@ -763,7 +943,7 @@ def analyze(job: dict) -> None:
             chat = None
 
         suggest_at = now_iso()
-        clips, curve, chat_curve = suggest_clips(job, info, db, transcript, chat)
+        clips, curve, chat_curve = suggest_clips(job, info, db, transcript, chat, tclips)
         layout = "cam" if (cam_fields or {}).get("cam") else "crop"
         for c in clips:
             c["layout"] = layout
@@ -793,8 +973,9 @@ def analyze(job: dict) -> None:
                      transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
                      chat_curve=chat_curve, chat_total=(chat or {}).get("total"),
                      signals=[s for s, ok in (("heatmap", heat), ("audio", True),
-                                              ("transcricao", bool(transcript["segments"])),
-                                              ("chat", bool(chat))) if ok])
+                                              ("transcricao_parcial" if ranges else "transcricao",
+                                               bool(transcript["segments"])),
+                                              ("chat", bool(chat)), ("clips", bool(tclips))) if ok])
         update_job(job_id, finish, f"{job_id} -> ready ({len(clips)} cortes)", files=files)
         log(f"[ok] {job_id}: {len(clips)} cortes sugeridos")
     finally:
@@ -951,12 +1132,28 @@ def upload_release_asset(path: Path, name: str, old_url: str | None) -> str:
     return r.json()["browser_download_url"]
 
 
-def load_words(job: dict) -> list:
+def load_transcript(job: dict) -> dict:
     rel = job.get("transcript")
     if not rel or not (ROOT / rel).exists():
-        return []
-    data = json.loads((ROOT / rel).read_text("utf-8"))
-    return [w for s in data.get("segments", []) for w in s[3]]
+        return {}
+    return json.loads((ROOT / rel).read_text("utf-8"))
+
+
+def load_words(job: dict) -> list:
+    return [w for s in load_transcript(job).get("segments", []) for w in s[3]]
+
+
+def clip_words(job: dict, start: float, end: float, src: Path) -> list:
+    """Palavras do corte. VOD longo com o corte fora dos trechos transcritos: transcreve o trecho baixado agora."""
+    data = load_transcript(job)
+    words = [w for s in data.get("segments", []) for w in s[3]]
+    ranges = data.get("ranges")
+    if not ranges or any(a <= start and end <= b for a, b in ranges):
+        return words
+    log("[whisper] corte fora dos trechos já transcritos: transcrevendo o trecho")
+    part = transcribe(src)
+    return [w for w in words if not start - 0.05 <= w[0] < end] + \
+        [[round(start + w0, 2), round(start + w1, 2), t] for s in part["segments"] for w0, w1, t in s[3]]
 
 
 def render(job: dict, clip: dict) -> None:
@@ -980,7 +1177,8 @@ def render(job: dict, clip: dict) -> None:
         cam = clip.get("cam") or job.get("cam")
         if clip.get("layout") == "cam" and not cam:
             log("Formato câmera em cima sem área da câmera definida: usando tela cheia")
-        out = render_file(src, {**clip, "_cam": cam}, load_words(job), dest)
+        words = clip_words(job, start, end, src) if clip.get("subs") else load_words(job)
+        out = render_file(src, {**clip, "_cam": cam}, words, dest)
         size = out.stat().st_size
         log(f"[render] {out} {size / 1e6:.1f} MB")
         name = f"{job_id}-{clip_id}-{int(time.time())}.mp4"
@@ -1052,7 +1250,9 @@ def main() -> int:
 
     yt_blocked = False  # depois de um bloqueio, não insiste com o YouTube nesta execução
 
-    def is_block(e: Exception) -> bool:
+    def is_block(e: Exception, job: dict | None = None) -> bool:
+        if job and twitch_vod_id(job.get("url", "")):
+            return False  # a Twitch não bloqueia o GitHub como o YouTube; 403 lá é VOD só para inscritos
         return isinstance(e, YouTubeBlocked) or any(b in str(e) for b in BLOCK_HTTP)
 
     def due(obj: dict) -> bool:
@@ -1082,7 +1282,7 @@ def main() -> int:
         try:
             render(job, clip)
         except Exception as e:  # noqa: BLE001
-            if is_block(e):
+            if is_block(e, job):
                 traceback.print_exc()
                 yt_blocked = True
                 f = block_fields(clip, e, "baixar o trecho")
@@ -1120,7 +1320,7 @@ def main() -> int:
             find_camera_only(job)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
-            if is_block(e):
+            if is_block(e, job):
                 yt_blocked = True
                 set_job(job["id"], f"{job['id']} camera bloqueada", cam_status="pending",
                         cam_error="O YouTube bloqueou o servidor; tento de novo na próxima execução.")
@@ -1135,7 +1335,7 @@ def main() -> int:
         try:
             analyze(job)
         except Exception as e:  # noqa: BLE001
-            if is_block(e):
+            if is_block(e, job):
                 traceback.print_exc()
                 yt_blocked = True
                 f = block_fields(job, e, "baixar o áudio")

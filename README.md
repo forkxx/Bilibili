@@ -186,12 +186,12 @@ e `WHISPER_LANGUAGE` (`pt` por padrão). A transcrição fica salva em `shorts/t
 
 ## Outras plataformas: Dailymotion e Facebook
 
-O mesmo vídeo que vai para a Bilibili pode subir também no **Dailymotion** e na sua **Página do Facebook**.
-Marque as plataformas ao adicionar o link (a escolha fica lembrada) ou no editor, aba **Publicação →
-Também publicar em**. O arquivo já baixado é reaproveitado, com o título, a descrição e as tags originais
-do YouTube. Se o vídeo estiver agendado, as outras plataformas recebem o vídeo no horário marcado (o
-workflow roda de hora em hora). Para um vídeo que já está na Bilibili, use **Outras plataformas** no card:
-só as plataformas novas recebem o vídeo, a Bilibili não é reenviada.
+O mesmo vídeo que vai para a Bilibili pode subir também na sua **Página do Facebook**. No editor, aba
+**Publicação**, marque **Postar também na Página do Facebook** (a escolha fica lembrada para os próximos).
+O arquivo já baixado é reaproveitado, com o título, a descrição e as tags originais do YouTube. Se o vídeo
+estiver agendado, o Facebook recebe o vídeo no horário marcado (o workflow roda de hora em hora). Para um
+vídeo que já está na Bilibili, use **Postar no Facebook** no card: só o Facebook recebe, a Bilibili não é
+reenviada. O envio para o Dailymotion continua no worker, mas não tem mais botão no site.
 
 Cada plataforma aparece no card com o próprio selo (aguardando, enviando, publicado, erro) e o link.
 Uma falha numa plataforma não afeta as outras e tem o próprio botão **Tentar de novo**.

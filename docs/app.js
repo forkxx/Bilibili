@@ -874,6 +874,7 @@ function itemHtml(i) {
             ${i.status !== "uploading" ? `<button class="ghost small act-edit" data-act="edit">${icon("pen")}Editar</button>` : ""}
             ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
             ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
+            ${i.status === "done" && !i.targets?.facebook ? `<button class="ghost small" data-act="facebook">${icon("up")}Postar no Facebook</button>` : ""}
             ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
             ${i.status === "draft" && i.dup_bvid ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
               <button class="ghost small" data-act="approve">${icon("up")}Enviar mesmo assim</button>` : ""}
@@ -1697,6 +1698,14 @@ function openEditor(id) {
   const pubAt = it.status === "waiting" ? null : it.publish_at;
   radio("ed-when", pubAt ? "schedule" : "now");
   $("#ed-publish").value = toLocalInput(pubAt);
+  {
+    // Página do Facebook: já marcada se o vídeo já tem envio; senão segue a última escolha (só antes de subir)
+    const t = it.targets?.facebook;
+    const box = $("#ed-pf-facebook");
+    box.checked = t ? true : it.status !== "done" && localStorage.getItem("vitrine.facebook") === "1";
+    box.disabled = t?.status === "done" || t?.status === "uploading";
+    $("#ed-pf-facebook-st").textContent = t?.status === "done" ? "(já publicado)" : t?.status === "uploading" ? "(enviando agora)" : "";
+  }
   $("#ed-error").classList.add("hidden");
   document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
   selectTab("texto");
@@ -1825,11 +1834,20 @@ async function saveEditor(approve, goNext = false) {
       source: $("#ed-source").value.trim(),
       cover, publish_at: publishAt, updated_at: new Date().toISOString(),
     };
+    const wantFb = $("#ed-pf-facebook").checked;
+    const newFb = wantFb && (!it.targets?.facebook || it.targets.facebook.status === "error");
+    if (it.status !== "done") localStorage.setItem("vitrine.facebook", wantFb ? "1" : "0");
     await mutateQueue((q) => {
       const cur = q.items.find((x) => x.id === it.id);
       if (!cur) throw new Error("Esse item foi removido.");
       if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
       Object.assign(cur, fields);
+      // Página do Facebook: marca como pendente, ou tira se ainda não foi
+      const tg = { ...(cur.targets || {}) };
+      const fb = tg.facebook;
+      if (wantFb && (!fb || fb.status === "error")) tg.facebook = { status: "pending" };
+      else if (!wantFb && fb && !["done", "uploading"].includes(fb.status)) delete tg.facebook;
+      if (Object.keys(tg).length) cur.targets = tg; else delete cur.targets;
       if (approve) {
         if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
         // Da lista de espera: começa agora (busca os dados, baixa e sobe sozinho)
@@ -1841,7 +1859,7 @@ async function saveEditor(approve, goNext = false) {
     if (nextId && state.queue.items.some((x) => x.id === nextId)) openEditor(nextId);
     else $("#editor").close();
     toast(it.status === "done"
-      ? "Salvo."
+      ? (newFb ? "Salvo. O vídeo vai para a Página do Facebook em instantes." : "Salvo.")
       : approve ? (it.status === "waiting" ? "Aprovado. Vai baixar do YouTube e subir para a Bilibili em instantes."
         : "Aprovado. O envio começa em instantes (ou no horário agendado).") : "Salvo.");
   } catch (e) {
@@ -2197,6 +2215,14 @@ function init() {
       }
       case "cuts": openCuts(it, btn); break;
       case "retry": setStatusLater(id, it.failed_status || (it.yt ? "ready" : "new"), {}, "Vai tentar de novo na próxima execução."); break;
+      case "facebook":
+        mutateQueue((q) => {
+          const cur = q.items.find((x) => x.id === id);
+          if (cur && !cur.targets?.facebook) cur.targets = { ...(cur.targets || {}), facebook: { status: "pending" } };
+        }, `fila: ${id} -> Facebook`)
+          .then(() => toast("O vídeo vai para a Página do Facebook em instantes."))
+          .catch((e) => toast(e.message, true));
+        break;
       case "reupload": setStatusLater(id, "draft", { bvid: null, uploaded_at: null, force_reupload: true }, "Voltou para rascunho. Revise e clique em Upar para enviar de novo."); break;
       case "recheck-review":
         mutateQueue((q) => {

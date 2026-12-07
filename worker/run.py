@@ -498,6 +498,50 @@ def run_upload(item_id: str, kwargs: dict, size: int) -> None:
         raise RuntimeError(msg or f"upload terminou com código {proc.returncode}")
 
 
+# Linhas (CDNs) de upload da Bilibili para tentar quando a conexão cai.
+# None = escolha automática do biliup (a mais rápida no teste); depois, alternativas fora da China.
+UPLOAD_LINES: list[str | None] = [None, "Alia", "Txa", "Bda2", "Tx"]
+UPLOAD_NET_ERRORS = ("error sending request", "connection closed", "connection reset", "timed out",
+                     "timeout", "broken pipe", "Connection refused", "dns error", "operation timed out")
+
+
+def upload_with_retries(item_id: str, kwargs: dict, size: int, cookie_file: str, title: str) -> None:
+    """Envia, e se a conexão com a Bilibili cair tenta de novo por outras linhas (CDNs).
+
+    Uma queda durante o envio das partes não publica nada (o vídeo só aparece no
+    painel quando o envio termina e o formulário é submetido). Mesmo assim, antes de
+    cada nova tentativa confere se o vídeo já apareceu na Bilibili, para não duplicar.
+    """
+    errors: list[str] = []
+    for n, line in enumerate(UPLOAD_LINES, 1):
+        kw = dict(kwargs)
+        label = "linha automática" if line is None else f"linha {line}"
+        if line is not None:
+            kw["line"] = line
+            kw["limit"] = 2  # menos conexões simultâneas nas novas tentativas
+        if n > 1:
+            existing = find_bvid(cookie_file, title, max_age_hours=2)
+            if existing:
+                log(f"[upload] o vídeo já apareceu na Bilibili ({existing}); não vou reenviar")
+                return
+            log(f"[upload] tentativa {n}/{len(UPLOAD_LINES)} pela {label}")
+            update_item(item_id, step=f"conexão com a Bilibili caiu; tentando de novo pela {label} ({n}/{len(UPLOAD_LINES)})")
+            time.sleep(10)
+        PROGRESS.publish({"id": item_id, "phase": "upload",
+                          "label": "Enviando para a Bilibili" + (f" ({label})" if n > 1 else ""), "percent": 0}, force=True)
+        try:
+            run_upload(item_id, kw, size)
+            return
+        except RuntimeError as e:
+            msg = str(e)
+            errors.append(f"{label}: {msg}")
+            log(f"[upload] falhou ({label}): {msg}")
+            if not any(k.lower() in msg.lower() for k in UPLOAD_NET_ERRORS):
+                raise  # erro que não é de rede (login, título, etc.): não adianta repetir
+    raise RuntimeError("A conexão com a Bilibili caiu em todas as tentativas de envio. "
+                       "Nada foi publicado; pode clicar em Tentar de novo.\n\n" + "\n".join(errors))
+
+
 def prepare_cover(item: dict, yt_thumb: Path | None, dest: Path) -> str:
     cover = item.get("cover") or "youtube"
     if cover == "none":
@@ -639,8 +683,7 @@ def upload(item: dict, dtime: int | None) -> None:
         if os.environ.get("BILIBILI_SUBMIT"):
             kwargs["submit"] = os.environ["BILIBILI_SUBMIT"]
         log(f"[upload] {title!r} tid={kwargs['tid']} dtime={dtime} copyright={copyright}")
-        PROGRESS.publish({"id": item_id, "phase": "upload", "label": "Enviando para a Bilibili", "percent": 0}, force=True)
-        run_upload(item_id, kwargs, video.stat().st_size)
+        upload_with_retries(item_id, kwargs, video.stat().st_size, cookie_file, title)
 
         bvid = find_bvid(cookie_file, title)
         update_item(

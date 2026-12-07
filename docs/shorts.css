@@ -101,3 +101,34 @@ input[type=range] { width: 100%; }
   position: absolute; border: 2px solid var(--pink); pointer-events: none;
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45);
 }
+
+/* ---------- etapas da análise */
+.stages { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-top: 2px; }
+.stg-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.stg-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .6s; }
+.stg-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; }
+.stg { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 4px 0; font-size: var(--t-sm); }
+.stg .ic { width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: var(--green); color: #fff; vertical-align: 0; }
+.stg .spin-dot { width: 16px; height: 16px; margin: 1px; }
+.stg-o { width: 16px; height: 16px; margin: 1px; border-radius: 50%; border: 1.5px solid var(--line); }
+.stg.todo { color: var(--muted); }
+.stg-t { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- régua do corte */
+.ruler-wrap { margin: 4px 0 10px; }
+.ruler { position: relative; height: 70px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; }
+.ruler svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ruler polyline { fill: none; stroke: var(--blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ruler .sel { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); cursor: grab; }
+.ruler .h { position: absolute; top: 50%; width: 16px; height: 34px; margin: -17px 0 0 -8px; border-radius: 5px; background: var(--accent); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); cursor: ew-resize; border: 0; padding: 0; min-height: 0; }
+.ruler .h::after { content: ""; position: absolute; left: 5px; top: 10px; width: 6px; height: 14px; border-left: 1px solid #fff; border-right: 1px solid #fff; box-sizing: border-box; }
+.ruler .h:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ruler.disabled { opacity: .55; pointer-events: none; }
+.ruler-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: var(--t-sm); }
+.ruler-row .nudge { display: inline-flex; align-items: center; gap: 4px; }
+.ruler-row .nudge b { font-variant-numeric: tabular-nums; min-width: 3.6em; text-align: center; }
+.ruler-row button { min-height: 32px; padding: 4px 9px; font-size: 13px; }
+.ruler-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ruler-len.bad { color: var(--red); font-weight: 600; }
+.ruler-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .ruler .h { width: 24px; height: 44px; margin: -22px 0 0 -12px; } .ruler .h::after { left: 9px; top: 15px; } }

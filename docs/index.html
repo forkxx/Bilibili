@@ -16,6 +16,15 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Vitrine">
+  <script>
+    // Troca de página sem piscar: o conteúdo ganha nome de transição só durante a navegação entre as páginas
+    (function () {
+      var h = document.documentElement;
+      function on(e) { if (!e.viewTransition) return; h.classList.add("vt-nav"); e.viewTransition.finished.finally(function () { h.classList.remove("vt-nav"); }); }
+      addEventListener("pageswap", on);
+      addEventListener("pagereveal", on);
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -51,6 +60,10 @@
         <button id="cfg-close" type="button" class="ghost icon-only" aria-label="Fechar configuração"><i data-icon="x"></i></button>
       </div>
       <p class="muted">O site guarda o token só neste navegador. Ele funciona como sua senha: sem token ninguém consegue editar a fila.</p>
+      <div id="health-wrap" class="health-wrap hidden">
+        <h3 class="health-h">Conexões</h3>
+        <div id="health" class="health" aria-live="polite"></div>
+      </div>
       <ol class="setup">
         <li>
           <span class="stepn" aria-hidden="true">1</span>
@@ -135,7 +148,12 @@
     <form method="dialog" id="ed-form">
       <div class="ed-head">
         <h2 id="ed-heading">Editar</h2>
-        <button value="cancel" class="ghost icon-only" formnovalidate aria-label="Fechar editor"><i data-icon="x"></i></button>
+        <div class="ed-nav">
+          <span id="ed-pos" class="muted small" aria-live="polite"></span>
+          <button type="button" id="ed-prev" class="ghost icon-only" aria-label="Vídeo anterior" title="Vídeo anterior (Alt+←)"><i data-icon="left"></i></button>
+          <button type="button" id="ed-next" class="ghost icon-only" aria-label="Próximo vídeo" title="Próximo vídeo (Alt+→)"><i data-icon="right"></i></button>
+          <button value="cancel" class="ghost icon-only" formnovalidate aria-label="Fechar editor"><i data-icon="x"></i></button>
+        </div>
       </div>
 
       <div class="ed-scroll">
@@ -254,6 +272,7 @@
         <span class="spacer"></span>
         <button type="button" id="ed-save" class="ghost">Salvar rascunho</button>
         <button type="button" id="ed-approve" class="primary">Salvar e aprovar envio</button>
+        <button type="button" id="ed-approve-next" class="primary hidden">Aprovar e ir para o próximo<i data-icon="right"></i></button>
       </div>
     </form>
   </dialog>

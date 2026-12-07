@@ -16,6 +16,15 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Vitrine">
+  <script>
+    // Troca de página sem piscar: o conteúdo ganha nome de transição só durante a navegação entre as páginas
+    (function () {
+      var h = document.documentElement;
+      function on(e) { if (!e.viewTransition) return; h.classList.add("vt-nav"); e.viewTransition.finished.finally(function () { h.classList.remove("vt-nav"); }); }
+      addEventListener("pageswap", on);
+      addEventListener("pagereveal", on);
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Pular para o conteúdo</a>

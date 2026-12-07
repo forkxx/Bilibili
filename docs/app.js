@@ -841,7 +841,7 @@ function itemHtml(i) {
   if (i.run_url && i.status === "uploading") notes.push(`<a href="${esc(i.run_url)}" target="_blank" rel="noopener">log</a>`);
   const dur = fmtDuration(i.yt?.duration);
   return `
-    <article class="item${state.selected.has(i.id) ? " sel" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}"${state.vtNames ? ` style="view-transition-name:v-${esc(String(i.id).replace(/[^\w-]/g, ""))}"` : ""}>
+    <article class="item${state.selected.has(i.id) ? " sel" : ""}${state.editing?.id === i.id && $("#editor").open ? " editing" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}"${state.vtNames ? ` style="view-transition-name:v-${esc(String(i.id).replace(/[^\w-]/g, ""))}"` : ""}>
       <div class="thumb${thumb ? "" : " noimg"}">
         <label class="pick" title="Selecionar (Shift+clique marca um intervalo)"><input type="checkbox" data-pick${state.selected.has(i.id) ? " checked" : ""}><span class="sr-only">Selecionar ${esc(title)}</span></label>
         ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}
@@ -995,12 +995,17 @@ async function refresh() {
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
     if (catalog.requests.some((r) => r.status === "ready") && !profiles.loaded) await loadProfiles().catch(() => { profiles.loaded = true; });
     state.lastRefresh = Date.now();
+    cachePut("fila", { queue: state.raw, shorts: state.shorts });
+    state.tokenBad = false;
     await loadRuns();
+    state.loadedOnce = true;
     render();
+    renderHealth();
     renderCatalog();
   } catch (e) {
     const f = friendlyError(e.message);
     toast(e.status ? `${f.title}. ${f.hint}` : e.message, true);
+    if (e.status === 401) { state.tokenBad = true; state.loadedOnce = true; }
     if (e.status === 401 || e.status === 404) showSettings(true);
   } finally {
     $("#btn-refresh").classList.remove("loading");
@@ -1452,6 +1457,7 @@ function openEditor(id) {
       if (!$("#ed-desc").value) $("#ed-desc").value = t;
       updateCounters();
       updatePreview();
+      state.edSnap = editorSnapshot(); // preenchimento automático não conta como alteração
     });
   }
   $("#ed-desc-yt").classList.toggle("hidden", !it.yt?.description);
@@ -1489,7 +1495,68 @@ function openEditor(id) {
   $("#ed-save").classList.toggle("hidden", it.status === "done");
   updateCounters();
   syncEditorVisibility();
-  $("#editor").showModal();
+  if (!$("#editor").open) {
+    state.edNav = visibleIds(); // ordem da lista no momento em que o editor abriu
+    $("#editor").showModal();
+  }
+  renderEditorNav();
+  state.edSnap = editorSnapshot();
+  // Marca o vídeo na fila (visível ao lado do editor no notebook)
+  document.querySelectorAll("#queue .item.editing").forEach((el) => el.classList.remove("editing"));
+  const el = document.querySelector(`#queue .item[data-id="${CSS.escape(it.id)}"]`);
+  if (el) {
+    el.classList.add("editing");
+    el.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+  }
+}
+
+// ------------------------------------------------------------------ editor: anterior e próximo
+/** Valores atuais do formulário, para saber se há alterações não salvas. */
+function editorSnapshot() {
+  const vals = [...document.querySelectorAll("#ed-form input, #ed-form textarea, #ed-form select")]
+    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new")
+    .map((el) => (el.type === "checkbox" || el.type === "radio" ? el.checked : el.value));
+  return JSON.stringify([vals, !!state.coverFile]);
+}
+const editorDirty = () => state.edSnap != null && editorSnapshot() !== state.edSnap;
+
+/** Vídeo vizinho na ordem da lista (pula os que estão subindo agora, que não dá para editar). */
+function edNeighbor(dir) {
+  const ids = state.edNav || [];
+  let i = ids.indexOf(state.editing?.id);
+  if (i < 0) return null;
+  for (i += dir; i >= 0 && i < ids.length; i += dir) {
+    const it = state.queue.items.find((x) => x.id === ids[i]);
+    if (it && it.status !== "uploading") return it.id;
+  }
+  return null;
+}
+
+function renderEditorNav() {
+  const ids = (state.edNav || []).filter((id) => state.queue.items.some((x) => x.id === id));
+  const pos = ids.indexOf(state.editing?.id);
+  const prev = edNeighbor(-1), next = edNeighbor(1);
+  const show = pos >= 0 && ids.length > 1;
+  $("#ed-pos").textContent = show ? `${pos + 1} de ${ids.length}` : "";
+  $("#ed-prev").classList.toggle("hidden", !show);
+  $("#ed-next").classList.toggle("hidden", !show);
+  $("#ed-prev").disabled = !prev;
+  $("#ed-next").disabled = !next;
+  const st = state.editing?.status;
+  const withNext = !!next && st !== "done";
+  const b = $("#ed-approve-next");
+  b.classList.toggle("hidden", !withNext);
+  b.firstChild.textContent = st === "ready" ? "Salvar e ir para o próximo" : "Aprovar e ir para o próximo";
+  // Com "ir para o próximo" à mostra, o botão de aprovar simples fica secundário
+  $("#ed-approve").classList.toggle("primary", !withNext);
+  $("#ed-approve").classList.toggle("ghost", withNext);
+}
+
+function editorGo(dir) {
+  const id = edNeighbor(dir);
+  if (!id) return;
+  if (editorDirty() && !confirm("Este vídeo tem alterações não salvas. Descartar e ir para o outro?")) return;
+  openEditor(id);
 }
 
 /** Mostra o erro no editor; se o campo está em outra aba, abre essa aba e foca o campo. */
@@ -1504,8 +1571,9 @@ function editorError(msg, tab, field) {
   }
 }
 
-async function saveEditor(approve) {
+async function saveEditor(approve, goNext = false) {
   const it = state.editing;
+  const nextId = goNext ? edNeighbor(1) : null;
   const title = $("#ed-title").value.trim();
   commitTagInput();
   const tags = parseTags($("#ed-tags").value);
@@ -1559,7 +1627,8 @@ async function saveEditor(approve) {
       }
     }, `fila: editar ${it.id}`);
     rememberCat(tid);
-    $("#editor").close();
+    if (nextId && state.queue.items.some((x) => x.id === nextId)) openEditor(nextId);
+    else $("#editor").close();
     toast(it.status === "done"
       ? "Salvo."
       : approve ? (it.status === "waiting" ? "Aprovado. Vai baixar do YouTube e subir para a Bilibili em instantes."
@@ -1581,6 +1650,91 @@ function deleteItem() {
   removeLater([it.id], "Vídeo excluído da fila.");
 }
 
+// ------------------------------------------------------------------ saúde das conexões
+const TOKEN_DAYS = 366; // o link de criar o token pede validade de 366 dias
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const longDate = (d) => d.toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }).replace(".", "");
+const newestBy = (list, field) => list.filter((x) => x[field]).sort((a, b) => String(b[field]).localeCompare(String(a[field])))[0] || null;
+const YT_BLOCK = /O YouTube bloqueou|Sign in to confirm|not a bot|HTTP Error 429|Too Many Requests/i;
+
+/** Cada conexão com nível ok / warn / bad / info, a frase e as ações. */
+function healthRows() {
+  const rows = [];
+  const items = state.queue.items || [];
+  // Token do GitHub
+  {
+    const exp = localStorage.getItem("vitrine.tokenExpires");
+    const guess = localStorage.getItem("vitrine.tokenExpiresGuess") === "1";
+    const renew = `<a class="btn ${state.tokenBad ? "primary" : "ghost"}" href="${esc($("#cfg-token-link").href)}" target="_blank" rel="noopener">Renovar</a>`;
+    const note = `<button type="button" class="ghost" data-health="date">${exp ? "Mudar a data" : "Anotar a data"}</button>`;
+    let r;
+    if (state.tokenBad) r = { lvl: "bad", text: "O GitHub recusou o token: ele venceu ou foi apagado. Crie outro e cole no passo 3.", act: renew };
+    else if (exp) {
+      const d = new Date(`${exp}T23:59:59`);
+      const days = Math.ceil((d - Date.now()) / 86400000);
+      const when = days < 0 ? `venceu em ${longDate(d)}` : days === 0 ? "vence hoje" : `vence em ${days} dia${days === 1 ? "" : "s"} (${longDate(d)})`;
+      r = { lvl: days <= 0 ? "bad" : days <= 14 ? "warn" : "ok",
+        text: `${days > 0 ? "Funciona · " : ""}${when}${guess ? ". Data estimada: tokens criados pelo link daqui valem 1 ano" : ""}`,
+        act: (days <= 14 ? renew : "") + note };
+    } else {
+      r = { lvl: "info", text: "Funciona. A validade não foi anotada: veja no GitHub quando ele vence e anote aqui para ser avisado antes.",
+        act: `<a class="btn ghost" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Ver no GitHub</a>${note}` };
+    }
+    r.name = "Token do GitHub";
+    r.extra = `<label class="hdate hidden" id="tok-exp-wrap">Vence em <input type="date" id="tok-exp" value="${esc(exp || "")}"></label>`;
+    rows.push(r);
+  }
+  const secrets = `<a class="btn ghost" href="https://github.com/${esc(state.repo)}/settings/secrets/actions" target="_blank" rel="noopener">Abrir os secrets</a>`;
+  // Login da Bilibili: o último envio deu certo, ou falhou por login?
+  {
+    const lastUp = newestBy(items, "uploaded_at");
+    const loginErr = items.filter((i) => i.status === "error" && /login da Bilibili/i.test(friendlyError(i.error).title))
+      .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
+    if (loginErr && (!lastUp || String(loginErr.updated_at || "") > String(lastUp.uploaded_at))) {
+      rows.push({ name: "Login da Bilibili", lvl: "bad", text: `${friendlyError(loginErr.error).title} ${fmtAgo(loginErr.updated_at)}. Atualize o cookie nos secrets e tente de novo.`, act: secrets });
+    } else if (lastUp) rows.push({ name: "Login da Bilibili", lvl: "ok", text: `Último envio deu certo ${fmtAgo(lastUp.uploaded_at)}` });
+    else rows.push({ name: "Login da Bilibili", lvl: "info", text: "Ainda não houve envio para conferir." });
+  }
+  // Download do YouTube (cookies): bloqueio mais recente que o último download que deu certo?
+  {
+    const okAt = [newestBy(items, "uploaded_at")?.uploaded_at, newestBy(state.shorts || [], "analyzed_at")?.analyzed_at].filter(Boolean).sort().at(-1);
+    const blocks = [...items, ...(state.shorts || [])].filter((x) => YT_BLOCK.test(`${x.error || ""} ${x.step || ""}`) || x.yt_blocks > 0)
+      .map((x) => x.updated_at || x.created_at).filter(Boolean).sort();
+    const blockAt = blocks.at(-1);
+    if (blockAt && (!okAt || blockAt > okAt)) {
+      rows.push({ name: "Download do YouTube", lvl: "warn", text: `O YouTube recusou o download ${fmtAgo(blockAt)}. Costuma passar sozinho; se repetir, renove o secret YOUTUBE_COOKIES.`, act: secrets });
+    } else if (okAt) rows.push({ name: "Download do YouTube", lvl: "ok", text: `Download aceito ${fmtAgo(okAt)}` });
+    else rows.push({ name: "Download do YouTube", lvl: "info", text: "Ainda não houve download para conferir." });
+  }
+  // Execuções automáticas
+  {
+    const run = (state.runs || [])[0];
+    const link = run ? `<a class="btn ghost" href="${esc(run.html_url)}" target="_blank" rel="noopener">${run.conclusion === "failure" ? "Ver o erro" : "Abrir"}</a>` : "";
+    if (!run) rows.push({ name: "Execuções automáticas", lvl: "info", text: "Nenhuma execução encontrada (ou o token não lê o Actions)." });
+    else if (run.status !== "completed") rows.push({ name: "Execuções automáticas", lvl: "ok", text: `Rodando agora · começou ${fmtAgo(run.created_at)}`, act: link });
+    else if (["success", "skipped"].includes(run.conclusion)) rows.push({ name: "Execuções automáticas", lvl: "ok", text: `A última, ${fmtAgo(run.updated_at || run.created_at)}, deu certo` });
+    else if (run.conclusion === "cancelled") rows.push({ name: "Execuções automáticas", lvl: "info", text: `A última, ${fmtAgo(run.updated_at || run.created_at)}, foi cancelada`, act: link });
+    else rows.push({ name: "Execuções automáticas", lvl: "bad", text: `A última, ${fmtAgo(run.updated_at || run.created_at)}, terminou com erro`, act: link });
+  }
+  return rows;
+}
+
+function renderHealth() {
+  const wrap = $("#health-wrap");
+  if (!state.token || !state.repo || !state.loadedOnce) { wrap.classList.add("hidden"); return; }
+  const rows = healthRows();
+  const open = !$("#tok-exp-wrap")?.classList.contains("hidden") && !!$("#tok-exp-wrap");
+  wrap.classList.remove("hidden");
+  $("#health").innerHTML = rows.map((r) => `<div class="hrow ${r.lvl}">
+      <span class="hdot" aria-hidden="true"></span>
+      <div><b>${esc(r.name)}</b><span class="sr-only"> · ${{ ok: "funcionando", warn: "pede atenção", bad: "com problema", info: "sem dados" }[r.lvl]}</span>
+        <p class="muted small">${esc(r.text)}</p>${r.extra || ""}</div>
+      <div class="hact">${r.act || ""}</div></div>`).join("");
+  if (open) $("#tok-exp-wrap").classList.remove("hidden");
+  const level = rows.some((r) => r.lvl === "bad") ? "bad" : rows.some((r) => r.lvl === "warn") ? "warn" : "ok";
+  markHealth(level);
+}
+
 // ------------------------------------------------------------------ settings
 function guessRepo() {
   const host = location.hostname;
@@ -1599,6 +1753,7 @@ function showSettings(show) {
   $("#cfg-token").value = state.token;
   $("#cfg-status").classList.add("hidden");
   updateTokenLink();
+  renderHealth();
   if (show) $("#settings").scrollIntoView({ block: "nearest" });
 }
 
@@ -1633,6 +1788,12 @@ async function testAndSave() {
     await loadQueue();
     localStorage.setItem("yt2bili.repo", repo);
     localStorage.setItem("yt2bili.token", token);
+    if (token !== prev.token) {
+      // Token novo: anota a validade estimada (o link daqui cria tokens de 1 ano); dá para corrigir em Conexões
+      localStorage.setItem("vitrine.tokenExpires", isoDay(new Date(Date.now() + TOKEN_DAYS * 86400000)));
+      localStorage.setItem("vitrine.tokenExpiresGuess", "1");
+    }
+    state.tokenBad = false;
     const n = state.queue.items.length;
     cfgStatus(true, `Conectado a ${repo} · fila com ${n} vídeo${n === 1 ? "" : "s"}.`);
     showApp();
@@ -1672,9 +1833,26 @@ function init() {
   $("#cfg-save").onclick = testAndSave;
   $("#cfg-repo").addEventListener("input", updateTokenLink);
   $("#cfg-close").onclick = () => showSettings(false);
+  // Conexões: anotar a data de validade do token
+  $("#health").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-health=date]")) return;
+    $("#tok-exp-wrap").classList.toggle("hidden");
+    if (!$("#tok-exp-wrap").classList.contains("hidden")) $("#tok-exp").focus();
+  });
+  $("#health").addEventListener("change", (e) => {
+    if (e.target.id !== "tok-exp") return;
+    if (e.target.value) localStorage.setItem("vitrine.tokenExpires", e.target.value);
+    else localStorage.removeItem("vitrine.tokenExpires");
+    localStorage.removeItem("vitrine.tokenExpiresGuess");
+    $("#tok-exp-wrap").classList.add("hidden");
+    renderHealth();
+  });
   if (location.hash === "#configurar") showSettings(true);
   $("#cfg-logout").onclick = () => {
     localStorage.removeItem("yt2bili.token");
+    localStorage.removeItem("vitrine.tokenExpires");
+    localStorage.removeItem("vitrine.tokenExpiresGuess");
+    markHealth("ok");
     state.token = "";
     showSettings(true);
     showApp();
@@ -1890,9 +2068,30 @@ function init() {
   $("#ed-cover-file").onchange = () => { state.coverFile = $("#ed-cover-file").files[0] || null; syncEditorVisibility(); };
   $("#ed-save").onclick = () => saveEditor(false);
   $("#ed-approve").onclick = () => saveEditor(true);
+  $("#ed-approve-next").onclick = () => saveEditor(true, true);
+  $("#ed-prev").onclick = () => editorGo(-1);
+  $("#ed-next").onclick = () => editorGo(1);
+  $("#editor").addEventListener("keydown", (e) => {
+    if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); editorGo(e.key === "ArrowLeft" ? -1 : 1); }
+  });
+  $("#editor").addEventListener("close", () => {
+    state.edNav = null;
+    state.edSnap = null;
+    document.querySelectorAll("#queue .item.editing").forEach((el) => el.classList.remove("editing"));
+  });
   $("#ed-delete").onclick = deleteItem;
 
-  if (state.repo && state.token) refresh();
+  if (state.repo && state.token) {
+    // Volta de outra página: mostra a fila da última visita na hora e atualiza em seguida
+    const cached = cacheGet("fila");
+    if (cached?.queue?.items) {
+      state.raw = cached.queue;
+      state.queue = withPending(cached.queue);
+      state.shorts = cached.shorts || [];
+      try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
+    }
+    refresh();
+  }
   // Atualiza sozinho enquanto a aba estiver aberta
   // A cada 8 s enquanto houver execução ou vídeo em andamento; a cada 30 s no resto do tempo
   let lastPoll = Date.now();

@@ -192,11 +192,14 @@ function curveSvg(job) {
     return `<rect class="mark ${cls}" x="${x.toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h}" data-jump="${esc(c.id)}"><title>${fmtT(c.start)}–${fmtT(c.end)}</title></rect>`;
   }).join("");
   const used = new Set((job.clips || []).filter((c) => c.status !== "rejected").map((c) => CLIP_STATUS[c.status]?.[1] || "draft"));
+  const chat = job.chat_curve || [];
+  const chatPts = chat.length ? chat.map((v, i) => `${((i + 0.5) / chat.length * w).toFixed(1)},${(h - (v / 100) * (h - 4)).toFixed(1)}`).join(" ") : "";
   const key = [["draft", "sugerido"], ["ready", "aprovado"], ["busy", "gerando"], ["done", "pronto"], ["error", "erro"]]
-    .filter(([k]) => used.has(k)).map(([k, l]) => `<span><i class="sw ${k}"></i>${l}</span>`).join("");
+    .filter(([k]) => used.has(k)).map(([k, l]) => `<span><i class="sw ${k}"></i>${l}</span>`).join("")
+    + (chatPts ? `<span><i class="ln"></i>interesse geral</span><span><i class="ln chat"></i>chat da live${job.chat_total ? ` (${Number(job.chat_total).toLocaleString("pt-BR")} mensagens)` : ""}</span>` : "");
   return `<svg class="curve" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img"
       aria-label="Gráfico de interesse ao longo do vídeo, com os cortes marcados">${marks}
-    <polyline points="${pts}" /></svg>
+    ${chatPts ? `<polyline class="chat" points="${chatPts}" />` : ""}<polyline points="${pts}" /></svg>
     <div class="row space muted small"><span>0:00</span><span>Interesse ao longo do vídeo</span><span>${fmtT(dur)}</span></div>
     ${key ? `<div class="curve-key small" aria-label="Legenda">${key}</div>` : ""}`;
 }
@@ -405,7 +408,7 @@ function jobCard(job) {
   const clips = (job.clips || []).filter((c) => showRejected || c.status !== "rejected");
   const order = { rendering: 0, approved: 1, done: 2, error: 3, suggested: 4, rejected: 5 };
   clips.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.score ?? -1) - (a.score ?? -1));
-  const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição" };
+  const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição", chat: "chat da live" };
   const info = [];
   if (job.step) info.push(esc(job.step));
   if (job.signals) info.push("sinais: " + job.signals.map((s) => signals[s] || s).join(", "));

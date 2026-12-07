@@ -35,21 +35,9 @@ jobs:
       - name: Verificar se há algo a fazer
         id: check
         run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          items = json.load(open("queue/queue.json", encoding="utf-8")).get("items", [])
-          from datetime import datetime, timezone
-          def due(i):
-              # Já está na Bilibili mas falta enviar para Dailymotion/Facebook (e o horário já chegou)
-              if i.get("status") != "done":
-                  return False
-              if not any((t or {}).get("status") == "pending" for t in (i.get("targets") or {}).values()):
-                  return False
-              p = i.get("publish_at")
-              return not p or datetime.fromisoformat(p.replace("Z", "+00:00")) <= datetime.now(timezone.utc)
-          work = any(i.get("status") in ("new", "ready") or due(i) for i in items)
-          print("work=" + ("true" if work else "false"))
-          PY
+          # Links novos, aprovados dentro da janela de 15 dias, outras plataformas pendentes,
+          # playlists para listar e vídeos esperando a análise da Bilibili (worker/due.py)
+          python3 worker/due.py >> "$GITHUB_OUTPUT"
 
       - name: Liberar espaço em disco (runner do GitHub)
         if: steps.check.outputs.work == 'true' && runner.environment == 'github-hosted'

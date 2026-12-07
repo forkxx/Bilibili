@@ -19,6 +19,9 @@
 .curve-key .sw.ready, .curve-key .sw.busy { background: var(--pink); }
 .curve-key .sw.done { background: var(--green); }
 .curve-key .sw.error { background: var(--red); }
+.curve polyline.chat { stroke: var(--bili); stroke-width: 1.5; opacity: .85; }
+.curve-key .ln { width: 14px; height: 0; border-top: 2px solid var(--blue); }
+.curve-key .ln.chat { border-top-color: var(--bili); }
 
 .clips { margin-top: 12px; }
 .clip {

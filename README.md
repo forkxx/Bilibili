@@ -40,6 +40,33 @@ Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o v�
 - Mais de 15 dias: o workflow (que roda de hora em hora) espera e envia quando faltar menos de 15 dias.
 - Menos de 2h: espera chegar o horário e publica direto (pode atrasar até ~1h por causa do intervalo do cron).
 
+### Análise da Bilibili (审核)
+
+Depois do envio, todo vídeo passa pela análise da Bilibili. A Vitrine consulta o Creator Center
+(`member.bilibili.com`, com o mesmo login do envio) a cada execução, por até 7 dias, e mostra no card:
+**Em análise**, **No ar**, **Aprovado na análise** (agendado), **Recusado na análise**, **Bloqueado** ou
+**Falha no processamento**. Quando a Bilibili recusa, o card mostra o motivo em chinês com um link
+**Traduzir**, uma explicação curta (capa, título, links de outras plataformas, direitos autorais…) e os
+botões **Abrir no painel da Bilibili** e **Verificar de novo**. Vídeos recusados aparecem no grupo
+**Precisam de atenção**. Se o vídeo não aparecer na lista da conta depois de 24 h, o card mostra
+**Não encontrado na Bilibili**.
+
+### Catálogo antigo (playlist ou canal inteiro, aos poucos)
+
+Cole na caixa de adicionar o link de uma **playlist** ou do **canal** (`youtube.com/@seucanal`). Em vez de
+entrar na fila, o link vai para a seção **Catálogo antigo**: o workflow lista os vídeos sem baixar nada
+(no canal, as abas Vídeos e Lives, até 500 de cada; variável `CATALOG_MAX`) e, em 1 a 2 minutos, aparece a
+lista para marcar. Escolha a ordem (mais antigos primeiro por padrão), a data de início, o horário, o ritmo
+(1 por dia, a cada 2 ou 3 dias, ou 1 por semana) e, se quiser, um perfil de tags. Vídeos com menos de 3 min
+e os que já estão na fila ficam de fora. **Agendar** cria um item por vídeo com a data de publicação já
+marcada, pulando horários que já têm outro vídeo agendado:
+- **Aprovados**: sobem sozinhos com o título e a descrição do YouTube, seguindo as regras de agendamento acima
+  (cada um é enviado quando faltar menos de 15 dias para a data).
+- **Rascunhos com a data marcada**: você revisa e aprova cada um.
+
+A execução de hora em hora só instala as ferramentas quando há algo para fazer agora; vídeos agendados para
+daqui a mais de 15 dias não fazem o workflow rodar à toa.
+
 ## Configuração (uma vez só)
 
 ### 1. Ativar o site
@@ -116,12 +143,18 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
 
 1. Cole o link do vídeo (ou escolha um da fila) e clique em **Analisar**.
 2. O workflow **Cortes para Shorts** (`.github/workflows/shorts.yml`) baixa só o áudio e pontua cada segundo
-   do vídeo com três sinais:
+   do vídeo com até quatro sinais:
    - **Mais assistidos:** o gráfico de "momentos mais revistos" do YouTube (só existe em vídeos com views
      suficientes; sem ele, os outros sinais ganham mais peso);
    - **Áudio:** volume alto e subidas bruscas (batalhas, gritos, narração empolgada);
    - **Transcrição:** feita com o Whisper (`faster-whisper`) na própria CPU do runner, sem chave de API.
      Conta ritmo da fala, exclamações e expressões como "nossa", "olha isso", "não acredito".
+   - **Chat da live:** quando o vídeo foi uma live no YouTube com o chat salvo, o worker baixa o replay do
+     chat e conta mensagens por segundo e reações ("KKKK", "GG", "!!!", 😂, 🔥). Super Chats contam mais.
+     Como o chat reage alguns segundos depois do lance, o sinal é adiantado 6 s (variável `CHAT_DELAY_SEC`).
+     O corte mostra o motivo ("Chat: 84 mensagens em 10 s · “kkk”, “gg”") e o gráfico ganha uma linha rosa
+     com o chat. Lives com menos de 50 mensagens ignoram o chat. Download do chat limitado a 20 min
+     (`CHAT_TIMEOUT_MIN`). Vídeos enviados (não lives) e VODs da Twitch/Kick não têm chat no YouTube.
 3. O site mostra os melhores trechos com nota, motivos, a fala transcrita e um gráfico do vídeo inteiro.
    A prévia toca o trecho do YouTube já no enquadramento vertical escolhido.
 4. Ajuste início/fim e o formato, e clique em **Aprovar e gerar**. Formatos:
@@ -248,8 +281,10 @@ GitHub, apague a variável.
 ```
 docs/                     site (GitHub Pages)
 queue/queue.json          fila
+queue/catalog.json        playlists/canais do "Catálogo antigo" esperando você escolher os vídeos
 queue/covers/             thumbs enviadas pelo site
-worker/run.py             download + upload
+worker/run.py             download + upload, catálogo antigo e análise da Bilibili
+worker/due.py             decide se a execução de hora em hora tem algo a fazer
 worker/shorts.py          análise e geração dos cortes para Shorts (e Reels no Facebook)
 worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números
 worker/stats.py           coleta diária para a página Desempenho

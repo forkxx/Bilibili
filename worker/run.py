@@ -29,6 +29,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_REL = "queue/queue.json"
 QUEUE_PATH = ROOT / QUEUE_REL
+CATALOG_REL = "queue/catalog.json"
+CATALOG_PATH = ROOT / CATALOG_REL
+# Quantos vídeos listar por aba de canal/playlist no "Catálogo antigo"
+CATALOG_MAX = int(os.environ.get("CATALOG_MAX", "500"))
 
 # Limites da Bilibili
 TITLE_MAX = 80
@@ -131,6 +135,38 @@ def update_item(item_id: str, expect: tuple[str, ...] | None = None, **fields) -
 
 def current(item_id: str) -> dict | None:
     return next((i for i in load_queue()["items"] if i.get("id") == item_id), None)
+
+
+def update_json(rel: str, fn, message: str) -> bool:
+    """Lê `rel` na versão mais nova do repositório, aplica fn(data) e faz push.
+
+    Se fn devolver False, não grava nada. Repete em caso de conflito.
+    """
+    path = ROOT / rel
+    push = os.environ.get("NO_PUSH") != "1"
+    for attempt in range(6):
+        if push:
+            git("fetch", "--quiet", "origin")
+            git("reset", "--quiet", "--hard", "origin/" + os.environ.get("BRANCH", "main"))
+        try:
+            data = json.loads(path.read_text("utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        if fn(data) is False:
+            return False
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        if not push:
+            return True
+        git("add", rel)
+        if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+            return True
+        git("commit", "--quiet", "-m", message)
+        r = git("push", "--quiet", "origin", "HEAD:" + os.environ.get("BRANCH", "main"), check=False)
+        if r.returncode == 0:
+            return True
+        log(f"push falhou (tentativa {attempt + 1}): {r.stderr.strip()}")
+        time.sleep(2 + attempt * 3)
+    raise RuntimeError(f"Não consegui gravar {rel} no repositório")
 
 
 # ---------------------------------------------------------------- progresso
@@ -613,6 +649,218 @@ def upload(item: dict, dtime: int | None) -> None:
         shutil.rmtree(dest, ignore_errors=True)
 
 
+# ---------------------------------------------------------------- análise (审核) da Bilibili
+
+# Códigos de estado dos vídeos no Creator Center da Bilibili -> (tipo, texto)
+REVIEW_STATES = {
+    0: ("live", "No ar"),
+    1: ("live", "No ar"),
+    -40: ("scheduled", "Aprovado, publicação agendada"),
+    -2: ("rejected", "Recusado na análise"),
+    -3: ("blocked", "Bloqueado"),
+    -4: ("blocked", "Bloqueado"),
+    -5: ("blocked", "Bloqueado pela moderação"),
+    -11: ("failed", "Problema no arquivo de vídeo"),
+    -12: ("failed", "Falha ao processar o vídeo"),
+    -16: ("failed", "Falha ao converter o vídeo"),
+    -14: ("removed", "Na lixeira"),
+    -100: ("removed", "Excluído"),
+}
+
+
+def review_of(arc: dict, videos: list | None) -> dict:
+    """Resumo da análise a partir de um item de arc_audits."""
+    try:
+        code = int(arc.get("state"))
+    except (TypeError, ValueError):
+        code = None
+    kind, label = REVIEW_STATES.get(code, ("review", "Em análise")) if code is not None else ("review", "Em análise")
+    reasons: list[str] = []
+    for txt in [arc.get("reject_reason")] + [
+        x for v in (videos or []) if isinstance(v, dict) for x in (v.get("reject_reason"), v.get("fail_desc"))
+    ]:
+        txt = str(txt or "").strip()
+        if txt and txt not in reasons:
+            reasons.append(txt)
+    if not reasons and kind not in ("live", "review", "scheduled"):
+        desc = str(arc.get("state_desc") or "").strip()
+        if desc:
+            reasons.append(desc)
+    return {
+        "kind": kind, "label": label, "code": code, "reason": " · ".join(reasons)[:600] or None,
+        "state_desc": str(arc.get("state_desc") or "")[:120] or None, "aid": arc.get("aid"),
+    }
+
+
+def bili_archives(cookie_file: str, pages: int = 5, page_size: int = 20):
+    """Envios da conta, do mais novo para o mais antigo: (Archive, Videos)."""
+    import requests
+
+    data = json.loads(Path(cookie_file).read_text("utf-8"))
+    cookies = {c["name"]: c["value"] for c in data.get("cookie_info", {}).get("cookies", [])}
+    for pn in range(1, pages + 1):
+        r = requests.get(
+            "https://member.bilibili.com/x/web/archives",
+            params={"pn": pn, "ps": page_size},
+            cookies=cookies,
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://member.bilibili.com/"},
+            timeout=20,
+        )
+        body = r.json()
+        if body.get("code") not in (0, None):
+            raise RuntimeError(f"Bilibili respondeu {body.get('code')}: {body.get('message')}")
+        audits = (body.get("data") or {}).get("arc_audits") or []
+        for a in audits:
+            yield a.get("Archive") or {}, a.get("Videos") or []
+        if len(audits) < page_size:
+            return
+
+
+def check_reviews() -> None:
+    """Consulta na Bilibili a análise dos vídeos enviados recentemente e grava no card."""
+    import due
+
+    items = [i for i in load_queue()["items"] if due.review_due(i)]
+    if not items:
+        return
+    log(f"[análise] conferindo {len(items)} vídeo(s) na Bilibili")
+    try:
+        cookie_file = bilibili_cookie_file()
+        found: dict[str, tuple[dict, list]] = {}
+        want_bv = {i["bvid"]: i for i in items if i.get("bvid")}
+        want_title = {(i.get("title") or "")[:TITLE_MAX]: i for i in items if not i.get("bvid")}
+        for arc, videos in bili_archives(cookie_file):
+            it = want_bv.get(arc.get("bvid"))
+            if it is None and arc.get("title") in want_title:
+                cand = want_title[arc["title"]]
+                up = parse_dt(cand.get("uploaded_at"))
+                ctime = int(arc.get("ctime") or 0)
+                if not up or not ctime or ctime >= up.timestamp() - 86400:
+                    it = cand
+            if it is not None and it["id"] not in found:
+                found[it["id"]] = (arc, videos)
+            if len(found) == len(items):
+                break
+    except Exception as e:  # noqa: BLE001
+        log(f"[análise] não consegui consultar a Bilibili: {e}")
+        return
+    for it in items:
+        old = it.get("review") or {}
+        if it["id"] not in found:
+            # Ainda não aparece na lista (envio muito recente) ou foi apagado/renomeado na Bilibili
+            up = parse_dt(it.get("uploaded_at"))
+            lost = bool(up and datetime.now(timezone.utc) - up > timedelta(hours=24))
+            update_item(it["id"], review={
+                **old, "recheck": False, "checked_at": now_iso(),
+                "kind": "unknown" if lost else (old.get("kind") or "review"),
+                "label": "Não encontrado na Bilibili" if lost else (old.get("label") or "Em análise"),
+                "reason": None if lost else old.get("reason"),
+            })
+            continue
+        arc, videos = found[it["id"]]
+        rev = review_of(arc, videos)
+        rev.update(checked_at=now_iso(), recheck=False)
+        if rev["kind"] != old.get("kind") or rev.get("reason") != old.get("reason"):
+            rev["changed_at"] = now_iso()
+            log(f"[análise] {it['id']}: {rev['label']}" + (f" ({rev['reason']})" if rev.get("reason") else ""))
+        else:
+            rev["changed_at"] = old.get("changed_at")
+        fields = {"review": rev}
+        if not it.get("bvid") and arc.get("bvid"):
+            fields["bvid"] = arc["bvid"]
+        update_item(it["id"], **fields)
+
+
+# ---------------------------------------------------------------- catálogo antigo (playlist/canal)
+
+def catalog_tabs(url: str) -> list[tuple[str, str]]:
+    """Abas a listar: playlist como está; canal -> vídeos e lives (transmissões)."""
+    import re
+
+    u = url.strip()
+    if "list=" in u or "/playlist" in u:
+        return [("playlist", u)]
+    m = re.match(r"(https?://(?:www\.|m\.)?youtube\.com/(?:@[^/?#]+|channel/[^/?#]+|c/[^/?#]+|user/[^/?#]+))(/[^?#]*)?", u)
+    if m:
+        base, tab = m.group(1), (m.group(2) or "").strip("/")
+        if tab in ("videos", "streams"):
+            return [(tab, f"{base}/{tab}")]
+        return [("videos", f"{base}/videos"), ("streams", f"{base}/streams")]
+    return [("playlist", u)]
+
+
+def list_catalog(req: dict) -> dict:
+    """Lista os vídeos de uma playlist ou canal sem baixar nada."""
+    import yt_dlp
+
+    from ytdl import run_with_fallbacks
+
+    opts = ydl_base_opts()
+    opts.update({"noplaylist": False, "extract_flat": "in_playlist", "playlistend": CATALOG_MAX, "quiet": True})
+    groups, title, errors = [], "", []
+    for tab, url in catalog_tabs(req["url"]):
+        log(f"[catálogo] listando {url}")
+
+        def extract(o: dict, url=url) -> dict:
+            with yt_dlp.YoutubeDL(o) as ydl:
+                return ydl.extract_info(url, download=False)
+
+        try:
+            info = run_with_fallbacks(opts, extract, log=log)
+        except Exception as e:  # noqa: BLE001
+            # Canal sem a aba de lives (ou de vídeos): segue com a outra
+            errors.append(str(e))
+            log(f"[catálogo] {tab}: {e}")
+            continue
+        entries = []
+        for e in info.get("entries") or []:
+            if not e or not e.get("id") or len(str(e["id"])) != 11:
+                continue  # playlists dentro do canal etc.
+            if e.get("live_status") in ("is_upcoming", "is_live"):
+                continue
+            t = (e.get("title") or "").strip()
+            if t in ("[Private video]", "[Deleted video]"):
+                continue
+            entries.append({"id": e["id"], "t": t[:200], "d": int(e.get("duration") or 0) or None})
+        if entries:
+            groups.append({"tab": tab, "entries": entries})
+        title = title or info.get("channel") or info.get("uploader") or info.get("title") or ""
+    if not groups:
+        raise RuntimeError(errors[0] if errors else "Nenhum vídeo encontrado nesse link.")
+    return {"title": str(title)[:120], "groups": groups}
+
+
+def process_catalog() -> None:
+    from ytdl import YouTubeBlocked
+
+    try:
+        reqs = json.loads(CATALOG_PATH.read_text("utf-8")).get("requests") or []
+    except (OSError, ValueError):
+        return
+    for req in [r for r in reqs if r.get("status") == "new"]:
+        rid = req["id"]
+
+        def setr(data, **fields):
+            for r in data.setdefault("requests", []):
+                if r.get("id") == rid:
+                    r.update(fields)
+                    return True
+            return False  # o site apagou o pedido
+
+        try:
+            result = list_catalog(req)
+            n = sum(len(g["entries"]) for g in result["groups"])
+            update_json(CATALOG_REL, lambda d: setr(d, status="ready", error=None, listed_at=now_iso(), **result),
+                        f"catálogo: {rid} -> {n} vídeos")
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            msg = str(e)[:1200]
+            if isinstance(e, YouTubeBlocked):
+                msg = "O YouTube bloqueou o servidor do GitHub agora. Clique em Listar de novo daqui a pouco.\n\n" + msg
+            update_json(CATALOG_REL, lambda d: setr(d, status="error", error=msg, run_url=RUN_URL),
+                        f"catálogo: {rid} -> erro")
+
+
 # ---------------------------------------------------------------- outras plataformas
 
 def targets_due(item: dict) -> list[str]:
@@ -718,6 +966,12 @@ def main() -> int:
                     step=(f"O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora "
                           f"(tentativa {n} de {YT_BLOCK_RETRIES})"))
 
+    # 0) Listar playlists/canais pedidos no "Catálogo antigo"
+    try:
+        process_catalog()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+
     # 1) Buscar informações dos links novos
     for item in [i for i in load_queue()["items"] if i.get("status") == "new"]:
         retry_at = parse_dt(item.get("next_try_at"))
@@ -777,6 +1031,13 @@ def main() -> int:
             failures += 1
             for p in targets_due(current(item["id"]) or item):
                 set_target(item["id"], p, status="error", error=str(e)[:1500], run_url=RUN_URL)
+
+    # 4) Resultado da análise (审核) da Bilibili dos vídeos enviados recentemente
+    try:
+        sync_queue()
+        check_reviews()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
 
     return 1 if failures else 0
 

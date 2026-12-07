@@ -1211,7 +1211,7 @@
     {
       "id": "mxdhojht0isf",
       "url": "https://www.youtube.com/watch?v=0dIMPVse6UY",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.969Z",
       "title": "WARCRAFT 3: HERÓI ROUBADO! CHS WC3 gameplay",
@@ -1232,9 +1232,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-07T16:46:47+00:00",
+      "updated_at": "2026-12-07T16:46:49+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "0dIMPVse6UY",
         "title": "WARCRAFT 3 REFORGED: BONECO ROUBADO DO CARAMBA! CHS WC3 gameplay português PT-BR",
@@ -1267,7 +1267,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260804"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47870330605"
     },
     {
       "id": "mxdhojhtcpca",

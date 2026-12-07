@@ -1,3 +1,10 @@
 {
-  "requests": []
+  "requests": [
+    {
+      "id": "mxcwx4yduirq",
+      "url": "https://www.youtube.com/playlist?list=PL2ZY5yNh48SJiq856kHSwBB0Y-x9K9ihw",
+      "status": "new",
+      "created_at": "2026-12-07T06:51:55.093Z"
+    }
+  ]
 }

@@ -219,6 +219,7 @@ async function scheduleCatalog(r, btn) {
           id: newId(), url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: false,
           created_at: new Date().toISOString(), title, desc: title, tags, tid: 171, copyright: 1, cover: "youtube",
           publish_at: null, catalog: r.id,
+          ...(r.title ? { catalog_title: r.title } : {}), catalog_url: r.url,
         });
       });
     }, `fila: catálogo, ${ids.length} vídeo(s) na lista de espera`);

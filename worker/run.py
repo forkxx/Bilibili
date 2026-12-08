@@ -58,6 +58,10 @@ TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
 START = datetime.now(timezone.utc)
 
 WORK = Path(os.environ.get("WORK_DIR") or tempfile.mkdtemp(prefix="yt2bili-"))
+# Pasta que sobrevive entre execuções (runner no seu PC): guarda o vídeo baixado até o envio dar certo, para
+# uma nova tentativa continuar o download de onde parou ou reaproveitar o arquivo inteiro.
+VIDEO_CACHE = Path(os.path.expanduser(os.environ["VIDEO_CACHE_DIR"])) if os.environ.get("VIDEO_CACHE_DIR", "").strip() else None
+VIDEO_CACHE_DAYS = int(os.environ.get("VIDEO_CACHE_DAYS", "7"))
 RUN_URL = os.environ.get("RUN_URL", "")
 
 
@@ -628,10 +632,48 @@ def find_bvid(cookie_file: str, title: str, max_age_hours: float | None = None) 
     return None
 
 
+def fmt_gb(n: int) -> str:
+    return f"{n / 1e9:.1f}".replace(".", ",") + " GB"
+
+
+def cached_video(dest: Path) -> tuple[Path, Path | None] | None:
+    """Vídeo completo de uma tentativa anterior (marcado por complete.json depois do download)."""
+    mark = dest / "complete.json"
+    if not mark.exists():
+        return None
+    try:
+        info = json.loads(mark.read_text("utf-8"))
+        video = dest / info["video"]
+        if not video.exists() or video.stat().st_size != info.get("size"):
+            return None
+        thumb = dest / info["thumb"] if info.get("thumb") and (dest / info["thumb"]).exists() else None
+        return video, thumb
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def partial_bytes(dest: Path) -> int:
+    """Bytes já baixados numa tentativa interrompida (arquivos .part do yt-dlp e partes já prontas)."""
+    return sum(p.stat().st_size for p in dest.glob("video.*") if p.is_file() and not p.name.endswith(".ytdl"))
+
+
+def prune_video_cache() -> None:
+    """Apaga da pasta de cache o que não vai mais ser enviado (ou que está lá há muitos dias)."""
+    if not VIDEO_CACHE or not VIDEO_CACHE.exists():
+        return
+    keep = {i["id"] for i in load_queue()["items"] if i.get("status") in ("ready", "uploading", "error")}
+    limit = time.time() - VIDEO_CACHE_DAYS * 86400
+    for d in VIDEO_CACHE.iterdir():
+        if d.is_dir() and (d.name not in keep or d.stat().st_mtime < limit):
+            log(f"[cache] apagando {d.name}")
+            shutil.rmtree(d, ignore_errors=True)
+
+
 def upload(item: dict, dtime: int | None) -> None:
     item_id = item["id"]
-    dest = WORK / item_id
+    dest = (VIDEO_CACHE or WORK) / item_id
     dest.mkdir(parents=True, exist_ok=True)
+    ok = False
     try:
         cookie_file = bilibili_cookie_file()
         # Trava: só envia se o item ainda estiver "ready" no repositório (evita envio duplo)
@@ -650,7 +692,25 @@ def upload(item: dict, dtime: int | None) -> None:
                         uploaded_at=item.get("uploaded_at") or now_iso(),
                         note=f"Já havia um envio recente com este título ({existing}); não foi enviado de novo.")
             return
-        video, yt_thumb = download(item, dest)
+        cached = cached_video(dest) if VIDEO_CACHE else None
+        if cached:
+            video, yt_thumb = cached
+            size = video.stat().st_size
+            log(f"[cache] reaproveitando o download da tentativa anterior ({fmt_gb(size)})")
+            update_item(item_id, resumed={"kind": "reused", "bytes": size, "at": now_iso()},
+                        step=f"download reaproveitado da tentativa anterior ({fmt_gb(size)})")
+            PROGRESS.publish({"id": item_id, "phase": "download", "label": "Download reaproveitado", "percent": 100}, force=True)
+        else:
+            got = partial_bytes(dest) if VIDEO_CACHE else 0
+            if got > 50_000_000:
+                log(f"[cache] continuando o download de onde parou ({fmt_gb(got)} já baixados)")
+                update_item(item_id, resumed={"kind": "partial", "bytes": got, "at": now_iso()},
+                            step=f"continuando o download de onde parou ({fmt_gb(got)} já baixados)")
+            video, yt_thumb = download(item, dest)
+            if VIDEO_CACHE:
+                (dest / "complete.json").write_text(json.dumps({
+                    "video": video.name, "size": video.stat().st_size, "thumb": yt_thumb.name if yt_thumb else None,
+                    "url": item.get("url"), "at": now_iso()}), "utf-8")
         log(f"Vídeo: {video} ({video.stat().st_size / 1e9:.2f} GB)")
 
         item = current(item_id) or item  # pega edições feitas enquanto baixava
@@ -695,13 +755,24 @@ def upload(item: dict, dtime: int | None) -> None:
             bvid=bvid,
             scheduled_dtime=dtime,
             force_reupload=False,
+            resumed=None,
+            cached_bytes=None,
         )
         log(f"[ok] {item_id} enviado" + (f" ({bvid})" if bvid else ""))
+        ok = True
         # Outras plataformas marcadas para este vídeo (aproveita o arquivo já baixado)
         send_targets(current(item_id) or item, video)
     finally:
         PROGRESS.clear()
-        shutil.rmtree(dest, ignore_errors=True)
+        # Com a pasta de cache, uma falha guarda o que já foi baixado para a próxima tentativa
+        if ok or not VIDEO_CACHE:
+            shutil.rmtree(dest, ignore_errors=True)
+        elif dest.exists():
+            log(f"[cache] guardando o download em {dest} para a próxima tentativa")
+            try:
+                update_item(item_id, cached_bytes=partial_bytes(dest) or None)
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
 
 
 # ---------------------------------------------------------------- análise (审核) da Bilibili
@@ -1068,6 +1139,10 @@ def main() -> int:
     from ytdl import YouTubeBlocked
 
     sync_queue()
+    try:
+        prune_video_cache()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     failures = 0
     yt_blocked = False  # depois de um bloqueio, não insiste com o YouTube nesta execução
 

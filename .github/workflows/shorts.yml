@@ -30,6 +30,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Canal da Twitch vigiado (opcional, configurado na página de Cortes): põe os VODs novos na fila de análise
+      - name: Procurar VODs novos na Twitch
+        env:
+          BRANCH: main
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        run: python3 worker/twitch_watch.py
+
       - name: Verificar se há algo a fazer
         id: check
         run: |

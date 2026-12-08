@@ -891,10 +891,14 @@ def analyze(job: dict) -> None:
 
         partial = duration > FULL_TRANSCRIBE_MAX
         yt = {"id": info.get("id"), "title": info.get("title") or "", "duration": duration, "has_heatmap": heat}
+        extra = {}
         if vod:
             yt.update(source="twitch", thumb=info.get("thumbnail") or "", channel=info.get("uploader") or "")
+            # Quando o VOD foi criado: o site mostra quantos dias faltam para a Twitch apagar
+            if not job.get("vod_created_at") and info.get("timestamp"):
+                extra["vod_created_at"] = datetime.fromtimestamp(int(info["timestamp"]), timezone.utc).isoformat()
         set_stage(job_id, "camera", "procurando a sua câmera no vídeo", yt=yt,
-                  transcribe_sec=min(duration, TRANSCRIBE_MAX) if partial else None)
+                  transcribe_sec=min(duration, TRANSCRIBE_MAX) if partial else None, **extra)
         cam_fields = None
         try:
             cam_fields = detect_camera(job, duration, dest)
@@ -992,8 +996,42 @@ def ass_time(t: float) -> str:
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
-def build_ass(words: list, start: float, end: float, margin_v: int = 520) -> str:
-    """Legenda estilo Shorts: poucas palavras por vez, grandes, no centro-baixo."""
+# Formatos de saída (proporção -> largura x altura)
+FORMATS = {"9:16": (1080, 1920), "4:5": (1080, 1350), "1:1": (1080, 1080), "16:9": (1920, 1080)}
+FORMAT_ORDER = ["9:16", "4:5", "1:1", "16:9"]
+
+# Estilos da legenda queimada
+SUB_STYLES = ("classic", "highlight", "box")
+SUB_DEFAULT_COLOR = "#ffd43b"
+
+
+def clip_formats(clip: dict) -> list[str]:
+    fmts = [f for f in FORMAT_ORDER if f in (clip.get("formats") or [])]
+    return fmts or ["9:16"]
+
+
+def ass_color(hex_color: str, alpha: int = 0) -> str:
+    """#rrggbb -> &HAABBGGRR (formato de cor do ASS)."""
+    h = (hex_color or SUB_DEFAULT_COLOR).lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", h):
+        h = SUB_DEFAULT_COLOR.lstrip("#")
+    return f"&H{alpha:02X}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
+
+
+def ass_text(t: str) -> str:
+    return t.replace("\\", "").replace("{", "(").replace("}", ")")
+
+
+def build_ass(words: list, start: float, end: float, margin_v: int = 520, style: str = "classic",
+              color: str = SUB_DEFAULT_COLOR, size: tuple[int, int] = (OUT_W, OUT_H)) -> str:
+    """Legenda estilo Shorts: poucas palavras por vez, grandes.
+
+    classic   -> branca com contorno preto
+    highlight -> a palavra que está sendo falada muda de cor (estilo dos clipes virais)
+    box       -> texto preto numa caixa colorida
+    """
+    W, H = size
+    k = min(W, H) / 1080
     ws = [(w0 - start, w1 - start, txt) for w0, w1, txt in words if w0 >= start - 0.05 and w0 < end]
     chunks: list[list] = []
     for w in ws:
@@ -1003,6 +1041,7 @@ def build_ass(words: list, start: float, end: float, margin_v: int = 520) -> str
             chunks.append([w])
         else:
             cur.append(w)
+    hl = ass_color(color)
     lines = []
     for i, ch in enumerate(chunks):
         a = ch[0][0]
@@ -1012,19 +1051,42 @@ def build_ass(words: list, start: float, end: float, margin_v: int = 520) -> str
         b = min(b, end - start)
         if b <= a:
             continue
-        text = " ".join(w[2] for w in ch).upper()
-        text = text.replace("\\", "").replace("{", "(").replace("}", ")")
+        words_up = [ass_text(w[2]).upper().strip() for w in ch]
+        if style == "highlight" and len(ch) > 1:
+            # Um evento por palavra: a falada aparece na cor de destaque, as outras em branco
+            for j in range(len(ch)):
+                wa = a if j == 0 else max(a, ch[j][0])
+                wb = b if j + 1 == len(ch) else min(b, max(wa + 0.05, ch[j + 1][0]))
+                if wb <= wa:
+                    continue
+                text = " ".join(f"{{\\c{hl}}}{t}{{\\c&H00FFFFFF&}}" if n == j else t for n, t in enumerate(words_up))
+                lines.append(f"Dialogue: 0,{ass_time(wa)},{ass_time(wb)},Main,,0,0,0,,{text}")
+            continue
+        if style == "highlight":
+            text = f"{{\\c{hl}}}{words_up[0]}"
+        else:
+            text = " ".join(words_up)
         lines.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Main,,0,0,0,,{text}")
+    if style == "box":
+        # BorderStyle 3 = caixa opaca atrás do texto (a cor da caixa vem do contorno)
+        st = (f"Style: Main,DejaVu Sans,{round(70 * k)},&H00101010,&H00101010,{hl},{hl},-1,0,0,0,100,100,0,0,3,"
+              f"{round(14 * k)},0,2,{round(80 * k)},{round(80 * k)},{margin_v},1")
+    elif style == "highlight":
+        st = (f"Style: Main,DejaVu Sans,{round(84 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,"
+              f"{round(7 * k)},{round(3 * k)},2,{round(60 * k)},{round(60 * k)},{margin_v},1")
+    else:
+        st = (f"Style: Main,DejaVu Sans,{round(76 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,"
+              f"{round(6 * k)},{round(2 * k)},2,{round(70 * k)},{round(70 * k)},{margin_v},1")
     header = f"""[Script Info]
 ScriptType: v4.00+
-PlayResX: {OUT_W}
-PlayResY: {OUT_H}
+PlayResX: {W}
+PlayResY: {H}
 WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Main,DejaVu Sans,76,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,6,2,2,70,70,{margin_v},1
+{st}
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -1032,63 +1094,235 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return header + "\n".join(lines) + "\n"
 
 
-def subs_margin(clip: dict) -> int:
-    """Distância da legenda até a base da tela: logo abaixo do vídeo no layout desfocado."""
-    if clip.get("layout") == "crop":
-        return 520
-    if clip.get("layout") == "cam" and clip.get("_cam"):
+# Posição da legenda escolhida no site (distância até a base, em fração da altura). "auto" = como antes.
+SUB_POS = {"high": 0.62, "middle": 0.42, "low": 0.25}
+
+
+def subs_margin(clip: dict, size: tuple[int, int] = (OUT_W, OUT_H)) -> int:
+    """Distância da legenda até a base da tela."""
+    W, H = size
+    pos = clip.get("sub_pos") or "auto"
+    if pos in SUB_POS:
+        return int(H * SUB_POS[pos])
+    if W > H:  # horizontal: perto da base, como legenda de filme
+        return int(H * 0.08)
+    layout = clip.get("layout")
+    if layout == "crop":
+        return int(H * 0.27)
+    if layout == "cam" and clip.get("_cam"):
         # Logo abaixo da câmera, sobre o começo do gameplay (como nos clipes da Twitch)
-        return int(OUT_H - (cam_top_height(clip["_cam"]) + 230))
+        return int(H - (cam_top_height(clip["_cam"], size) + 230 * H / OUT_H))
     zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
-    video_bottom = (OUT_H + OUT_W * 9 / 16 * zoom) / 2
-    return int(max(330, OUT_H - (video_bottom + 120)))
+    video_bottom = (H + W * 9 / 16 * zoom) / 2
+    return int(max(H * 0.17, H - (video_bottom + 120 * H / OUT_H)))
 
 
-def cam_top_height(cam: dict) -> int:
+def cam_top_height(cam: dict, size: tuple[int, int] = (OUT_W, OUT_H)) -> int:
     """Altura da faixa da câmera no topo: segue o formato da webcam, entre 28% e 45% da tela."""
+    W, H = size
     ar = float(cam.get("ar") or 1.5)
-    return int(min(OUT_H * 0.45, max(OUT_H * 0.28, OUT_W / ar)) // 2 * 2)
+    return int(min(H * 0.45, max(H * 0.28, W / ar)) // 2 * 2)
 
 
-def video_filter(clip: dict, subs: bool) -> str:
-    cx = min(1.0, max(0.0, float(clip.get("crop_x", 0.5))))
+# ---------------------------------------------------------------- enquadramento (fixo, por pontos ou seguindo a ação)
+
+def window_frac(clip: dict, size: tuple[int, int], src_ar: float) -> float:
+    """Que fração da largura do vídeo original cabe no recorte (1 = cabe inteiro, sem mover)."""
+    W, H = size
+    layout = clip.get("layout")
+    if W > H:
+        return 1.0
+    if layout == "cam" and clip.get("_cam"):
+        box_h = H - cam_top_height(clip["_cam"], size)
+        return min(1.0, (W / box_h) / src_ar)
+    if layout in ("crop", "cam"):
+        return min(1.0, (W / H) / src_ar)
+    zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
+    return min(1.0, 1 / zoom)
+
+
+def offset_to_center(x: float, win: float) -> float:
+    return win / 2 + min(1.0, max(0.0, x)) * (1 - win)
+
+
+def center_to_offset(c: float, win: float) -> float:
+    if win >= 0.999:
+        return 0.5
+    return min(1.0, max(0.0, (c - win / 2) / (1 - win)))
+
+
+def piecewise_expr(points: list[tuple[float, float]]) -> str:
+    """Expressão do ffmpeg (variável t) que passa pelos pontos (t, valor), em linha reta entre eles."""
+    pts = sorted((round(t, 2), round(v, 4)) for t, v in points)
+    dedup: list[tuple[float, float]] = []
+    for t, v in pts:
+        if dedup and t - dedup[-1][0] < 0.05:
+            dedup[-1] = (t, v)
+        else:
+            dedup.append((t, v))
+    if len(dedup) == 1:
+        return f"{dedup[0][1]}"
+    expr = f"{dedup[-1][1]}"
+    for (t0, v0), (t1, v1) in reversed(list(zip(dedup, dedup[1:]))):
+        seg = f"{v0}+({v1 - v0:.4f})*(t-{t0})/{max(0.01, t1 - t0):.2f}" if abs(v1 - v0) > 1e-4 else f"{v0}"
+        expr = f"if(lt(t,{t1}),{seg},{expr})"
+    return f"if(lt(t,{dedup[0][0]}),{dedup[0][1]},{expr})"
+
+
+def probe_size(src: Path) -> tuple[int, int]:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                        "-of", "csv=p=0", str(src)], capture_output=True, text=True)
+    try:
+        w, h = (int(x) for x in r.stdout.strip().split(",")[:2])
+        return w, h
+    except Exception:  # noqa: BLE001
+        return 1920, 1080
+
+
+def motion_profile(src: Path, cam: dict | None, fps: int = 5, w: int = 192):
+    """Movimento por coluna ao longo do tempo: matriz (amostras x colunas), a partir de quadros pequenos em cinza."""
+    import numpy as np
+
+    sw, sh = probe_size(src)
+    h = max(2, int(round(w * sh / sw / 2)) * 2)
+    r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(src), "-vf",
+                        f"fps={fps},scale={w}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True)
+    raw = np.frombuffer(r.stdout, dtype=np.uint8)
+    n = raw.size // (w * h)
+    if n < 3:
+        return None, fps
+    fr = raw[: n * w * h].reshape(n, h, w).astype(np.float32)
+    diff = np.abs(np.diff(fr, axis=0))
+    if cam:  # o rosto na webcam se mexe o tempo todo: não conta como ação
+        x0, y0 = int(cam["x"] * w), int(cam["y"] * h)
+        x1, y1 = int((cam["x"] + cam["w"]) * w) + 1, int((cam["y"] + cam["h"]) * h) + 1
+        diff[:, y0:y1, x0:x1] = 0
+    diff[diff < 12] = 0  # ruído de compressão
+    return diff.sum(axis=1), fps
+
+
+def track_path(src: Path, clip: dict, win: float, duration: float) -> list[tuple[float, float]] | None:
+    """Caminho do centro do recorte (fração da largura) que acompanha onde há mais movimento.
+
+    Só muda de posição quando a ação fica um tempo longe do centro atual, e desliza em ~0,7 s,
+    para o vídeo não ficar tremendo.
+    """
+    import numpy as np
+
+    if win >= 0.98:
+        return None
+    prof, fps = motion_profile(src, clip.get("_cam"))
+    if prof is None:
+        return None
+    n, cols = prof.shape
+    k = max(1, int(round(win * cols)))
+    # Soma do movimento dentro de cada janela possível, por amostra (suavizada no tempo)
+    csum = np.cumsum(np.pad(prof, ((0, 0), (1, 0))), axis=1)
+    win_sum = csum[:, k:] - csum[:, :-k]
+    kern = np.ones(int(fps * 1.5)) / int(fps * 1.5)
+    smooth = np.apply_along_axis(lambda v: np.convolve(v, kern, mode="same"), 0, win_sum)
+    best = (smooth.argmax(axis=1) + k / 2) / cols  # centro da melhor janela
+    strength = smooth.max(axis=1)
+    if float(np.median(strength)) < 1e-3 * k * prof.shape[0] or not np.isfinite(best).all():
+        return None
+    start_c = offset_to_center(float(clip.get("crop_x", 0.5)), win)
+    cur = float(np.median(best[: max(1, int(fps * 2))])) if n else start_c
+    points = [(0.0, cur)]
+    away = 0
+    thresh = max(0.06, win * 0.35)
+    hold = int(fps * 1.0)
+    for i in range(n):
+        target = float(best[i])
+        if abs(target - cur) > thresh:
+            away += 1
+            if away >= hold:
+                t = (i - hold) / fps
+                tgt = float(np.median(best[max(0, i - max(1, fps // 2)):i + 1]))
+                if t > points[-1][0] + 0.2:
+                    points.append((t, cur))
+                points.append((min(duration, t + 0.7), tgt))
+                cur, away = tgt, 0
+        else:
+            away = 0
+    lo, hi = win / 2, 1 - win / 2
+    return [(t, min(hi, max(lo, c))) for t, c in points]
+
+
+def framing_path(clip: dict, src: Path | None, duration: float, ref_win: float) -> list[tuple[float, float]] | None:
+    """Caminho do centro do recorte pelo modo escolhido no site. None = posição fixa (crop_x)."""
+    mode = clip.get("frame_mode") or "fixed"
+    if mode == "keys":
+        keys = [(float(t), float(x)) for t, x in (clip.get("crop_keys") or []) if 0 <= float(t) <= duration + 1]
+        if keys:
+            return [(t, offset_to_center(x, ref_win)) for t, x in sorted(keys)]
+    if mode == "track" and src is not None:
+        try:
+            return track_path(src, clip, ref_win, duration)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()  # sem o acompanhamento, usa a posição fixa
+    return None
+
+
+def x_for(clip: dict, path: list[tuple[float, float]] | None, win: float) -> str:
+    """Posição horizontal do recorte (0 = esquerda, 1 = direita), fixa ou como expressão no tempo."""
+    if not path:
+        return f"{min(1.0, max(0.0, float(clip.get('crop_x', 0.5)))):.4f}"
+    pts = [(t, center_to_offset(c, win)) for t, c in path]
+    return piecewise_expr(pts)
+
+
+def video_filter(clip: dict, subs: bool, size: tuple[int, int] = (OUT_W, OUT_H), cx: str | None = None) -> str:
+    W, H = size
+    cx = cx if cx is not None else f"{min(1.0, max(0.0, float(clip.get('crop_x', 0.5)))):.4f}"
     cam = clip.get("_cam")
-    if clip.get("layout") == "cam" and cam:
+    if W > H:
+        # Horizontal: o vídeo inteiro, sem cortar nada
+        f = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=decrease,"
+             f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1[v]")
+    elif clip.get("layout") == "cam" and cam:
         # Câmera em cima (só o conteúdo da webcam, sem moldura) e gameplay em tela cheia embaixo
-        top = cam_top_height(cam)
-        bot = OUT_H - top
+        top = cam_top_height(cam, size)
+        bot = H - top
         x, y, w, h = (min(1.0, max(0.0, float(cam[k]))) for k in ("x", "y", "w", "h"))
         f = (f"[0:v]split=2[a][b];"
              f"[a]crop=iw*{w:.4f}:ih*{h:.4f}:iw*{x:.4f}:ih*{y:.4f},"
-             f"scale={OUT_W}:{top}:force_original_aspect_ratio=increase,crop={OUT_W}:{top}[top];"
-             f"[b]scale={OUT_W}:{bot}:force_original_aspect_ratio=increase,"
-             f"crop={OUT_W}:{bot}:(iw-{OUT_W})*{cx}:(ih-{bot})/2[bot];"
+             f"scale={W}:{top}:force_original_aspect_ratio=increase,crop={W}:{top}[top];"
+             f"[b]scale={W}:{bot}:force_original_aspect_ratio=increase,"
+             f"crop={W}:{bot}:'(iw-{W})*({cx})':(ih-{bot})/2[bot];"
              f"[top][bot]vstack=inputs=2,setsar=1[v]")
     elif clip.get("layout") in ("crop", "cam"):
         # Preenche a tela toda cortando as laterais
-        f = f"[0:v]scale=-2:{OUT_H},crop={OUT_W}:{OUT_H}:(iw-{OUT_W})*{cx}:0,setsar=1[v]"
+        f = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
+             f"crop={W}:{H}:'(iw-{W})*({cx})':(ih-{H})/2,setsar=1[v]")
     else:
         # Vídeo inteiro no centro, com o próprio vídeo desfocado no fundo
         zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
-        fw = int(round(OUT_W * zoom / 2) * 2)
+        fw = int(round(W * zoom / 2) * 2)
         f = (f"[0:v]split=2[a][b];"
-             f"[a]scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},"
+             f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
              f"boxblur=24:2,eq=brightness=-0.12[bg];"
-             f"[b]scale={fw}:-2,crop={OUT_W}:ih:(iw-{OUT_W})*{cx}:0[fg];"
+             f"[b]scale={fw}:-2,crop={W}:ih:'(iw-{W})*({cx})':0[fg];"
              f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]")
     if subs:
         f = f[:-3] + "[v0];[v0]subtitles=subs.ass[v]"
     return f
 
 
-def render_file(src: Path, clip: dict, words: list | None, dest: Path) -> Path:
+def render_file(src: Path, clip: dict, words: list | None, dest: Path, fmt: str = "9:16",
+                path: list[tuple[float, float]] | None = None) -> Path:
+    size = FORMATS.get(fmt, FORMATS["9:16"])
     subs = bool(clip.get("subs")) and bool(words)
     if subs:
-        (dest / "subs.ass").write_text(build_ass(words, float(clip["start"]), float(clip["end"]), subs_margin(clip)), "utf-8")
-    out = dest / "short.mp4"
+        style = clip.get("sub_style") if clip.get("sub_style") in SUB_STYLES else "classic"
+        (dest / "subs.ass").write_text(build_ass(words, float(clip["start"]), float(clip["end"]), subs_margin(clip, size),
+                                                 style, clip.get("sub_color") or SUB_DEFAULT_COLOR, size), "utf-8")
+    sw, sh = probe_size(src)
+    win = window_frac(clip, size, sw / sh)
+    cx = x_for(clip, path, win)
+    out = dest / f"short-{fmt.replace(':', 'x')}.mp4"
     cmd = [
         "ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(src),
-        "-filter_complex", video_filter(clip, subs), "-map", "[v]", "-map", "0:a?",
+        "-filter_complex", video_filter(clip, subs, size, cx), "-map", "[v]", "-map", "0:a?",
         "-t", f"{float(clip['end']) - float(clip['start']):.2f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out),
@@ -1132,6 +1366,19 @@ def upload_release_asset(path: Path, name: str, old_url: str | None) -> str:
     return r.json()["browser_download_url"]
 
 
+def delete_release_asset(url: str) -> None:
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return
+    api = f"https://api.github.com/repos/{repo}"
+    r = github_api("GET", f"{api}/releases/tags/{RELEASE_TAG}")
+    if not r.ok:
+        return
+    for a in r.json().get("assets", []):
+        if a.get("browser_download_url") == url:
+            github_api("DELETE", f"{api}/releases/assets/{a['id']}")
+
+
 def load_transcript(job: dict) -> dict:
     rel = job.get("transcript")
     if not rel or not (ROOT / rel).exists():
@@ -1173,28 +1420,63 @@ def render(job: dict, clip: dict) -> None:
                             "-i", local, "-c:v", "libx264", "-c:a", "aac", str(src)], check=True)
         else:
             src = download_section(job["url"], start, end, dest)
-        set_clip(job_id, clip_id, f"{job_id}/{clip_id} gerando", step="gerando o vídeo 9:16")
+        fmts = clip_formats(clip)
         cam = clip.get("cam") or job.get("cam")
         if clip.get("layout") == "cam" and not cam:
             log("Formato câmera em cima sem área da câmera definida: usando tela cheia")
         words = clip_words(job, start, end, src) if clip.get("subs") else load_words(job)
-        out = render_file(src, {**clip, "_cam": cam}, words, dest)
-        size = out.stat().st_size
-        log(f"[render] {out} {size / 1e6:.1f} MB")
-        name = f"{job_id}-{clip_id}-{int(time.time())}.mp4"
-        if PUSH:
-            url = upload_release_asset(out, name, clip.get("file_url"))
-        else:
-            keep = WORK / name
-            shutil.copy(out, keep)
-            url = str(keep)
+        full = {**clip, "_cam": cam}
+        # Caminho do enquadramento (segue a ação ou pontos marcados), calculado uma vez para todos os formatos
+        sw, sh = probe_size(src)
+        ref_win = window_frac(full, FORMATS["9:16"], sw / sh)
+        if (clip.get("frame_mode") or "fixed") != "fixed":
+            set_clip(job_id, clip_id, f"{job_id}/{clip_id} enquadrando",
+                     step="procurando onde está a ação" if clip.get("frame_mode") == "track" else "aplicando os pontos do enquadramento")
+        path = framing_path(full, src, end - start, ref_win)
+        files: dict = {}
+        old_files = clip.get("files") or {}
+        for n, fmt in enumerate(fmts, 1):
+            set_clip(job_id, clip_id, f"{job_id}/{clip_id} gerando {fmt}",
+                     step=f"gerando o vídeo {fmt}" + (f" ({n} de {len(fmts)})" if len(fmts) > 1 else ""))
+            out = render_file(src, full, words, dest, fmt, path)
+            size = out.stat().st_size
+            log(f"[render] {fmt} {out} {size / 1e6:.1f} MB")
+            name = f"{job_id}-{clip_id}-{fmt.replace(':', 'x')}-{int(time.time())}.mp4"
+            old_url = (old_files.get(fmt) or {}).get("url") or (clip.get("file_url") if fmt == "9:16" else None)
+            if PUSH:
+                url = upload_release_asset(out, name, old_url)
+            else:
+                keep = WORK / name
+                shutil.copy(out, keep)
+                url = str(keep)
+            files[fmt] = {"url": url, "size": size}
+            out.unlink(missing_ok=True)
+        # Formatos que você desmarcou: o arquivo antigo sai da release
+        for fmt, f in old_files.items():
+            if fmt not in files and (f or {}).get("url") and PUSH:
+                try:
+                    delete_release_asset(f["url"])
+                except Exception:  # noqa: BLE001
+                    traceback.print_exc()
+        main_fmt = "9:16" if "9:16" in files else fmts[0]
+        url, size = files[main_fmt]["url"], files[main_fmt]["size"]
+        track = None
+        if path and len(path) > 1:
+            track = {"mode": clip.get("frame_mode"), "moves": sum(1 for a, b in zip(path, path[1:]) if abs(a[1] - b[1]) > 0.01),
+                     "path": [[round(t, 2), round(center_to_offset(c, ref_win), 3)] for t, c in path]}
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
-                 file_url=url, file_size=size, rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
-                 rendered={**{k: clip.get(k) for k in ("start", "end", "layout", "crop_x", "zoom", "subs")},
+                 file_url=url, file_size=size, files=files, file_format=main_fmt, track=track,
+                 rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
+                 rendered={**{k: clip.get(k) for k in RENDER_KEYS},
                            "cam": cam if clip.get("layout") == "cam" else None})
         log(f"[ok] {job_id}/{clip_id}: {url}")
     finally:
         shutil.rmtree(dest, ignore_errors=True)
+
+
+# Campos do corte que mudam o vídeo gerado (o site compara com "rendered" para oferecer "Gerar de novo")
+RENDER_KEYS = ("start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos",
+               "frame_mode", "crop_keys", "formats")
 
 
 # ---------------------------------------------------------------- Reels
@@ -1217,13 +1499,16 @@ def publish_reel(job: dict, clip: dict) -> None:
         raise RuntimeError(platforms.missing_help("facebook"))
     if clip.get("status") != "done" or not clip.get("file_url"):
         raise RuntimeError("O corte precisa estar gerado (Pronto) antes de virar Reel")
+    vertical = ((clip.get("files") or {}).get("9:16") or {}).get("url") or (clip.get("file_url") if not clip.get("files") else None)
+    if not vertical:
+        raise RuntimeError("O Reel precisa da versão vertical 9:16: marque o formato 9:16 e gere o corte de novo")
     if not 3 <= float(clip["end"]) - float(clip["start"]) <= 90:
         raise RuntimeError("O Facebook só aceita Reels de 3 a 90 segundos")
     set_clip(job_id, clip_id, f"{job_id}/{clip_id} reel -> uploading",
              fb_reel={"status": "uploading", "run_url": RUN_URL})
     dest = WORK / f"reel-{job_id}-{clip_id}.mp4"
     try:
-        with requests.get(clip["file_url"], stream=True, timeout=(30, 600)) as r:
+        with requests.get(vertical, stream=True, timeout=(30, 600)) as r:
             r.raise_for_status()
             with open(dest, "wb") as fh:
                 for chunk in r.iter_content(1024 * 1024):

@@ -93,6 +93,82 @@ function renderSummary(videos) {
   $("#summary").classList.remove("hidden");
 }
 
+const fmtDur = (sec) => {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+};
+const pctTxt = (v) => `${String(Math.round(v * 10) / 10).replace(".", ",")}%`;
+const SRC_COLORS = { search: "#00aeec", tenma: "#fb7299", related_video: "#8b5cf6", space: "#2f9e44", dynamic: "#f59f00", other: "#adb5bd" };
+const DEV_COLORS = { android: "#2f9e44", ios: "#18191c", pc: "#00aeec", h5: "#8b5cf6", out: "#adb5bd" };
+
+/** Barra empilhada com legenda (origem das views ou aparelho). */
+function stackHtml(obj, names, colors, label) {
+  const ent = Object.entries(obj || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const tot = ent.reduce((a, [, v]) => a + v, 0);
+  if (!tot) return "";
+  const pc = (v) => (100 * v) / tot;
+  return `<div class="stack-wrap"><p class="small"><b>${esc(label)}</b></p>
+      <div class="stack" role="img" aria-label="${esc(label)}: ${ent.map(([k, v]) => `${esc(names[k] || k)} ${pctTxt(pc(v))}`).join(", ")}">
+        ${ent.map(([k, v]) => `<i style="width:${pc(v).toFixed(2)}%;background:${colors[k] || "#adb5bd"}" title="${esc(names[k] || k)}"></i>`).join("")}</div>
+      <div class="stack-key small">${ent.map(([k, v]) => `<span><i style="background:${colors[k] || "#adb5bd"}"></i>${esc(names[k] || k)} <b>${pctTxt(pc(v))}</b></span>`).join("")}</div></div>`;
+}
+
+/** De onde vêm as views na Bilibili (canal todo) e quanto dos vídeos assistem. */
+function renderBili(videos) {
+  const src = state.data.bili_sources;
+  const withData = videos.filter((v) => v.bili_data);
+  const box = $("#bili");
+  if (!src && !withData.length) { box.classList.add("hidden"); return; }
+  const comp = withData.map((v) => v.bili_data.completion).filter((x) => typeof x === "number");
+  const avgComp = comp.length ? comp.reduce((a, b) => a + b, 0) / comp.length : null;
+  const ex = withData.map((v) => [v.bili_data.exit_3s, v.bili_data.exit_3s_peers]).filter(([a]) => typeof a === "number");
+  const fans = withData.reduce((a, v) => a + (v.bili_data.fan_plays || 0), 0);
+  const guests = withData.reduce((a, v) => a + (v.bili_data.guest_plays || 0), 0);
+  const tiles = [];
+  if (avgComp !== null) tiles.push(`<div class="kpi"><b>${pctTxt(avgComp)}</b><span>assistem até o fim, em média</span></div>`);
+  if (ex.length) {
+    const a = ex.reduce((s, [x]) => s + x, 0) / ex.length;
+    const peers = ex.filter(([, p]) => typeof p === "number");
+    const pm = peers.length ? peers.reduce((s, [, p]) => s + p, 0) / peers.length : null;
+    tiles.push(`<div class="kpi"><b>${pctTxt(a)}</b><span>saem nos 3 primeiros segundos${pm !== null ? ` (vídeos parecidos: ${pctTxt(pm)})` : ""}</span></div>`);
+  }
+  if (fans + guests) tiles.push(`<div class="kpi"><b>${pctTxt((100 * guests) / (fans + guests))}</b><span>das views vêm de quem não segue o canal</span></div>`);
+  let hint = "";
+  if (src?.sources) {
+    const s = src.sources, tot = Object.values(s).reduce((a, b) => a + b, 0);
+    const rec = tot ? (100 * ((s.tenma || 0) + (s.related_video || 0))) / tot : 0;
+    const search = tot ? (100 * (s.search || 0)) / tot : 0;
+    if (tot && rec < 25) hint = "Pouca coisa chega pela recomendação: a Bilibili ainda está testando o canal. Capa e começo do vídeo pesam mais que o título nessa fase.";
+    else if (tot && search > 50) hint = "A maior parte chega pela busca: título e tags em chinês ajudam mais que tudo agora.";
+  }
+  if (!hint && avgComp !== null && avgComp < 15) hint = "Pouca gente chega ao fim: o problema parece ser segurar quem já abriu o vídeo, mais do que ser encontrado.";
+  box.innerHTML = `
+    <div class="row space wrap"><h2 id="bili-h">Na Bilibili</h2>
+      <span class="muted small">Dados do Creator Center${src?.stale ? " (da última coleta que funcionou)" : ""}</span></div>
+    ${tiles.length ? `<div class="kpis">${tiles.join("")}</div>` : ""}
+    ${src ? stackHtml(src.sources, src.names || {}, SRC_COLORS, "De onde vêm as views (canal todo, últimos 30 dias)") : ""}
+    ${src ? stackHtml(src.devices, src.names || {}, DEV_COLORS, "Em que aparelho assistem") : ""}
+    ${hint ? `<p class="bili-hint small">${esc(hint)}</p>` : ""}
+    <p class="muted small">A Bilibili só separa a origem das views para o canal todo, não por vídeo. Quanto cada vídeo é assistido aparece na lista abaixo.</p>`;
+  box.classList.remove("hidden");
+}
+
+/** Linha "assistem X de Y" de um vídeo na Bilibili. */
+function watchHtml(v) {
+  const d = v.bili_data;
+  if (!d) return "";
+  const bits = [];
+  if (typeof d.avg_watch === "number") {
+    const share = v.duration ? Math.min(100, (100 * d.avg_watch) / v.duration) : null;
+    bits.push(`assistem em média <b>${fmtDur(d.avg_watch)}</b>${v.duration ? ` de ${fmtDur(v.duration)}` : ""}`);
+    if (share !== null) bits.push(`<span class="watch-bar" aria-hidden="true"><i style="width:${share.toFixed(1)}%"></i></span>`);
+  }
+  if (typeof d.completion === "number") bits.push(`${pctTxt(d.completion)} até o fim`);
+  if (typeof d.exit_3s === "number") bits.push(`${pctTxt(d.exit_3s)} saem nos 3 primeiros segundos`);
+  return bits.length ? `<p class="watch small"><i style="background:var(--pf-bilibili)"></i>${bits.join(" · ")}</p>` : "";
+}
+
 function videoHtml(id, v) {
   const keys = Object.keys(PF).filter((p) => v.now?.[p]);
   const max = Math.max(0, ...keys.map((p) => v.now[p].views || 0));
@@ -113,6 +189,7 @@ function videoHtml(id, v) {
           return pfRow(p, s, max, `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(PF[p])}">${icon("external")}</a>` : ""}
             <small>${[g ? `+${num(g)} em 7 dias` : "", bits].filter(Boolean).join(" · ") || "&nbsp;"}</small>`);
         }).join("") || `<p class="muted small">Sem números ainda.</p>`}</div>
+        ${watchHtml(v)}
       </div>
     </article>`;
 }
@@ -122,6 +199,7 @@ function render() {
   if (!d) return;
   const entries = Object.entries(d.videos || {});
   renderSummary(entries.map(([, v]) => v));
+  renderBili(entries.map(([, v]) => v));
   const total = (v) => Object.values(v.now || {}).reduce((a, s) => a + (s.views || 0), 0);
   entries.sort(state.sort === "recent"
     ? (a, b) => String(b[1].uploaded_at || "").localeCompare(String(a[1].uploaded_at || ""))
@@ -152,6 +230,7 @@ function renderEmpty() {
   $("#summary").classList.remove("hidden");
   $("#videos").classList.add("hidden");
   $("#reels").classList.add("hidden");
+  $("#bili").classList.add("hidden");
 }
 
 async function load() {

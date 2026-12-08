@@ -882,6 +882,14 @@ function itemHtml(i) {
   const hasProgress = (i.status === "uploading" || busyTarget(i)) && state.progress?.id === i.id;
   const notes = [];
   if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
+  // Runner no PC: a nova tentativa reaproveitou (ou continuou) o download da anterior
+  if (i.resumed && hasProgress) {
+    const gb = `${(i.resumed.bytes / 1e9).toFixed(1).replace(".", ",")} GB`;
+    notes.push(i.resumed.kind === "reused" ? `↻ Download reaproveitado da tentativa anterior (${gb})` : `↻ Download continuado de onde parou (${gb} já estavam baixados)`);
+  }
+  if (["error", "ready"].includes(i.status) && i.cached_bytes) {
+    notes.push(`${(i.cached_bytes / 1e9).toFixed(1).replace(".", ",")} GB já baixados ficaram guardados no seu PC: a próxima tentativa continua de onde parou.`);
+  }
   if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
   if (i.status === "draft" && i.dup_bvid) {
     notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (<a href="https://www.bilibili.com/video/${esc(i.dup_bvid)}" target="_blank" rel="noopener">${esc(i.dup_bvid)}</a>); não vai subir sozinho`);

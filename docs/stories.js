@@ -1,5 +1,5 @@
 "use strict";
-// Página Stories: monta a imagem "Estamos ao vivo" a partir do modelo shorts.psd.
+// Página Stories: monta a imagem "Estamos ao vivo" ou "Novo vídeo no canal" a partir do modelo shorts.psd.
 // O modelo (stories/modelo.png) é a camada de moldura do PSD, com buracos transparentes onde entram
 // a thumb do vídeo e o ícone do hexágono. Tudo é desenhado num <canvas> no próprio navegador.
 // Coordenadas abaixo estão no espaço do PSD (1024×1536).
@@ -39,7 +39,7 @@ const store = {
 };
 const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
-  modelo: null, thumb: null, thumbName: "story",
+  tpl: store.get("tpl", "vivo"), modelos: {}, ext: {}, thumb: null, thumbName: "story",
   icon: null, iconId: store.get("icon", "warcraft"), iconImgs: {},
   fmt: store.get("fmt", "story"), link: store.get("link", ""),
   tz: 1, tx: 0, ty: 0, iz: 1, ix: 0, iy: 0,
@@ -168,10 +168,10 @@ function clampPan(img, w, h, z, ox, oy) {
 function layout() {
   const f = FORMATS[state.fmt] || FORMATS.story;
   const s = f.w / W;
-  return { ...f, s, oy: (f.h - H * s) / 2 };
+  return { ...f, s, oy: 0 }; // 9:16: o modelo fica no topo e estica por dentro (ver extendModelo)
 }
 
-function drawTemplate(c) {
+function drawContent(c) {
   // thumb
   c.save();
   c.translate(THUMB.x, THUMB.y);
@@ -193,9 +193,9 @@ function drawTemplate(c) {
     cover(c, state.icon, b[2], b[3], state.iz, state.ix, state.iy);
     c.restore();
   }
-  // moldura
-  if (state.modelo) c.drawImage(state.modelo, 0, 0, W, H);
-  // texto do link
+}
+
+function drawLink(c) {
   const text = state.link.trim();
   if (text) {
     let size = 36;
@@ -209,27 +209,41 @@ function drawTemplate(c) {
   }
 }
 
+// No 9:16 o modelo ocupa a largura toda e ganha altura numa faixa vazia logo acima do rodapé:
+// as linhas 1328–1358 (fundo liso) são repetidas em vai e volta, então não sobra espaço em cima nem embaixo.
+const SPLIT = 1345, PING = [1328, 1358];
+function extendModelo(img, extra) {
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H + extra;
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0, W, SPLIT, 0, 0, W, SPLIT);
+  const span = PING[1] - PING[0];
+  const tri = (u) => { const m = ((u % (2 * span)) + 2 * span) % (2 * span); return m <= span ? m : 2 * span - m; };
+  for (let i = 0; i < extra; i++) x.drawImage(img, 0, PING[0] + tri(SPLIT - PING[0] + i), W, 1, 0, SPLIT + i, W, 1);
+  x.drawImage(img, 0, SPLIT, W, H - SPLIT, 0, SPLIT + extra, W, H - SPLIT);
+  return c;
+}
+function modeloFor(L) {
+  const img = state.modelos[state.tpl];
+  if (!img) return null;
+  const extra = Math.round(L.h / L.s) - H;
+  if (extra <= 0) return img;
+  const key = `${state.tpl}:${extra}`;
+  state.ext[key] ||= extendModelo(img, extra);
+  return state.ext[key];
+}
+
 function draw() {
   const L = layout();
   if (canvas.width !== L.w || canvas.height !== L.h) { canvas.width = L.w; canvas.height = L.h; }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#0d0c09";
   ctx.fillRect(0, 0, L.w, L.h);
-  if (L.oy > 0 && state.modelo) {
-    // Faixas de cima e de baixo no 9:16: o próprio modelo, ampliado e desfocado (reduz e amplia: funciona em todo navegador)
-    const t = document.createElement("canvas");
-    t.width = 27; t.height = 48;
-    const tc = t.getContext("2d");
-    tc.fillStyle = "#0d0c09"; tc.fillRect(0, 0, t.width, t.height);
-    const k = t.height / H;
-    tc.drawImage(state.modelo, (t.width - W * k) / 2, 0, W * k, H * k);
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(t, 0, 0, L.w, L.h);
-    ctx.fillStyle = "rgba(0,0,0,.45)";
-    ctx.fillRect(0, 0, L.w, L.h);
-  }
-  ctx.setTransform(L.s, 0, 0, L.s, 0, L.oy);
-  drawTemplate(ctx);
+  ctx.setTransform(L.s, 0, 0, L.s, 0, 0);
+  drawContent(ctx);
+  const m = modeloFor(L);
+  if (m) ctx.drawImage(m, 0, 0, W, L.h / L.s);
+  drawLink(ctx);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -282,7 +296,7 @@ function exportBlob() {
     try { canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("falhou ao gerar"))), "image/png"); } catch (e) { reject(e); }
   });
 }
-const fileName = () => `stories-${state.thumbName}-${state.fmt === "story" ? "1080x1920" : "1024x1536"}.png`;
+const fileName = () => `stories-${state.tpl}-${state.thumbName}-${state.fmt === "story" ? "1080x1920" : "1024x1536"}.png`;
 
 async function download() {
   try {
@@ -332,6 +346,15 @@ async function readFile(input, fn) {
   try { fn(await blobImg(f), f.name.replace(/\.[^.]+$/, "")); } catch (_) { toast("Não consegui abrir essa imagem.", true); }
 }
 
+const TEMPLATES = { vivo: "stories/modelo.png", novo: "stories/modelo-novo.png" };
+async function setTpl(tpl) {
+  state.tpl = TEMPLATES[tpl] ? tpl : "vivo";
+  store.set("tpl", state.tpl);
+  document.querySelectorAll("[data-tpl]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tpl === state.tpl)));
+  try { state.modelos[state.tpl] ||= await loadImg(TEMPLATES[state.tpl]); } catch (_) { toast("Não consegui carregar o modelo.", true); }
+  draw();
+}
+
 function setFmt(fmt) {
   state.fmt = FORMATS[fmt] ? fmt : "story";
   store.set("fmt", state.fmt);
@@ -363,6 +386,7 @@ async function init() {
     draw();
   };
   $("#st-link").oninput = (e) => { state.link = e.target.value; store.set("link", state.link); draw(); };
+  document.querySelectorAll("[data-tpl]").forEach((b) => { b.onclick = () => setTpl(b.dataset.tpl); });
   document.querySelectorAll("[data-fmt]").forEach((b) => { b.onclick = () => setFmt(b.dataset.fmt); });
   $("#st-reset").onclick = () => {
     state.tz = 1; state.tx = 0; state.ty = 0; $("#st-thumb-zoom").value = 100;
@@ -376,7 +400,7 @@ async function init() {
     }
   } catch (_) { /* sem compartilhar */ }
 
-  state.modelo = await loadImg("stories/modelo.png");
+  await setTpl(state.tpl);
   await selectIcon(state.iconId === "custom" ? "warcraft" : state.iconId);
   if (document.fonts?.load) document.fonts.load("800 36px Inter").then(draw).catch(() => {});
   draw();

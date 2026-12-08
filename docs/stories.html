@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Stories · Vitrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plataformas.css">
+  <link rel="stylesheet" href="stories.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vitrine">
+  <script>
+    // Troca de página sem piscar: o conteúdo ganha nome de transição só durante a navegação entre as páginas
+    (function () {
+      var h = document.documentElement;
+      function on(e) { if (!e.viewTransition) return; h.classList.add("vt-nav"); e.viewTransition.finished.finally(function () { h.classList.remove("vt-nav"); }); }
+      addEventListener("pageswap", on);
+      addEventListener("pagereveal", on);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>Vitrine</b><small>Imagem para stories</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="stories.html" aria-current="page"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
+      </nav>
+      <div class="actions">
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Gerar imagem para stories</h1>
+
+    <div class="st-layout">
+      <section class="card st-form" aria-labelledby="st-h">
+        <h2 id="st-h">Imagem para stories</h2>
+        <p class="muted small">Modelo "Estamos ao vivo". Escolha o vídeo para a thumb, o ícone do hexágono e o texto do link.
+          Arraste a thumb ou o ícone na prévia para ajustar a posição.</p>
+
+        <fieldset class="st-group">
+          <legend>Thumb do vídeo</legend>
+          <label for="st-video" class="sr-only">Link do YouTube ou vídeo da fila</label>
+          <div class="row st-url">
+            <input id="st-video" list="st-queue" placeholder="Link do YouTube ou um vídeo da fila" autocomplete="off">
+            <button id="st-video-btn" type="button" class="primary"><i data-icon="download"></i>Usar thumb</button>
+          </div>
+          <datalist id="st-queue"></datalist>
+          <div class="row wrap st-sub">
+            <label class="btn ghost small st-file"><i data-icon="up"></i>Enviar imagem
+              <input id="st-thumb-file" type="file" accept="image/*" class="sr-only"></label>
+            <label class="st-range">Zoom <input id="st-thumb-zoom" type="range" min="100" max="250" value="100"></label>
+          </div>
+          <p id="st-video-msg" class="muted small" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="st-group">
+          <legend>Ícone do hexágono</legend>
+          <div id="st-icons" class="st-icons" role="radiogroup" aria-label="Ícone"></div>
+          <div class="row wrap st-sub">
+            <label class="btn ghost small st-file"><i data-icon="up"></i>Enviar ícone
+              <input id="st-icon-file" type="file" accept="image/*" class="sr-only"></label>
+            <label class="st-range">Zoom <input id="st-icon-zoom" type="range" min="100" max="250" value="100"></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="st-group">
+          <legend>Link</legend>
+          <label for="st-link" class="sr-only">Texto da caixa do link</label>
+          <input id="st-link" maxlength="60" placeholder="ex.: twitch.tv/seucanal">
+          <p class="muted small">Aparece na caixa com o ícone de corrente. Deixe vazio para pôr o adesivo de link do Instagram por cima.</p>
+        </fieldset>
+
+        <fieldset class="st-group">
+          <legend>Tamanho</legend>
+          <div class="seg" role="group" aria-label="Tamanho">
+            <button type="button" data-fmt="story" aria-pressed="true">Stories 9:16 (1080×1920)</button>
+            <button type="button" data-fmt="orig" aria-pressed="false">Original 2:3 (1024×1536)</button>
+          </div>
+        </fieldset>
+
+        <div class="row wrap end st-actions">
+          <button id="st-reset" type="button" class="ghost">Recentralizar</button>
+          <button id="st-share" type="button" class="ghost hidden"><i data-icon="external"></i>Compartilhar</button>
+          <button id="st-download" type="button" class="primary"><i data-icon="download"></i>Baixar PNG</button>
+        </div>
+      </section>
+
+      <section class="st-preview" aria-label="Prévia">
+        <canvas id="st-canvas" width="1080" height="1920"></canvas>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stories.html">Stories</a> · <a href="stats.html">Desempenho</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="stories.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

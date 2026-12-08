@@ -287,6 +287,21 @@ pela API depois de aprovar o app, e o Kwai não tem API aberta.
 Quando o corte foi gerado em mais de um formato, aparece um botão por formato (**Baixar 9:16**, **Baixar 4:5**…)
 e **Baixar os N cortes prontos** baixa todos os arquivos. **Publicar como Reel** só aparece quando há o 9:16.
 
+## Imagem para stories
+
+A página **Stories** (`docs/stories.html`) monta a arte "Estamos ao vivo" do modelo `shorts.psd`, direto no navegador
+(não usa o Actions nem o token, a não ser para listar os vídeos da fila):
+
+- **Thumb do vídeo:** cole um link do YouTube (ou escolha um vídeo da fila) e clique em **Usar thumb**; ela vem na maior
+  resolução que existir. Também dá para **Enviar imagem** (útil para VODs da Twitch). Zoom e arrastar na prévia ajustam o enquadramento.
+- **Ícone do hexágono:** os 5 ícones que estavam no PSD, ou **Enviar ícone**.
+- **Link:** texto na caixa com o ícone de corrente (fica salvo no navegador).
+- **Tamanho:** Stories 9:16 (1080×1920, o modelo no meio com faixas desfocadas em cima e embaixo) ou o original 2:3 (1024×1536).
+- **Baixar PNG** (ou **Compartilhar**, no celular). `stories.html?url=<link do YouTube>` já abre com a thumb do vídeo.
+
+O "Estamos ao vivo" e a moldura são fixos: vêm da camada `Estamos ao vivo gaming overlay` do PSD, exportada em
+`docs/stories/modelo.png` com os buracos transparentes. As posições da thumb (levemente girada) e do ícone são as do PSD.
+
 ## Desempenho
 
 A página **Desempenho** (`docs/stats.html`) mostra as visualizações de cada vídeo no YouTube, na Bilibili,

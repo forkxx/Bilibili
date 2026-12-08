@@ -744,3 +744,24 @@ body.has-bulk main { padding-bottom: 110px; }
 .bili-notice p { margin: 0; flex: 1 1 260px; }
 .bili-notice .muted { margin-left: 6px; }
 @media (prefers-color-scheme: dark) { .bili-notice { background: #0f2c3d; color: #cfeeff; } }
+
+/* Últimos vídeos do canal: faixa com rolagem lateral na tela inicial */
+#recent h2 { margin: 0 0 2px; }
+#recent .recent-head { align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+#recent .recent-head p { margin: 0; }
+#recent .recent-tools { gap: 8px; }
+#recent .recent-tools label.inline { margin: 0; }
+.recent-row { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 14px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.recent-row .rtile { scroll-snap-align: start; min-width: 0; }
+.rtile h3 a { color: inherit; text-decoration: none; }
+.rtile h3 a:hover { text-decoration: underline; }
+.rtile .badge, .rtile .wbadge { align-self: flex-start; }
+.rtile .thumb { display: block; }
+.rtile .tile-acts .btn { min-height: 32px; padding: 4px 12px; background: rgba(255, 255, 255, .92); color: #18191c; border-color: transparent; }
+.recent-empty { margin: 0; }
+@media (hover: none) {
+  .rtile .tile-acts .btn { background: var(--card); color: var(--text); border-color: var(--line); flex: 1; justify-content: center; min-height: 40px; }
+}
+@media (max-width: 640px) {
+  .recent-row { grid-auto-columns: 62%; gap: 10px; }
+}

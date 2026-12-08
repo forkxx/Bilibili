@@ -1,0 +1,164 @@
+"use strict";
+// Últimos vídeos do canal: os vídeos mais recentes do seu canal do YouTube, numa lista própria na tela
+// inicial, com a situação de cada um (já na Bilibili, na fila, na espera ou ainda não enviado).
+// data/youtube.json é gravado pelo workflow (worker/yt_recent.py, feed RSS público do canal).
+// Usa as funções e o estado de app.js (carregado depois deste arquivo).
+
+const RECENT_PATH = "data/youtube.json";
+const RECENT_EVERY = 5 * 60 * 1000;
+const RECENT_SHORTS_KEY = "vitrine.recentShorts";
+const recent = { data: null, loadedAt: 0, sig: "", busy: false };
+
+async function loadRecent(force = false) {
+  if (!force && Date.now() - recent.loadedAt < RECENT_EVERY) return;
+  recent.loadedAt = Date.now();
+  try {
+    const f = await gh(`/contents/${RECENT_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    recent.data = JSON.parse(b64decodeUtf8(f.content));
+  } catch (_) { /* ainda não existe: o workflow cria na próxima execução */ }
+}
+
+const showShorts = () => localStorage.getItem(RECENT_SHORTS_KEY) !== "0";
+
+/** Situação do vídeo: item da fila, BV da conta da Bilibili e se ainda pode entrar na espera. */
+function recentState(v) {
+  const it = queuedByVid(v.id);
+  if (it) return { it, bv: it.bvid || onBili(it), free: false };
+  const bv = biliMatch(v.id, v.title);
+  return { it: null, bv, free: !bv };
+}
+
+function recentBadge(v, s) {
+  if (s.it?.status === "done") return badgeHtml("Enviado", "done", "check");
+  if (s.it) {
+    const [label, cls, ic] = STATUS[s.it.status] || ["Na fila", "info", "dot"];
+    return s.bv ? `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(s.bv)})">já na Bilibili</span>` : badgeHtml(label, cls, ic);
+  }
+  if (s.bv) return `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(s.bv)})">já na Bilibili</span>`;
+  return `<span class="wbadge new">ainda não está na Bilibili</span>`;
+}
+
+function recentTile(v) {
+  const s = recentState(v);
+  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`;
+  const yt = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+  const bvHref = s.bv && s.bv !== "?" ? `https://www.bilibili.com/video/${encodeURIComponent(s.bv)}` : "";
+  let acts;
+  if (s.free) {
+    acts = `<button class="primary bili small" data-ract="start">${icon("up")}Subir</button>
+      <button class="ghost small" data-ract="wait" aria-label="Pôr na lista de espera" title="Pôr na lista de espera">${icon("plus")}<span class="tile-lbl">Espera</span></button>`;
+  } else if (s.it?.status === "waiting" && !s.bv) {
+    acts = `<button class="primary bili small" data-ract="edit">${icon("up")}Subir</button>`;
+  } else if (s.it && s.it.status !== "done") {
+    acts = `<button class="ghost small" data-ract="goto">${icon("list")}Ver na fila</button>`;
+  } else {
+    acts = bvHref ? `<a class="btn ghost small" href="${esc(bvHref)}" target="_blank" rel="noopener">${icon("external")}Ver na Bilibili</a>` : "";
+  }
+  return `<article class="item tile rtile${v.short ? " short" : ""}" data-vid="${esc(v.id)}" aria-labelledby="rt-${esc(v.id)}">
+      <div class="tile-cover"><a class="thumb" href="${esc(yt)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">
+        ${v.short ? `<span class="tile-new">Short</span>` : ""}
+      </a>
+      ${acts ? `<div class="tile-acts">${acts}</div>` : ""}</div>
+      <h3 id="rt-${esc(v.id)}" class="clamp" title="${esc(v.title)}"><a href="${esc(yt)}" target="_blank" rel="noopener">${esc(v.title)}</a></h3>
+      <span class="muted small">${v.published ? timeHtml(v.published, fmtAgo(v.published)) : ""}</span>
+      ${recentBadge(v, s)}
+    </article>`;
+}
+
+function renderRecent(force = false) {
+  const box = $("#recent");
+  if (!box) return;
+  const d = recent.data;
+  const all = d?.videos || [];
+  const vids = showShorts() ? all : all.filter((v) => !v.short);
+  const sig = JSON.stringify(d) + `|${showShorts()}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+    state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}:${i.bvid || ""}`).join(",");
+  if (!force && sig === recent.sig) return;
+  recent.sig = sig;
+  box.classList.toggle("hidden", !state.token || !state.loadedOnce);
+  const free = vids.filter((v) => recentState(v).free);
+  const shorts = all.filter((v) => v.short).length;
+  const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
+  const head = `<div class="row space wrap recent-head">
+      <div>
+        <h2 id="recent-h">Últimos vídeos do canal</h2>
+        <p class="muted small">${[d?.channel ? esc(d.channel) + " no YouTube" : "", when].filter(Boolean).join(" · ")}</p>
+      </div>
+      <div class="row wrap recent-tools">
+        ${shorts ? `<label class="inline small"><input type="checkbox" data-ract="shorts"${showShorts() ? " checked" : ""}> Mostrar Shorts</label>` : ""}
+        ${free.length > 1 ? `<button type="button" class="ghost small" data-ract="wait-all">${icon("plus")}Pôr os ${free.length} que faltam na espera</button>` : ""}
+      </div>
+    </div>`;
+  if (!d) {
+    box.innerHTML = head + `<p class="muted small recent-empty">A lista aparece depois da próxima execução da fila (de hora em hora), ou clique em <b>Processar agora</b>.</p>`;
+    return;
+  }
+  box.innerHTML = head + (vids.length
+    ? `<div class="recent-row">${vids.map(recentTile).join("")}</div>`
+    : `<p class="muted small recent-empty">Nenhum vídeo recente no canal.</p>`);
+}
+
+/** Põe os vídeos na lista de espera (com o título do YouTube). Devolve o id do item quando é um só. */
+async function recentWait(vids) {
+  const byId = new Map((recent.data?.videos || []).map((v) => [v.id, v]));
+  let lastId = null;
+  await mutateQueue((q) => {
+    const have = new Set(q.items.map((i) => i.yt?.id || youtubeId(i.url)));
+    // A lista mostra o mais novo primeiro: entra do mais antigo para o mais novo
+    [...vids].reverse().forEach((vid) => {
+      if (have.has(vid)) { lastId = q.items.find((i) => (i.yt?.id || youtubeId(i.url)) === vid)?.id || lastId; return; }
+      const title = (byId.get(vid)?.title || "").slice(0, 80);
+      lastId = newId();
+      q.items.push({
+        id: lastId, url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: false,
+        created_at: new Date().toISOString(), title, desc: title, tags: [], tid: 171, copyright: 1, cover: "youtube",
+        publish_at: null,
+      });
+    });
+  }, `fila: ${vids.length} vídeo(s) recentes do canal na lista de espera`);
+  return lastId;
+}
+
+function initRecent() {
+  const box = $("#recent");
+  if (!box) return;
+  box.addEventListener("change", (e) => {
+    if (e.target.dataset.ract !== "shorts") return;
+    localStorage.setItem(RECENT_SHORTS_KEY, e.target.checked ? "1" : "0");
+    renderRecent(true);
+  });
+  box.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-ract]");
+    if (!btn || recent.busy) return;
+    const act = btn.dataset.ract;
+    const vid = btn.closest("[data-vid]")?.dataset.vid;
+    if (act === "goto" || act === "edit") {
+      const it = queuedByVid(vid);
+      if (!it) return;
+      if (act === "edit") { openEditor(it.id); return; }
+      state.filter = it.status === "waiting" ? "waiting" : it.status === "done" ? "done" : "active";
+      render();
+      const el = document.querySelector(`#queue .item[data-id="${CSS.escape(it.id)}"]`) || $("#queue-wrap");
+      el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+      return;
+    }
+    const vids = act === "wait-all"
+      ? (recent.data?.videos || []).filter((v) => (showShorts() || !v.short) && recentState(v).free).map((v) => v.id)
+      : [vid];
+    if (!vids.length) return;
+    recent.busy = true;
+    btn.disabled = true;
+    try {
+      const id = await recentWait(vids);
+      renderRecent(true);
+      if (act === "start" && id) openEditor(id); // revisa as informações e aprova; só então começa
+      else toast(`${vids.length === 1 ? "1 vídeo" : `${vids.length} vídeos`} na lista de espera. Clique em Subir para revisar e começar.`);
+    } catch (err) {
+      toast(err.message, true);
+      btn.disabled = false;
+    } finally {
+      recent.busy = false;
+    }
+  });
+}

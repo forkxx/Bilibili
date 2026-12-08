@@ -1142,7 +1142,7 @@
     {
       "id": "mxdhojhslhcy",
       "url": "https://www.youtube.com/watch?v=hD6hgyOuLOw",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.968Z",
       "title": "WARCRAFT 3: SE ENFIA EM TORRE MESMO! Ranked 1v1 WC3 gameplay",
@@ -1163,9 +1163,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-08T03:27:07+00:00",
+      "updated_at": "2026-12-08T03:31:02+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "hD6hgyOuLOw",
         "title": "WARCRAFT 3 REFORGED: SE ENFIA EM TORRE MESMO! Ranked 1v1 WC3 gameplay em português PT-BR",
@@ -1198,7 +1198,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260907"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/47978558949"
     },
     {
       "id": "mxdhojhss3cl",

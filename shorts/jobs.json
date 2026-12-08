@@ -9,12 +9,12 @@
       "min": 20,
       "max": 60
     },
-    "error": null,
-    "checked_at": null,
+    "error": "Faltam os secrets TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET (veja \"VODs da Twitch\" no README).",
+    "checked_at": "2026-12-08T18:34:19+00:00",
     "user_id": null,
     "seen": [],
     "last_found": null,
     "since": "2026-12-05T18:34:29.876Z",
-    "check_now": true
+    "check_now": false
   }
 }

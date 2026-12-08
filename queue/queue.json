@@ -1535,7 +1535,7 @@
     {
       "id": "mxez81afho1l",
       "url": "https://www.youtube.com/watch?v=GwoKu9viSqc",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-08T17:31:55.143Z",
       "title": "WARCRAFT 3: Sorah (Orcs) vs. SeTh (Elfos) | WC3 Raraland",
@@ -1556,9 +1556,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-08T18:30:16+00:00",
+      "updated_at": "2026-12-08T18:30:18+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "GwoKu9viSqc",
         "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -1591,7 +1591,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20261208"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48130647249"
     },
     {
       "id": "mxez81af5pei",

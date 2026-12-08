@@ -1272,16 +1272,31 @@
     {
       "id": "mxdhojht60v9",
       "url": "https://www.youtube.com/watch?v=bYdvfdO5KkQ",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.969Z",
-      "title": "",
-      "desc": "",
-      "tags": [],
-      "tid": 171,
+      "title": "AGE OF MYTHOLOGY RETOLD: RANKED DOIDA! 1v1 AOM gameplay",
+      "desc": "AGE OF MYTHOLOGY RETOLD: RANKED DOIDA! 1v1 AOM gameplay",
+      "tags": [
+        "Age of Mythology",
+        "AOM",
+        "AOE",
+        "Age of Empires",
+        "RTS"
+      ],
+      "tid": 65,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-08T14:34:36.894Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxdhojhtx4uc",

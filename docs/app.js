@@ -99,44 +99,69 @@ function ytThumbMax(item) {
   return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : "";
 }
 
+/** Carrega a imagem sem CORS só para saber o tamanho real (o YouTube devolve 120×90 quando a resolução não existe). */
+function probeImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img.naturalWidth > 120 ? img.naturalWidth : 0);
+    img.onerror = () => resolve(0);
+    img.src = url;
+  });
+}
+
+/** Baixa a imagem como arquivo: direto, ou por um proxy de imagens com CORS (o i.ytimg.com não libera fetch do navegador). */
+async function fetchImageBlob(url) {
+  const tries = [url, `https://wsrv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}`];
+  for (const u of tries) {
+    try {
+      const res = await fetch(u, { cache: "no-store" });
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      if (blob.size > 2000 && blob.type.startsWith("image/")) return blob;
+    } catch (_) { /* tenta a próxima */ }
+  }
+  return null;
+}
+
 /** Baixa a thumb escolhida (a enviada ou a do YouTube na maior resolução que existir). */
 async function downloadCover() {
   const it = state.editing;
   if (!it) return;
   const btn = $("#ed-cover-download");
   const id = it.yt?.id || youtubeId(it.url);
-  const base = (it.yt?.id || id || "thumb").replace(/[^\w-]/g, "");
-  if (radio("ed-cover") === "custom" && state.coverFile) {
-    return saveBlob(state.coverFile, state.coverFile.name || `${base}-thumb`);
-  }
-  let urls;
-  if (radio("ed-cover") === "custom" && it.cover && !["youtube", "none"].includes(it.cover)) {
-    urls = [repoFileUrl(it.cover)];
-  } else {
-    urls = [];
-    if (id) urls.push(...["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"].map((f) => `https://i.ytimg.com/vi/${id}/${f}`));
-    if (it.yt?.thumbnail) urls.unshift(it.yt.thumbnail);
-    urls = [...new Set(urls)];
+  const base = (id || "thumb").replace(/[^\w-]/g, "");
+  const custom = radio("ed-cover") === "custom";
+  if (custom && state.coverFile) return saveBlob(state.coverFile, state.coverFile.name || `${base}-thumb.jpg`);
+
+  let urls = [];
+  if (custom && it.cover && !["youtube", "none"].includes(it.cover)) urls = [repoFileUrl(it.cover)];
+  else {
+    if (id) urls = ["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"].map((f) => `https://i.ytimg.com/vi/${id}/${f}`);
+    if (it.yt?.thumbnail && !urls.includes(it.yt.thumbnail)) urls.unshift(it.yt.thumbnail);
   }
   if (!urls.length) return toast("Não achei a thumb deste vídeo.", true);
+
   btn.disabled = true;
+  const label = btn.lastChild.textContent;
+  btn.lastChild.textContent = "Baixando…";
   try {
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) continue;
-        const blob = await res.blob();
-        // O YouTube devolve um cinza de 120×90 quando não tem maxres: pula imagens minúsculas
-        if (blob.size < 2000 && url.includes("ytimg.com")) continue;
-        const ext = (blob.type.split("/")[1] || url.split(".").pop() || "jpg").replace("jpeg", "jpg").split(/[;+]/)[0];
-        return saveBlob(blob, `${base}-thumb.${ext}`);
-      } catch (_) { /* tenta a próxima */ }
+    // Descobre a maior que existe de fato antes de baixar
+    let best = urls[0];
+    if (urls.length > 1) {
+      const sizes = await Promise.all(urls.map(probeImage));
+      const i = sizes.findIndex((w) => w > 0);
+      if (i >= 0) best = urls[i];
     }
-    // Sem CORS ou offline: abre a melhor opção numa aba para salvar manualmente
-    window.open(urls[0], "_blank", "noopener");
-    toast("Abri a thumb numa nova aba. Use “Salvar imagem como…” para guardar.");
+    const blob = await fetchImageBlob(best);
+    if (blob) {
+      const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg").split(/[;+]/)[0];
+      return saveBlob(blob, `${base}-thumb.${ext}`);
+    }
+    // Último recurso: abrir a imagem (precisa de um clique novo, senão o navegador bloqueia a aba)
+    toast("Não deu para baixar direto.", { action: { label: "Abrir imagem", fn: () => window.open(best, "_blank", "noopener") } });
   } finally {
     btn.disabled = false;
+    btn.lastChild.textContent = label;
   }
 }
 

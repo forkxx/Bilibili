@@ -954,6 +954,90 @@ function reviewHtml(i) {
       ${extra.length ? `<span class="muted small">${extra.join(" · ")}</span>` : ""}${again}${wait}</div>${box}`;
 }
 
+// ------------------------------------------------------------------ status de envio em destaque
+// Vídeo que vai subir sozinho: caixa roxa, selo, etapas, cronômetro, aviso na capa,
+// bloco "Próximo a subir", barra fixa embaixo e aviso na aba.
+const AUTO_STEPS = ["Envio automático", "GitHub iniciar", "Dados do vídeo", "Enviar à Bilibili"];
+const SLOW_WAIT = 3 * 60 * 1000; // passou disso esperando o GitHub: avisa que está demorando
+
+/** Em que fase está o vídeo que vai subir sozinho (null se não vai subir agora). */
+function autoInfo(i) {
+  const r = state.activeRun;
+  const live = r || state.runStarting;
+  const ok = (i.status === "new" && i.auto_approve) || (i.status === "ready" && !i.next_try_at && live);
+  if (!ok || i.next_try_at) return null;
+  const isNew = i.status === "new";
+  let phase, since, title, detail, badge, cover;
+  if (r && r.status === "in_progress") {
+    phase = "run"; since = r.run_started_at || r.created_at;
+    title = isNew ? "Buscando os dados do vídeo" : "Execução em andamento: o envio começa em instantes";
+    detail = state.activeStep || "execução em andamento";
+    badge = "Executando agora"; cover = isNew ? "Buscando dados" : "Começando o envio";
+  } else if (live) {
+    phase = "queued"; since = r ? r.created_at : new Date(state.runStarting).toISOString();
+    title = r ? "Esperando o GitHub iniciar a execução" : "Pedindo ao GitHub para começar";
+    detail = "costuma levar menos de 1 minuto";
+    badge = "Na fila do GitHub"; cover = "Sobe em instantes";
+  } else {
+    phase = "idle"; since = i.created_at;
+    title = "Vai subir para a Bilibili assim que os dados chegarem";
+    detail = `próxima execução por volta das ${hhmm(nextCron())}`;
+    badge = "Vai subir sozinho"; cover = "Sobe na próxima execução";
+  }
+  const slow = phase === "queued" && since && Date.now() - new Date(since).getTime() > SLOW_WAIT;
+  // Etapas: 0 sempre feita; 1 = GitHub; 2 = dados (já feita se aprovado); 3 = envio
+  const st = ["ok",
+    phase === "run" ? "ok" : "now",
+    !isNew ? "ok" : phase === "run" ? "now" : "",
+    !isNew && phase === "run" ? "now" : ""];
+  return { phase, since, title, detail, badge, cover, slow, st, run: r };
+}
+
+function autoBoxHtml(a) {
+  const steps = `<ol class="steps up-steps" aria-label="Etapas do envio automático">${AUTO_STEPS.map((s, k) =>
+    `<li class="${a.st[k]}"${a.st[k] === "now" ? ' aria-current="step"' : ""}><i></i><span>${s}<span class="sr-only">${a.st[k] === "ok" ? " (feito)" : a.st[k] === "now" ? " (agora)" : ""}</span></span></li>`).join("")}</ol>`;
+  const clock = a.since ? `<span class="up-clock" title="${a.phase === "run" ? "Executando há" : "Esperando há"}"><span data-elapsed="${esc(a.since)}">${fmtClock((Date.now() - new Date(a.since)) / 1000)}</span><small>${a.phase === "run" ? "executando" : "esperando"}</small></span>` : "";
+  const slow = a.slow ? `<p class="up-slow">${icon("alert")}Está demorando mais que o normal.${a.run ? ` <a href="${esc(a.run.html_url)}" target="_blank" rel="noopener">Ver no GitHub</a>` : ""}</p>` : "";
+  return `<div class="up-box ph-${a.phase}${a.slow ? " slow" : ""}">
+      <div class="up-head"><span class="up-ico" aria-hidden="true"><span class="up-spin"></span></span>
+        <div class="up-txt"><b>${esc(a.title)}</b>
+          <span class="up-chips"><span class="up-chip ok">${icon("check")}Envio automático</span><span class="up-chip wait">${icon("clock")}${esc(a.detail)}</span></span></div>
+        ${clock}</div>
+      <div class="up-bar" aria-hidden="true"><div class="progress-fill indeterminate"></div></div>
+      ${steps}${slow}
+    </div>`;
+}
+
+/** Barra fixa no rodapé da tela enquanto há vídeo subindo ou prestes a subir. */
+function renderDock() {
+  const el = $("#updock");
+  if (!el) return;
+  const all = [...state.queue.items].reverse();
+  const up = all.filter((i) => i.status === "uploading");
+  const auto = all.filter((i) => autoInfo(i));
+  const list = [...up, ...auto];
+  document.body.classList.toggle("has-dock", list.length > 0);
+  if (!list.length) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.html = ""; return; }
+  const i = list[0];
+  const name = i.title || i.yt?.title || "Buscando dados do vídeo…";
+  let line;
+  if (i.status === "uploading") {
+    const p = state.progress?.id === i.id ? state.progress : null;
+    const pct = typeof p?.percent === "number" ? ` · ${Math.round(p.percent)}%` : "";
+    line = `${esc(p?.label || i.step || "Enviando")}${pct}`;
+  } else {
+    const a = autoInfo(i);
+    line = `${esc(a.badge)}${a.since ? ` · <span data-elapsed="${esc(a.since)}">${fmtClock((Date.now() - new Date(a.since)) / 1000)}</span>` : ""}`;
+  }
+  const r = state.activeRun;
+  const more = list.length > 1 ? `<span class="dock-more">+${list.length - 1}</span>` : "";
+  const html = `<span class="up-spin" aria-hidden="true"></span>
+    <button type="button" class="dock-main" data-dock="${esc(i.id)}" title="Mostrar na fila"><b>${esc(name)}</b><span>${line}</span></button>${more}
+    ${r ? `<a class="btn small dock-btn" href="${esc(r.html_url)}" target="_blank" rel="noopener" aria-label="Acompanhar no GitHub">${icon("external")}<span class="dock-lbl">Acompanhar</span></a>` : ""}`;
+  el.classList.remove("hidden");
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+}
+
 // Grupos da lista, na ordem em que aparecem
 const GROUPS = [
   ["busy", "Enviando agora", (i) => i.status === "uploading"],
@@ -987,7 +1071,7 @@ function itemHtml(i) {
   if (["error", "ready"].includes(i.status) && i.cached_bytes) {
     notes.push(`${(i.cached_bytes / 1e9).toFixed(1).replace(".", ",")} GB já baixados ficaram guardados no seu PC: a próxima tentativa continua de onde parou.`);
   }
-  if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
+  const auto = autoInfo(i);
   const bv = onBili(i);
   if (i.status === "draft" && i.dup_bvid) {
     notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (${bvLink(i.dup_bvid)}); não vai subir sozinho`);
@@ -998,7 +1082,7 @@ function itemHtml(i) {
     const b = waitBadges(i);
     if (b) meta.push(b);
   }
-  if (["ready", "new"].includes(i.status) && !i.next_try_at && state.activeRun) {
+  if (!auto && ["ready", "new"].includes(i.status) && !i.next_try_at && state.activeRun) {
     notes.push(state.activeRun.status === "in_progress"
       ? `⟳ Execução em andamento${state.activeStep ? ` (${esc(state.activeStep)})` : ""}; o envio começa em instantes`
       : "⏳ Esperando o GitHub iniciar a execução (costuma levar menos de 1 minuto)");
@@ -1010,25 +1094,26 @@ function itemHtml(i) {
   if (i.run_url && i.status === "uploading") notes.push(`<a href="${esc(i.run_url)}" target="_blank" rel="noopener">log</a>`);
   const dur = fmtDuration(i.yt?.duration);
   return `
-    <article class="item${state.selected.has(i.id) ? " sel" : ""}${state.editing?.id === i.id && $("#editor").open ? " editing" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}"${state.vtNames ? ` style="view-transition-name:v-${esc(String(i.id).replace(/[^\w-]/g, ""))}"` : ""}>
+    <article class="item${auto ? " auto" : ""}${state.selected.has(i.id) ? " sel" : ""}${state.editing?.id === i.id && $("#editor").open ? " editing" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}"${state.vtNames ? ` style="view-transition-name:v-${esc(String(i.id).replace(/[^\w-]/g, ""))}"` : ""}>
       <div class="thumb${thumb ? "" : " noimg"}">
         <label class="pick" title="Selecionar (Shift+clique marca um intervalo)"><input type="checkbox" data-pick${state.selected.has(i.id) ? " checked" : ""}><span class="sr-only">Selecionar ${esc(title)}</span></label>
         ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}
         ${dur && i.status !== "uploading" ? `<span class="dur"><span class="sr-only">Duração </span>${dur}</span>` : ""}
         ${thumbRingHtml(i)}
+        ${auto ? `<span class="up-cover"><span class="up-spin" aria-hidden="true"></span>${esc(auto.cover)}</span>` : ""}
       </div>
       <div class="body">
         ${platformsHtml(i)}
         <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
         ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
-        ${stepsHtml(i)}
+        ${auto ? autoBoxHtml(auto) : stepsHtml(i)}
         ${notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
         ${reviewHtml(i)}
         ${targetsHtml(i)}
         ${i.status === "uploading" || busyTarget(i) ? progressHtml(i) : ""}
         ${i.status === "error" ? errorHtml(i.error, i.run_url) : ""}
         <div class="item-foot">
-          ${badgeHtml(label, cls, ic)}
+          ${auto ? `<span class="badge up-badge"><span class="up-dot" aria-hidden="true"></span>${esc(auto.badge)}</span>` : badgeHtml(label, cls, ic)}
           <div class="btns">
             ${cutsButton(i)}
             ${i.status !== "uploading" ? `<button class="ghost small act-edit" data-act="edit">${icon("pen")}Editar</button>` : ""}
@@ -1302,12 +1387,13 @@ function renderStats() {
 /** Título da aba e ícone com ponto rosa enquanto algo está subindo. */
 function updateTabStatus() {
   const up = state.queue.items.some((i) => i.status === "uploading");
+  const nAuto = up ? 0 : state.queue.items.filter((i) => autoInfo(i)).length;
   const p = state.progress;
   const pct = up && typeof p?.percent === "number" ? `${Math.round(p.percent)}% ` : "";
-  document.title = up ? `${pct}enviando · Vitrine` : "Vitrine";
+  document.title = up ? `${pct}enviando · Vitrine` : nAuto ? `⏳ Subindo ${nAuto === 1 ? "1 vídeo" : `${nAuto} vídeos`} · Vitrine` : "Vitrine";
   const link = document.querySelector('link[rel="icon"]');
   if (!link) return;
-  if (up) {
+  if (up || nAuto) {
     link.href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#101114"/><g transform="translate(64 64) scale(8)"><rect x="4" y="12" width="12" height="24" rx="3" fill="#c4b5fd"/><rect x="18" y="6" width="12" height="36" rx="3" fill="#8b5cf6"/><rect x="32" y="12" width="12" height="24" rx="3" fill="#c4b5fd"/><path d="M22 19v10l7-5z" fill="#fff"/></g><circle cx="410" cy="102" r="96" fill="#fb7299" stroke="#101114" stroke-width="28"/></svg>`);
   } else if (!link.href.endsWith("icons/icon.svg")) {
     link.href = "icons/icon.svg";
@@ -1328,6 +1414,7 @@ function render() {
   renderStats();
   updateTabStatus();
   renderStrip();
+  renderDock();
   renderFresh();
   renderRecent();
   const items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
@@ -1367,6 +1454,12 @@ function render() {
   // Agrupa por situação; um vídeo entra só no primeiro grupo que combina
   const left = new Set(items);
   const html = [];
+  // Próximo a subir: os que vão subir sozinhos ficam num bloco destacado no topo
+  const nxt = items.filter((i) => autoInfo(i));
+  if (nxt.length) {
+    nxt.forEach((i) => left.delete(i));
+    html.push(`<section class="next-up" aria-label="Próximo a subir"><h3 class="grp next-grp"><span class="strip-dot" aria-hidden="true"></span>Próximo a subir <b>${nxt.length}</b></h3>${nxt.map(itemHtml).join("")}</section>`);
+  }
   for (const [key, name, test] of GROUPS) {
     const g = items.filter((i) => left.has(i) && test(i));
     if (!g.length) continue;
@@ -2374,6 +2467,17 @@ function init() {
     if (!$("#run-pop").classList.contains("hidden") && !e.target.closest("#run-pop, #btn-run")) closeRunPop(false);
   });
 
+  // Barra fixa do envio: leva até o card do vídeo
+  $("#updock").onclick = (ev) => {
+    const b = ev.target.closest("[data-dock]");
+    if (!b) return;
+    const find = () => document.querySelector(`#queue .item[data-id="${CSS.escape(b.dataset.dock)}"]`);
+    if (!find()) document.querySelector('.seg [data-filter="active"]')?.click();
+    const card = find();
+    if (!card) return;
+    card.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  };
   $("#queue").onclick = (ev) => {
     const w = ev.target.closest("[data-wact]");
     if (w) { waitAction(w); return; }

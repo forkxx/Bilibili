@@ -99,6 +99,58 @@ function ytThumbMax(item) {
   return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : "";
 }
 
+/** Baixa a thumb escolhida (a enviada ou a do YouTube na maior resolução que existir). */
+async function downloadCover() {
+  const it = state.editing;
+  if (!it) return;
+  const btn = $("#ed-cover-download");
+  const id = it.yt?.id || youtubeId(it.url);
+  const base = (it.yt?.id || id || "thumb").replace(/[^\w-]/g, "");
+  if (radio("ed-cover") === "custom" && state.coverFile) {
+    return saveBlob(state.coverFile, state.coverFile.name || `${base}-thumb`);
+  }
+  let urls;
+  if (radio("ed-cover") === "custom" && it.cover && !["youtube", "none"].includes(it.cover)) {
+    urls = [repoFileUrl(it.cover)];
+  } else {
+    urls = [];
+    if (id) urls.push(...["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"].map((f) => `https://i.ytimg.com/vi/${id}/${f}`));
+    if (it.yt?.thumbnail) urls.unshift(it.yt.thumbnail);
+    urls = [...new Set(urls)];
+  }
+  if (!urls.length) return toast("Não achei a thumb deste vídeo.", true);
+  btn.disabled = true;
+  try {
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        // O YouTube devolve um cinza de 120×90 quando não tem maxres: pula imagens minúsculas
+        if (blob.size < 2000 && url.includes("ytimg.com")) continue;
+        const ext = (blob.type.split("/")[1] || url.split(".").pop() || "jpg").replace("jpeg", "jpg").split(/[;+]/)[0];
+        return saveBlob(blob, `${base}-thumb.${ext}`);
+      } catch (_) { /* tenta a próxima */ }
+    }
+    // Sem CORS ou offline: abre a melhor opção numa aba para salvar manualmente
+    window.open(urls[0], "_blank", "noopener");
+    toast("Abri a thumb numa nova aba. Use “Salvar imagem como…” para guardar.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function saveBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast("Thumb baixada.");
+}
+
 function repoFileUrl(path) {
   return `https://raw.githubusercontent.com/${state.repo}/${BRANCH}/${path}`;
 }
@@ -2311,6 +2363,7 @@ function init() {
   $("#ed-desc-yt").onclick = () => { $("#ed-desc").value = (state.editing?.yt?.description || "").slice(0, 2000); updateCounters(); };
   document.querySelectorAll('input[name="ed-copyright"], input[name="ed-cover"], input[name="ed-when"]')
     .forEach((r) => r.addEventListener("change", syncEditorVisibility));
+  $("#ed-cover-download").onclick = downloadCover;
   $("#ed-cover-file").onchange = () => { state.coverFile = $("#ed-cover-file").files[0] || null; syncEditorVisibility(); };
   $("#ed-save").onclick = () => saveEditor(false);
   $("#ed-approve").onclick = () => saveEditor(true);

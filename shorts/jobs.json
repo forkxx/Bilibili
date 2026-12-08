@@ -1,3 +1,18 @@
 {
-  "items": []
+  "items": [],
+  "twitch_watch": {
+    "channel": "forkxx",
+    "enabled": false,
+    "keep_days": 14,
+    "options": {
+      "count": 8,
+      "min": 20,
+      "max": 60
+    },
+    "error": null,
+    "checked_at": null,
+    "user_id": null,
+    "seen": [],
+    "last_found": null
+  }
 }

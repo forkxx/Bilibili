@@ -48,6 +48,15 @@ Um link avulso que já existe na conta, mas não na Vitrine, vira um rascunho em
 não sobe sozinho; você pode **Remover** ou **Enviar mesmo assim**. A busca lê até 2000 envios
 (variável `BILI_INDEX_PAGES`, páginas de 20).
 
+**Vídeos que já estão na Bilibili (inclusive enviados por fora da Vitrine):** o workflow grava a lista de envios
+da sua conta em `data/bilibili.json` (passo "Atualizar lista de vídeos da Bilibili", só com a biblioteca padrão do
+Python). Ela é atualizada a cada 6 horas (variável `BILI_LIST_HOURS`), sempre que entra vídeo novo na fila e ao
+clicar em **Processar agora**. Com ela o site reconhece, pelo link do YouTube (fonte/descrição) ou pelo título:
+- ao colar links, o que já está na conta fica de fora ("já está na Bilibili (BV…)");
+- na lista de espera, rascunhos e fila, o card mostra "Já está na sua conta da Bilibili" com o BV e o botão
+  **Marcar como enviado** (vai para Enviados com o link do BV, sem subir de novo). No topo da lista de espera, um
+  aviso conta quantos já estão lá e marca todos de uma vez. **Subir mesmo assim** continua possível.
+
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
 **Agendamento:** a Bilibili aceita publicação agendada de 2 horas a 15 dias depois do envio.

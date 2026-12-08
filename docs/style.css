@@ -735,3 +735,12 @@ body.has-bulk main { padding-bottom: 110px; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
+
+/* Vídeos que já estão na conta da Bilibili (data/bilibili.json) */
+.wbadge.onbili { background: #e3f4ff; color: #00669e; }
+@media (prefers-color-scheme: dark) { .wbadge.onbili { background: #0f2c3d; color: #7fcfff; } }
+.bili-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; justify-content: space-between;
+  margin: 4px 0 12px; padding: 10px 14px; border-radius: 12px; background: #e3f4ff; color: #0b3a56; }
+.bili-notice p { margin: 0; flex: 1 1 260px; }
+.bili-notice .muted { margin-left: 6px; }
+@media (prefers-color-scheme: dark) { .bili-notice { background: #0f2c3d; color: #cfeeff; } }

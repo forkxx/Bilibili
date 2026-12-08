@@ -297,6 +297,78 @@ async function loadShorts() {
   }
 }
 
+// ------------------------------------------------------------------ vídeos que já estão na conta da Bilibili
+// data/bilibili.json é gravado pelo workflow (worker/bili_list.py) com a lista de envios da conta,
+// inclusive os feitos por fora da Vitrine. Reconhece pelo link do YouTube (fonte/descrição) ou pelo título.
+const BILI_LIST_PATH = "data/bilibili.json";
+const BILI_LIST_EVERY = 5 * 60 * 1000;
+const bili = { byVid: new Map(), byTitle: new Map(), checkedAt: null, count: 0, loadedAt: 0 };
+
+/** Igual ao norm_title do worker: sem espaços, pontuação e maiúsculas, até 80 caracteres. */
+function normTitle(t) {
+  return Array.from(String(t || "")).slice(0, 80).join("").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+async function loadBiliList(force = false) {
+  if (!force && Date.now() - bili.loadedAt < BILI_LIST_EVERY) return;
+  bili.loadedAt = Date.now();
+  try {
+    const f = await gh(`/contents/${BILI_LIST_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    const raw = f.content ? b64decodeUtf8(f.content)
+      : await (await fetch(repoFileUrl(BILI_LIST_PATH) + `?t=${Date.now()}`, { cache: "no-store" })).text(); // > 1 MB
+    setBiliList(JSON.parse(raw));
+  } catch (_) { /* ainda não existe: o workflow cria na próxima execução */ }
+}
+
+function setBiliList(data) {
+  bili.byVid.clear();
+  bili.byTitle.clear();
+  for (const v of data?.videos || []) {
+    for (const id of v.yt || []) if (!bili.byVid.has(id)) bili.byVid.set(id, v.bv);
+    const n = v.n || normTitle(v.title);
+    if (n && !bili.byTitle.has(n)) bili.byTitle.set(n, v.bv);
+  }
+  bili.checkedAt = data?.checked_at || null;
+  bili.count = data?.count ?? (data?.videos || []).length;
+  bili.raw = data;
+}
+
+/** BV do vídeo da conta que corresponde a esse vídeo do YouTube (pelo ID ou por algum dos títulos). */
+function biliMatch(vid, ...titles) {
+  if (vid && bili.byVid.has(vid)) return bili.byVid.get(vid);
+  for (const t of titles) {
+    const n = normTitle(t);
+    if (n && bili.byTitle.has(n)) return bili.byTitle.get(n);
+  }
+  return null;
+}
+
+/** Item ainda não enviado pela Vitrine, mas que já está na conta da Bilibili: devolve o BV. */
+const BILI_CHECK = ["waiting", "new", "draft", "ready", "error"];
+function onBili(i) {
+  if (!BILI_CHECK.includes(i.status) || i.force_reupload) return null;
+  if (i.dup_bvid) return i.dup_bvid;
+  const vid = i.yt?.id || youtubeId(i.url);
+  return biliMatch(vid, i.title, i.yt?.title, vid && oembedTitles.get(vid));
+}
+
+const bvLink = (bv) => `<a href="https://www.bilibili.com/video/${esc(bv)}" target="_blank" rel="noopener">${esc(bv)}</a>`;
+
+/** Marca como já enviados (status "done" com o BV) os vídeos que já estão na Bilibili. */
+function markSent(ids) {
+  ids = [].concat(ids);
+  const bvs = new Map(state.queue.items.filter((i) => ids.includes(i.id)).map((i) => [i.id, onBili(i)]));
+  later((q) => {
+    for (const it of q.items) {
+      if (!ids.includes(it.id) || it.status === "uploading" || it.status === "done") continue;
+      const bv = bvs.get(it.id);
+      Object.assign(it, { status: "done", error: null, step: null, auto_approve: false, dup_bvid: null,
+        bvid: bv && bv !== "?" ? bv : it.bvid || null, sent_outside: true, updated_at: new Date().toISOString() });
+    }
+  }, `fila: ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`} já estão na Bilibili -> done`,
+  ids.length === 1 ? "Marcado como enviado. Está em Enviados." : `${ids.length} vídeos marcados como enviados. Estão em Enviados.`);
+}
+
 function shortsJobFor(item) {
   const vid = item.yt?.id || youtubeId(item.url);
   return state.shorts.find((j) => (j.yt?.id || youtubeId(j.url)) === vid) || null;
@@ -916,8 +988,11 @@ function itemHtml(i) {
     notes.push(`${(i.cached_bytes / 1e9).toFixed(1).replace(".", ",")} GB já baixados ficaram guardados no seu PC: a próxima tentativa continua de onde parou.`);
   }
   if (i.status === "new" && i.auto_approve) notes.push("vai subir para a Bilibili assim que os dados chegarem");
+  const bv = onBili(i);
   if (i.status === "draft" && i.dup_bvid) {
-    notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (<a href="https://www.bilibili.com/video/${esc(i.dup_bvid)}" target="_blank" rel="noopener">${esc(i.dup_bvid)}</a>); não vai subir sozinho`);
+    notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (${bvLink(i.dup_bvid)}); não vai subir sozinho`);
+  } else if (bv) {
+    notes.push(`⚠ Já está na sua conta da Bilibili: ${bv === "?" ? "BV desconhecido" : bvLink(bv)}`);
   }
   if (i.status === "waiting") {
     const b = waitBadges(i);
@@ -965,8 +1040,9 @@ function itemHtml(i) {
               <button class="ghost small" data-act="approve">${icon("up")}Enviar mesmo assim</button>` : ""}
             ${i.status === "draft" && !i.dup_bvid ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
+            ${bv ? `<button class="ghost small" data-act="mark-sent">${icon("check")}Marcar como enviado</button>` : ""}
             ${i.status === "waiting" ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
-              <button class="primary bili small" data-act="start">${icon("up")}Subir para a Bilibili</button>` : ""}
+              <button class="${bv ? "ghost" : "primary bili"} small" data-act="start">${icon("up")}${bv ? "Subir mesmo assim" : "Subir para a Bilibili"}</button>` : ""}
           </div>
         </div>
       </div>
@@ -1099,6 +1175,7 @@ function tileHtml(i) {
       </div></div>
       <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
       ${d ? `<span class="wbadge old">parado há ${d} dias</span>` : ""}
+      ${onBili(i) ? `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(onBili(i))})">já na Bilibili</span>` : ""}
     </article>`;
 }
 
@@ -1109,7 +1186,7 @@ function waitingHtml(list, name) {
   const head = `<div class="grp grp-wait" data-grp="waiting">
       <h3>${name} <b>${list.length}</b></h3>
       <span class="muted small grp-hint">Nada é baixado nem enviado até você clicar em Subir, revisar e aprovar</span>
-    </div>`;
+    </div>${biliNoticeHtml(list)}`;
   // Só vídeos colados um a um: sem grupos, como antes
   if (blocks.length === 1 && blocks[0].key === "_solo") return head + body(list);
   return head + blocks.map((b) => {
@@ -1145,8 +1222,25 @@ function waitingHtml(list, name) {
   }).join("");
 }
 
+/** Aviso no topo da espera: quantos já estão na conta da Bilibili, com "Marcar como enviados". */
+function biliNoticeHtml(list) {
+  const on = list.filter(onBili);
+  if (!on.length) return "";
+  const when = bili.checkedAt ? ` Lista da Bilibili conferida ${fmtAgo(bili.checkedAt)}.` : "";
+  return `<div class="bili-notice" role="status">
+      <p>${on.length === 1 ? "1 vídeo da lista de espera já está" : `${on.length} vídeos da lista de espera já estão`} na sua conta da Bilibili
+        (pelo link do YouTube ou pelo título).<span class="muted small">${when}</span></p>
+      <button type="button" class="ghost small" data-wact="mark-sent-all">${icon("check")}Marcar ${on.length === 1 ? "como enviado" : `os ${on.length} como enviados`}</button>
+    </div>`;
+}
+
 function waitAction(el) {
   const act = el.dataset.wact;
+  if (act === "mark-sent-all") {
+    const ids = state.queue.items.filter((i) => i.status === "waiting" && onBili(i)).map((i) => i.id);
+    if (ids.length) markSent(ids);
+    return;
+  }
   if (act === "goto-wait") {
     state.filter = "waiting";
     localStorage.setItem("yt2bili.filter", state.filter);
@@ -1288,11 +1382,11 @@ function render() {
 async function refresh() {
   $("#btn-refresh").classList.add("loading");
   try {
-    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {})]);
+    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList()]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
     if (catalog.requests.some((r) => r.status === "ready") && !profiles.loaded) await loadProfiles().catch(() => { profiles.loaded = true; });
     state.lastRefresh = Date.now();
-    cachePut("fila", { queue: state.raw, shorts: state.shorts });
+    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw });
     state.tokenBad = false;
     await loadRuns();
     state.loadedOnce = true;
@@ -1315,8 +1409,11 @@ function queuedByVid(vid) {
 }
 
 /** Por que esse vídeo não entra de novo ("" se pode entrar). */
-function dupWhy(it) {
-  if (!it) return "";
+function dupWhy(it, vid) {
+  if (!it) {
+    const bv = vid && biliMatch(vid, oembedTitles.get(vid));
+    return bv ? `já está na Bilibili (${bv})` : "";
+  }
   if (it.status === "done") return "já enviado para a Bilibili";
   if (it.status === "waiting") return "já está na lista de espera";
   return "já está na fila";
@@ -1331,9 +1428,9 @@ async function addUrls() {
   const valid = lines.filter((l) => {
     const vid = youtubeId(l);
     if (!vid) return false;
-    const why = dupWhy(queuedByVid(vid)) || (seen.has(vid) ? "repetido na caixa" : "");
+    const why = dupWhy(queuedByVid(vid), vid) || (seen.has(vid) ? "repetido na caixa" : "");
     seen.add(vid);
-    if (why) skipped[why] = (skipped[why] || 0) + 1;
+    if (why) { const k = why.startsWith("já está na Bilibili") ? "já está na Bilibili" : why; skipped[k] = (skipped[k] || 0) + 1; }
     return !why;
   });
   const skippedMsg = Object.entries(skipped).map(([why, n]) => `${n} ${why}`).join(", ");
@@ -1389,12 +1486,16 @@ function removeWaiting(id) {
 
 // ------------------------------------------------------------------ prévia dos links e caixa de adicionar
 const oembedCache = new Map();
+const oembedTitles = new Map(); // id do YouTube -> título, para reconhecer na Bilibili pelo título
 
 /** Título do vídeo pelo oEmbed público do YouTube (sem token). Falha em silêncio. */
 function fetchYtTitle(id) {
   if (!oembedCache.has(id)) {
     const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`;
-    oembedCache.set(id, fetch(url).then((r) => (r.ok ? r.json() : null)).then((j) => j && { title: j.title, author: j.author_name }).catch(() => null));
+    oembedCache.set(id, fetch(url).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j?.title) oembedTitles.set(id, j.title);
+      return j && { title: j.title, author: j.author_name };
+    }).catch(() => null));
   }
   return oembedCache.get(id);
 }
@@ -1421,7 +1522,7 @@ function renderLinkPreviews() {
       return `<div class="lnk bad" data-line="${n}"><div class="thumb noimg"></div><div><p class="lnk-title">Link inválido</p><p class="lnk-sub">${esc(line)}</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
     }
-    const why = dupWhy(queuedByVid(id)) || (seen.has(id) ? "repetido na caixa" : "");
+    const why = dupWhy(queuedByVid(id), id) || (seen.has(id) ? "repetido na caixa" : "");
     const dup = !!why;
     seen.add(id);
     if (!dup) valid++;
@@ -1436,7 +1537,11 @@ function renderLinkPreviews() {
     fetchYtTitle(el.dataset.vid).then((info) => {
       if (!info || !el.isConnected) return;
       el.querySelector(".lnk-title").textContent = info.title;
-      if (!el.classList.contains("dup")) el.querySelector(".lnk-sub").textContent = info.author || "";
+      if (!el.classList.contains("dup")) {
+        const why = !queuedByVid(el.dataset.vid) && dupWhy(null, el.dataset.vid);
+        if (why) renderLinkPreviews(); // reconhecido na Bilibili pelo título: refaz a prévia e o botão
+        else el.querySelector(".lnk-sub").textContent = info.author || "";
+      }
     });
   });
 }
@@ -1740,6 +1845,8 @@ function openEditor(id) {
   state.coverFile = null;
   $("#ed-heading").textContent = it.status === "new" ? "Editar (ainda buscando dados do YouTube)"
     : it.status === "waiting" ? "Revisar e subir para a Bilibili" : "Editar";
+  const bvAlready = onBili(it);
+  if (bvAlready) toast(`Atenção: este vídeo já está na sua conta da Bilibili (${bvAlready}). Se aprovar, sobe de novo.`, true);
   $("#ed-url").textContent = it.url;
   $("#ed-url").href = it.url;
   $("#ed-title").value = it.title || "";
@@ -1922,6 +2029,7 @@ async function saveEditor(approve, goNext = false) {
     const wantFb = $("#ed-pf-facebook").checked;
     const newFb = wantFb && (!it.targets?.facebook || it.targets.facebook.status === "error");
     if (it.status !== "done") localStorage.setItem("vitrine.facebook", wantFb ? "1" : "0");
+    const onBiliNow = approve && !!onBili(it);
     await mutateQueue((q) => {
       const cur = q.items.find((x) => x.id === it.id);
       if (!cur) throw new Error("Esse item foi removido.");
@@ -1934,6 +2042,7 @@ async function saveEditor(approve, goNext = false) {
       else if (!wantFb && fb && !["done", "uploading"].includes(fb.status)) delete tg.facebook;
       if (Object.keys(tg).length) cur.targets = tg; else delete cur.targets;
       if (approve) {
+        if (onBiliNow) cur.force_reupload = true; // você viu o aviso de que já está na Bilibili e aprovou mesmo assim
         if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
         // Da lista de espera: começa agora (busca os dados, baixa e sobe sozinho)
         else if (cur.status === "waiting") Object.assign(cur, { status: "new", auto_approve: true, error: null, step: null });
@@ -2279,6 +2388,7 @@ function init() {
       case "unapprove": setStatusLater(id, "draft", {}, "Voltou para rascunho."); break;
       case "start": openEditor(id); break; // revisa as informações e aprova; só então começa
       case "unwait": removeWaiting(id); break;
+      case "mark-sent": markSent(id); break;
       case "autoup":
       case "noautoup": {
         const on = btn.dataset.act === "autoup";
@@ -2420,6 +2530,7 @@ function init() {
       state.raw = cached.queue;
       state.queue = withPending(cached.queue);
       state.shorts = cached.shorts || [];
+      if (cached.bili) setBiliList(cached.bili);
       try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
     }
     refresh();

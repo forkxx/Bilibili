@@ -32,6 +32,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Lista dos vídeos que já estão na conta da Bilibili (data/bilibili.json), para o site
+      # reconhecer o que já foi enviado, inclusive por fora da Vitrine. Só biblioteca padrão.
+      - name: Atualizar lista de vídeos da Bilibili
+        continue-on-error: true
+        env:
+          BRANCH: main
+          BILI_LIST_FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+          BILIBILI_COOKIES_JSON: ${{ secrets.BILIBILI_COOKIES_JSON }}
+          BILIBILI_SESSDATA: ${{ secrets.BILIBILI_SESSDATA }}
+          BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
+        run: python3 worker/bili_list.py
+
       - name: Verificar se há algo a fazer
         id: check
         run: |

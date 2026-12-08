@@ -1749,7 +1749,7 @@
     {
       "id": "mxfbunrmow71",
       "url": "https://www.youtube.com/watch?v=dlSLC2DVi14",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-08T23:25:26.098Z",
       "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027",
@@ -1770,9 +1770,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-08T23:40:33+00:00",
+      "updated_at": "2026-12-08T23:41:11+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "dlSLC2DVi14",
         "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -1806,7 +1806,13 @@
         "channel": "Forkxx",
         "upload_date": "20261208"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48186543356"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48186543356",
+      "uploaded_at": "2026-12-08T23:41:11+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

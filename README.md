@@ -57,6 +57,15 @@ clicar em **Processar agora**. Com ela o site reconhece, pelo link do YouTube (f
   **Marcar como enviado** (vai para Enviados com o link do BV, sem subir de novo). No topo da lista de espera, um
   aviso conta quantos já estão lá e marca todos de uma vez. **Subir mesmo assim** continua possível.
 
+**Últimos vídeos do canal:** na tela inicial, acima da fila, uma faixa mostra os vídeos mais recentes do seu canal
+do YouTube (os 15 do feed RSS público do canal, sem chave de API) com a situação de cada um: **ainda não está na
+Bilibili**, **Na espera**/status da fila, **Enviado** ou **já na Bilibili** (o mesmo reconhecimento pela lista da conta).
+Nos que faltam, **Subir** põe na lista de espera e abre a tela de informações, e **Espera** só põe na lista; o botão
+**Pôr os N que faltam na espera** faz isso com todos. Dá para esconder os Shorts. O workflow grava a lista em
+`data/youtube.json` (passo "Atualizar últimos vídeos do canal", `worker/yt_recent.py`) a cada execução quando entra
+vídeo novo. O canal é descoberto pelos links `youtube.com/channel/UC...` das descrições dos seus vídeos; para fixar
+outro, crie a variável `YOUTUBE_CHANNEL_ID` (o ID que começa com `UC`).
+
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
 **Agendamento:** a Bilibili aceita publicação agendada de 2 horas a 15 dias depois do envio.

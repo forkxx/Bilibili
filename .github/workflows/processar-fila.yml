@@ -44,6 +44,15 @@ jobs:
           BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
         run: python3 worker/bili_list.py
 
+      # Últimos vídeos publicados no canal do YouTube (data/youtube.json), para a lista da tela
+      # inicial. Lê o feed RSS público do canal; só biblioteca padrão.
+      - name: Atualizar últimos vídeos do canal
+        continue-on-error: true
+        env:
+          BRANCH: main
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+        run: python3 worker/yt_recent.py
+
       - name: Verificar se há algo a fazer
         id: check
         run: |

@@ -289,18 +289,19 @@ e **Baixar os N cortes prontos** baixa todos os arquivos. **Publicar como Reel**
 
 ## Imagem para stories
 
-A página **Stories** (`docs/stories.html`) monta a arte "Estamos ao vivo" do modelo `shorts.psd`, direto no navegador
+A página **Stories** (`docs/stories.html`) monta a arte "Estamos ao vivo" ou "Novo vídeo no canal" do modelo `shorts.psd`, direto no navegador
 (não usa o Actions nem o token, a não ser para listar os vídeos da fila):
 
 - **Thumb do vídeo:** cole um link do YouTube (ou escolha um vídeo da fila) e clique em **Usar thumb**; ela vem na maior
   resolução que existir. Também dá para **Enviar imagem** (útil para VODs da Twitch). Zoom e arrastar na prévia ajustam o enquadramento.
 - **Ícone do hexágono:** os 5 ícones que estavam no PSD, ou **Enviar ícone**.
 - **Link:** texto na caixa com o ícone de corrente (fica salvo no navegador).
-- **Tamanho:** Stories 9:16 (1080×1920, o modelo no meio com faixas desfocadas em cima e embaixo) ou o original 2:3 (1024×1536).
+- **Tamanho:** Stories 9:16 (1080×1920, a moldura ocupa a tela toda: o fundo liso acima do rodapé é esticado) ou o original 2:3 (1024×1536).
 - **Baixar PNG** (ou **Compartilhar**, no celular). `stories.html?url=<link do YouTube>` já abre com a thumb do vídeo.
 
 O "Estamos ao vivo" e a moldura são fixos: vêm da camada `Estamos ao vivo gaming overlay` do PSD, exportada em
-`docs/stories/modelo.png` com os buracos transparentes. As posições da thumb (levemente girada) e do ícone são as do PSD.
+`docs/stories/modelo.png` com os buracos transparentes. A versão "Novo vídeo no canal" (`modelo-novo.png`) troca só o título,
+reconstruído de uma captura em metade da resolução, então o título fica um pouco menos nítido que o resto. As posições da thumb (levemente girada) e do ícone são as do PSD.
 
 ## Desempenho
 

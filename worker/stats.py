@@ -111,6 +111,88 @@ def bilibili_stats(bvid: str, cookies: dict) -> dict | None:
     return {"views": s.get("view"), "likes": s.get("like"), "comments": s.get("reply"), "danmaku": s.get("danmaku")}
 
 
+# ---------------------------------------------------------------- Creator Center (数据中心)
+# Rotas não oficiais do painel da Bilibili (as mesmas que member.bilibili.com/platform/data-center usa).
+# Precisam do login; se a Bilibili mudar alguma, a coleta só deixa esses números de fora.
+MEMBER = "https://member.bilibili.com"
+MEMBER_UA = {**UA, "Referer": "https://member.bilibili.com/platform/data-center"}
+
+# Origem das views (page_source) -> nome no site
+SOURCE_NAMES = {"search": "busca", "related_video": "vídeos relacionados", "tenma": "recomendação",
+                "space": "página do canal", "dynamic": "feed (动态)", "other": "outros"}
+DEVICE_NAMES = {"android": "Android", "ios": "iPhone", "pc": "computador", "h5": "navegador do celular", "out": "fora da Bilibili"}
+
+
+def member_get(path: str, cookies: dict, params: dict | None = None) -> dict | None:
+    import requests
+
+    try:
+        r = requests.get(MEMBER + path, params=params or {}, cookies=cookies, headers=MEMBER_UA, timeout=30)
+        d = r.json() if r.ok else {}
+    except Exception as e:  # noqa: BLE001
+        log(f"[creator] {path}: {e}")
+        return None
+    if d.get("code") != 0:
+        log(f"[creator] {path}: {d.get('message') or r.status_code}")
+        return None
+    return d.get("data")
+
+
+def ratio(v) -> float | None:
+    """O Creator Center manda proporções em 1/10000 (9695 -> 96,95%)."""
+    try:
+        return round(float(v) / 100, 2) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def num(v) -> float | None:
+    try:
+        return float(v) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def creator_sources(cookies: dict) -> dict | None:
+    """De onde vêm as views do canal todo (a Bilibili não separa por vídeo)."""
+    d = member_get("/x/web/data/playsource", cookies)
+    if not d:
+        return None
+    page = {k: int(v or 0) for k, v in (d.get("page_source") or {}).items() if isinstance(v, (int, float, str)) and str(v).isdigit()}
+    dev = {k: int(v or 0) for k, v in (d.get("play_proportion") or {}).items() if isinstance(v, (int, float, str)) and str(v).isdigit()}
+    if not any(page.values()) and not any(dev.values()):
+        return None
+    return {"at": run.now_iso(), "sources": page, "devices": dev, "names": {**SOURCE_NAMES, **DEVICE_NAMES}}
+
+
+def creator_video(bvid: str, cookies: dict, diag: dict) -> dict | None:
+    """Quanto do vídeo assistem e quem assiste (seguidores x visitantes), pelo Creator Center."""
+    d = member_get("/x/web/data/archive", cookies, {"bvid": bvid}) or {}
+    play = d.get("play") or {}
+    group = d.get("group") or {}
+    st = (diag.get(bvid) or {})
+    out = {
+        "completion": ratio(play.get("rate")) if play.get("rate") is not None else ratio(st.get("full_play_ratio")),
+        "avg_watch": num(play.get("avg_duration")),
+        "fan_plays": num(group.get("fans")),
+        "guest_plays": num(group.get("guest")),
+        "exit_3s": ratio(st.get("tm_rate")) if st.get("tm_rate") is not None else None,
+        "exit_3s_peers": ratio(st.get("tm_rate_med")) if st.get("tm_rate_med") is not None else None,
+    }
+    out = {k: v for k, v in out.items() if v is not None}
+    return {**out, "at": run.now_iso()} if out else None
+
+
+def creator_diagnose(cookies: dict) -> dict:
+    """Diagnóstico dos últimos vídeos (taxa de conclusão, saída nos 3 primeiros segundos), por BV."""
+    d = member_get("/x/web/data/archive_diagnose/compare", cookies, {"size": 30}) or {}
+    out = {}
+    for it in d.get("list") or []:
+        if isinstance(it, dict) and it.get("bvid"):
+            out[it["bvid"]] = {**(it.get("stat") or {}), **{k: v for k, v in it.items() if k.endswith(("_rate", "_ratio", "_med"))}}
+    return out
+
+
 # ---------------------------------------------------------------- main
 
 def push_history(hist: list, value) -> list:
@@ -133,6 +215,7 @@ def collect() -> dict:
     cookies = bili_cookies() if any(i.get("status") == "done" for i in done) else {}
     cookie_file = None
     videos: dict = {}
+    diag = creator_diagnose(cookies) if cookies else {}
     for item, yt_id in zip(done, yt_ids):
         prev = videos_old.get(item["id"]) or {}
         now: dict = {}
@@ -153,6 +236,10 @@ def collect() -> dict:
                 if s:
                     now["bilibili"] = {**s, "url": f"https://www.bilibili.com/video/{bvid}"}
                 prev["bvid"] = bvid
+                if cookies:
+                    cd = creator_video(bvid, cookies, diag)
+                    if cd:
+                        prev["bili_data"] = cd
         for p, t in (item.get("targets") or {}).items():
             if (t or {}).get("status") != "done" or not t.get("id"):
                 continue
@@ -173,6 +260,8 @@ def collect() -> dict:
             "title": (item.get("yt") or {}).get("title") or item.get("title") or item.get("url"),
             "yt_id": yt_id, "bvid": prev.get("bvid") or item.get("bvid"),
             "uploaded_at": item.get("uploaded_at"), "now": now, "history": history,
+            "duration": (item.get("yt") or {}).get("duration") or prev.get("duration"),
+            **({"bili_data": prev["bili_data"]} if prev.get("bili_data") else {}),
         }
 
     # Reels dos cortes
@@ -194,7 +283,11 @@ def collect() -> dict:
             now = {**s, "url": r.get("url")} if s else {**(prev.get("now") or {}), "stale": True}
             reels[key] = {"title": c.get("title") or (job.get("yt") or {}).get("title"), "video": (job.get("yt") or {}).get("title"),
                           "now": now, "history": push_history(prev.get("history") or [], (s or {}).get("views"))}
-    return {"updated_at": run.now_iso(), "videos": videos, "reels": reels}
+    out = {"updated_at": run.now_iso(), "videos": videos, "reels": reels}
+    src = creator_sources(cookies) if cookies else None
+    if src or old.get("bili_sources"):
+        out["bili_sources"] = src or {**old["bili_sources"], "stale": True}
+    return out
 
 
 def run_youtube_id(url: str) -> str | None:

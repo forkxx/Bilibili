@@ -63,3 +63,23 @@
   .plat.pf-dailymotion { background: #2a2f38; color: #c9d1dd; }
   .plat.pf-facebook { background: #10264a; color: #8db8ff; }
 }
+
+/* Desempenho: dados do Creator Center da Bilibili */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.kpi { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.kpi b { font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: var(--t-sm); }
+.stack-wrap { margin: 12px 0; }
+.stack-wrap p { margin: 0 0 6px; }
+.stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.stack i { display: block; height: 100%; }
+.stack-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; color: var(--muted); }
+.stack-key span { display: inline-flex; align-items: center; gap: 5px; }
+.stack-key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.stack-key b { color: var(--text); font-weight: 600; }
+.bili-hint { border-left: 3px solid var(--pf-bilibili); padding: 6px 10px; margin: 10px 0; background: color-mix(in srgb, var(--pf-bilibili) 8%, transparent); border-radius: 0 6px 6px 0; }
+.watch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; color: var(--muted); }
+.watch > i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.watch b { color: var(--text); }
+.watch-bar { display: inline-block; width: 90px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; vertical-align: middle; }
+.watch-bar i { display: block; height: 100%; background: var(--pf-bilibili); }

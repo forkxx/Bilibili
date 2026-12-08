@@ -961,11 +961,11 @@
     {
       "id": "mxcx8tueqvkz",
       "url": "https://www.youtube.com/watch?v=c0JwBto7Zi0",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
-      "title": "AGE OF EMPIRES 2: DauT vs. Jubileu | AOE2 Brazilian Dynasty International Qualif",
-      "desc": "AGE OF EMPIRES 2: DauT vs. Jubileu | AOE2 Brazilian Dynasty International Qualif",
+      "title": "AGE OF EMPIRES 2: DauT vs. Jubileu | AOE2 Brazilian Dynasty Qualifier",
+      "desc": "AGE OF EMPIRES 2: DauT vs. Jubileu | AOE2 Brazilian Dynasty Qualifier",
       "tags": [],
       "tid": 171,
       "copyright": 1,
@@ -973,7 +973,16 @@
       "publish_at": null,
       "catalog": "mxcwx4yduirq",
       "catalog_title": "Forkxx",
-      "catalog_url": "https://www.youtube.com/playlist?list=PL2ZY5yNh48SJiq856kHSwBB0Y-x9K9ihw"
+      "catalog_url": "https://www.youtube.com/playlist?list=PL2ZY5yNh48SJiq856kHSwBB0Y-x9K9ihw",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-08T03:24:26.095Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxcx8tuegkfu",

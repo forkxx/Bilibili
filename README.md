@@ -176,6 +176,26 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
      do vídeo. Vídeos analisados antes disso passam pela detecção sozinhos (ou em **Procurar minha câmera**).
    - **Tela cheia**: corta as laterais (padrão quando não há webcam).
    - **Vídeo inteiro com fundo desfocado**: bom quando a ação está espalhada pela tela.
+
+   **Enquadramento** (o que aparece do vídeo horizontal no vertical), em três modos:
+   - **Fixo:** arraste a moldura rosa sobre o frame do vídeo (ou use o controle de posição).
+   - **Segue a ação:** na hora de gerar, o worker mede onde há movimento na tela (sem contar a área da câmera)
+     e o corte acompanha. Para não tremer, só muda de lugar quando a ação fica mais de 1 s longe e desliza em
+     ~0,7 s. Sem movimento claro, fica na posição da moldura. O corte pronto diz quantas vezes mudou de posição.
+   - **Por pontos:** escolha um momento na linha do tempo do corte e arraste a moldura; cada ajuste vira um
+     ponto, e entre os pontos o corte desliza sozinho. A prévia mostra a posição no momento escolhido.
+
+   **Legenda:** estilo **Clássica** (branca com contorno), **Destaque** (a palavra falada fica colorida) ou
+   **Caixa** (texto escuro numa caixa colorida), quatro cores e a altura (automática, em cima, no meio ou embaixo).
+   A prévia mostra o estilo e a altura escolhidos.
+
+   **O que o app cobre:** embaixo da prévia, escolha TikTok, Reels ou Shorts para ver, listradas em vermelho,
+   as áreas que os botões e textos do app cobrem (valores aproximados dos guias de "zona segura"). Se a
+   legenda cair embaixo do nome e da descrição, aparece um aviso com o botão **Subir a legenda**.
+
+   **Formatos:** marque quais gerar de uma vez: **9:16** (TikTok, Reels, Shorts, Kwai), **4:5** e **1:1**
+   (feed do Instagram e Facebook) e **16:9** (o vídeo inteiro na horizontal, com a legenda embaixo). Os
+   formatos verticais usam o mesmo enquadramento. Cada formato ganha o seu botão de download.
 5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional) aparece com o botão **Baixar MP4**.
    Os arquivos ficam na release `shorts` do repositório (Releases), que pode ser limpa quando quiser.
 
@@ -201,6 +221,15 @@ em destaque na Twitch.
   qualquer, URL de redirecionamento `http://localhost`) e salve o Client ID e um Client Secret nos secrets
   `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET`. Sem eles, a análise usa só o áudio e a transcrição.
 - A prévia do corte no site abre o player da Twitch no começo do trecho (ele não para sozinho no fim).
+
+**Analisar sozinho os VODs novos:** no cartão **VODs da Twitch automáticos** da página de cortes, escreva o seu
+canal, diga por quantos dias a Twitch guarda os seus VODs (7 no padrão, 14 para Afiliados, 60 para Parceiros) e
+ligue **Analisar sozinho**. A cada execução do workflow (no mínimo de hora em hora) o passo
+`worker/twitch_watch.py` pergunta à API da Twitch se há VOD novo e o coloca na lista com as opções de
+"Analisar um vídeo". Precisa dos secrets `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET` (acima). Ao ligar, só
+entram VODs dos últimos 3 dias. Uma live que ainda está no ar espera terminar. VODs com menos de 10 minutos
+ou só para inscritos ficam de fora. Cada vídeo da Twitch mostra em quantos dias o VOD some, porque depois
+disso não dá mais para gerar cortes novos dele (os que já estão prontos continuam).
 
 ## Outras plataformas: Dailymotion e Facebook
 
@@ -246,6 +275,9 @@ vídeo, **Baixar os N cortes prontos** baixa todos de uma vez (o navegador pode 
 downloads). A postagem automática no TikTok e no Kwai fica para depois: o TikTok só libera posts públicos
 pela API depois de aprovar o app, e o Kwai não tem API aberta.
 
+Quando o corte foi gerado em mais de um formato, aparece um botão por formato (**Baixar 9:16**, **Baixar 4:5**…)
+e **Baixar os N cortes prontos** baixa todos os arquivos. **Publicar como Reel** só aparece quando há o 9:16.
+
 ## Desempenho
 
 A página **Desempenho** (`docs/stats.html`) mostra as visualizações de cada vídeo no YouTube, na Bilibili,
@@ -257,6 +289,14 @@ O workflow **Estatísticas** (`.github/workflows/estatisticas.yml`) coleta os n�
 Sem configuração extra ele usa o yt-dlp para o YouTube e o login da Bilibili que já existe. Se a Bilibili
 não devolveu o BV no envio, a coleta procura pelo título e grava o BV na fila. Opcional: o secret
 `YOUTUBE_API_KEY` (YouTube Data API v3, cota grátis) deixa a parte do YouTube mais rápida e estável.
+
+**Dados da Bilibili (Creator Center):** com o mesmo login, a coleta lê o painel de criador da Bilibili e mostra
+de onde vêm as views (busca, vídeos relacionados, recomendação da página inicial, seu perfil, feed de seguidores),
+em que aparelho assistem e, por vídeo, quanto do vídeo as pessoas assistem em média, a taxa de quem vai até o fim,
+quantos saem nos primeiros 3 segundos (comparado com vídeos parecidos) e quantas views vêm de seguidores. A
+Bilibili só dá a origem das views para o canal todo (não por vídeo) e não dá a curva de retenção pela API, então
+o painel mostra esses números no lugar. São rotas não oficiais do painel: se a Bilibili mudar, essa parte some
+e o resto continua.
 
 ## Plano B: rodar no seu computador (runner self-hosted)
 
@@ -270,6 +310,14 @@ rodar numa máquina sua, com a sua internet:
 
 Pronto: o mesmo workflow passa a rodar no seu computador (ele precisa estar ligado). Para voltar ao
 GitHub, apague a variável.
+
+**Envio interrompido:** no runner self-hosted, o vídeo baixado do YouTube fica guardado em
+`<tool cache do runner>/vitrine-videos` (ou na pasta da variável `VIDEO_CACHE_DIR`) até o envio dar certo.
+Se o envio para a Bilibili falhar ou a máquina desligar no meio, a próxima tentativa reaproveita o arquivo
+(ou continua o download de onde parou) em vez de baixar tudo de novo; o cartão da fila avisa quanto ficou
+guardado. Arquivos de envios abandonados saem depois de 7 dias. O envio para a Bilibili em si recomeça do
+zero (o biliup 1.2.9 não continua um envio pela metade). No runner do GitHub a máquina é apagada a cada
+execução, então não há o que reaproveitar.
 
 > **Atenção:** em repositório **público** o GitHub recomenda não usar runner self-hosted, porque um pull
 > request de outra pessoa poderia rodar código na sua máquina. Se for usar o plano B, deixe o repositório
@@ -303,7 +351,8 @@ GitHub, apague a variável.
 | `DAILYMOTION_PROFILE_ID` | variável | não | Canal do Dailymotion, se a chave tiver mais de um |
 | `FACEBOOK_APP_ID` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | secret | para o Facebook | App da Meta, Página e token da Página |
 | `FACEBOOK_USER_TOKEN` | secret | não | Token de usuário de longa duração, reserva para abrir o upload |
-| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
+| `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
 
 ## Estrutura

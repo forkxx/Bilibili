@@ -1,8 +1,14 @@
 {
- "checked_at": "2026-12-09T09:10:55+00:00",
+ "checked_at": "2026-12-09T16:58:11+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "Ql9MFBV10FE",
+   "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
+   "published": "2026-12-09T14:31:26+00:00",
+   "short": false
+  },
   {
    "id": "dlSLC2DVi14",
    "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -85,12 +91,6 @@
    "id": "vv95z8A9iZc",
    "title": "WARCRAFT 3 REFORGED: RaZeR (Orcs) vs. Commander (Humanos) | WC3 Raraland 2027 West Open Qualifier 2",
    "published": "2026-12-04T19:15:22+00:00",
-   "short": false
-  },
-  {
-   "id": "wVuDRUVTEDk",
-   "title": "BATTLE FOR MIDDLE EARTH 2: FINAIS DO CAMPEONATO AGE OF THE RING! LOTR BFME2 em português PT-BR",
-   "published": "2026-12-04T14:37:08+00:00",
    "short": false
   }
  ]

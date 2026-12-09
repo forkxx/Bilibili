@@ -1156,7 +1156,7 @@
     {
       "id": "mxcx8tuegkfu",
       "url": "https://www.youtube.com/watch?v=XfcQNeOuA2Y",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "AGE OF EMPIRES 2: JorDan vs. Gali | AOE2 Brazilian Dynasty Qualifier",
@@ -1181,9 +1181,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-09T17:06:11+00:00",
+      "updated_at": "2026-12-09T17:08:29+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "XfcQNeOuA2Y",
         "title": "AGE OF EMPIRES 2: JorDan vs. Gali | AOE2 Brazilian Dynasty International Qualifier 1",
@@ -1213,7 +1213,13 @@
         "channel": "Forkxx",
         "upload_date": "20260516"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48355679097"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48355679097",
+      "uploaded_at": "2026-12-09T17:08:29+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxdgsdpkwq3s",

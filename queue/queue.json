@@ -756,7 +756,7 @@
     {
       "id": "mxcx8tuev3zk",
       "url": "https://www.youtube.com/watch?v=cthNqRai9CQ",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "AGE OF EMPIRES 2: DauT vs. Paganini | AOE2 Brazilian Dynasty Qualifier",
@@ -781,9 +781,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-09T09:13:27+00:00",
+      "updated_at": "2026-12-09T09:13:34+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "cthNqRai9CQ",
         "title": "AGE OF EMPIRES 2: DauT vs. Paganini | AOE2 Brazilian Dynasty International Qualifier 2",
@@ -812,7 +812,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260531"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48268075902"
     },
     {
       "id": "mxcx8tue84ue",

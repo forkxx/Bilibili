@@ -1727,7 +1727,7 @@
     {
       "id": "mxez81af5pei",
       "url": "https://www.youtube.com/watch?v=Q4gJY48zHms",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-08T17:31:55.143Z",
       "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Kevin (Elfos) | WC3 Raraland 2027",
@@ -1748,9 +1748,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-09T09:13:33+00:00",
+      "updated_at": "2026-12-09T09:18:14+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "Q4gJY48zHms",
         "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -1783,7 +1783,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20261207"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48268075902"
     },
     {
       "id": "mxf4b4067gec",

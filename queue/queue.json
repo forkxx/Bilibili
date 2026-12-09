@@ -545,17 +545,32 @@
     {
       "id": "mxcveu7aybgv",
       "url": "https://www.youtube.com/watch?v=EgdQS4080KE",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "AGE OF EMPIRES 2: Dogao vs. Kingstone | TTL 5: Gold League",
       "desc": "AGE OF EMPIRES 2: Dogao vs. Kingstone | TTL 5: Gold League",
-      "tags": [],
+      "tags": [
+        "Age of Empires 2",
+        "AOE2",
+        "RTS",
+        "AOE",
+        "Age of Empires"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "catalog": "mxcva5rr99j4"
+      "catalog": "mxcva5rr99j4",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-09T20:21:19.323Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxcveu7afu0q",

@@ -2198,16 +2198,30 @@
     {
       "id": "mxgkouzlnthx",
       "url": "https://www.youtube.com/watch?v=winONYWNGqc",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-09T20:20:38.241Z",
-      "title": "",
-      "desc": "",
-      "tags": [],
+      "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. SeTh (Elfos) | WC3 Raraland 2027",
+      "desc": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. SeTh (Elfos) | WC3 Raraland 2027",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-09T20:21:40.947Z",
+      "error": null,
+      "step": null
     }
   ]
 }

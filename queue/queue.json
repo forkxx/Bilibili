@@ -1243,7 +1243,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-09T17:10:37+00:00",
+      "updated_at": "2026-12-09T20:31:20+00:00",
       "error": null,
       "step": null,
       "yt": {
@@ -1283,15 +1283,15 @@
       "resumed": null,
       "cached_bytes": null,
       "review": {
-        "kind": "review",
-        "label": "Em análise",
-        "code": -30,
-        "reason": null,
-        "state_desc": "审核中",
+        "kind": "rejected",
+        "label": "Recusado na análise",
+        "code": -2,
+        "reason": "稿件中发现问题。",
+        "state_desc": "退回仅自见",
         "aid": 117757450389005,
-        "checked_at": "2026-12-09T17:10:37+00:00",
+        "checked_at": "2026-12-09T20:31:20+00:00",
         "recheck": false,
-        "changed_at": "2026-12-09T17:10:37+00:00"
+        "changed_at": "2026-12-09T20:31:20+00:00"
       }
     },
     {

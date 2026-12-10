@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-08T21:22:37+00:00",
+ "updated_at": "2026-12-10T00:05:52+00:00",
  "videos": {
   "mxc3conxq5ua": {
    "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2",
@@ -8,7 +8,7 @@
    "uploaded_at": "2026-12-06T17:20:40+00:00",
    "now": {
     "youtube": {
-     "views": 221,
+     "views": 226,
      "likes": 8,
      "comments": null,
      "url": "https://www.youtube.com/watch?v=71UrPX7FjyU"
@@ -30,6 +30,10 @@
      [
       "2026-12-08",
       221
+     ],
+     [
+      "2026-12-10",
+      226
      ]
     ],
     "bilibili": [
@@ -39,6 +43,10 @@
      ],
      [
       "2026-12-08",
+      5
+     ],
+     [
+      "2026-12-10",
       5
      ]
     ]
@@ -51,7 +59,7 @@
     "guest_plays": 5.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:27+00:00"
+    "at": "2026-12-10T00:05:35+00:00"
    }
   },
   "mxcd2yuqzo33": {
@@ -76,6 +84,10 @@
      [
       "2026-12-08",
       1331
+     ],
+     [
+      "2026-12-10",
+      1331
      ]
     ]
    },
@@ -85,7 +97,7 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "at": "2026-12-08T21:22:28+00:00"
+    "at": "2026-12-10T00:05:36+00:00"
    }
   },
   "mxchc3gwh9x8": {
@@ -95,8 +107,8 @@
    "uploaded_at": "2026-12-07T00:50:31+00:00",
    "now": {
     "youtube": {
-     "views": 611,
-     "likes": 35,
+     "views": 635,
+     "likes": 36,
      "comments": 3,
      "url": "https://www.youtube.com/watch?v=gWyFk7oBBu4"
     },
@@ -117,6 +129,10 @@
      [
       "2026-12-08",
       611
+     ],
+     [
+      "2026-12-10",
+      635
      ]
     ],
     "bilibili": [
@@ -127,18 +143,22 @@
      [
       "2026-12-08",
       9
+     ],
+     [
+      "2026-12-10",
+      9
      ]
     ]
    },
    "duration": 744,
    "bili_data": {
-    "completion": 4.33,
-    "avg_watch": 32.0,
+    "completion": 3.62,
+    "avg_watch": 27.0,
     "fan_plays": 0.0,
-    "guest_plays": 7.0,
-    "exit_3s": 0.31,
+    "guest_plays": 9.0,
+    "exit_3s": 0.24,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:29+00:00"
+    "at": "2026-12-10T00:05:37+00:00"
    }
   },
   "mxcntq1kgoyb": {
@@ -170,6 +190,10 @@
      [
       "2026-12-08",
       1718
+     ],
+     [
+      "2026-12-10",
+      1718
      ]
     ],
     "bilibili": [
@@ -180,18 +204,110 @@
      [
       "2026-12-08",
       16
+     ],
+     [
+      "2026-12-10",
+      16
      ]
     ]
    },
    "duration": 1125,
    "bili_data": {
-    "completion": 18.13,
-    "avg_watch": 204.0,
+    "completion": 15.98,
+    "avg_watch": 180.0,
     "fan_plays": 0.0,
-    "guest_plays": 11.0,
-    "exit_3s": 3.33,
+    "guest_plays": 16.0,
+    "exit_3s": 2.52,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:30+00:00"
+    "at": "2026-12-10T00:05:38+00:00"
+   }
+  },
+  "mxcveu7aybgv": {
+   "title": "AGE OF EMPIRES 2: Dogao vs. Kingstone | TTL 5: Gold League",
+   "yt_id": "EgdQS4080KE",
+   "bvid": "BV1uuCzzQESQ",
+   "uploaded_at": "2026-12-09T20:29:34+00:00",
+   "now": {
+    "youtube": {
+     "views": 649,
+     "likes": 36,
+     "comments": 5,
+     "url": "https://www.youtube.com/watch?v=EgdQS4080KE"
+    },
+    "bilibili": {
+     "views": 1,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1uuCzzQESQ"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      649
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      1
+     ]
+    ]
+   },
+   "duration": 5097,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:38+00:00"
+   }
+  },
+  "mxcx8tuev3zk": {
+   "title": "AGE OF EMPIRES 2: DauT vs. Paganini | AOE2 Brazilian Dynasty International Qualifier 2",
+   "yt_id": "cthNqRai9CQ",
+   "bvid": "BV1sYCizBEsb",
+   "uploaded_at": "2026-12-09T09:18:07+00:00",
+   "now": {
+    "youtube": {
+     "views": 401,
+     "likes": 29,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=cthNqRai9CQ"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1sYCizBEsb"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      401
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      0
+     ]
+    ]
+   },
+   "duration": 3554,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:39+00:00"
    }
   },
   "mxcx8tue5gf6": {
@@ -223,6 +339,10 @@
      [
       "2026-12-08",
       395
+     ],
+     [
+      "2026-12-10",
+      395
      ]
     ],
     "bilibili": [
@@ -233,17 +353,22 @@
      [
       "2026-12-08",
       7
+     ],
+     [
+      "2026-12-10",
+      7
      ]
     ]
    },
    "duration": 4007,
    "bili_data": {
-    "completion": 0.0,
+    "completion": 0.19,
+    "avg_watch": 7.0,
     "fan_plays": 0.0,
-    "guest_plays": 0.0,
-    "exit_3s": 0.92,
+    "guest_plays": 7.0,
+    "exit_3s": 0.71,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:31+00:00"
+    "at": "2026-12-10T00:05:40+00:00"
    }
   },
   "mxcx8tues2lm": {
@@ -259,7 +384,7 @@
      "url": "https://www.youtube.com/watch?v=pijR4SI_FG0"
     },
     "bilibili": {
-     "views": 12,
+     "views": 15,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
@@ -275,6 +400,10 @@
      [
       "2026-12-08",
       154
+     ],
+     [
+      "2026-12-10",
+      154
      ]
     ],
     "bilibili": [
@@ -285,18 +414,66 @@
      [
       "2026-12-08",
       12
+     ],
+     [
+      "2026-12-10",
+      15
      ]
     ]
    },
    "duration": 5928,
    "bili_data": {
-    "completion": 0.16,
-    "avg_watch": 10.0,
+    "completion": 0.18,
+    "avg_watch": 11.0,
     "fan_plays": 0.0,
-    "guest_plays": 4.0,
-    "exit_3s": 0.0,
+    "guest_plays": 12.0,
+    "exit_3s": 0.51,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:31+00:00"
+    "at": "2026-12-10T00:05:41+00:00"
+   }
+  },
+  "mxcx8tuep0rc": {
+   "title": "AGE OF EMPIRES 2: F1re vs. Kasva | AOE2 Brazilian Dynasty International Qualifier 1",
+   "yt_id": "k6OMXiRJT9E",
+   "bvid": "BV1TNCYzcEJz",
+   "uploaded_at": "2026-12-08T23:37:24+00:00",
+   "now": {
+    "youtube": {
+     "views": 152,
+     "likes": 9,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=k6OMXiRJT9E"
+    },
+    "bilibili": {
+     "views": 13,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1TNCYzcEJz"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      152
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      13
+     ]
+    ]
+   },
+   "duration": 5820,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.48,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:42+00:00"
    }
   },
   "mxcx8tueqvkz": {
@@ -312,7 +489,7 @@
      "url": "https://www.youtube.com/watch?v=c0JwBto7Zi0"
     },
     "bilibili": {
-     "views": 1,
+     "views": 5,
      "likes": 0,
      "comments": 0,
      "danmaku": 0,
@@ -324,23 +501,73 @@
      [
       "2026-12-08",
       156
+     ],
+     [
+      "2026-12-10",
+      156
      ]
     ],
     "bilibili": [
      [
       "2026-12-08",
       1
+     ],
+     [
+      "2026-12-10",
+      5
      ]
     ]
    },
    "duration": 2714,
    "bili_data": {
     "completion": 0.0,
+    "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.0,
+    "exit_3s": 0.67,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:32+00:00"
+    "at": "2026-12-10T00:05:42+00:00"
+   }
+  },
+  "mxcx8tuegkfu": {
+   "title": "AGE OF EMPIRES 2: JorDan vs. Gali | AOE2 Brazilian Dynasty International Qualifier 1",
+   "yt_id": "XfcQNeOuA2Y",
+   "bvid": "BV1eHC6zaEr4",
+   "uploaded_at": "2026-12-09T17:08:29+00:00",
+   "now": {
+    "youtube": {
+     "views": 254,
+     "likes": 10,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=XfcQNeOuA2Y"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1eHC6zaEr4"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      254
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      0
+     ]
+    ]
+   },
+   "duration": 5250,
+   "bili_data": {
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "at": "2026-12-10T00:05:43+00:00"
    }
   },
   "mxdgsdpkwq3s": {
@@ -350,7 +577,7 @@
    "uploaded_at": "2026-12-07T16:42:56+00:00",
    "now": {
     "youtube": {
-     "views": 236,
+     "views": 266,
      "likes": 8,
      "comments": 2,
      "url": "https://www.youtube.com/watch?v=w2yNINHVjAs"
@@ -372,6 +599,10 @@
      [
       "2026-12-08",
       236
+     ],
+     [
+      "2026-12-10",
+      266
      ]
     ],
     "bilibili": [
@@ -382,17 +613,22 @@
      [
       "2026-12-08",
       0
+     ],
+     [
+      "2026-12-10",
+      0
      ]
     ]
    },
    "duration": 3779,
    "bili_data": {
     "completion": 0.0,
+    "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:33+00:00"
+    "at": "2026-12-10T00:05:44+00:00"
    }
   },
   "mxdhojhslhcy": {
@@ -408,7 +644,7 @@
      "url": "https://www.youtube.com/watch?v=hD6hgyOuLOw"
     },
     "bilibili": {
-     "views": 2,
+     "views": 20,
      "likes": 0,
      "comments": 0,
      "danmaku": 0,
@@ -420,23 +656,32 @@
      [
       "2026-12-08",
       1830
+     ],
+     [
+      "2026-12-10",
+      1830
      ]
     ],
     "bilibili": [
      [
       "2026-12-08",
       2
+     ],
+     [
+      "2026-12-10",
+      20
      ]
     ]
    },
    "duration": 1445,
    "bili_data": {
-    "completion": 0.0,
+    "completion": 10.96,
+    "avg_watch": 158.0,
     "fan_plays": 0.0,
-    "guest_plays": 0.0,
-    "exit_3s": 2.33,
+    "guest_plays": 2.0,
+    "exit_3s": 2.23,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:34+00:00"
+    "at": "2026-12-10T00:05:45+00:00"
    }
   },
   "mxdhojht60v9": {
@@ -452,9 +697,9 @@
      "url": "https://www.youtube.com/watch?v=bYdvfdO5KkQ"
     },
     "bilibili": {
-     "views": 0,
+     "views": 1,
      "likes": 1,
-     "comments": 0,
+     "comments": 1,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1nSCbzyEEN"
     }
@@ -464,23 +709,76 @@
      [
       "2026-12-08",
       355
+     ],
+     [
+      "2026-12-10",
+      355
      ]
     ],
     "bilibili": [
      [
       "2026-12-08",
       0
+     ],
+     [
+      "2026-12-10",
+      1
      ]
     ]
    },
    "duration": 3669,
    "bili_data": {
     "completion": 0.0,
+    "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:34+00:00"
+    "at": "2026-12-10T00:05:46+00:00"
+   }
+  },
+  "mxdhojhtcp6z": {
+   "title": "WARCRAFT 3 REFORGED: JOGOU MUITO, APRENDEU NADA! WC3 ranked gameplay português PT-BR",
+   "yt_id": "Ky-1FgNQSB4",
+   "bvid": "BV1wcCizhE62",
+   "uploaded_at": "2026-12-09T09:38:58+00:00",
+   "now": {
+    "youtube": {
+     "views": 610,
+     "likes": 47,
+     "comments": 5,
+     "url": "https://www.youtube.com/watch?v=Ky-1FgNQSB4"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1wcCizhE62"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      610
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      0
+     ]
+    ]
+   },
+   "duration": 1440,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:46+00:00"
    }
   },
   "mxdhojht0isf": {
@@ -512,6 +810,10 @@
      [
       "2026-12-08",
       146
+     ],
+     [
+      "2026-12-10",
+      146
      ]
     ],
     "bilibili": [
@@ -522,17 +824,22 @@
      [
       "2026-12-08",
       19
+     ],
+     [
+      "2026-12-10",
+      19
      ]
     ]
    },
    "duration": 4800,
    "bili_data": {
-    "completion": 0.0,
+    "completion": 11.8,
+    "avg_watch": 566.0,
     "fan_plays": 0.0,
-    "guest_plays": 0.0,
-    "exit_3s": 1.62,
+    "guest_plays": 19.0,
+    "exit_3s": 1.24,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:35+00:00"
+    "at": "2026-12-10T00:05:47+00:00"
    }
   },
   "mxdhojhtugdl": {
@@ -548,7 +855,7 @@
      "url": "https://www.youtube.com/watch?v=VrPJ2n8BkmM"
     },
     "bilibili": {
-     "views": 0,
+     "views": 8,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
@@ -560,12 +867,20 @@
      [
       "2026-12-08",
       1081
+     ],
+     [
+      "2026-12-10",
+      1081
      ]
     ],
     "bilibili": [
      [
       "2026-12-08",
       0
+     ],
+     [
+      "2026-12-10",
+      8
      ]
     ]
    },
@@ -574,9 +889,9 @@
     "completion": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.0,
+    "exit_3s": 0.46,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:36+00:00"
+    "at": "2026-12-10T00:05:48+00:00"
    }
   },
   "mxez81afho1l": {
@@ -586,13 +901,13 @@
    "uploaded_at": "2026-12-08T18:31:36+00:00",
    "now": {
     "youtube": {
-     "views": 215,
-     "likes": 17,
+     "views": 488,
+     "likes": 34,
      "comments": 4,
      "url": "https://www.youtube.com/watch?v=GwoKu9viSqc"
     },
     "bilibili": {
-     "views": 0,
+     "views": 14,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
@@ -604,12 +919,20 @@
      [
       "2026-12-08",
       215
+     ],
+     [
+      "2026-12-10",
+      488
      ]
     ],
     "bilibili": [
      [
       "2026-12-08",
       0
+     ],
+     [
+      "2026-12-10",
+      14
      ]
     ]
    },
@@ -618,9 +941,229 @@
     "completion": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
+    "exit_3s": 1.71,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:49+00:00"
+   }
+  },
+  "mxez81af5pei": {
+   "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
+   "yt_id": "Q4gJY48zHms",
+   "bvid": "BV1KaCizgE55",
+   "uploaded_at": "2026-12-09T09:19:38+00:00",
+   "now": {
+    "youtube": {
+     "views": 699,
+     "likes": 43,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=Q4gJY48zHms"
+    },
+    "bilibili": {
+     "views": 1,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1KaCizgE55"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      699
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      1
+     ]
+    ]
+   },
+   "duration": 848,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-08T21:22:37+00:00"
+    "at": "2026-12-10T00:05:49+00:00"
+   }
+  },
+  "mxf4b4067gec": {
+   "title": "NEM O CRIADOR ACREDITOU QUE FIZ ISSO! Lichgate Tower Survivor DEBULHADO com sucesso?!",
+   "yt_id": "AELSfeh26H8",
+   "bvid": "BV1TACYzaEdk",
+   "uploaded_at": "2026-12-08T23:39:30+00:00",
+   "now": {
+    "youtube": {
+     "views": 250,
+     "likes": 9,
+     "comments": 4,
+     "url": "https://www.youtube.com/watch?v=AELSfeh26H8"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1TACYzaEdk"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      250
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      0
+     ]
+    ]
+   },
+   "duration": 1409,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:50+00:00"
+   }
+  },
+  "mxfbunrmow71": {
+   "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 3",
+   "yt_id": "dlSLC2DVi14",
+   "bvid": "BV1KACYzaE7J",
+   "uploaded_at": "2026-12-08T23:41:11+00:00",
+   "now": {
+    "youtube": {
+     "views": 350,
+     "likes": 20,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=dlSLC2DVi14"
+    },
+    "bilibili": {
+     "views": 11,
+     "likes": 3,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1KACYzaE7J"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      350
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      11
+     ]
+    ]
+   },
+   "duration": 773,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.6,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:51+00:00"
+   }
+  },
+  "mxgdgm0ykivj": {
+   "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
+   "yt_id": "Ql9MFBV10FE",
+   "bvid": "BV1vHC6zaEsa",
+   "uploaded_at": "2026-12-09T17:10:29+00:00",
+   "now": {
+    "youtube": {
+     "views": 227,
+     "likes": 24,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=Ql9MFBV10FE"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1vHC6zaEsa"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      227
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      0
+     ]
+    ]
+   },
+   "duration": 975,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:52+00:00"
+   }
+  },
+  "mxgkouzlnthx": {
+   "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
+   "yt_id": "winONYWNGqc",
+   "bvid": "BV1uuCzzQEB5",
+   "uploaded_at": "2026-12-09T20:31:12+00:00",
+   "now": {
+    "youtube": {
+     "views": 84,
+     "likes": 12,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=winONYWNGqc"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1uuCzzQEB5"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-10",
+      84
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-10",
+      0
+     ]
+    ]
+   },
+   "duration": 759,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-10T00:05:52+00:00"
    }
   }
  },

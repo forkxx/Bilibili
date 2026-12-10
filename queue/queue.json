@@ -1356,7 +1356,8 @@
         "checked_at": "2026-12-10T02:12:30+00:00",
         "recheck": false,
         "changed_at": "2026-12-09T20:31:20+00:00"
-      }
+      },
+      "attn_dismissed": "r:rejected:稿件中发现问题。"
     },
     {
       "id": "mxdgsdpkwq3s",

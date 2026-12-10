@@ -530,7 +530,7 @@
     {
       "id": "mxcveu7a8sgt",
       "url": "https://www.youtube.com/watch?v=gGVZdLkosJU",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "AGE OF EMPIRES 2: Dogao vs. Margougou | TTL 5: Gold League",
@@ -555,9 +555,38 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-10T13:17:46.952Z",
+      "updated_at": "2026-12-10T13:20:06+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "gGVZdLkosJU",
+        "title": "AGE OF EMPIRES 2: Dogao vs. Margougou | TTL 5: Gold League",
+        "description": "AGE OF EMPIRES 2: Dogao vs. Margougou | TTL 5: Gold League\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 gabi",
+          "aoe2 gabi"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/gGVZdLkosJU/maxresdefault.webp",
+        "duration": 4014,
+        "height": 1080,
+        "channel": "Forkxx",
+        "upload_date": "20260307"
+      }
     },
     {
       "id": "mxcveu7aybgv",

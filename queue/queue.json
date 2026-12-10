@@ -530,7 +530,7 @@
     {
       "id": "mxcveu7a8sgt",
       "url": "https://www.youtube.com/watch?v=gGVZdLkosJU",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "AGE OF EMPIRES 2: Dogao vs. Margougou | TTL 5: Gold League",
@@ -555,9 +555,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-10T13:20:06+00:00",
+      "updated_at": "2026-12-10T13:20:08+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "gGVZdLkosJU",
         "title": "AGE OF EMPIRES 2: Dogao vs. Margougou | TTL 5: Gold League",
@@ -586,7 +586,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260307"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48554696996"
     },
     {
       "id": "mxcveu7aybgv",

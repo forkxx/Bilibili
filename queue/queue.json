@@ -1290,7 +1290,7 @@
         "state_desc": "退回仅自见",
         "aid": 117757450389005,
         "checked_at": "2026-12-09T20:31:20+00:00",
-        "recheck": false,
+        "recheck": true,
         "changed_at": "2026-12-09T20:31:20+00:00"
       }
     },

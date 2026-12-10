@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T18:13:28+00:00",
+ "checked_at": "2026-12-10T19:54:25+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
@@ -7,91 +7,106 @@
    "id": "l3MViyabO58",
    "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Q3",
    "published": "2026-12-10T14:31:06+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "winONYWNGqc",
    "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-09T20:19:16+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "Ql9MFBV10FE",
    "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-09T14:31:26+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "dlSLC2DVi14",
    "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-08T23:24:03+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "AELSfeh26H8",
    "title": "NEM O CRIADOR ACREDITOU QUE FIZ ISSO! Lichgate Tower Survivor DEBULHADO com sucesso?!",
    "published": "2026-12-08T19:27:08+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "GwoKu9viSqc",
    "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-08T14:37:52+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "Q4gJY48zHms",
    "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-07T20:15:25+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "w2yNINHVjAs",
    "title": "BATTLE FOR MIDDLE EARTH 2: PBR VS. GABRIEL B.R.! Grande Final Brasileirão Valfenda! BFME2",
    "published": "2026-12-07T14:31:32+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "htzF9hbIQoU",
    "title": "WORLD TOP 15 OF THE WEEK #AoE2",
    "published": "2026-12-06T23:30:13+00:00",
-   "short": true
+   "short": true,
+   "live": false
   },
   {
    "id": "nWCFaSInX1U",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, ÚLTIMA ETAPA DA SELETIVA! WC3 português PT-BR",
    "published": "2026-12-06T23:19:13+00:00",
-   "short": false
+   "short": false,
+   "live": true
   },
   {
    "id": "gWyFk7oBBu4",
    "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Shew (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-06T21:45:44+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "71UrPX7FjyU",
    "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2",
    "published": "2026-12-06T14:31:08+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "rQoYdD2Jg-Y",
    "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027 West Open Qualifier 2",
    "published": "2026-12-05T23:11:00+00:00",
-   "short": false
+   "short": false,
+   "live": false
   },
   {
    "id": "qtIwfWZyuLo",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, ÚLTIMA ETAPA DA SELETIVA! WC3 português PT-BR",
    "published": "2026-12-05T22:01:17+00:00",
-   "short": false
+   "short": false,
+   "live": true
   },
   {
    "id": "KafUuQi99AY",
    "title": "WARCRAFT 3 REFORGED: RaZZoRMaN (Orcs) vs. SushiCore (Orcs) | WC3 Raraland 2027 West Open Qualifier 2",
    "published": "2026-12-05T14:31:28+00:00",
-   "short": false
+   "short": false,
+   "live": false
   }
  ]
 }

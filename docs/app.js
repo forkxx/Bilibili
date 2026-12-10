@@ -513,7 +513,27 @@ function fmtUntil(iso) {
   return min < 1 ? "em instantes" : `em ${min} min`;
 }
 
-const needsAttention = (i) => GROUPS[1][2](i);
+/** O vídeo tem um problema (erro, repetido ou recusado), dispensado ou não. */
+const hasProblem = (i) => i.status === "error" || (i.status === "draft" && !!i.dup_bvid) || ["rejected", "blocked", "failed"].includes(i.review?.kind);
+/** Assinatura do problema atual: dispensar guarda ela, e um problema novo (outra assinatura) volta a avisar. */
+function problemSig(i) {
+  if (!hasProblem(i)) return "";
+  if (i.status === "error") return `e:${i.failed_status || ""}:${String(i.error || "").slice(0, 200)}`;
+  if (i.status === "draft" && i.dup_bvid) return `d:${i.dup_bvid}`;
+  return `r:${i.review.kind}:${String(i.review.reason || "").slice(0, 200)}`;
+}
+const isDismissed = (i) => !!i.attn_dismissed && i.attn_dismissed === problemSig(i);
+const needsAttention = (i) => hasProblem(i) && !isDismissed(i);
+
+/** Dispensa o aviso de atenção (fica gravado na fila, vale em todos os aparelhos). */
+function dismissAttention(ids, msg) {
+  ids = [].concat(ids);
+  later((q) => {
+    for (const it of q.items) if (ids.includes(it.id) && hasProblem(it)) it.attn_dismissed = problemSig(it);
+  }, `fila: dispensar aviso de ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`}`, msg);
+}
+
+const FAIL_SEEN_KEY = "vitrine.failDismissed";
 
 function renderStrip() {
   const el = $("#strip");
@@ -530,14 +550,16 @@ function renderStrip() {
     html = `<span class="strip-dot" aria-hidden="true"></span><p><b>${r.status === "in_progress" ? "Executando agora" : "Esperando o GitHub começar"}</b>
       <span class="muted">${state.activeStep ? `${esc(state.activeStep)} · ` : ""}${r.status === "in_progress" ? `<span data-elapsed="${esc(since)}">${fmtClock((Date.now() - new Date(since)) / 1000)}</span>` : "costuma levar menos de 1 minuto"}</span></p>
       <a class="btn ghost small" href="${esc(r.html_url)}" target="_blank" rel="noopener">${icon("external")}Acompanhar</a>`;
-  } else if (lastDone && lastDone.conclusion === "failure") {
+  } else if (lastDone && lastDone.conclusion === "failure" && String(lastDone.id) !== localStorage.getItem(FAIL_SEEN_KEY)) {
     kind = "fail";
     html = `<span class="strip-ic">${icon("alert")}</span><p><b>A última execução falhou</b> <span class="muted">${timeHtml(lastDone.updated_at, fmtAgo(lastDone.updated_at))}</span></p>
-      <a class="btn ghost small" href="${esc(lastDone.html_url)}" target="_blank" rel="noopener">${icon("external")}Ver o erro</a>`;
+      <a class="btn ghost small" href="${esc(lastDone.html_url)}" target="_blank" rel="noopener">${icon("external")}Ver o erro</a>
+      <button type="button" class="ghost small" data-strip="fail-ok" data-run="${esc(String(lastDone.id))}">${icon("x")}Dispensar</button>`;
   } else if (attn) {
     kind = "warn";
     html = `<span class="strip-ic">${icon("alert")}</span><p><b>${attn === 1 ? "1 vídeo precisa" : `${attn} vídeos precisam`} de atenção</b> <span class="muted">erro no envio, repetido ou recusado na análise</span></p>
-      <button type="button" class="ghost small" data-strip="attn">Ver</button>`;
+      <div class="row wrap"><button type="button" class="ghost small" data-strip="attn">Ver</button>
+      <button type="button" class="ghost small" data-strip="attn-ok">${icon("x")}${attn === 1 ? "Dispensar aviso" : "Dispensar todos"}</button></div>`;
   } else {
     kind = "ok";
     const next = nextCron();
@@ -734,13 +756,15 @@ function renderBulk() {
   const drafts = n((i) => i.status === "draft" && !i.dup_bvid);
   const ready = n((i) => i.status === "ready");
   const del = n((i) => i.status !== "uploading");
+  const attnN = n(needsAttention);
   const vis = visibleIds().length;
   const html = `<p class="bulk-n"><b>${sel.length === 1 ? "1 selecionado" : `${sel.length} selecionados`}</b>
       ${sel.length < vis ? `<button type="button" class="link-btn small" data-bulk="all">Selecionar os ${vis}</button>` : ""}</p>
     <div class="bulk-btns">
       ${drafts ? `<button type="button" class="primary bili small" data-bulk="approve">${icon("up")}Upar${drafts > 1 ? ` (${drafts})` : ""}</button>` : ""}
       ${ready ? `<button type="button" class="ghost small" data-bulk="unapprove">Voltar a rascunho${ready > 1 ? ` (${ready})` : ""}</button>` : ""}
-      ${del ? `<button type="button" class="ghost small danger" data-bulk="delete">${icon("trash")}Excluir${del > 1 ? ` (${del})` : ""}</button>` : ""}
+      ${attnN ? `<button type="button" class="ghost small" data-bulk="dismiss">${icon("x")}Dispensar aviso${attnN > 1 ? ` (${attnN})` : ""}</button>` : ""}
+      ${del ? `<button type="button" class="ghost small danger" data-bulk="delete">${icon("trash")}Remover${del > 1 ? ` (${del})` : ""}</button>` : ""}
       <button type="button" class="ghost icon-only small" data-bulk="clear" aria-label="Limpar seleção" title="Limpar seleção (Esc)">${icon("x")}</button>
     </div>`;
   if (bar.dataset.html !== html) { bar.innerHTML = html; bar.dataset.html = html; }
@@ -767,9 +791,19 @@ function bulkAction(act) {
       setStatusLater(r, "draft", {}, plural(r.length, "1 vídeo voltou para rascunho.", "# vídeos voltaram para rascunho."));
       break;
     }
+    case "dismiss": {
+      const d = ids(needsAttention);
+      dismissAttention(d, plural(d.length, "1 aviso dispensado.", "# avisos dispensados."));
+      break;
+    }
     case "delete": {
       const d = ids((i) => i.status !== "uploading");
-      removeLater(d, plural(d.length, "1 vídeo excluído da fila.", "# vídeos excluídos da fila."));
+      const sent = sel.filter((i) => i.status === "done").length;
+      const q = plural(d.length, "Remover 1 vídeo da lista?", "Remover # vídeos da lista?") +
+        (sent ? `\n\n${plural(sent, "1 já foi enviado e continua", "# já foram enviados e continuam")} na Bilibili: só ${sent === 1 ? "sai" : "saem"} da lista do site.` : "") +
+        (d.length > sent ? `\n\n${plural(d.length - sent, "1 ainda não enviado sai da fila e não vai", "# ainda não enviados saem da fila e não vão")} subir.` : "");
+      if (!confirm(q)) return;
+      removeLater(d, plural(d.length, "1 vídeo removido da lista.", "# vídeos removidos da lista.") + (sent ? " Na Bilibili nada mudou." : ""));
       break;
     }
   }
@@ -1041,12 +1075,13 @@ function renderDock() {
 // Grupos da lista, na ordem em que aparecem
 const GROUPS = [
   ["busy", "Enviando agora", (i) => i.status === "uploading"],
-  ["error", "Precisam de atenção", (i) => i.status === "error" || (i.status === "draft" && i.dup_bvid) || ["rejected", "blocked", "failed"].includes(i.review?.kind)],
+  ["error", "Precisam de atenção", needsAttention],
   ["waiting", "Lista de espera", (i) => i.status === "waiting"],
   ["sched", "Agendados", (i) => i.status === "ready" && i.publish_at],
   ["ready", "Prontos para enviar", (i) => i.status === "ready" || (i.status === "new" && i.auto_approve)],
   ["draft", "Rascunhos", (i) => i.status === "draft" || i.status === "new"],
   ["done", "Publicados", (i) => i.status === "done"],
+  ["muted", "Com erro (aviso dispensado)", (i) => i.status === "error"],
 ];
 
 function itemHtml(i) {
@@ -1125,6 +1160,8 @@ function itemHtml(i) {
               <button class="ghost small" data-act="approve">${icon("up")}Enviar mesmo assim</button>` : ""}
             ${i.status === "draft" && !i.dup_bvid ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
+            ${needsAttention(i) ? `<button class="ghost small" data-act="dismiss" title="Some dos avisos; volta se aparecer outro problema">${icon("x")}Dispensar aviso</button>` : ""}
+            ${!["uploading", "waiting"].includes(i.status) && !(i.status === "draft" && i.dup_bvid) ? `<button class="ghost small danger" data-act="remove" title="Tira só da lista do site; nada é apagado na Bilibili">${icon("trash")}Remover</button>` : ""}
             ${bv ? `<button class="ghost small" data-act="mark-sent">${icon("check")}Marcar como enviado</button>` : ""}
             ${i.status === "waiting" ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
               <button class="${bv ? "ghost" : "primary bili"} small" data-act="start">${icon("up")}${bv ? "Subir mesmo assim" : "Subir para a Bilibili"}</button>` : ""}
@@ -2383,7 +2420,18 @@ function init() {
   $("#strip").addEventListener("click", (e) => {
     const b = e.target.closest("[data-strip]");
     if (!b) return;
-    state.filter = b.dataset.strip === "wait" ? "waiting" : "active";
+    if (b.dataset.strip === "attn-ok") {
+      const ids = state.queue.items.filter(needsAttention).map((i) => i.id);
+      dismissAttention(ids, ids.length === 1 ? "Aviso dispensado. Volta só se aparecer outro problema." : `${ids.length} avisos dispensados. Voltam só se aparecer outro problema.`);
+      return;
+    }
+    if (b.dataset.strip === "fail-ok") {
+      try { localStorage.setItem(FAIL_SEEN_KEY, b.dataset.run); } catch (_) {}
+      renderStrip();
+      return;
+    }
+    const attnDone = b.dataset.strip === "attn" && state.queue.items.some((i) => needsAttention(i) && i.status === "done");
+    state.filter = b.dataset.strip === "wait" ? "waiting" : attnDone ? "all" : "active";
     localStorage.setItem("yt2bili.filter", state.filter);
     render();
     const g = $(`#queue .grp[data-grp="${b.dataset.strip === "attn" ? "error" : "waiting"}"]`) || $("#queue-wrap");
@@ -2494,6 +2542,13 @@ function init() {
       case "unapprove": setStatusLater(id, "draft", {}, "Voltou para rascunho."); break;
       case "start": openEditor(id); break; // revisa as informações e aprova; só então começa
       case "unwait": removeWaiting(id); break;
+      case "dismiss": dismissAttention(id, "Aviso dispensado. Volta só se aparecer outro problema."); break;
+      case "remove": {
+        const sent = it.status === "done";
+        if (!confirm(`Remover "${it.title || it.yt?.title || it.url}" da lista?\n\n${sent ? "O vídeo continua publicado na Bilibili: só sai da lista do site." : "Ele sai da fila e não vai ser enviado."}`)) break;
+        removeLater([id], sent ? "Removido da lista. Na Bilibili nada mudou." : "Removido da fila.");
+        break;
+      }
       case "mark-sent": markSent(id); break;
       case "autoup":
       case "noautoup": {

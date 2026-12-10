@@ -1,12 +1,12 @@
 "use strict";
-// Últimos vídeos do canal: os vídeos mais recentes do seu canal do YouTube que ainda não estão na fila
+// Últimos vídeos do canal: os vídeos mais recentes do seu canal do YouTube (sem Shorts nem VODs de live)
+// que ainda não estão na fila
 // (em nenhum status) nem na conta da Bilibili, numa lista própria na tela inicial.
 // data/youtube.json é gravado pelo workflow (worker/yt_recent.py, feed RSS público do canal).
 // Usa as funções e o estado de app.js (carregado depois deste arquivo).
 
 const RECENT_PATH = "data/youtube.json";
 const RECENT_EVERY = 5 * 60 * 1000;
-const RECENT_SHORTS_KEY = "vitrine.recentShorts";
 const recent = { data: null, loadedAt: 0, sig: "", busy: false };
 
 async function loadRecent(force = false) {
@@ -18,7 +18,8 @@ async function loadRecent(force = false) {
   } catch (_) { /* ainda não existe: o workflow cria na próxima execução */ }
 }
 
-const showShorts = () => localStorage.getItem(RECENT_SHORTS_KEY) !== "0";
+/** Só vídeos normais: Shorts e VODs de transmissão ao vivo não entram nessa lista. */
+const isRegular = (v) => !v.short && !v.live;
 
 /** Situação do vídeo: item da fila, BV da conta da Bilibili e se ainda pode entrar na espera. */
 function recentState(v) {
@@ -54,10 +55,9 @@ function recentTile(v) {
   } else {
     acts = bvHref ? `<a class="btn ghost small" href="${esc(bvHref)}" target="_blank" rel="noopener">${icon("external")}Ver na Bilibili</a>` : "";
   }
-  return `<article class="item tile rtile${v.short ? " short" : ""}" data-vid="${esc(v.id)}" aria-labelledby="rt-${esc(v.id)}">
+  return `<article class="item tile rtile" data-vid="${esc(v.id)}" aria-labelledby="rt-${esc(v.id)}">
       <div class="tile-cover"><a class="thumb" href="${esc(yt)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">
-        ${v.short ? `<span class="tile-new">Short</span>` : ""}
       </a>
       ${acts ? `<div class="tile-acts">${acts}</div>` : ""}</div>
       <h3 id="rt-${esc(v.id)}" class="clamp" title="${esc(v.title)}"><a href="${esc(yt)}" target="_blank" rel="noopener">${esc(v.title)}</a></h3>
@@ -71,17 +71,15 @@ function renderRecent(force = false) {
   if (!box) return;
   const d = recent.data;
   const all = d?.videos || [];
-  const vids = showShorts() ? all : all.filter((v) => !v.short);
-  const sig = JSON.stringify(d) + `|${showShorts()}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const vids = all.filter(isRegular);
+  const sig = JSON.stringify(d) + `|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}:${i.bvid || ""}`).join(",");
   if (!force && sig === recent.sig) return;
   recent.sig = sig;
   box.classList.toggle("hidden", !state.token || !state.loadedOnce);
   // Só mostra o que ainda falta: some o que já está na fila (qualquer status) ou na conta da Bilibili
-  const pending = all.filter((v) => recentState(v).free);
-  const free = showShorts() ? pending : pending.filter((v) => !v.short);
+  const free = vids.filter((v) => recentState(v).free);
   const done = vids.length - free.length;
-  const shorts = pending.filter((v) => v.short).length;
   const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
   const head = `<div class="row space wrap recent-head">
       <div>
@@ -89,7 +87,6 @@ function renderRecent(force = false) {
         <p class="muted small">${[d?.channel ? esc(d.channel) + " no YouTube" : "", when].filter(Boolean).join(" · ")}</p>
       </div>
       <div class="row wrap recent-tools">
-        ${shorts ? `<label class="inline small"><input type="checkbox" data-ract="shorts"${showShorts() ? " checked" : ""}> Mostrar Shorts</label>` : ""}
         ${free.length > 1 ? `<button type="button" class="ghost small" data-ract="wait-all">${icon("plus")}Pôr os ${free.length} que faltam na espera</button>` : ""}
       </div>
     </div>`;
@@ -101,7 +98,7 @@ function renderRecent(force = false) {
   let body;
   if (free.length) body = `<div class="recent-row">${free.map(recentTile).join("")}</div>` + hidden;
   else if (!vids.length) body = `<p class="muted small recent-empty">Nenhum vídeo recente no canal.</p>`;
-  else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Tudo em dia.</b><br><span class="muted small">Os ${vids.length} vídeos recentes do canal já estão na fila ou na Bilibili.</span></div></div>`;
+  else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Tudo em dia.</b><br><span class="muted small">${vids.length === 1 ? "O vídeo recente do canal já está" : `Os ${vids.length} vídeos recentes do canal já estão`} na fila ou na Bilibili.</span></div></div>`;
   box.innerHTML = head + body;
 }
 
@@ -129,11 +126,6 @@ async function recentWait(vids) {
 function initRecent() {
   const box = $("#recent");
   if (!box) return;
-  box.addEventListener("change", (e) => {
-    if (e.target.dataset.ract !== "shorts") return;
-    localStorage.setItem(RECENT_SHORTS_KEY, e.target.checked ? "1" : "0");
-    renderRecent(true);
-  });
   box.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-ract]");
     if (!btn || recent.busy) return;
@@ -150,7 +142,7 @@ function initRecent() {
       return;
     }
     const vids = act === "wait-all"
-      ? (recent.data?.videos || []).filter((v) => (showShorts() || !v.short) && recentState(v).free).map((v) => v.id)
+      ? (recent.data?.videos || []).filter((v) => isRegular(v) && recentState(v).free).map((v) => v.id)
       : [vid];
     if (!vids.length) return;
     recent.busy = true;

@@ -2,6 +2,9 @@
 
 Grava data/youtube.json (só biblioteca padrão, roda antes de instalar qualquer coisa no workflow).
 Lê o feed RSS público do canal (os 15 vídeos mais recentes, sem chave de API nem cookies).
+Marca Shorts e VODs de transmissão ao vivo (que o site não mostra na lista) pelos feeds das playlists
+automáticas do canal (UUSH... = Shorts, UULV... = lives); se o feed das lives falhar, confere a página
+do vídeo ("isLiveContent"). O que já foi conferido fica guardado e não é baixado de novo.
 
 Canal: variável YOUTUBE_CHANNEL_ID (UC...); sem ela, usa o canal que mais aparece nos links
 "youtube.com/channel/UC..." das descrições dos vídeos da fila (ou o último canal usado).
@@ -12,7 +15,7 @@ YT_RECENT_HOURS horas (padrão 6), para não criar um commit a cada execução.
 Formato:
   {
     "checked_at": "...", "channel_id": "UC...", "channel": "Nome do canal",
-    "videos": [{"id": "<id>", "title": "...", "published": "...", "short": false}]
+    "videos": [{"id": "<id>", "title": "...", "published": "...", "short": false, "live": false}]
   }
 """
 
@@ -80,13 +83,64 @@ def channel_id(old: dict) -> str:
     return old.get("channel_id") or ""
 
 
+def get(url: str, timeout: int = 30) -> bytes:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+        return r.read()
+
+
+def playlist_ids(pid: str) -> set[str] | None:
+    """IDs do feed de uma playlist (None se não deu para ler)."""
+    try:
+        root = ET.fromstring(get(f"https://www.youtube.com/feeds/videos.xml?playlist_id={pid}"))
+    except Exception as e:  # noqa: BLE001
+        log(f"[youtube] feed da playlist {pid} falhou: {e}")
+        return None
+    return {e.findtext("yt:videoId", "", NS) for e in root.findall("a:entry", NS)} - {""}
+
+
+def page_is_live(vid: str) -> bool | None:
+    """Confere na página do vídeo se ele foi uma transmissão ao vivo (None se não deu para saber)."""
+    try:
+        html = get(f"https://www.youtube.com/watch?v={vid}&hl=pt", timeout=20).decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        return None
+    if '"isLiveContent":true' in html or '"liveBroadcastDetails"' in html:
+        return True
+    if '"isLiveContent":false' in html:
+        return False
+    return None
+
+
+def mark_kinds(cid: str, videos: list[dict], old: dict) -> None:
+    """Preenche "short" e "live" de cada vídeo (Shorts e VODs de live não entram na lista do site)."""
+    known = {v.get("id"): v for v in old.get("videos") or [] if "live" in v}
+    tail = cid[2:]
+    shorts = playlist_ids("UUSH" + tail)
+    lives = playlist_ids("UULV" + tail)
+    for v in videos:
+        prev = known.get(v["id"], {})
+        if shorts is not None and v["id"] in shorts:
+            v["short"] = True
+        elif prev.get("short"):
+            v["short"] = True
+        if lives is not None and v["id"] in lives:
+            v["live"] = True
+        elif prev.get("live") is not None:
+            v["live"] = prev["live"]
+        elif lives is not None and lives:
+            v["live"] = False  # o feed das lives respondeu e o vídeo não está nele
+        else:
+            live = page_is_live(v["id"])
+            if live is not None:  # sem resposta: confere de novo na próxima execução
+                v["live"] = live
+
+
 def fetch_feed(cid: str) -> tuple[str, list[dict]]:
     url = f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
     last = None
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-                root = ET.fromstring(r.read())
+            root = ET.fromstring(get(url))
             break
         except Exception as e:  # noqa: BLE001  (o feed às vezes responde 404/500 por alguns segundos)
             last = e
@@ -153,6 +207,7 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         log(f"[youtube] não consegui ler os últimos vídeos do canal {cid}: {e}")
         return 0  # não atrapalha o resto da fila
+    mark_kinds(cid, videos, old)
     checked = parse_dt(old.get("checked_at"))
     same = old.get("channel_id") == cid and old.get("videos") == videos
     if same and checked and now() - checked < MAX_AGE:

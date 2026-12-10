@@ -1,8 +1,14 @@
 {
- "checked_at": "2026-12-10T10:32:52+00:00",
+ "checked_at": "2026-12-10T18:13:28+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "l3MViyabO58",
+   "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Q3",
+   "published": "2026-12-10T14:31:06+00:00",
+   "short": false
+  },
   {
    "id": "winONYWNGqc",
    "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -85,12 +91,6 @@
    "id": "KafUuQi99AY",
    "title": "WARCRAFT 3 REFORGED: RaZZoRMaN (Orcs) vs. SushiCore (Orcs) | WC3 Raraland 2027 West Open Qualifier 2",
    "published": "2026-12-05T14:31:28+00:00",
-   "short": false
-  },
-  {
-   "id": "cEtIfxBiLxw",
-   "title": "AGE OF EMPIRES 2: RANKED E GAMEPLAY AO VIVO! AOE2 gameplay em português PT-BR",
-   "published": "2026-12-05T06:16:37+00:00",
    "short": false
   }
  ]

@@ -1,6 +1,6 @@
 "use strict";
-// Últimos vídeos do canal: os vídeos mais recentes do seu canal do YouTube, numa lista própria na tela
-// inicial, com a situação de cada um (já na Bilibili, na fila, na espera ou ainda não enviado).
+// Últimos vídeos do canal: os vídeos mais recentes do seu canal do YouTube que ainda não estão na fila
+// (em nenhum status) nem na conta da Bilibili, numa lista própria na tela inicial.
 // data/youtube.json é gravado pelo workflow (worker/yt_recent.py, feed RSS público do canal).
 // Usa as funções e o estado de app.js (carregado depois deste arquivo).
 
@@ -77,8 +77,11 @@ function renderRecent(force = false) {
   if (!force && sig === recent.sig) return;
   recent.sig = sig;
   box.classList.toggle("hidden", !state.token || !state.loadedOnce);
-  const free = vids.filter((v) => recentState(v).free);
-  const shorts = all.filter((v) => v.short).length;
+  // Só mostra o que ainda falta: some o que já está na fila (qualquer status) ou na conta da Bilibili
+  const pending = all.filter((v) => recentState(v).free);
+  const free = showShorts() ? pending : pending.filter((v) => !v.short);
+  const done = vids.length - free.length;
+  const shorts = pending.filter((v) => v.short).length;
   const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
   const head = `<div class="row space wrap recent-head">
       <div>
@@ -94,9 +97,12 @@ function renderRecent(force = false) {
     box.innerHTML = head + `<p class="muted small recent-empty">A lista aparece depois da próxima execução da fila (de hora em hora), ou clique em <b>Processar agora</b>.</p>`;
     return;
   }
-  box.innerHTML = head + (vids.length
-    ? `<div class="recent-row">${vids.map(recentTile).join("")}</div>`
-    : `<p class="muted small recent-empty">Nenhum vídeo recente no canal.</p>`);
+  const hidden = done > 0 ? `<p class="muted small recent-note">${done === 1 ? "1 vídeo recente já está" : `${done} vídeos recentes já estão`} na fila ou na Bilibili e não aparece${done === 1 ? "" : "m"} aqui.</p>` : "";
+  let body;
+  if (free.length) body = `<div class="recent-row">${free.map(recentTile).join("")}</div>` + hidden;
+  else if (!vids.length) body = `<p class="muted small recent-empty">Nenhum vídeo recente no canal.</p>`;
+  else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Tudo em dia.</b><br><span class="muted small">Os ${vids.length} vídeos recentes do canal já estão na fila ou na Bilibili.</span></div></div>`;
+  box.innerHTML = head + body;
 }
 
 /** Põe os vídeos na lista de espera (com o título do YouTube). Devolve o id do item quando é um só. */

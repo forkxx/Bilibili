@@ -759,6 +759,9 @@ body.has-bulk main { padding-bottom: 110px; }
 .rtile .thumb { display: block; }
 .rtile .tile-acts .btn { min-height: 32px; padding: 4px 12px; background: rgba(255, 255, 255, .92); color: #18191c; border-color: transparent; }
 .recent-empty { margin: 0; }
+.recent-note { margin: 6px 0 0; }
+.recent-alldone { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px dashed var(--line); border-radius: var(--radius); }
+.recent-alldone > svg { flex: none; width: 22px; height: 22px; color: var(--green); }
 @media (hover: none) {
   .rtile .tile-acts .btn { background: var(--card); color: var(--text); border-color: var(--line); flex: 1; justify-content: center; min-height: 40px; }
 }

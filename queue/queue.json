@@ -2646,7 +2646,7 @@
     {
       "id": "mxhz6muarw2i",
       "url": "https://www.youtube.com/watch?v=l3MViyabO58",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-10T19:54:08.291Z",
       "title": "WARCRAFT 3: KraV (Mortos-Vivos) vs. TiesioG (Orcs) | WC3 Raraland 2027",
@@ -2669,9 +2669,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-10T19:57:44+00:00",
+      "updated_at": "2026-12-10T19:58:24+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "l3MViyabO58",
         "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Q3",
@@ -2705,7 +2705,13 @@
         "channel": "Forkxx",
         "upload_date": "20261210"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48633616809"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48633616809",
+      "uploaded_at": "2026-12-10T19:58:24+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

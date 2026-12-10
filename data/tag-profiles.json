@@ -7,7 +7,9 @@
         "AOE2",
         "RTS",
         "AOE",
-        "Age of Empires"
+        "Age of Empires",
+        "PC",
+        "Games"
       ]
     },
     {
@@ -17,7 +19,9 @@
         "AOM",
         "AOE",
         "Age of Empires",
-        "RTS"
+        "RTS",
+        "PC",
+        "Games"
       ]
     },
     {
@@ -26,7 +30,9 @@
         "Warcraft 3",
         "WC3",
         "RTS",
-        "Warcraft"
+        "Warcraft",
+        "PC",
+        "Games"
       ]
     }
   ]

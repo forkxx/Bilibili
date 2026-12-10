@@ -57,6 +57,12 @@ clicar em **Processar agora**. Com ela o site reconhece, pelo link do YouTube (f
   **Marcar como enviado** (vai para Enviados com o link do BV, sem subir de novo). No topo da lista de espera, um
   aviso conta quantos já estão lá e marca todos de uma vez. **Subir mesmo assim** continua possível.
 
+**Dispensar avisos e remover da lista:** o aviso "vídeo(s) precisam de atenção" tem **Dispensar** (zera todos de uma vez),
+e cada card com problema tem **Dispensar aviso**. A dispensa fica gravada na fila (vale em todos os aparelhos) e o aviso só volta
+se aparecer um problema diferente naquele vídeo. O aviso "A última execução falhou" também pode ser dispensado (só neste navegador).
+Qualquer vídeo que não esteja subindo agora, inclusive os já enviados, tem **Remover** no card e na seleção múltipla, com
+confirmação e Desfazer. Remover só tira da lista do site: nada é apagado na Bilibili.
+
 **Últimos vídeos do canal:** na tela inicial, acima da fila, uma faixa mostra os vídeos mais recentes do seu canal
 do YouTube (os 15 do feed RSS público do canal, sem chave de API) com a situação de cada um: **ainda não está na
 Bilibili**, **Na espera**/status da fila, **Enviado** ou **já na Bilibili** (o mesmo reconhecimento pela lista da conta).

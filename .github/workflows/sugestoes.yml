@@ -1,0 +1,49 @@
+name: Sugestões para a Bilibili
+
+# Seção "Sugestões para a Bilibili" da tela inicial: lê o catálogo do canal no YouTube, dá uma nota
+# a cada vídeo, confere o texto das thumbs (OCR) e grava data/suggestions.json (worker/yt_suggest.py).
+on:
+  # Uma vez por dia (05:41 em Brasília)
+  schedule:
+    - cron: "41 8 * * *"
+  # Botão "Atualizar" da seção no site
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sugestoes
+  cancel-in-progress: false
+
+jobs:
+  sugestoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements-suggest.txt
+
+      # yt-dlp precisa de um runtime JavaScript para o YouTube (usado quando não há YOUTUBE_API_KEY)
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Instalar dependências
+        run: pip install --upgrade -r worker/requirements-suggest.txt
+
+      - name: Calcular sugestões
+        env:
+          BRANCH: main
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+          YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+        run: python worker/yt_suggest.py

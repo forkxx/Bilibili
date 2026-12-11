@@ -74,6 +74,18 @@ não espera a fila nem um envio em andamento), confere de novo na página de cad
 os Shorts e VODs de live em cerca de um minuto. O canal é descoberto pelos links `youtube.com/channel/UC...` das descrições dos seus vídeos; para fixar
 outro, crie a variável `YOUTUBE_CHANNEL_ID` (o ID que começa com `UC`).
 
+**Sugestões para a Bilibili:** logo abaixo dos últimos vídeos, uma faixa mostra os **10 vídeos do catálogo inteiro do
+canal** (sem Shorts nem VODs de live) com mais chance de ir bem na Bilibili e que ainda não estão na fila nem na conta.
+Cada vídeo tem a posição, uma nota de 0 a 100, até 3 motivos e os botões **Subir**/**Espera**. A nota junta:
+views no YouTube (posição no canal), views por dia, curtidas e comentários por view (20% + 10% + 20%); o encaixe na
+Bilibili (35%): o quanto o jogo e o formato (partida de campeonato x gameplay/ranked) rendem na sua Bilibili, pela
+média de views dos vídeos já enviados (`stats/stats.json`), o quanto o jogo é popular por lá e jogadores conhecidos do
+público chinês; e a duração (15%, o ideal é de 8 a 40 min). O filtro **Só thumbs limpas** mostra só vídeos com pouco ou
+nenhum texto na thumb: o workflow lê cada thumb com OCR (RapidOCR) e mede quanto da imagem é texto (limpa = até 5% da
+área e até 12 letras; variáveis `SUGGEST_CLEAN_PCT` e `SUGGEST_CLEAN_CHARS`). A lista fica em `data/suggestions.json`,
+gravada pelo workflow `sugestoes.yml` (`worker/yt_suggest.py`) uma vez por dia e pelo botão **Atualizar** da faixa (leva
+alguns minutos). Com o secret `YOUTUBE_API_KEY` o catálogo vem da YouTube Data API; sem ele, pelo yt-dlp.
+
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
 **Agendamento:** a Bilibili aceita publicação agendada de 2 horas a 15 dias depois do envio.

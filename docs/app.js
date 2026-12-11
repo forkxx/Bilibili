@@ -1454,6 +1454,7 @@ function render() {
   renderDock();
   renderFresh();
   renderRecent();
+  renderSuggest();
   const items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
   const box = $("#queue");
   box.setAttribute("aria-busy", "false");
@@ -1513,11 +1514,11 @@ function render() {
 async function refresh() {
   $("#btn-refresh").classList.add("loading");
   try {
-    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList(), loadRecent()]);
+    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList(), loadRecent(), loadSuggest()]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
     if (catalog.requests.some((r) => r.status === "ready") && !profiles.loaded) await loadProfiles().catch(() => { profiles.loaded = true; });
     state.lastRefresh = Date.now();
-    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw, recent: recent.data });
+    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw, recent: recent.data, suggest: sug.data });
     state.tokenBad = false;
     await loadRuns();
     state.loadedOnce = true;
@@ -2415,6 +2416,7 @@ function init() {
   $("#add-btn").onclick = addUrls;
   initCatalog();
   initRecent();
+  initSuggest();
   $("#btn-refresh").onclick = refresh;
   // Faixa de situação: "Ver" leva ao grupo certo da lista
   $("#strip").addEventListener("click", (e) => {
@@ -2693,6 +2695,7 @@ function init() {
       state.shorts = cached.shorts || [];
       if (cached.bili) setBiliList(cached.bili);
       if (cached.recent) recent.data = cached.recent;
+      if (cached.suggest) sug.data = cached.suggest;
       try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
     }
     refresh();

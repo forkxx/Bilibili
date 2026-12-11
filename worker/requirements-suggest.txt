@@ -1,0 +1,4 @@
+# Sugestões para a Bilibili (worker/yt_suggest.py)
+yt-dlp[default]
+# OCR das thumbs (detector de texto PaddleOCR rodando no onnxruntime, sem GPU)
+rapidocr_onnxruntime

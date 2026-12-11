@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-11T04:32:05+00:00",
+ "checked_at": "2026-12-11T15:05:13+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "yML_iJxcQSM",
+   "title": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 West Open Qualifier 3",
+   "published": "2026-12-11T14:31:15+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "l3MViyabO58",
    "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Q3",
@@ -100,13 +107,6 @@
    "published": "2026-12-05T22:01:17+00:00",
    "short": false,
    "live": true
-  },
-  {
-   "id": "KafUuQi99AY",
-   "title": "WARCRAFT 3 REFORGED: RaZZoRMaN (Orcs) vs. SushiCore (Orcs) | WC3 Raraland 2027 West Open Qualifier 2",
-   "published": "2026-12-05T14:31:28+00:00",
-   "short": false,
-   "live": false
   }
  ]
 }

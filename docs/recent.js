@@ -4,10 +4,13 @@
 // (em nenhum status) nem na conta da Bilibili, numa lista própria na tela inicial.
 // data/youtube.json é gravado pelo workflow (worker/yt_recent.py, feed RSS público do canal).
 // Usa as funções e o estado de app.js (carregado depois deste arquivo).
+// Botão "Atualizar": dispara .github/workflows/atualizar-recentes.yml, que lê o canal na hora.
 
 const RECENT_PATH = "data/youtube.json";
 const RECENT_EVERY = 5 * 60 * 1000;
-const recent = { data: null, loadedAt: 0, sig: "", busy: false };
+const RECENT_WORKFLOW = "atualizar-recentes.yml"; // botão "Atualizar": busca no YouTube na hora
+const RECENT_WAIT = 4 * 60 * 1000;
+const recent = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0 };
 
 async function loadRecent(force = false) {
   if (!force && Date.now() - recent.loadedAt < RECENT_EVERY) return;
@@ -72,7 +75,7 @@ function renderRecent(force = false) {
   const d = recent.data;
   const all = d?.videos || [];
   const vids = all.filter(isRegular);
-  const sig = JSON.stringify(d) + `|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d) + `|${recent.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}:${i.bvid || ""}`).join(",");
   if (!force && sig === recent.sig) return;
   recent.sig = sig;
@@ -87,6 +90,9 @@ function renderRecent(force = false) {
         <p class="muted small">${[d?.channel ? esc(d.channel) + " no YouTube" : "", when].filter(Boolean).join(" · ")}</p>
       </div>
       <div class="row wrap recent-tools">
+        ${recent.refreshing
+          ? `<button type="button" class="ghost small recent-refresh loading" aria-disabled="true" title="Buscando os últimos vídeos no YouTube">${icon("refresh")}Atualizando…</button>`
+          : `<button type="button" class="ghost small recent-refresh" data-ract="refresh" title="Busca agora os últimos vídeos do canal no YouTube (sem esperar a próxima execução)">${icon("refresh")}Atualizar</button>`}
         ${free.length > 1 ? `<button type="button" class="ghost small" data-ract="wait-all">${icon("plus")}Pôr os ${free.length} que faltam na espera</button>` : ""}
       </div>
     </div>`;
@@ -123,6 +129,36 @@ async function recentWait(vids) {
   return lastId;
 }
 
+const recentSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Botão "Atualizar": dispara o workflow que lê o canal no YouTube (ignorando o que estava guardado) e
+ * espera o data/youtube.json novo chegar no repositório. Shorts e VODs de live saem da lista na hora. */
+async function refreshRecent() {
+  if (recent.refreshing) return;
+  const before = recent.data?.checked_at || "";
+  const started = Date.now();
+  recent.refreshing = started;
+  renderRecent(true);
+  try {
+    await gh(`/actions/workflows/${RECENT_WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
+    let fresh = false;
+    while (Date.now() - started < RECENT_WAIT) {
+      await recentSleep(6000);
+      await loadRecent(true);
+      const at = recent.data?.checked_at;
+      if (at && at !== before && new Date(at).getTime() >= started - 60000) { fresh = true; break; }
+    }
+    if (!fresh) throw new Error("O YouTube não respondeu a tempo. Tente de novo em alguns minutos.");
+    await loadBiliList().catch(() => {});
+    toast("Últimos vídeos do canal atualizados.");
+  } catch (err) {
+    toast(err.status === 404 ? "O workflow de atualização ainda não está no repositório." : err.message, true);
+  } finally {
+    recent.refreshing = 0;
+    renderRecent(true);
+  }
+}
+
 function initRecent() {
   const box = $("#recent");
   if (!box) return;
@@ -130,6 +166,7 @@ function initRecent() {
     const btn = e.target.closest("button[data-ract]");
     if (!btn || recent.busy) return;
     const act = btn.dataset.ract;
+    if (act === "refresh") { refreshRecent(); return; }
     const vid = btn.closest("[data-vid]")?.dataset.vid;
     if (act === "goto" || act === "edit") {
       const it = queuedByVid(vid);

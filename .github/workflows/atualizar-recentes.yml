@@ -1,0 +1,29 @@
+name: Atualizar últimos vídeos
+
+# Botão "Atualizar" da lista "Últimos vídeos do canal" no site. Roda só worker/yt_recent.py,
+# fora da fila (não espera um envio em andamento), e grava data/youtube.json na hora.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-recentes
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Atualizar últimos vídeos do canal
+        env:
+          BRANCH: main
+          YT_RECENT_FORCE: "1"
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+        run: python3 worker/yt_recent.py

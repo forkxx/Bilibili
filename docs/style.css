@@ -750,6 +750,9 @@ body.has-bulk main { padding-bottom: 110px; }
 #recent .recent-head { align-items: flex-start; gap: 8px; margin-bottom: 12px; }
 #recent .recent-head p { margin: 0; }
 #recent .recent-tools { gap: 8px; }
+#recent .recent-refresh.loading { pointer-events: none; opacity: .8; }
+#recent .recent-refresh.loading .ic { animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { #recent .recent-refresh.loading .ic { animation: none; } }
 #recent .recent-tools label.inline { margin: 0; }
 .recent-row { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 14px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
 .recent-row .rtile { scroll-snap-align: start; min-width: 0; }

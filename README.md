@@ -67,9 +67,11 @@ confirmação e Desfazer. Remover só tira da lista do site: nada é apagado na 
 do YouTube (os 15 do feed RSS público do canal, sem chave de API) com a situação de cada um: **ainda não está na
 Bilibili**, **Na espera**/status da fila, **Enviado** ou **já na Bilibili** (o mesmo reconhecimento pela lista da conta).
 Nos que faltam, **Subir** põe na lista de espera e abre a tela de informações, e **Espera** só põe na lista; o botão
-**Pôr os N que faltam na espera** faz isso com todos. Dá para esconder os Shorts. O workflow grava a lista em
+**Pôr os N que faltam na espera** faz isso com todos. Shorts e VODs de live não aparecem. O workflow grava a lista em
 `data/youtube.json` (passo "Atualizar últimos vídeos do canal", `worker/yt_recent.py`) a cada execução quando entra
-vídeo novo. O canal é descoberto pelos links `youtube.com/channel/UC...` das descrições dos seus vídeos; para fixar
+vídeo novo. O botão **Atualizar** da faixa busca a lista no YouTube na hora (workflow `atualizar-recentes.yml`, que
+não espera a fila nem um envio em andamento), confere de novo na página de cada vídeo se ele foi live e tira da faixa
+os Shorts e VODs de live em cerca de um minuto. O canal é descoberto pelos links `youtube.com/channel/UC...` das descrições dos seus vídeos; para fixar
 outro, crie a variável `YOUTUBE_CHANNEL_ID` (o ID que começa com `UC`).
 
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.

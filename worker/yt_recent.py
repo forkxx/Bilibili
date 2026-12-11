@@ -12,6 +12,9 @@ Canal: variável YOUTUBE_CHANNEL_ID (UC...); sem ela, usa o canal que mais apare
 Grava quando a lista mudou (vídeo novo, título novo) ou quando a última conferência tem mais de
 YT_RECENT_HOURS horas (padrão 6), para não criar um commit a cada execução.
 
+YT_RECENT_FORCE=1 (botão "Atualizar" da lista no site): grava sempre (o site espera o "checked_at" novo) e
+confere de novo na página de cada vídeo se ele foi live, sem confiar no que ficou guardado.
+
 Formato:
   {
     "checked_at": "...", "channel_id": "UC...", "channel": "Nome do canal",
@@ -40,6 +43,7 @@ QUEUE_PATH = ROOT / "queue" / "queue.json"
 BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 MAX_AGE = timedelta(hours=float(os.environ.get("YT_RECENT_HOURS", "6")))
+FORCE = os.environ.get("YT_RECENT_FORCE", "").lower() in ("1", "true", "yes")
 
 CH_RE = re.compile(r"youtube\.com/channel/(UC[\w-]{22})")
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
@@ -111,8 +115,11 @@ def page_is_live(vid: str) -> bool | None:
     return None
 
 
-def mark_kinds(cid: str, videos: list[dict], old: dict) -> None:
-    """Preenche "short" e "live" de cada vídeo (Shorts e VODs de live não entram na lista do site)."""
+def mark_kinds(cid: str, videos: list[dict], old: dict, force: bool = False) -> None:
+    """Preenche "short" e "live" de cada vídeo (Shorts e VODs de live não entram na lista do site).
+
+    Com force, o que não aparece nos feeds é conferido de novo na página do vídeo (o feed das lives
+    às vezes demora para incluir um VOD recente, e o "live": false guardado nunca mais mudaria)."""
     known = {v.get("id"): v for v in old.get("videos") or [] if "live" in v}
     tail = cid[2:]
     shorts = playlist_ids("UUSH" + tail)
@@ -125,6 +132,14 @@ def mark_kinds(cid: str, videos: list[dict], old: dict) -> None:
             v["short"] = True
         if lives is not None and v["id"] in lives:
             v["live"] = True
+        elif force and not v.get("short"):
+            live = page_is_live(v["id"])
+            if live is not None:
+                v["live"] = live
+            elif prev.get("live") is not None:
+                v["live"] = prev["live"]
+            elif lives:
+                v["live"] = False
         elif prev.get("live") is not None:
             v["live"] = prev["live"]
         elif lives is not None and lives:
@@ -207,10 +222,10 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         log(f"[youtube] não consegui ler os últimos vídeos do canal {cid}: {e}")
         return 0  # não atrapalha o resto da fila
-    mark_kinds(cid, videos, old)
+    mark_kinds(cid, videos, old, FORCE)
     checked = parse_dt(old.get("checked_at"))
     same = old.get("channel_id") == cid and old.get("videos") == videos
-    if same and checked and now() - checked < MAX_AGE:
+    if same and checked and now() - checked < MAX_AGE and not FORCE:
         log(f"[youtube] últimos vídeos do canal sem novidade (conferido em {old.get('checked_at')})")
         return 0
     log(f"[youtube] {len(videos)} vídeo(s) recentes de {name or cid}")

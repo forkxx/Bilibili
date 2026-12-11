@@ -1680,7 +1680,7 @@
     {
       "id": "mxdhojhszfb7",
       "url": "https://www.youtube.com/watch?v=HlMU7xbWYX0",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.968Z",
       "title": "WARCRAFT 3: DARK RANGER PERIGOSA! Ranked 1v1 WC3 gameplay",
@@ -1703,9 +1703,42 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-11T04:58:28.739Z",
+      "updated_at": "2026-12-11T05:01:32+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "HlMU7xbWYX0",
+        "title": "WARCRAFT 3 REFORGED: DARK RANGER PERIGOSA! Ranked 1v1 WC3 gameplay em português PT-BR",
+        "description": "WARCRAFT 3 REFORGED: DARK RANGER PERIGOSA! Ranked 1v1 WC3 gameplay em português PT-BR\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "warcraft 3 reforged",
+          "warcraft 3",
+          "warcraft 3 remastered",
+          "warcraft 3 reforged brasil",
+          "warcraft 3 brasil",
+          "warcraft 3 reforged gameplay",
+          "warcraft 3 reforged gameplay português",
+          "warcraft 3 reforged gameplay pt-br",
+          "reforged gameplay pt-br",
+          "reforged gameplay português",
+          "reforged gameplay",
+          "warcraft reforged gameplay",
+          "forkxx",
+          "ranked",
+          "1v1",
+          "warcraft 3 1v1",
+          "wc3 1v1",
+          "reforged 1v1",
+          "warcraft 3 ranked",
+          "wc3 ranked",
+          "reforged ranked"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/HlMU7xbWYX0/maxresdefault.webp",
+        "duration": 1569,
+        "height": 360,
+        "channel": "Forkxx",
+        "upload_date": "20260828"
+      }
     },
     {
       "id": "mxdhojht60v9",

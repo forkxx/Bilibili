@@ -1877,7 +1877,7 @@
     {
       "id": "mxdhojhtgg32",
       "url": "https://www.youtube.com/watch?v=6Yrdov2yfL8",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.969Z",
       "title": "WARCRAFT 3: MANDOU RAGE CONTRA OS ELFOS! 1v1 WC3 ranked",
@@ -1900,9 +1900,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-11T22:59:12+00:00",
+      "updated_at": "2026-12-11T22:59:14+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "6Yrdov2yfL8",
         "title": "WARCRAFT 3 REFORGED: PISTOLOU CONTRA OS ELFOS! 1v1 WC3 ranked gameplay em português PT-BR",
@@ -1935,7 +1935,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260813"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48893634837"
     },
     {
       "id": "mxdhojhtcp6z",

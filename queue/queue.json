@@ -2759,7 +2759,7 @@
     {
       "id": "mxj6sozlpj4w",
       "url": "https://www.youtube.com/watch?v=rQoYdD2Jg-Y",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-11T16:15:00.994Z",
       "title": "WARCRAFT 3: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027",
@@ -2782,9 +2782,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-11T16:18:08+00:00",
+      "updated_at": "2026-12-11T16:18:10+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "rQoYdD2Jg-Y",
         "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027 West Open Qualifier 2",
@@ -2817,7 +2817,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20261205"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48822791807"
     }
   ]
 }

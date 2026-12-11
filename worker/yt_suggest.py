@@ -403,7 +403,7 @@ def score(videos: list[dict]) -> None:
         if parts["views"] >= 0.75:
             top = max(1, round(100 * (1 - parts["views"])))
             why.append((WEIGHTS["views"] * parts["views"], f"{fmt_n(v['views'])} views no YouTube (top {top}% do canal)"))
-        if parts["engagement"] >= 0.7 and v["_lr"] is not None:
+        if parts["engagement"] >= 0.7 and v["_lr"] is not None and v["_lr"] > like_rate:
             why.append((WEIGHTS["engagement"] * parts["engagement"],
                         f"{v['_lr'] * 100:.1f}% de curtidas por view, acima da média do canal ({like_rate * 100:.1f}%)".replace(".", ",")))
         if v["_vpd"] is None:

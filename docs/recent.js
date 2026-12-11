@@ -108,8 +108,9 @@ function renderRecent(force = false) {
   box.innerHTML = head + body;
 }
 
-/** Põe os vídeos na lista de espera (com o título do YouTube). Devolve o id do item quando é um só. */
-async function recentWait(vids) {
+/** Põe os vídeos na lista de espera (com o título do YouTube). Devolve o id do item quando é um só.
+ * `titles` (Map id -> título) serve para vídeos que não estão na lista dos recentes (Sugestões). */
+async function recentWait(vids, titles = new Map()) {
   const byId = new Map((recent.data?.videos || []).map((v) => [v.id, v]));
   let lastId = null;
   await mutateQueue((q) => {
@@ -117,7 +118,7 @@ async function recentWait(vids) {
     // A lista mostra o mais novo primeiro: entra do mais antigo para o mais novo
     [...vids].reverse().forEach((vid) => {
       if (have.has(vid)) { lastId = q.items.find((i) => (i.yt?.id || youtubeId(i.url)) === vid)?.id || lastId; return; }
-      const title = (byId.get(vid)?.title || "").slice(0, 80);
+      const title = (byId.get(vid)?.title || titles.get(vid) || "").slice(0, 80);
       lastId = newId();
       q.items.push({
         id: lastId, url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: false,

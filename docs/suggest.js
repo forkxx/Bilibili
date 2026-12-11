@@ -1,0 +1,179 @@
+"use strict";
+// Sugestões para a Bilibili: os 10 vídeos do seu canal do YouTube (catálogo inteiro, sem Shorts nem
+// VODs de live) com mais chance de ir bem na Bilibili e que ainda não estão na fila nem na conta.
+// data/suggestions.json é gravado pelo workflow sugestoes.yml (worker/yt_suggest.py): nota de 0 a 100
+// pelos números do YouTube + encaixe na Bilibili, motivos e quanto texto tem na thumb (OCR).
+// Filtro "Só thumbs limpas": mostra só os vídeos com pouco ou nenhum texto na thumb.
+// Usa as funções e o estado de app.js e recent.js (carregados antes/depois deste arquivo).
+
+const SUG_PATH = "data/suggestions.json";
+const SUG_EVERY = 10 * 60 * 1000;
+const SUG_WORKFLOW = "sugestoes.yml";
+const SUG_WAIT = 20 * 60 * 1000;
+const SUG_SHOW = 10;
+const SUG_CLEAN_KEY = "vitrine.sugClean";
+const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, clean: localStorage.getItem(SUG_CLEAN_KEY) === "1" };
+
+async function loadSuggest(force = false) {
+  if (!force && Date.now() - sug.loadedAt < SUG_EVERY) return;
+  sug.loadedAt = Date.now();
+  try {
+    const f = await gh(`/contents/${SUG_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    sug.data = JSON.parse(b64decodeUtf8(f.content));
+  } catch (_) { /* ainda não existe: o workflow cria na primeira execução */ }
+}
+
+/** Ainda pode ir para a Bilibili? (não está na fila em nenhum status nem na conta) */
+const sugFree = (v) => !queuedByVid(v.id) && !biliMatch(v.id, v.title);
+const sugClean = (v) => !!v.thumb?.clean;
+
+function fmtCount(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".0", "").replace(".", ",") + " mi";
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(".0", "").replace(".", ",") + " mil";
+  return String(n);
+}
+
+const fmtDur = (s) => {
+  s = Math.round(Number(s) || 0);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}` : `${m}:${String(ss).padStart(2, "0")}`;
+};
+
+function sugThumbBadge(v) {
+  const t = v.thumb;
+  if (!t) return `<span class="wbadge sug-unk" title="A thumb ainda não foi analisada">thumb não analisada</span>`;
+  const words = t.words?.length ? ` · lido: “${t.words.join(" ")}”` : "";
+  if (t.clean) return `<span class="wbadge sug-clean" title="${esc(`Texto em ${t.text_pct}% da thumb${words}`)}">${icon("image")}thumb limpa</span>`;
+  return `<span class="wbadge old" title="${esc(`Texto em ${t.text_pct}% da thumb${words}`)}">texto na thumb</span>`;
+}
+
+function sugTile(v, rank) {
+  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`;
+  const yt = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+  const reasons = v.reasons || [];
+  const nums = [`${fmtCount(v.views)} views`, v.likes != null ? `${fmtCount(v.likes)} curtidas` : "", v.published ? fmtAgo(v.published) : ""]
+    .filter(Boolean).join(" · ");
+  return `<article class="item tile rtile stile" data-vid="${esc(v.id)}" aria-labelledby="st-${esc(v.id)}">
+      <div class="tile-cover"><a class="thumb" href="${esc(yt)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">
+      </a>
+      <span class="sug-rank" aria-label="${rank}º lugar">#${rank}</span>
+      <span class="sug-score" title="Nota de 0 a 100 (números do YouTube + encaixe na Bilibili)">${esc(v.score)}</span>
+      ${v.duration ? `<span class="sug-dur">${fmtDur(v.duration)}</span>` : ""}
+      <div class="tile-acts">
+        <button class="primary bili small" data-sact="start">${icon("up")}Subir</button>
+        <button class="ghost small" data-sact="wait" aria-label="Pôr na lista de espera" title="Pôr na lista de espera">${icon("plus")}<span class="tile-lbl">Espera</span></button>
+      </div></div>
+      <h3 id="st-${esc(v.id)}" class="clamp" title="${esc(v.title)}"><a href="${esc(yt)}" target="_blank" rel="noopener">${esc(v.title)}</a></h3>
+      <span class="muted small">${esc(nums)}</span>
+      ${reasons.length ? `<ul class="sug-why" title="${esc(reasons.join("\n"))}">${reasons.slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+      ${sugThumbBadge(v)}
+    </article>`;
+}
+
+function renderSuggest(force = false) {
+  const box = $("#suggest");
+  if (!box) return;
+  const d = sug.data;
+  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sug.clean}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+    state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
+  if (!force && sig === sug.sig) return;
+  sug.sig = sig;
+  box.classList.toggle("hidden", !state.token || !state.loadedOnce);
+  const all = d?.videos || [];
+  const free = all.filter(sugFree);
+  const pool = sug.clean ? free.filter(sugClean) : free;
+  const show = pool.slice(0, SUG_SHOW);
+  const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
+  const sub = [d?.channel ? `${esc(d.channel)} no YouTube` : "", d?.catalog ? `${d.catalog} vídeos analisados` : "", when].filter(Boolean).join(" · ");
+  const head = `<div class="row space wrap recent-head">
+      <div>
+        <h2 id="suggest-h">Sugestões para a Bilibili</h2>
+        <p class="muted small">${sub || "Os 10 vídeos do canal com mais chance de ir bem na Bilibili"}</p>
+      </div>
+      <div class="row wrap recent-tools">
+        <label class="inline sug-filter" title="Mostra só vídeos com pouco ou nenhum texto na thumb">
+          <input type="checkbox" data-sact="clean" ${sug.clean ? "checked" : ""}> Só thumbs limpas
+        </label>
+        ${sug.refreshing
+          ? `<button type="button" class="ghost small recent-refresh loading" aria-disabled="true" title="Analisando o canal (leva alguns minutos)">${icon("refresh")}Atualizando…</button>`
+          : `<button type="button" class="ghost small recent-refresh" data-sact="refresh" title="Analisa de novo o canal: números, vídeos já enviados e texto das thumbs">${icon("refresh")}Atualizar</button>`}
+      </div>
+    </div>`;
+  if (!d) {
+    box.innerHTML = head + `<p class="muted small recent-empty">A primeira lista aparece depois que o workflow <b>Sugestões para a Bilibili</b> rodar. Clique em <b>Atualizar</b> para rodar agora (leva alguns minutos).</p>`;
+    return;
+  }
+  const skipped = all.length - free.length;
+  const notes = [];
+  if (skipped) notes.push(`${skipped === 1 ? "1 sugestão já está" : `${skipped} sugestões já estão`} na fila ou na Bilibili e ${skipped === 1 ? "foi pulada" : "foram puladas"}.`);
+  if (sug.clean && pool.length && pool.length < SUG_SHOW) notes.push(`Só ${pool.length} dos ${free.length} melhores candidatos têm thumb limpa.`);
+  notes.push(`A nota junta views, curtidas e comentários no YouTube, o quanto o jogo e o formato rendem na sua Bilibili, jogadores conhecidos na China e a duração.`);
+  let body;
+  if (show.length) body = `<div class="recent-row sug-row">${show.map((v, i) => sugTile(v, i + 1)).join("")}</div>`;
+  else if (sug.clean && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos tem thumb limpa. Desmarque <b>Só thumbs limpas</b> para ver todos.</p>`;
+  else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Nada a sugerir agora.</b><br><span class="muted small">Os vídeos mais promissores do canal já estão na fila ou na Bilibili. Clique em Atualizar para buscar mais.</span></div></div>`;
+  box.innerHTML = head + body + `<p class="muted small recent-note">${notes.join(" ")}</p>`;
+}
+
+/** Botão "Atualizar": dispara o workflow e espera o data/suggestions.json novo. */
+async function refreshSuggest() {
+  if (sug.refreshing) return;
+  const before = sug.data?.checked_at || "";
+  const started = Date.now();
+  sug.refreshing = started;
+  renderSuggest(true);
+  try {
+    await gh(`/actions/workflows/${SUG_WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
+    toast("Analisando o canal. Leva alguns minutos; pode continuar usando o site.");
+    let fresh = false;
+    while (Date.now() - started < SUG_WAIT) {
+      await recentSleep(10000);
+      await loadSuggest(true);
+      const at = sug.data?.checked_at;
+      if (at && at !== before && new Date(at).getTime() >= started - 60000) { fresh = true; break; }
+    }
+    if (!fresh) throw new Error("A análise ainda não terminou. A lista nova aparece sozinha quando ficar pronta.");
+    toast("Sugestões para a Bilibili atualizadas.");
+  } catch (err) {
+    toast(err.status === 404 ? "O workflow de sugestões ainda não está no repositório." : err.message, true);
+  } finally {
+    sug.refreshing = 0;
+    renderSuggest(true);
+  }
+}
+
+function initSuggest() {
+  const box = $("#suggest");
+  if (!box) return;
+  box.addEventListener("change", (e) => {
+    if (e.target.dataset.sact !== "clean") return;
+    sug.clean = e.target.checked;
+    localStorage.setItem(SUG_CLEAN_KEY, sug.clean ? "1" : "0");
+    renderSuggest(true);
+  });
+  box.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-sact]");
+    if (!btn || sug.busy) return;
+    const act = btn.dataset.sact;
+    if (act === "refresh") { refreshSuggest(); return; }
+    const vid = btn.closest("[data-vid]")?.dataset.vid;
+    const v = (sug.data?.videos || []).find((x) => x.id === vid);
+    if (!v) return;
+    sug.busy = true;
+    btn.disabled = true;
+    try {
+      const id = await recentWait([vid], new Map([[vid, v.title]]));
+      renderSuggest(true);
+      renderRecent(true);
+      if (act === "start" && id) openEditor(id);
+      else toast("1 vídeo na lista de espera. Clique em Subir para revisar e começar.");
+    } catch (err) {
+      toast(err.message, true);
+      btn.disabled = false;
+    } finally {
+      sug.busy = false;
+    }
+  });
+}

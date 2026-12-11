@@ -929,7 +929,7 @@
     {
       "id": "mxcx8tuek5bl",
       "url": "https://www.youtube.com/watch?v=_WbY8Zj5YtU",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "AGE OF EMPIRES 2: GoKu vs. Vinchester | AOE2 Brazilian Dynasty Qualifier",
@@ -956,9 +956,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-11T15:07:19+00:00",
+      "updated_at": "2026-12-11T15:07:21+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "_WbY8Zj5YtU",
         "title": "AGE OF EMPIRES 2: GoKu vs. Vinchester | AOE2 Brazilian Dynasty International Qualifier 2",
@@ -969,7 +969,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20260531"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48809448306"
     },
     {
       "id": "mxcx8tuev3zk",

@@ -1877,16 +1877,32 @@
     {
       "id": "mxdhojhtgg32",
       "url": "https://www.youtube.com/watch?v=6Yrdov2yfL8",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.969Z",
-      "title": "",
-      "desc": "",
-      "tags": [],
+      "title": "WARCRAFT 3: MANDOU RAGE CONTRA OS ELFOS! 1v1 WC3 ranked",
+      "desc": "WARCRAFT 3: MANDOU RAGE CONTRA OS ELFOS! 1v1 WC3 ranked",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-11T22:57:29.849Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxdhojhtcp6z",

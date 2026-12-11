@@ -2759,16 +2759,32 @@
     {
       "id": "mxj6sozlpj4w",
       "url": "https://www.youtube.com/watch?v=rQoYdD2Jg-Y",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-11T16:15:00.994Z",
-      "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027 West O",
-      "desc": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027 West O",
-      "tags": [],
+      "title": "WARCRAFT 3: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027",
+      "desc": "WARCRAFT 3: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-11T16:15:23.961Z",
+      "error": null,
+      "step": null
     }
   ]
 }

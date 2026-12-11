@@ -2840,16 +2840,32 @@
     {
       "id": "mxjbegu995md",
       "url": "https://www.youtube.com/watch?v=yML_iJxcQSM",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-11T18:23:55.329Z",
-      "title": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 We",
-      "desc": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 We",
-      "tags": [],
+      "title": "WARCRAFT 3: Verdi (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027",
+      "desc": "WARCRAFT 3: Verdi (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-11T18:24:14.760Z",
+      "error": null,
+      "step": null
     }
   ]
 }

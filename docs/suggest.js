@@ -9,7 +9,7 @@
 const SUG_PATH = "data/suggestions.json";
 const SUG_EVERY = 10 * 60 * 1000;
 const SUG_WORKFLOW = "sugestoes.yml";
-const SUG_WAIT = 20 * 60 * 1000;
+const SUG_WAIT = 25 * 60 * 1000;
 const SUG_SHOW = 10;
 const SUG_CLEAN_KEY = "vitrine.sugClean";
 const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, clean: localStorage.getItem(SUG_CLEAN_KEY) === "1" };

@@ -54,7 +54,8 @@ BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 
 KEEP = int(os.environ.get("SUGGEST_KEEP", "80"))  # candidatos gravados (o site mostra os 10 melhores)
-DETAIL_MAX = int(os.environ.get("SUGGEST_DETAIL_MAX", "120"))  # sem API: páginas de vídeo lidas no yt-dlp
+DETAIL_MAX = int(os.environ.get("SUGGEST_DETAIL_MAX", "150"))  # sem API: páginas de vídeo lidas no yt-dlp
+DETAIL_DAYS = 7  # curtidas/comentários lidos na página do vídeo valem por esse tempo
 OCR_DAYS = 30  # thumb conferida de novo depois disso (pode ter mudado)
 CLEAN_MAX_PCT = float(os.environ.get("SUGGEST_CLEAN_PCT", "5"))
 CLEAN_MAX_CHARS = int(os.environ.get("SUGGEST_CLEAN_CHARS", "12"))
@@ -197,7 +198,7 @@ def ydl_opts() -> dict:
     return opts
 
 
-def catalog_ytdlp(cid: str, old: dict) -> tuple[str, list[dict]]:
+def catalog_ytdlp(cid: str) -> tuple[str, list[dict]]:
     """Aba "Vídeos" do canal (já sem Shorts e lives, que ficam em abas próprias)."""
     import yt_dlp
 
@@ -215,21 +216,23 @@ def catalog_ytdlp(cid: str, old: dict) -> tuple[str, list[dict]]:
     return name, out
 
 
-def details_ytdlp(videos: list[dict], old: dict) -> None:
-    """Curtidas, comentários e data pela página de cada vídeo (só os mais promissores; guarda por 7 dias)."""
+def details_ytdlp(videos: list[dict], cache: dict) -> None:
+    """Curtidas, comentários e data pela página de cada vídeo (só os candidatos mais promissores).
+
+    `cache` ({id: {...}}) guarda o que já foi lido; vale por DETAIL_DAYS dias e é atualizado aqui."""
     import yt_dlp
 
-    prev = {v["id"]: v for v in old.get("videos") or []}
-    fresh = now() - timedelta(days=7)
+    fresh = now() - timedelta(days=DETAIL_DAYS)
     opts = ydl_opts()
     fails = 0
-    for v in videos[:DETAIL_MAX]:
-        p = prev.get(v["id"])
-        if p and (parse_dt(p.get("detail_at")) or fresh) > fresh and p.get("published"):
-            v.update({k: p.get(k) for k in ("likes", "comments", "published")}, detail_at=p.get("detail_at"))
+    for v in videos:
+        p = cache.get(v["id"])
+        if p and (parse_dt(p.get("at")) or fresh) > fresh:
+            v.update({k: p.get(k) for k in ("likes", "comments", "published", "duration") if p.get(k) is not None})
+            v["live"] = v["live"] or bool(p.get("live"))
             continue
-        if fails >= 5:
-            break  # o YouTube está recusando: segue com o que tem
+        if fails >= 8:
+            continue  # o YouTube está recusando: segue com o que tem (e com o que está guardado)
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(f"https://www.youtube.com/watch?v={v['id']}", download=False)
@@ -246,7 +249,9 @@ def details_ytdlp(videos: list[dict], old: dict) -> None:
             v["published"] = datetime.fromtimestamp(info["timestamp"], timezone.utc).isoformat()
         elif len(up) == 8:
             v["published"] = f"{up[:4]}-{up[4:6]}-{up[6:]}T12:00:00+00:00"
-        time.sleep(1)
+        cache[v["id"]] = {"likes": v["likes"], "comments": v["comments"], "published": v.get("published") or "",
+                          "duration": v["duration"], "live": bool(v["live"]), "at": v["detail_at"]}
+        time.sleep(0.5)
 
 
 # ---------------------------------------------------------------- já enviados
@@ -358,16 +363,17 @@ def score(videos: list[dict]) -> None:
     prior = 300  # views "emprestadas" da média do canal: vídeo com poucas views não ganha por acaso
 
     for v in videos:
-        age = max(7.0, (t0 - (parse_dt(v.get("published")) or t0 - timedelta(days=365))).total_seconds() / 86400)
-        v["_age"] = age
-        v["_vpd"] = v["views"] / age
+        pub = parse_dt(v.get("published"))
+        age = max(7.0, (t0 - pub).total_seconds() / 86400) if pub else None
+        v["_age"] = age or 0
+        v["_vpd"] = v["views"] / age if age else None
         lr = ((v["likes"] or 0) + like_rate * prior) / (v["views"] + prior) if v["likes"] is not None else like_rate
         cr = ((v["comments"] or 0) + com_rate * prior) / (v["views"] + prior) if v["comments"] is not None else com_rate
         v["_eng"] = lr / (like_rate or 1) + 0.5 * cr / (com_rate or 1)
         v["_lr"] = (v["likes"] or 0) / v["views"] if v["views"] and v["likes"] is not None else None
 
     r_views = pct_rank([math.log1p(v["views"]) for v in videos])
-    r_vpd = pct_rank([v["_vpd"] for v in videos])
+    r_vpd = pct_rank([v["_vpd"] for v in videos if v["_vpd"] is not None])
     r_eng = pct_rank([v["_eng"] for v in videos])
     g_max = max([g["avg"] for g in hist["games"].values()] or [0]) or 1
     f_max = max([g["avg"] for g in hist["formats"].values()] or [0]) or 1
@@ -385,7 +391,7 @@ def score(videos: list[dict]) -> None:
         pros = [p for p in pros if not (p == "Fly" and "Fly100%" in pros) and not (p == "Viper" and "TheViper" in pros)]
         fit = 0.55 * game_s + 0.25 * fmt_s + 0.20 * (1.0 if pros else 0.0)
         parts = {
-            "views": r_views(math.log1p(v["views"])), "momentum": r_vpd(v["_vpd"]), "engagement": r_eng(v["_eng"]),
+            "views": r_views(math.log1p(v["views"])), "momentum": r_vpd(v["_vpd"]) if v["_vpd"] is not None else 0.5, "engagement": r_eng(v["_eng"]),
             "fit": fit, "duration": duration_fit(v["duration"]),
         }
         v["parts"] = {k: round(x, 3) for k, x in parts.items()}
@@ -400,7 +406,9 @@ def score(videos: list[dict]) -> None:
         if parts["engagement"] >= 0.7 and v["_lr"] is not None:
             why.append((WEIGHTS["engagement"] * parts["engagement"],
                         f"{v['_lr'] * 100:.1f}% de curtidas por view, acima da média do canal ({like_rate * 100:.1f}%)".replace(".", ",")))
-        if parts["momentum"] >= 0.8 and v["_age"] > 14:
+        if v["_vpd"] is None:
+            pass
+        elif parts["momentum"] >= 0.8 and v["_age"] > 14:
             why.append((WEIGHTS["momentum"] * parts["momentum"], f"ainda puxa views: ~{fmt_n(v['_vpd'])} por dia"))
         elif parts["momentum"] >= 0.85:
             why.append((WEIGHTS["momentum"] * parts["momentum"], f"começou forte: ~{fmt_n(v['_vpd'])} views por dia"))
@@ -412,7 +420,7 @@ def score(videos: list[dict]) -> None:
             label = "Partidas de campeonato" if fmt == "partida" else "Vídeos de gameplay/ranked"
             why.append((0.35 * 0.25 * fmt_s, f"{label} são o formato que mais rende na sua Bilibili"))
         if pros:
-            why.append((0.35 * 0.2 + 0.01, f"tem {', '.join(pros[:2])}, conhecido{'s' if len(pros) > 1 else ''} do público chinês"))
+            why.append((0.35 * 0.4 + 0.01, f"tem {', '.join(pros[:2])}, conhecido{'s' if len(pros) > 1 else ''} do público chinês"))
         if parts["duration"] >= 1.0:
             why.append((WEIGHTS["duration"] * 0.6, f"duração boa para a Bilibili ({round(v['duration'] / 60)} min)"))
         elif parts["duration"] <= 0.45:
@@ -518,7 +526,7 @@ def main() -> int:
         if key:
             log(f"[sugestões] Data API falhou ({e}); usando yt-dlp")
         source = "yt-dlp"
-        name, videos = catalog_ytdlp(cid, old)
+        name, videos = catalog_ytdlp(cid)
 
     recent = {v["id"]: v for v in read_json(RECENT_PATH).get("videos") or []}
     for v in videos:  # o feed do canal já sabe quais recentes são Shorts/lives
@@ -529,15 +537,21 @@ def main() -> int:
                and not (0 < v["duration"] <= SHORT_SEC and "#short" in v["title"].lower())]
     log(f"[sugestões] {len(videos)} vídeo(s) no canal, {len(regular)} sem Shorts nem lives (fonte: {source})")
 
-    if source == "yt-dlp":
-        regular.sort(key=lambda v: -v["views"])
-        details_ytdlp(regular, old)
-        regular = [v for v in regular if not v["live"]]
-
     ids, titles = known_on_bilibili()
+    cache = old.get("cache") or {}
     score(regular)  # a nota usa o canal todo como referência, inclusive o que já foi enviado
     free = [v for v in regular if not is_known(v, ids, titles)]
     free.sort(key=lambda v: (-v["score"], -v["views"]))
+    if source == "yt-dlp":
+        # A aba "Vídeos" não traz curtidas, comentários nem data: lê a página dos candidatos mais promissores
+        # (pela nota provisória) e calcula de novo
+        details_ytdlp(free[:DETAIL_MAX], cache)
+        regular = [v for v in regular if not v["live"]]
+        score(regular)
+        free = [v for v in regular if not is_known(v, ids, titles)]
+        free.sort(key=lambda v: (-v["score"], -v["views"]))
+        limit = now() - timedelta(days=60)
+        cache = {k: c for k, c in cache.items() if (parse_dt(c.get("at")) or limit) > limit}
     top = free[:KEEP]
     log(f"[sugestões] {len(regular) - len(free)} já na fila ou na Bilibili; analisando a thumb de {len(top)}")
     add_thumbs(top, old)
@@ -546,7 +560,8 @@ def main() -> int:
             "parts", "thumb", "detail_at")
     out = [{k: v[k] for k in keep if v.get(k) is not None} for v in top]
     save({"checked_at": now().replace(microsecond=0).isoformat(), "channel_id": cid, "channel": name,
-          "source": source, "catalog": len(regular), "clean_max_pct": CLEAN_MAX_PCT, "videos": out})
+          "source": source, "catalog": len(regular), "clean_max_pct": CLEAN_MAX_PCT, "videos": out,
+          **({"cache": cache} if source == "yt-dlp" else {})})
     for v in out[:10]:
         t = v.get("thumb") or {}
         log(f"  {v['score']:3d}  {'limpa' if t.get('clean') else 'texto':5s} {t.get('text_pct', '?'):>5}%  {v['title'][:80]}")

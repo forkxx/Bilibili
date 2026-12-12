@@ -1659,7 +1659,7 @@
     {
       "id": "mxdhojhsua87",
       "url": "https://www.youtube.com/watch?v=Q21iRoNo0Pk",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.968Z",
       "title": "BFME2: FORKXX VS. SOLDIERBOY! Brasileirão Valfenda!",
@@ -1680,9 +1680,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-12T17:00:13+00:00",
+      "updated_at": "2026-12-12T17:02:02+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "Q21iRoNo0Pk",
         "title": "BATTLE FOR MIDDLE EARTH 2: FORKXX VS. SOLDIERBOY! Brasileirão Valfenda! LOTR BFME2 PT-BR",
@@ -1715,7 +1715,13 @@
         "channel": "Forkxx",
         "upload_date": "20261024"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48999795749"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48999795749",
+      "uploaded_at": "2026-12-12T17:02:02+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxdhojhs2e2r",

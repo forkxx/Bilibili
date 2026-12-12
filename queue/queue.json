@@ -3221,7 +3221,7 @@
     {
       "id": "mxkj3i1psgdc",
       "url": "https://www.youtube.com/watch?v=h3LgY4kA_OY",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-12T14:47:06.782Z",
       "title": "WARCRAFT 3: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027",
@@ -3244,9 +3244,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-12T14:50:21+00:00",
+      "updated_at": "2026-12-12T14:50:22+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "h3LgY4kA_OY",
         "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -3279,7 +3279,8 @@
         "height": 360,
         "channel": "Forkxx",
         "upload_date": "20261212"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48987485492"
     }
   ]
 }

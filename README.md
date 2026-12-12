@@ -76,7 +76,7 @@ outro, crie a variável `YOUTUBE_CHANNEL_ID` (o ID que começa com `UC`).
 
 **Sugestões para a Bilibili:** logo abaixo dos últimos vídeos, uma faixa mostra os **10 vídeos do catálogo inteiro do
 canal** (sem Shorts nem VODs de live) com mais chance de ir bem na Bilibili e que ainda não estão na fila nem na conta.
-Cada vídeo tem a posição, uma nota de 0 a 100, até 3 motivos e os botões **Subir**/**Espera**. A nota junta:
+Cada vídeo tem a posição, uma nota de 0 a 100, até 3 motivos e os botões **Subir**/**Espera**/**Tirar**. **Tirar** grava o vídeo em `data/suggestions-hidden.json` e ele nunca mais volta nas sugestões (nem na atualização diária, nem no **Atualizar**); a lista anda e traz o próximo para continuar com 10. O aviso tem **Desfazer**. A nota junta:
 views no YouTube (posição no canal), views por dia, curtidas e comentários por view (20% + 10% + 20%); o encaixe na
 Bilibili (35%): o quanto o jogo e o formato (partida de campeonato x gameplay/ranked) rendem na sua Bilibili, pela
 média de views dos vídeos já enviados (`stats/stats.json`), o quanto o jogo é popular por lá e jogadores conhecidos do

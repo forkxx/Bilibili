@@ -50,6 +50,7 @@ QUEUE_PATH = ROOT / "queue" / "queue.json"
 BILI_PATH = ROOT / "data" / "bilibili.json"
 RECENT_PATH = ROOT / "data" / "youtube.json"
 STATS_PATH = ROOT / "stats" / "stats.json"
+HIDDEN_PATH = ROOT / "data" / "suggestions-hidden.json"  # tirados da lista no site: nunca voltam
 BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 
@@ -256,6 +257,13 @@ def details_ytdlp(videos: list[dict], cache: dict) -> None:
 
 # ---------------------------------------------------------------- já enviados
 
+HIDDEN: set[str] = set()
+
+
+def load_hidden() -> None:
+    HIDDEN.update(h.get("id") for h in read_json(HIDDEN_PATH).get("hidden") or [] if h.get("id"))
+
+
 def known_on_bilibili() -> tuple[set[str], set[str]]:
     """IDs do YouTube e títulos normalizados que já estão na fila ou na conta da Bilibili."""
     ids: set[str] = set()
@@ -274,7 +282,7 @@ def known_on_bilibili() -> tuple[set[str], set[str]]:
 
 
 def is_known(v: dict, ids: set[str], titles: set[str]) -> bool:
-    if v["id"] in ids:
+    if v["id"] in ids or v["id"] in HIDDEN:
         return True
     t = norm_title(v["title"])
     return bool(t) and (t in titles or t.replace("reforged", "") in titles)
@@ -538,6 +546,7 @@ def main() -> int:
     log(f"[sugestões] {len(videos)} vídeo(s) no canal, {len(regular)} sem Shorts nem lives (fonte: {source})")
 
     ids, titles = known_on_bilibili()
+    load_hidden()
     cache = old.get("cache") or {}
     score(regular)  # a nota usa o canal todo como referência, inclusive o que já foi enviado
     free = [v for v in regular if not is_known(v, ids, titles)]
@@ -553,7 +562,7 @@ def main() -> int:
         limit = now() - timedelta(days=60)
         cache = {k: c for k, c in cache.items() if (parse_dt(c.get("at")) or limit) > limit}
     top = free[:KEEP]
-    log(f"[sugestões] {len(regular) - len(free)} já na fila ou na Bilibili; analisando a thumb de {len(top)}")
+    log(f"[sugestões] {len(regular) - len(free)} já na fila, na Bilibili ou tirados da lista ({len(HIDDEN)}); analisando a thumb de {len(top)}")
     add_thumbs(top, old)
 
     keep = ("id", "title", "published", "duration", "views", "likes", "comments", "score", "game", "reasons",

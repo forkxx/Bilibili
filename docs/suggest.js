@@ -12,6 +12,8 @@ const SUG_WORKFLOW = "sugestoes.yml";
 const SUG_WAIT = 25 * 60 * 1000;
 const SUG_SHOW = 10;
 const SUG_CLEAN_KEY = "vitrine.sugClean";
+const SUG_HIDDEN_PATH = "data/suggestions-hidden.json"; // vídeos que você tirou da lista (nunca voltam)
+const sugHidden = { list: [], sha: null };
 const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, clean: localStorage.getItem(SUG_CLEAN_KEY) === "1" };
 
 async function loadSuggest(force = false) {
@@ -21,10 +23,64 @@ async function loadSuggest(force = false) {
     const f = await gh(`/contents/${SUG_PATH}?ref=${BRANCH}&t=${Date.now()}`);
     sug.data = JSON.parse(b64decodeUtf8(f.content));
   } catch (_) { /* ainda não existe: o workflow cria na primeira execução */ }
+  await loadSugHidden().catch(() => {});
+}
+
+async function loadSugHidden() {
+  try {
+    const f = await gh(`/contents/${SUG_HIDDEN_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    sugHidden.list = JSON.parse(b64decodeUtf8(f.content)).hidden || [];
+    sugHidden.sha = f.sha;
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    sugHidden.list = [];
+    sugHidden.sha = null;
+  }
+}
+
+/** Lê a versão mais nova da lista de tirados, aplica `fn` e grava. Repete em caso de conflito. */
+async function mutateSugHidden(fn, message) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await loadSugHidden();
+    fn(sugHidden.list);
+    try {
+      const body = { message, branch: BRANCH, content: b64encodeUtf8(JSON.stringify({ hidden: sugHidden.list }, null, 1) + "\n") };
+      if (sugHidden.sha) body.sha = sugHidden.sha;
+      const res = await gh(`/contents/${SUG_HIDDEN_PATH}`, { method: "PUT", body: JSON.stringify(body) });
+      sugHidden.sha = res.content.sha;
+      return;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  throw new Error("Conflito ao salvar. Tente de novo.");
+}
+
+const sugIsHidden = (id) => sugHidden.list.some((h) => h.id === id);
+
+/** Tira (ou devolve, com undo) um vídeo da lista de sugestões. A lista anda e traz o próximo. */
+async function sugSetHidden(v, hide) {
+  const prev = sugHidden.list.slice();
+  sugHidden.list = hide ? [...sugHidden.list.filter((h) => h.id !== v.id), { id: v.id, title: v.title, at: new Date().toISOString() }]
+    : sugHidden.list.filter((h) => h.id !== v.id);
+  renderSuggest(true);
+  try {
+    await mutateSugHidden((list) => {
+      const i = list.findIndex((h) => h.id === v.id);
+      if (hide && i < 0) list.push({ id: v.id, title: v.title, at: new Date().toISOString() });
+      if (!hide && i >= 0) list.splice(i, 1);
+    }, hide ? `sugestões: tirar ${v.id} da lista` : `sugestões: devolver ${v.id} à lista`);
+    renderSuggest(true);
+  } catch (err) {
+    sugHidden.list = prev;
+    renderSuggest(true);
+    toast(err.message, true);
+  }
 }
 
 /** Ainda pode ir para a Bilibili? (não está na fila em nenhum status nem na conta) */
-const sugFree = (v) => !queuedByVid(v.id) && !biliMatch(v.id, v.title);
+const sugFree = (v) => !sugIsHidden(v.id) && !queuedByVid(v.id) && !biliMatch(v.id, v.title);
 const sugClean = (v) => !!v.thumb?.clean;
 
 function fmtCount(n) {
@@ -64,6 +120,7 @@ function sugTile(v, rank) {
       <div class="tile-acts">
         <button class="primary bili small" data-sact="start">${icon("up")}Subir</button>
         <button class="ghost small" data-sact="wait" aria-label="Pôr na lista de espera" title="Pôr na lista de espera">${icon("plus")}<span class="tile-lbl">Espera</span></button>
+        <button class="ghost small sug-hide" data-sact="hide" aria-label="Tirar das sugestões" title="Tirar das sugestões (não volta mais)">${icon("x")}<span class="tile-lbl">Tirar</span></button>
       </div></div>
       <h3 id="st-${esc(v.id)}" class="clamp" title="${esc(v.title)}"><a href="${esc(yt)}" target="_blank" rel="noopener">${esc(v.title)}</a></h3>
       <span class="muted small">${esc(nums)}</span>
@@ -76,7 +133,7 @@ function renderSuggest(force = false) {
   const box = $("#suggest");
   if (!box) return;
   const d = sug.data;
-  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sug.clean}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.clean}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
   if (!force && sig === sug.sig) return;
   sug.sig = sig;
@@ -105,9 +162,11 @@ function renderSuggest(force = false) {
     box.innerHTML = head + `<p class="muted small recent-empty">A primeira lista aparece depois que o workflow <b>Sugestões para a Bilibili</b> rodar. Clique em <b>Atualizar</b> para rodar agora (leva alguns minutos).</p>`;
     return;
   }
-  const skipped = all.length - free.length;
+  const mine = all.filter((v) => sugIsHidden(v.id)).length;
+  const skipped = all.length - free.length - mine;
   const notes = [];
   if (skipped) notes.push(`${skipped === 1 ? "1 sugestão já está" : `${skipped} sugestões já estão`} na fila ou na Bilibili e ${skipped === 1 ? "foi pulada" : "foram puladas"}.`);
+  if (sugHidden.list.length) notes.push(`${sugHidden.list.length === 1 ? "1 vídeo tirado" : `${sugHidden.list.length} vídeos tirados`} por você não ${sugHidden.list.length === 1 ? "aparece" : "aparecem"} mais.`);
   if (sug.clean && pool.length && pool.length < SUG_SHOW) notes.push(`Só ${pool.length} dos ${free.length} melhores candidatos têm thumb limpa.`);
   notes.push(`A nota junta views, curtidas e comentários no YouTube, o quanto o jogo e o formato rendem na sua Bilibili, jogadores conhecidos na China e a duração.`);
   let body;
@@ -161,6 +220,11 @@ function initSuggest() {
     const vid = btn.closest("[data-vid]")?.dataset.vid;
     const v = (sug.data?.videos || []).find((x) => x.id === vid);
     if (!v) return;
+    if (act === "hide") {
+      sugSetHidden(v, true);
+      toast("Tirado das sugestões. Ele não volta mais na lista.", { action: { label: "Desfazer", fn: () => sugSetHidden(v, false) } });
+      return;
+    }
     sug.busy = true;
     btn.disabled = true;
     try {

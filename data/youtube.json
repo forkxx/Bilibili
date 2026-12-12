@@ -1,8 +1,22 @@
 {
- "checked_at": "2026-12-12T14:46:48+00:00",
+ "checked_at": "2026-12-12T16:45:49+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "vHgBEGqe0cE",
+   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, A CHANCE FINAL NA SELETIVA! WC3 português PT-BR",
+   "published": "2026-12-12T16:36:11+00:00",
+   "short": false,
+   "live": true
+  },
+  {
+   "id": "kEaVjZj82ho",
+   "title": "AGE OF EMPIRES 2: BRASIL EM CAMPO NA TTL 6!! AOE2 ao vivo em português PT-BR",
+   "published": "2026-12-12T15:11:53+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "h3LgY4kA_OY",
    "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -92,20 +106,6 @@
    "title": "WORLD TOP 15 OF THE WEEK #AoE2",
    "published": "2026-12-06T23:30:13+00:00",
    "short": true,
-   "live": false
-  },
-  {
-   "id": "nWCFaSInX1U",
-   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, ÚLTIMA ETAPA DA SELETIVA! WC3 português PT-BR",
-   "published": "2026-12-06T23:19:13+00:00",
-   "short": false,
-   "live": true
-  },
-  {
-   "id": "gWyFk7oBBu4",
-   "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Shew (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
-   "published": "2026-12-06T21:45:44+00:00",
-   "short": false,
    "live": false
   }
  ]

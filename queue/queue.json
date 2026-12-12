@@ -3344,7 +3344,7 @@
     {
       "id": "mxkncvmyoq92",
       "url": "https://www.youtube.com/watch?v=Rq78huos3Z4",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-12T16:46:22.762Z",
       "title": "WARCRAFT 3 REFORGED: Moon (Elfos) vs. Starbuck (Humanos)! WC3 Super Liga Chinesa",
@@ -3367,9 +3367,42 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-12T16:46:37.322Z",
+      "updated_at": "2026-12-12T16:48:12+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "Rq78huos3Z4",
+        "title": "WARCRAFT 3 REFORGED: Moon (Elfos) vs. Starbuck (Humanos)! WC3 Super Liga Chinesa",
+        "description": "WARCRAFT 3 REFORGED: Moon (Elfos) vs. Starbuck (Humanos)! WC3 Super Liga Chinesa\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/Jt4uUgXFdPqCw69pzJYhEK",
+        "tags": [
+          "warcraft 3 reforged",
+          "warcraft 3",
+          "warcraft 3 remastered",
+          "warcraft 3 reforged brasil",
+          "warcraft 3 brasil",
+          "warcraft 3 reforged gameplay",
+          "warcraft 3 reforged gameplay português",
+          "warcraft 3 reforged gameplay pt-br",
+          "reforged gameplay pt-br",
+          "reforged gameplay português",
+          "reforged gameplay",
+          "warcraft reforged gameplay",
+          "forkxx",
+          "ranked",
+          "1v1",
+          "warcraft 3 1v1",
+          "wc3 1v1",
+          "reforged 1v1",
+          "warcraft 3 ranked",
+          "wc3 ranked",
+          "reforged ranked"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/Rq78huos3Z4/maxresdefault.webp",
+        "duration": 2363,
+        "height": 1080,
+        "channel": "Forkxx",
+        "upload_date": "20250902"
+      }
     }
   ]
 }

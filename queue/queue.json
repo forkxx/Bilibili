@@ -1659,7 +1659,7 @@
     {
       "id": "mxdhojhsua87",
       "url": "https://www.youtube.com/watch?v=Q21iRoNo0Pk",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.968Z",
       "title": "BFME2: FORKXX VS. SOLDIERBOY! Brasileirão Valfenda!",
@@ -1680,9 +1680,41 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-12T16:48:32.297Z",
+      "updated_at": "2026-12-12T16:56:38+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "Q21iRoNo0Pk",
+        "title": "BATTLE FOR MIDDLE EARTH 2: FORKXX VS. SOLDIERBOY! Brasileirão Valfenda! LOTR BFME2 PT-BR",
+        "description": "BATTLE FOR MIDDLE EARTH 2: FORKXX VS. SOLDIERBOY! Brasileirão Valfenda! LOTR BFME2 PT-BR\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "bfme 2",
+          "bfme ii",
+          "lord of the rings",
+          "forkxx",
+          "forkxx warcraft",
+          "battle for middle earth 2",
+          "bfme2 português",
+          "battle for middle earth 2 português",
+          "battle for middle earth 2 pt-br",
+          "bfme2 pt-br",
+          "bfme 2",
+          "bfme 2 rise of the witch king",
+          "bfme 2 multiplayer",
+          "bfme2",
+          "lotr",
+          "bfme2 gameplay",
+          "bfme 2 gameplay",
+          "battle for middle earth 2 gameplay",
+          "battle for middle earth 2 rise of the witch king gameplay",
+          "lord of the ring battle for middle earth 2 gameplay"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi/Q21iRoNo0Pk/maxresdefault.jpg",
+        "duration": 4508,
+        "height": 1080,
+        "channel": "Forkxx",
+        "upload_date": "20261024"
+      }
     },
     {
       "id": "mxdhojhs2e2r",

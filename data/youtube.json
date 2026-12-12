@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-11T22:10:43+00:00",
+ "checked_at": "2026-12-12T08:13:08+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "zN4PAj7R8DU",
+   "title": "AGE OF MYTHOLOGY RETOLD: RANKED E GAMEPLAY AO VIVO! TORNEIO DE VERÃO! AOM em português PT-BR",
+   "published": "2026-12-11T22:45:34+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "__4HgUpQzOU",
    "title": "WARCRAFT 3 REFORGED: Daron (Orcs) vs. MisterWinner (Humanos) | WC3 Raraland 2027 West Open Q4",
@@ -98,13 +105,6 @@
    "id": "71UrPX7FjyU",
    "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2",
    "published": "2026-12-06T14:31:08+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "rQoYdD2Jg-Y",
-   "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. LiiLD.C (Elfos) | WC3 Raraland 2027 West Open Qualifier 2",
-   "published": "2026-12-05T23:11:00+00:00",
    "short": false,
    "live": false
   }

@@ -3221,16 +3221,32 @@
     {
       "id": "mxkj3i1psgdc",
       "url": "https://www.youtube.com/watch?v=h3LgY4kA_OY",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-12T14:47:06.782Z",
-      "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027 We",
-      "desc": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027 We",
-      "tags": [],
+      "title": "WARCRAFT 3: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027",
+      "desc": "WARCRAFT 3: Inspired (Humanos) vs. Kevin (Elfos) | WC3 Raraland 2027",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-12T14:47:31.979Z",
+      "error": null,
+      "step": null
     }
   ]
 }

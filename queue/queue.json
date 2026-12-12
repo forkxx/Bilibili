@@ -3311,6 +3311,20 @@
         "label": "Em análise",
         "reason": null
       }
+    },
+    {
+      "id": "mxkncvmyoq92",
+      "url": "https://www.youtube.com/watch?v=Rq78huos3Z4",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-12T16:46:22.762Z",
+      "title": "WARCRAFT 3 REFORGED: Moon (Elfos) vs. Starbuck (Humanos)! WC3 Super Liga Chinesa",
+      "desc": "WARCRAFT 3 REFORGED: Moon (Elfos) vs. Starbuck (Humanos)! WC3 Super Liga Chinesa",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null
     }
   ]
 }

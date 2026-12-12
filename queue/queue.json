@@ -2988,16 +2988,32 @@
     {
       "id": "mxk50se50oky",
       "url": "https://www.youtube.com/watch?v=SMMm08RmutA",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-12T08:13:05.597Z",
-      "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft",
-      "desc": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft",
-      "tags": [],
+      "title": "WARCRAFT 3: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | B2W Weekly Cup",
+      "desc": "WARCRAFT 3: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | B2W Weekly Cup",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-12T08:17:02.000Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxk52e0iumyb",

@@ -3041,7 +3041,7 @@
     {
       "id": "mxk50se50oky",
       "url": "https://www.youtube.com/watch?v=SMMm08RmutA",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-12T08:13:05.597Z",
       "title": "WARCRAFT 3: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | B2W Weekly Cup",
@@ -3064,9 +3064,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-12T08:31:13+00:00",
+      "updated_at": "2026-12-12T08:31:44+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "SMMm08RmutA",
         "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft Weekly #66",
@@ -3107,7 +3107,13 @@
         "channel": "Forkxx",
         "upload_date": "20230423"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48951377567"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/48951377567",
+      "uploaded_at": "2026-12-12T08:31:44+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxk52e0iumyb",

@@ -1904,7 +1904,7 @@
     {
       "id": "mxdhojhsl7n7",
       "url": "https://www.youtube.com/watch?v=otddDKYwbiU",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.968Z",
       "title": "WARCRAFT 3: O MALUCO BRASILEIRO FEZ MAIS UMA VÍTIMA! 1v1 WC3",
@@ -1920,9 +1920,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-13T07:10:59+00:00",
+      "updated_at": "2026-12-13T07:13:09+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "otddDKYwbiU",
         "title": "WARCRAFT 3 REFORGED: AMORESBR FEZ MAIS UMA VÍTIMA! 1v1 WC3 gameplay em português PT-BR",
@@ -1956,7 +1956,13 @@
         "channel": "Forkxx",
         "upload_date": "20260827"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49079899225"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49079899225",
+      "uploaded_at": "2026-12-13T07:13:09+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxdhojhszfb7",

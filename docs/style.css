@@ -430,26 +430,10 @@ a.stat { text-decoration: none; }
 .lnk.bad .lnk-title { color: var(--red); font-weight: 500; }
 .lnk.dup .lnk-sub { color: var(--amber); }
 
-/* ---------- botão flutuante + caixa por baixo (celular) */
-#fab-add { display: none; }
+/* ---------- celular: a caixa de adicionar fica direto na página (sem botão flutuante nem painel) */
+#fab-add { display: none !important; }
 .sheet-close { display: none; }
 .sheet-backdrop { display: none; }
-@media (max-width: 640px) {
-  #fab-add {
-    display: inline-flex; position: fixed; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 24;
-    width: 56px; height: 56px; min-height: 56px; border-radius: 50%; padding: 0;
-    background: var(--accent); border: 0; color: #fff; box-shadow: 0 8px 22px rgba(124, 58, 237, .45);
-  }
-  #fab-add .ic { width: 24px; height: 24px; }
-  #add {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 26; margin: 0; border-radius: 18px 18px 0 0;
-    padding-bottom: max(18px, env(safe-area-inset-bottom)); max-height: 85dvh; overflow: auto;
-    transform: translateY(110%); transition: transform .25s ease; box-shadow: 0 -12px 32px rgba(0, 0, 0, .25);
-  }
-  #add.open { transform: none; }
-  #add .sheet-close { display: inline-flex; position: absolute; right: 10px; top: 10px; }
-  .sheet-backdrop.open { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(0, 0, 0, .45); }
-}
 
 /* ---------- tags como etiquetas */
 .tagbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: text; }
@@ -609,11 +593,10 @@ a.btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: no
 .add-help { margin: 6px 2px 0; display: none; }
 #add:focus-within .add-help, #add.multi .add-help { display: block; }
 @media (max-width: 640px) {
-  #add { padding: 18px; }
-  #add .add-h { position: static; width: auto; height: auto; clip: auto; margin-bottom: 10px; }
+  #add { padding: 14px; }
+  #add .add-h { position: static; width: auto; height: auto; clip: auto; margin-bottom: 8px; font-size: 17px; }
   .add-row { flex-direction: column; align-items: stretch; }
-  .add-row textarea { min-height: 96px; }
-  .add-help { display: block; }
+  .add-row textarea { min-height: 64px; }
 }
 
 /* ---------- 4. faixa de situação */
@@ -697,7 +680,6 @@ body.has-bulk #toast { bottom: 96px; }
 body.has-bulk main { padding-bottom: 110px; }
 @media (max-width: 640px) {
   .bulk { left: 12px; right: 12px; transform: none; width: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
-  body.has-bulk #fab-add { display: none; }
   body.has-bulk #toast { bottom: 150px; }
 }
 
@@ -839,7 +821,7 @@ body.has-dock main { padding-bottom: 90px; }
 body.has-dock #toast { bottom: 88px; }
 body.has-bulk .updock { display: none; }
 @media (max-width: 640px) {
-  .updock { left: 12px; right: 84px; transform: none; width: auto; bottom: max(18px, env(safe-area-inset-bottom)); gap: 8px; padding-left: 12px; }
+  .updock { left: 12px; right: 12px; transform: none; width: auto; bottom: max(18px, env(safe-area-inset-bottom)); gap: 8px; padding-left: 12px; }
   .updock .dock-lbl { display: none; }
   body.has-dock #toast { bottom: 96px; }
 }

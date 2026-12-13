@@ -1694,14 +1694,12 @@ function removeLine(n) {
   growAdd();
 }
 
-/** No celular a caixa de adicionar vira um painel que sobe de baixo. */
+/** A caixa de adicionar fica direto na página (no celular também): abrir = rolar até ela e focar o campo. */
 function setAddSheet(open) {
-  $("#add").classList.toggle("open", open);
-  $("#sheet-backdrop").classList.toggle("open", open);
-  $("#fab-add").setAttribute("aria-expanded", String(open));
-  if (open) setTimeout(() => $("#add-urls").focus(), 50);
+  if (!open) return;
+  $("#add").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+  setTimeout(() => $("#add-urls").focus({ preventScroll: true }), 50);
 }
-const isPhone = () => matchMedia("(max-width: 640px)").matches;
 
 // ------------------------------------------------------------------ tags como etiquetas
 function editorTags() {
@@ -2533,7 +2531,7 @@ function init() {
     if (w) { waitAction(w); return; }
     const btn = ev.target.closest("button[data-act]");
     if (!btn) return;
-    if (btn.dataset.act === "focus-add") { if (isPhone()) setAddSheet(true); else $("#add-urls").focus(); return; }
+    if (btn.dataset.act === "focus-add") { setAddSheet(true); return; }
     const id = btn.closest(".item").dataset.id;
     const it = state.queue.items.find((x) => x.id === id);
     switch (btn.dataset.act) {

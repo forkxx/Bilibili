@@ -851,3 +851,14 @@ body.has-bulk .updock { display: none; }
 @media (prefers-color-scheme: dark) { .wbadge.sug-clean { background: #10301d; color: #8be3ad; } }
 @media (hover: none) { .stile .tile-acts { position: static; } }
 @media (max-width: 640px) { .sug-row { grid-auto-columns: 70%; } }
+
+/* Thumb traduzida para chinês (aba Thumb da revisão) */
+.ed-zh { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0 10px; }
+.ed-zh-status .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.zh-spin .ic { animation: spin 1s linear infinite; }
+.ed-zh-res { margin-top: 6px; }
+.ed-zh-img { display: block; width: 100%; max-width: 480px; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 8px; margin: 6px 0; }
+.ed-zh-zh { font-size: 26px; font-weight: 800; line-height: 1.25; margin: 4px 0; }
+.ed-zh-opts label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-sm); margin-top: 8px; }
+.ed-zh .th-warn { color: var(--amber); }
+@media (prefers-reduced-motion: reduce) { .zh-spin .ic { animation: none; } }

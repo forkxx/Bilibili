@@ -357,6 +357,11 @@ simplificado e mantém todo o resto da imagem (pessoas, logos, nicks, fundo, efe
    **Usar outro texto em chinês** aceita o seu próprio texto. **Baixar PNG** baixa a imagem: 1920×1080 quando a
    thumb é 16:9; em outras proporções, o tamanho original sem cortar nada.
 
+Também dá para traduzir direto na tela **Revisar e subir para a Bilibili**: na aba **Thumb**, marque
+**Traduzida para chinês (中文)** e clique em **Traduzir para chinês**. Usa a imagem enviada em "Enviar outra
+imagem", se houver, senão a original do YouTube. Quando fica pronta, a prévia mostra a thumb em chinês e ela vira
+a capa do envio ao salvar ou aprovar. **Outras opções de tradução** abre a página Thumbs 中文 com as alternativas.
+
 Configuração (Settings → Secrets and variables → Actions):
 - `ANTHROPIC_API_KEY` (obrigatório): crie em <https://platform.claude.com/settings/keys>. Usa o Claude Opus 5.5
   (mude com a variável `CLAUDE_MODEL`). Cada thumb custa alguns centavos de dólar.

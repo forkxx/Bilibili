@@ -134,7 +134,9 @@ async function downloadCover() {
   if (custom && state.coverFile) return saveBlob(state.coverFile, state.coverFile.name || `${base}-thumb.jpg`);
 
   let urls = [];
-  if (custom && it.cover && !["youtube", "none"].includes(it.cover)) urls = [repoFileUrl(it.cover)];
+  const zh = radio("ed-cover") === "zh" && typeof zhCoverPath === "function" ? zhCoverPath() : null;
+  if (zh) urls = [repoFileUrl(zh)];
+  else if (custom && it.cover && !["youtube", "none"].includes(it.cover)) urls = [repoFileUrl(it.cover)];
   else {
     if (id) urls = ["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"].map((f) => `https://i.ytimg.com/vi/${id}/${f}`);
     if (it.yt?.thumbnail && !urls.includes(it.yt.thumbnail)) urls.unshift(it.yt.thumbnail);
@@ -1923,11 +1925,15 @@ function radio(name, value) {
 function syncEditorVisibility() {
   $("#ed-source").classList.toggle("hidden", radio("ed-copyright") !== "2");
   $("#ed-cover-file").classList.toggle("hidden", radio("ed-cover") !== "custom");
+  $("#ed-zh").classList.toggle("hidden", radio("ed-cover") !== "zh");
   $("#ed-publish").classList.toggle("hidden", radio("ed-when") !== "schedule");
   const it = state.editing;
   if (!it) return;
   const preview = $("#ed-cover-preview");
-  if (radio("ed-cover") === "custom") {
+  const zhPath = radio("ed-cover") === "zh" && typeof zhCoverPath === "function" ? zhCoverPath() : null;
+  if (zhPath) {
+    preview.src = typeof zhCoverUrl === "function" ? zhCoverUrl() : repoFileUrl(zhPath);
+  } else if (radio("ed-cover") === "custom") {
     if (state.coverFile) preview.src = URL.createObjectURL(state.coverFile);
     else if (it.cover && !["youtube", "none"].includes(it.cover)) preview.src = repoFileUrl(it.cover);
     else preview.removeAttribute("src");
@@ -2014,7 +2020,8 @@ function openEditor(id) {
   $("#ed-closedanmu").checked = !!it.close_danmu;
   radio("ed-copyright", it.copyright || 1);
   $("#ed-source").value = it.source || "";
-  radio("ed-cover", it.cover && it.cover !== "youtube" ? "custom" : "youtube");
+  radio("ed-cover", String(it.cover || "").startsWith("thumbs/out/") ? "zh" : it.cover && it.cover !== "youtube" ? "custom" : "youtube");
+  if (typeof zhOnOpen === "function") zhOnOpen(it);
   $("#ed-cover-file").value = "";
   // Lista de espera não tem horário marcado: começa "publicar na hora" (dá para agendar aqui se quiser)
   const pubAt = it.status === "waiting" ? null : it.publish_at;
@@ -2136,10 +2143,15 @@ async function saveEditor(approve, goNext = false) {
     return editorError("Escolha a imagem da thumb ou marque a original do YouTube.", "thumb", "#ed-cover-file");
   }
 
+  const zhPath = coverMode === "zh" && typeof zhCoverPath === "function" ? zhCoverPath() : null;
+  if (coverMode === "zh" && !zhPath) {
+    return editorError("A thumb em chinês ainda não está pronta. Clique em Traduzir para chinês e espere, ou escolha outra opção.", "thumb", "#ed-zh-go");
+  }
+
   const buttons = document.querySelectorAll("#ed-form button");
   buttons.forEach((b) => { b.disabled = true; });
   try {
-    let cover = coverMode === "youtube" ? "youtube" : it.cover;
+    let cover = coverMode === "youtube" ? "youtube" : coverMode === "zh" ? zhPath : it.cover;
     if (coverMode === "custom" && state.coverFile) {
       if (state.coverFile.size > 20 * 1024 * 1024) throw new Error("Imagem muito grande (máx. 20 MB).");
       toast("Enviando a thumb...");

@@ -239,6 +239,21 @@
             <label class="inline"><input type="radio" name="ed-cover" value="youtube"> Original do YouTube (qualidade máxima)</label>
             <label class="inline"><input type="radio" name="ed-cover" value="custom"> Enviar outra imagem</label>
             <input id="ed-cover-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Imagem da thumb">
+            <label class="inline"><input type="radio" name="ed-cover" value="zh"> Traduzida para chinês (中文)</label>
+            <div id="ed-zh" class="ed-zh hidden" aria-live="polite">
+              <p class="muted small">Troca só o texto da thumb por chinês simplificado e mantém o resto igual. Usa a thumb
+                enviada acima, se houver; senão a original do YouTube. Leva de 1 a 3 minutos.</p>
+              <div id="ed-zh-status" class="ed-zh-status"></div>
+              <details class="ed-zh-opts">
+                <summary>Opções</summary>
+                <label>Qual texto traduzir <span class="muted">(opcional)</span>
+                  <input id="ed-zh-target" placeholder="vazio = a chamada principal"></label>
+                <label>Preferência de tradução <span class="muted">(opcional)</span>
+                  <input id="ed-zh-hint" placeholder="ex.: mais engraçado, manter curto"></label>
+              </details>
+              <p class="row wrap"><button id="ed-zh-go" type="button" class="primary"><i data-icon="translate"></i>Traduzir para chinês</button>
+                <a id="ed-zh-more" class="btn ghost hidden" href="thumbs.html" target="_blank" rel="noopener"><i data-icon="external"></i>Outras opções de tradução</a></p>
+            </div>
             <p><button id="ed-cover-download" type="button" class="ghost" title="Salva no seu computador a imagem que está na prévia, na maior resolução disponível"><i data-icon="download"></i>Baixar thumb em alta qualidade</button></p>
             <p class="muted small">Recomendado 16:9, pelo menos 1146×717, até 2 MB (imagens maiores são recomprimidas). A prévia no topo mostra como fica.</p>
           </fieldset>
@@ -313,6 +328,7 @@
   <script src="recent.js"></script>
   <script src="suggest.js"></script>
   <script src="app.js"></script>
+  <script src="thumbzh.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

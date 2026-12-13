@@ -332,6 +332,40 @@ O "Estamos ao vivo" e a moldura são fixos: vêm da camada `Estamos ao vivo gami
 `docs/stories/modelo.png` com os buracos transparentes. A versão "Novo vídeo no canal" (`modelo-novo.png`) troca só o título,
 reconstruído de uma captura em metade da resolução, então o título fica um pouco menos nítido que o resto. As posições da thumb (levemente girada) e do ícone são as do PSD.
 
+## Thumbs em chinês
+
+A página **Thumbs 中文** (`docs/thumbs.html`, link no topo do site) troca o texto de uma thumb por chinês
+simplificado e mantém todo o resto da imagem (pessoas, logos, nicks, fundo, efeitos e enquadramento).
+
+1. Cole o link do vídeo (ou escolha um da fila), ou envie/cole a imagem da thumb, e clique em **Traduzir**.
+   Em **Opções** dá para dizer qual texto traduzir, dar uma preferência de tradução ("mais engraçado"),
+   escolher o editor da imagem e a fonte.
+2. O workflow **Thumbs em chinês** (`.github/workflows/thumbs.yml`, `worker/thumb_translate.py`) faz três etapas:
+   - **Tradução (Claude):** acha os textos da thumb, deixa nomes, logos e marcas como estão, interpreta a frase
+     e a intenção (surpresa, humor, provocação…) e escolhe uma tradução natural para o público chinês, linha por
+     linha, mantendo a linha de maior destaque como a maior. Se não der para saber qual texto traduzir, a página
+     pergunta antes de mexer na imagem.
+   - **Edição da imagem:** com o secret `GEMINI_API_KEY`, o Google Gemini troca o texto e reconstrói o fundo; o
+     resultado é colado só na área do texto, então o resto fica idêntico à original. Sem a chave (ou se a versão
+     do Gemini não passar na conferência), o editor próprio acha as linhas com OCR, apaga o texto e escreve o
+     chinês com letra branca, contorno preto grosso, sombra e a mesma inclinação. Em fundos complicados o
+     apagado do editor próprio pode ficar visível.
+   - **Conferência (Claude):** lê a imagem final e confere se os caracteres estão certos, inteiros, sem sobra do
+     texto antigo e com o resto preservado.
+3. A página mostra a tradução escolhida, o pinyin, o significado de cada parte, a interpretação, por que funciona
+   na Bilibili e outras opções. **Gerar com esta** refaz a imagem com outra opção (sem traduzir de novo) e
+   **Usar outro texto em chinês** aceita o seu próprio texto. **Baixar PNG** baixa a imagem: 1920×1080 quando a
+   thumb é 16:9; em outras proporções, o tamanho original sem cortar nada.
+
+Configuração (Settings → Secrets and variables → Actions):
+- `ANTHROPIC_API_KEY` (obrigatório): crie em <https://platform.claude.com/settings/keys>. Usa o Claude Opus 5.5
+  (mude com a variável `CLAUDE_MODEL`). Cada thumb custa alguns centavos de dólar.
+- `GEMINI_API_KEY` (opcional, recomendado): crie em <https://aistudio.google.com/apikey> (precisa de faturamento
+  ativo; o modelo de imagem não tem cota grátis). Usa o `gemini-3-pro-image` (cerca de US$ 0,13 por imagem);
+  mude com a variável `GEMINI_IMAGE_MODEL` (ex.: `gemini-nano-banana-3`, mais barato).
+
+As imagens enviadas ficam em `thumbs/in/` e as prontas em `thumbs/out/` (públicas se o repositório for público).
+
 ## Desempenho
 
 A página **Desempenho** (`docs/stats.html`) mostra as visualizações de cada vídeo no YouTube, na Bilibili,
@@ -408,6 +442,9 @@ execução, então não há o que reaproveitar.
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
+| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês | Claude: escolhe a tradução, explica e confere a imagem |
+| `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
+| `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês |
 
 ## Estrutura
 
@@ -423,6 +460,8 @@ worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos núme
 worker/stats.py           coleta diária para a página Desempenho
 stats/stats.json          números de cada vídeo por plataforma (criado pelo workflow)
 shorts/jobs.json          vídeos analisados e cortes sugeridos
+worker/thumb_translate.py tradução das thumbs para chinês (Claude + Gemini ou editor próprio)
+thumbs/jobs.json          pedidos de tradução de thumbs; imagens em thumbs/in e thumbs/out
 .github/workflows/        GitHub Actions
 ```
 

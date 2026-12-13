@@ -1,0 +1,35 @@
+/* Página "Thumbs em chinês" */
+.th-url input { flex: 1; min-width: 0; }
+.th-file { white-space: nowrap; cursor: pointer; }
+.th-preview { display: flex; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.th-preview img { width: min(360px, 100%); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.th-more { margin: 14px 0 10px; }
+.th-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 14px; margin-top: 10px; }
+.th-opts label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-sm); font-weight: 500; }
+
+#jobs-wrap h2 { margin: 6px 0 12px; }
+.th-imgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.th-imgs figure { margin: 0; }
+.th-imgs img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 8px; }
+.th-imgs figcaption { font-size: var(--t-sm); color: var(--muted); margin-top: 4px; }
+.th-wait { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.th-wait div { display: flex; align-items: center; gap: 8px; }
+.th-wait .ic { width: 18px; height: 18px; animation: th-spin 1s linear infinite; }
+@keyframes th-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .th-wait .ic { animation: none; } }
+
+.th-tr h4 { margin: 14px 0 4px; font-size: var(--t-sm); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.th-tr p { margin: 4px 0; }
+.th-zh { font-size: 34px; font-weight: 800; line-height: 1.25; margin: 6px 0 2px !important; }
+.th-parts, .th-alts { margin: 4px 0; padding-left: 18px; }
+.th-parts li { margin: 2px 0; }
+.th-parts b { font-size: 18px; }
+.th-alts { list-style: none; padding: 0; display: grid; gap: 8px; }
+.th-alt { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; justify-items: start; }
+.th-alt b { font-size: 20px; }
+.th-custom textarea { width: 100%; font-size: 20px; }
+.th-warn { color: var(--amber); }
+.th-warn .ic, .th-tr p .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.th-q { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 8px 0; display: grid; gap: 8px; }
+.th-q-own input { flex: 1; min-width: 0; }
+.th-imgs figure:only-child { max-width: 520px; }

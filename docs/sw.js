@@ -1,12 +1,13 @@
 // Service worker: permite instalar o site como aplicativo e abrir sem internet.
 // Arquivos do site: busca na rede primeiro (para pegar atualizações) e usa o cache se estiver offline.
 // Chamadas à API do GitHub e imagens externas nunca passam pelo cache.
-const CACHE = "vitrine-v24";
+const CACHE = "vitrine-v25";
 const SHELL = [
   "./", "index.html", "app.js", "catalog.js", "recent.js", "suggest.js", "style.css",
   "shorts.html", "shorts.js", "shorts.css",
   "stats.html", "stats.js", "plataformas.css",
   "stories.html", "stories.js", "stories.css", "stories/modelo.png", "stories/modelo-novo.png",
+  "thumbs.html", "thumbs.js", "thumbs.css",
   "ui.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
 ];
 

@@ -30,6 +30,7 @@ const ICONS = {
   right: '<path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   key: '<circle cx="5.5" cy="10.5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.7 8.3L13.5 2.5M11 5l1.8 1.8M9.5 6.5l1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   image: '<rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.8" cy="6.2" r="1.3" fill="currentColor"/><path d="M2.5 12l3.8-3.6 2.5 2.3 2-1.8 3 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  translate: '<path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.5 2.5 2 4.3 4.5 5.5M7.5 3.5c-.5 2.5-2 4.3-4.5 5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8.5 14l3-7.5 3 7.5M9.6 11.5h3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
   yt: '<rect x="1.5" y="3.5" width="13" height="9" rx="2.5" fill="currentColor"/><path d="M6.5 6v4l3.5-2z" fill="#fff"/>',
 };
 

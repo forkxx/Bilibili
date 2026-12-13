@@ -1,0 +1,8 @@
+# Tradução de thumbs para chinês (worker/thumb_translate.py)
+anthropic>=2.20
+google-genai>=3.9
+pillow
+numpy
+opencv-python-headless
+# acha as linhas de texto (com a inclinação) na thumb
+rapidocr_onnxruntime

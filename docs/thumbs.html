@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Thumbs em chinês · Vitrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plataformas.css">
+  <link rel="stylesheet" href="thumbs.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vitrine">
+  <script>
+    // Troca de página sem piscar: o conteúdo ganha nome de transição só durante a navegação entre as páginas
+    (function () {
+      var h = document.documentElement;
+      function on(e) { if (!e.viewTransition) return; h.classList.add("vt-nav"); e.viewTransition.finished.finally(function () { h.classList.remove("vt-nav"); }); }
+      addEventListener("pageswap", on);
+      addEventListener("pagereveal", on);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>Vitrine</b><small>Thumbs em chinês</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+        <a href="thumbs.html" aria-current="page"><i data-icon="translate"></i><span class="nav-lbl">Thumbs 中文</span></a>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
+      </nav>
+      <div class="actions">
+        <button id="btn-run" class="ghost" title="Começa a traduzir agora os pedidos na fila"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
+          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Traduzir thumbnails para chinês</h1>
+
+    <section id="need-token" class="card hidden">
+      <h2>Falta configurar</h2>
+      <p>Para traduzir thumbs, conecte o site ao GitHub primeiro.</p>
+      <a href="./#configurar" class="btn primary"><i data-icon="gear"></i>Abrir a configuração</a>
+    </section>
+
+    <section id="add" class="card hidden" aria-labelledby="add-h">
+      <h2 id="add-h">Traduzir uma thumb para chinês</h2>
+      <p class="muted small">Troca só o texto da thumb por chinês simplificado e mantém todo o resto igual. O Claude escolhe a
+        tradução e explica; a imagem sai em PNG (1920×1080 quando a thumb é 16:9). Leva de 1 a 3 minutos.</p>
+
+      <div class="th-src">
+        <label for="th-url" class="sr-only">Link do YouTube ou vídeo da fila</label>
+        <div class="row th-url">
+          <input id="th-url" list="th-queue" placeholder="Link do YouTube ou um vídeo da fila" autocomplete="off">
+          <label class="btn ghost th-file"><i data-icon="up"></i>Enviar imagem
+            <input id="th-file" type="file" accept="image/*" class="sr-only"></label>
+        </div>
+        <datalist id="th-queue"></datalist>
+        <div id="th-preview" class="th-preview hidden"><img alt="Thumb escolhida"><button type="button" id="th-clear" class="ghost small">Trocar</button></div>
+      </div>
+
+      <details class="th-more">
+        <summary>Opções (texto, tradução, editor e fonte)</summary>
+        <div class="th-opts">
+          <label>Qual texto traduzir <span class="muted">(opcional)</span>
+            <input id="th-target" placeholder="ex.: ESSE CARA É MALUCO! (vazio = a chamada principal)">
+          </label>
+          <label>Preferência de tradução <span class="muted">(opcional)</span>
+            <input id="th-hint" placeholder="ex.: mais engraçado, usar gíria da Bilibili, manter curto">
+          </label>
+          <label>Editor da imagem
+            <select id="th-editor">
+              <option value="auto">Automático (Gemini, se configurado; senão o editor próprio)</option>
+              <option value="local">Só o editor próprio (grátis)</option>
+              <option value="ai">Gemini</option>
+            </select>
+          </label>
+          <label>Fonte do editor próprio
+            <select id="th-font">
+              <option value="noto">Pesada e reta (Noto Sans SC Black)</option>
+              <option value="smiley">Condensada e inclinada (Smiley Sans)</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <div class="row end"><button id="th-go" class="primary" type="button"><i data-icon="translate"></i>Traduzir</button></div>
+    </section>
+
+    <section id="jobs-wrap" class="hidden" aria-labelledby="jobs-h">
+      <div class="row space"><h2 id="jobs-h">Traduções</h2>
+        <button id="btn-refresh" class="ghost small" type="button"><i data-icon="refresh"></i>Atualizar</button></div>
+      <div id="jobs" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stories.html">Stories</a> · <a href="thumbs.html">Thumbs em chinês</a> · <a href="stats.html">Desempenho</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="thumbs.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

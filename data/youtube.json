@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-13T20:06:42+00:00",
+ "checked_at": "2026-12-13T22:08:13+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "gOP4zPxVVV4",
+   "title": "AGE OF EMPIRES 2: BRASIL EM CAMPO NA TTL 6!! AOE2 ao vivo em português PT-BR",
+   "published": "2026-12-13T21:34:53+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "Ha1jHtk1M5g",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, A CHANCE FINAL NA SELETIVA! WC3 português PT-BR",
@@ -98,13 +105,6 @@
    "id": "GwoKu9viSqc",
    "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-08T14:37:52+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "Q4gJY48zHms",
-   "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
-   "published": "2026-12-07T20:15:25+00:00",
    "short": false,
    "live": false
   }

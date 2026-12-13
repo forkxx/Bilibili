@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-13T16:50:08+00:00",
+ "checked_at": "2026-12-13T20:06:42+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "Ha1jHtk1M5g",
+   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, A CHANCE FINAL NA SELETIVA! WC3 português PT-BR",
+   "published": "2026-12-13T18:08:25+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "bGY9J8X3Q8M",
    "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 West Open Qualifier 3",
@@ -98,13 +105,6 @@
    "id": "Q4gJY48zHms",
    "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-07T20:15:25+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "w2yNINHVjAs",
-   "title": "BATTLE FOR MIDDLE EARTH 2: PBR VS. GABRIEL B.R.! Grande Final Brasileirão Valfenda! BFME2",
-   "published": "2026-12-07T14:31:32+00:00",
    "short": false,
    "live": false
   }

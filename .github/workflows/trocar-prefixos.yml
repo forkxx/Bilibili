@@ -12,6 +12,10 @@ on:
       limite:
         description: "Máximo de vídeos para editar (0 = todos)"
         default: "0"
+      detalhes:
+        description: "Mostrar no log os dados enviados (para investigar erro)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # atualizar data/bilibili.json com os títulos novos
@@ -40,6 +44,7 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.simular && '1' || '0' }}
           LIMIT: ${{ inputs.limite }}
+          DEBUG: ${{ inputs.detalhes && '1' || '' }}
         run: python3 worker/bili_rename.py
 
       - name: Atualizar lista de vídeos da Bilibili

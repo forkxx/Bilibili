@@ -14,23 +14,29 @@
       "auto": "twitch",
       "vod_created_at": "2026-12-13T23:02:38+00:00",
       "yt": {
-        "source": "twitch",
-        "id": "2958090073",
+        "id": "v2958090073",
         "title": "BRASIL NA TTL6 BY @t90official | Se inscreva no !youtube",
         "duration": 7870,
-        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/944b26d9f270fd9922c1_forkxx_319763144694_1797202950//thumb/thumb0-320x180.jpg",
+        "has_heatmap": false,
+        "source": "twitch",
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/944b26d9f270fd9922c1_forkxx_319763144694_1797202950//thumb/thumb0-0x0.jpg",
         "channel": "Forkxx"
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49317601563",
-      "step": "baixando o áudio do VOD da Twitch",
+      "step": "procurando a sua câmera no vídeo",
       "stages": [
         {
           "k": "audio",
           "at": "2026-12-14T15:08:35+00:00"
+        },
+        {
+          "k": "camera",
+          "at": "2026-12-14T15:08:55+00:00"
         }
       ],
-      "updated_at": "2026-12-14T15:08:35+00:00"
+      "updated_at": "2026-12-14T15:08:55+00:00",
+      "transcribe_sec": 3600
     }
   ],
   "twitch_watch": {

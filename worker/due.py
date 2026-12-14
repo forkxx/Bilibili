@@ -97,5 +97,25 @@ def has_work() -> bool:
     return any(r.get("status") == "new" for r in catalog_requests())
 
 
+def next_retry() -> datetime | None:
+    """Horário da próxima nova tentativa marcada (vídeo novo ou aprovado esperando o YouTube liberar)."""
+    try:
+        items = json.loads((ROOT / "queue" / "queue.json").read_text("utf-8")).get("items", [])
+    except (OSError, ValueError):
+        return None
+    times = [parse_dt(i.get("next_try_at")) for i in items if i.get("status") in ("new", "ready")]
+    times = [t for t in times if t]
+    if not times:
+        return None
+    # Nunca menos de 15 min à frente, para não disparar execuções em sequência
+    return max(min(times), now() + timedelta(minutes=15))
+
+
 if __name__ == "__main__":
-    print("work=" + ("true" if has_work() else "false"))
+    import sys
+
+    if "--next-retry" in sys.argv:
+        t = next_retry()
+        print(t.astimezone(timezone.utc).replace(microsecond=0).isoformat() if t else "")
+    else:
+        print("work=" + ("true" if has_work() else "false"))

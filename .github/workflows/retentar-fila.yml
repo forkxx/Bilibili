@@ -1,0 +1,42 @@
+name: Retentar fila
+
+# O cron do GitHub em "Processar fila" é pouco confiável (na prática roda a cada 8-12 horas, não de hora
+# em hora). Quando o YouTube bloqueia o servidor e o vídeo fica esperando "tentar de novo em ~1 hora",
+# o "Processar fila" chama este workflow no fim: ele espera até o horário marcado e dispara o
+# "Processar fila" de novo. Fica num grupo próprio para não segurar a fila enquanto espera.
+
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: "Horário (ISO 8601, UTC) em que o Processar fila deve rodar de novo"
+        required: true
+
+permissions:
+  actions: write
+
+# Só um "despertador" por vez; um pedido novo substitui o anterior
+concurrency:
+  group: retentar-fila
+  cancel-in-progress: true
+
+jobs:
+  esperar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Esperar até o horário da nova tentativa
+        env:
+          AT: ${{ inputs.at }}
+        run: |
+          alvo=$(date -u -d "$AT" +%s)
+          agora=$(date -u +%s)
+          espera=$(( alvo - agora + 60 ))
+          # Nunca mais de 2h50 (limite do job)
+          if [ "$espera" -gt 10200 ]; then espera=10200; fi
+          if [ "$espera" -gt 0 ]; then echo "Esperando ${espera}s (até $AT)"; sleep "$espera"; fi
+
+      - name: Disparar o Processar fila
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run processar-fila.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"

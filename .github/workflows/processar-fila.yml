@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # para agendar o "Retentar fila"
 
 # Só uma execução por vez; execuções novas esperam a atual terminar
 concurrency:
@@ -116,3 +117,20 @@ jobs:
           FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
           FACEBOOK_USER_TOKEN: ${{ secrets.FACEBOOK_USER_TOKEN }}
         run: python worker/run.py
+
+      # Se algum vídeo ficou esperando nova tentativa (ex.: YouTube bloqueou o servidor), agenda o
+      # "despertador" (Retentar fila), porque o cron do GitHub às vezes passa horas sem rodar.
+      - name: Agendar nova tentativa
+        if: always() && runner.environment == 'github-hosted'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git pull -q --ff-only origin main || true
+          at=$(python3 worker/due.py --next-retry)
+          if [ -n "$at" ]; then
+            echo "Próxima tentativa: $at"
+            gh workflow run retentar-fila.yml --repo "${{ github.repository }}" --ref main -f at="$at"
+          else
+            echo "Nada esperando nova tentativa."
+          fi

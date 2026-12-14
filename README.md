@@ -82,7 +82,7 @@ Bilibili (35%): o quanto o jogo e o formato (partida de campeonato x gameplay/ra
 média de views dos vídeos já enviados (`stats/stats.json`), o quanto o jogo é popular por lá e jogadores conhecidos do
 público chinês; e a duração (15%, o ideal é de 8 a 40 min). A lista traz vídeos com e sem thumb limpa (cada um tem o selo **thumb limpa** ou **texto na thumb**), e o filtro
 **Todas / Thumb limpa / Com texto** escolhe quais ver: o workflow lê cada thumb com OCR (RapidOCR) e mede quanto da imagem é texto (limpa = até 5% da
-área e até 12 letras; variáveis `SUGGEST_CLEAN_PCT` e `SUGGEST_CLEAN_CHARS`). A lista fica em `data/suggestions.json`,
+área e até 12 letras; variáveis `SUGGEST_CLEAN_PCT` e `SUGGEST_CLEAN_CHARS`). Como thumbs limpas são raras entre os mais bem avaliados, o workflow continua lendo thumbs mais abaixo na lista até achar 60 limpas (`SUGGEST_CLEAN_MIN`, até 800 thumbs a mais, `SUGGEST_CLEAN_SCAN`); a leitura fica guardada por 30 dias. A lista fica em `data/suggestions.json`,
 gravada pelo workflow `sugestoes.yml` (`worker/yt_suggest.py`) uma vez por dia e pelo botão **Atualizar** da faixa (leva
 alguns minutos). Com o secret `YOUTUBE_API_KEY` o catálogo vem da YouTube Data API; sem ele, pelo yt-dlp.
 

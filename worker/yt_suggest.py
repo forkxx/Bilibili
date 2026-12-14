@@ -55,6 +55,8 @@ BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 
 KEEP = int(os.environ.get("SUGGEST_KEEP", "150"))  # candidatos gravados (o site mostra os 50 melhores)
+CLEAN_MIN = int(os.environ.get("SUGGEST_CLEAN_MIN", "60"))  # thumbs limpas que o filtro do site deve ter
+CLEAN_SCAN = int(os.environ.get("SUGGEST_CLEAN_SCAN", "800"))  # thumbs a mais lidas para achar as limpas
 DETAIL_MAX = int(os.environ.get("SUGGEST_DETAIL_MAX", "150"))  # sem API: páginas de vídeo lidas no yt-dlp
 DETAIL_DAYS = 7  # curtidas/comentários lidos na página do vídeo valem por esse tempo
 OCR_DAYS = 30  # thumb conferida de novo depois disso (pode ter mudado)
@@ -474,7 +476,7 @@ def thumb_text(vid: str) -> dict | None:
 
 
 def add_thumbs(videos: list[dict], old: dict) -> None:
-    prev = {v["id"]: v.get("thumb") for v in old.get("videos") or [] if v.get("thumb")}
+    prev = {**(old.get("thumbs") or {}), **{v["id"]: v.get("thumb") for v in old.get("videos") or [] if v.get("thumb")}}
     limit = now() - timedelta(days=OCR_DAYS)
     for v in videos:
         p = prev.get(v["id"])
@@ -565,12 +567,37 @@ def main() -> int:
     log(f"[sugestões] {len(regular) - len(free)} já na fila, na Bilibili ou tirados da lista ({len(HIDDEN)}); analisando a thumb de {len(top)}")
     add_thumbs(top, old)
 
+    # Thumbs limpas são raras entre os mais bem avaliados: continua descendo a lista (lendo mais thumbs)
+    # até ter CLEAN_MIN limpas, para o filtro "Thumb limpa" do site ter o que mostrar. Os limpos achados
+    # entram no fim da lista (depois dos KEEP melhores); a leitura dos outros fica guardada em "thumbs".
+    extra, scanned = [], []
+    clean_n = sum(1 for v in top if (v.get("thumb") or {}).get("clean"))
+    rest = free[KEEP:KEEP + CLEAN_SCAN]
+    for i in range(0, len(rest), 25):
+        if clean_n >= CLEAN_MIN:
+            break
+        chunk = rest[i:i + 25]
+        add_thumbs(chunk, old)
+        for v in chunk:
+            scanned.append(v)
+            if (v.get("thumb") or {}).get("clean"):
+                extra.append(v)
+                clean_n += 1
+    log(f"[sugestões] {clean_n} thumb(s) limpa(s); {len(scanned)} thumb(s) a mais lida(s), {len(extra)} limpa(s) entre elas")
+    thumbs = {v["id"]: {k: v["thumb"][k] for k in ("text_pct", "chars", "at")}
+              for v in scanned if v.get("thumb") and not v["thumb"].get("clean")}
+    limit = now() - timedelta(days=OCR_DAYS)
+    for k, t in (old.get("thumbs") or {}).items():  # guarda as leituras ainda válidas de quem não foi lido agora
+        if k not in thumbs and (parse_dt(t.get("at")) or limit) > limit:
+            thumbs[k] = t
+    top = top + extra
+
     keep = ("id", "title", "published", "duration", "views", "likes", "comments", "score", "game", "reasons",
             "parts", "thumb", "detail_at")
     out = [{k: v[k] for k in keep if v.get(k) is not None} for v in top]
     save({"checked_at": now().replace(microsecond=0).isoformat(), "channel_id": cid, "channel": name,
           "source": source, "catalog": len(regular), "clean_max_pct": CLEAN_MAX_PCT, "videos": out,
-          **({"cache": cache} if source == "yt-dlp" else {})})
+          "thumbs": thumbs, **({"cache": cache} if source == "yt-dlp" else {})})
     for v in out[:10]:
         t = v.get("thumb") or {}
         log(f"  {v['score']:3d}  {'limpa' if t.get('clean') else 'texto':5s} {t.get('text_pct', '?'):>5}%  {v['title'][:80]}")

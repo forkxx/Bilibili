@@ -17,6 +17,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -322,12 +323,17 @@ def fetch_info(item: dict) -> None:
         "thumbnail": info.get("thumbnail") or (thumbs[-1]["url"] if thumbs else ""),
         "duration": info.get("duration"),
         "height": info.get("height"),
+        "width": info.get("width"),
         "channel": info.get("channel") or info.get("uploader") or "",
         "upload_date": info.get("upload_date"),
     }
     cur = current(item["id"]) or item
     status = "ready" if cur.get("auto_approve") else "draft"
     fields = {"yt": yt, "status": status, "error": None}
+    # Short do YouTube (link /shorts/ ou vídeo vertical curto): mesma fila e mesmo envio, capa montada
+    if not cur.get("kind") and is_short_info(item.get("url") or "", yt):
+        fields["kind"] = "short"
+        cur = {**cur, "kind": "short"}
     # Já está na conta da Bilibili (enviado antes, pela Vitrine ou não)? Então não sobe sozinho
     if not cur.get("force_reupload"):
         try:
@@ -340,12 +346,28 @@ def fetch_info(item: dict) -> None:
             fields.update(status="draft", auto_approve=False, dup_bvid=dup)
     # Só preenche o que você ainda não editou
     # Padrão: título do YouTube, descrição igual ao título e tags vazias
-    title = cur.get("title") or yt["title"][:TITLE_MAX]
+    yt_title = clean_short_title(yt["title"]) if cur.get("kind") == "short" else yt["title"]
+    title = cur.get("title") or yt_title[:TITLE_MAX]
     if not cur.get("title"):
         fields["title"] = title
     if not cur.get("desc"):
         fields["desc"] = title
     update_item(item["id"], **fields)
+
+
+SHORT_MAX_SEC = 180  # o YouTube aceita Shorts de até 3 minutos
+
+
+def is_short_info(url: str, yt: dict) -> bool:
+    if "/shorts/" in url:
+        return True
+    w, h, dur = yt.get("width") or 0, yt.get("height") or 0, yt.get("duration") or 0
+    return bool(w and h and h > w and 0 < dur <= SHORT_MAX_SEC)
+
+
+def clean_short_title(title: str) -> str:
+    """Tira as hashtags #shorts/#short do título do YouTube (não fazem sentido na Bilibili)."""
+    return re.sub(r"\s{2,}", " ", re.sub(r"(^|\s)#shorts?\b", " ", title or "", flags=re.I)).strip() or (title or "")
 
 
 # ---------------------------------------------------------------- etapa 2: upload
@@ -546,10 +568,79 @@ def upload_with_retries(item_id: str, kwargs: dict, size: int, cookie_file: str,
                        "Nada foi publicado; pode clicar em Tentar de novo.\n\n" + "\n".join(errors))
 
 
-def prepare_cover(item: dict, yt_thumb: Path | None, dest: Path) -> str:
+def image_size(path: Path) -> tuple[int, int]:
+    """Largura e altura (do vídeo ou da imagem) pelo ffprobe; (0, 0) se não der para ler."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height", "-of", "csv=p=0:s=x", str(path)],
+                           check=True, text=True, capture_output=True, timeout=60)
+        w, h = r.stdout.strip().splitlines()[0].split("x")[:2]
+        return int(w), int(h)
+    except Exception:  # noqa: BLE001
+        return 0, 0
+
+
+def vertical_cover(item: dict, yt_thumb: Path | None, video: Path | None, dest: Path) -> str:
+    """Capa 16:9 para vídeo vertical: o quadro vertical no meio, sobre ele mesmo ampliado e desfocado.
+
+    A Bilibili mostra a capa em 16:9 na lista e na busca; uma thumb vertical seria cortada ou ganharia faixas.
+    Fonte do quadro: thumb do YouTube se já for vertical, senão a versão vertical da thumb do Short
+    (oardefault), senão um quadro do próprio vídeo."""
+    src = None
+    if yt_thumb and yt_thumb.is_file():
+        w, h = image_size(yt_thumb)
+        if h > w > 0:
+            src = yt_thumb
+    vid = (item.get("yt") or {}).get("id")
+    if src is None and vid:
+        try:
+            import urllib.request
+
+            p = dest / "thumb-vertical.jpg"
+            req = urllib.request.Request(f"https://i.ytimg.com/vi/{vid}/oardefault.jpg", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                p.write_bytes(r.read())
+            w, h = image_size(p)
+            if h > w > 0:
+                src = p
+        except Exception as e:  # noqa: BLE001
+            log(f"[capa] thumb vertical do YouTube indisponível: {e}")
+    if src is None and video and video.is_file():
+        p = dest / "frame.jpg"
+        for at in ("1", "0"):
+            r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", at, "-i", str(video), "-frames:v", "1",
+                                "-q:v", "2", str(p)], check=False)
+            if r.returncode == 0 and p.is_file() and p.stat().st_size:
+                src = p
+                break
+    if src is None:
+        return ""
+    out = dest / "cover.jpg"
+    flt = ("[0:v]scale=480:270:force_original_aspect_ratio=increase,crop=480:270,boxblur=12:2,"
+           "eq=brightness=-0.12,scale=1920:1080,setsar=1[bg];"
+           "[0:v]scale=-2:1080,setsar=1[fg];[bg][fg]overlay=(W-w)/2:0")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-filter_complex", flt,
+                    "-frames:v", "1", "-q:v", "3", str(out)], check=True)
+    log(f"[capa] capa 16:9 montada a partir do quadro vertical ({src.name})")
+    return str(out)
+
+
+def prepare_cover(item: dict, yt_thumb: Path | None, dest: Path, video: Path | None = None) -> str:
     cover = item.get("cover") or "youtube"
     if cover == "none":
         return ""
+    if cover == "youtube" and video is not None:
+        vertical = item.get("kind") == "short"
+        if not vertical:
+            w, h = image_size(video)
+            vertical = h > w > 0
+        if vertical:
+            try:
+                made = vertical_cover(item, yt_thumb, video, dest)
+                if made:
+                    return made
+            except Exception as e:  # noqa: BLE001
+                log(f"[capa] não consegui montar a capa do vídeo vertical ({e}); usando a thumb do YouTube")
     if cover != "youtube":
         src = ROOT / cover
         if not src.is_file():
@@ -714,7 +805,7 @@ def upload(item: dict, dtime: int | None) -> None:
         log(f"Vídeo: {video} ({video.stat().st_size / 1e9:.2f} GB)")
 
         item = current(item_id) or item  # pega edições feitas enquanto baixava
-        cover = prepare_cover(item, yt_thumb, dest)
+        cover = prepare_cover(item, yt_thumb, dest, video)
         title = (item.get("title") or item.get("yt", {}).get("title") or "Sem título")[:TITLE_MAX]
         # A Bilibili não aceita envio sem nenhuma tag: se ficou vazio, usa uma tag padrão
         tags = clean_tags(item.get("tags")) or [os.environ.get("BILIBILI_DEFAULT_TAG", "").strip() or "YouTube"]

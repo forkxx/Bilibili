@@ -36,6 +36,7 @@
       </a>
       <nav class="pages" aria-label="Páginas">
         <a href="./" aria-current="page"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="./#ytshorts" data-nav="ytshorts"><i data-icon="yt"></i><span class="nav-lbl">Shorts</span></a>
         <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
         <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
         <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
@@ -126,6 +127,9 @@
 
     <!-- Sugestões: vídeos do catálogo do canal com mais chance de ir bem na Bilibili -->
     <section id="suggest" class="card hidden" aria-labelledby="suggest-h"></section>
+
+    <!-- Shorts do YouTube: os Shorts do canal que ainda não estão na Bilibili (seção separada dos vídeos longos) -->
+    <section id="ytshorts" class="card hidden" aria-labelledby="ytshorts-h"></section>
 
     <!-- Fila -->
     <section id="queue-wrap" class="hidden" aria-labelledby="queue-h">
@@ -313,7 +317,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="./#ytshorts">Shorts do YouTube</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a></span>
       <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>
@@ -327,6 +331,7 @@
   <script src="catalog.js"></script>
   <script src="recent.js"></script>
   <script src="suggest.js"></script>
+  <script src="ytshorts.js"></script>
   <script src="app.js"></script>
   <script src="thumbzh.js"></script>
   <script src="pwa.js"></script>

@@ -1141,7 +1141,7 @@ function itemHtml(i) {
       </div>
       <div class="body">
         ${platformsHtml(i)}
-        <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
+        <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${i.kind === "short" ? `<span class="wbadge kind-short" title="Short do YouTube (vídeo vertical)">Short</span> ` : ""}${esc(title)}</h3>
         ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
         ${auto ? autoBoxHtml(auto) : stepsHtml(i)}
         ${notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
@@ -1298,6 +1298,7 @@ function tileHtml(i) {
         <button class="ghost small" data-act="unwait" aria-label="Remover da lista de espera" title="Remover da lista de espera">${icon("trash")}<span class="tile-lbl">Remover</span></button>
       </div></div>
       <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
+      ${i.kind === "short" ? `<span class="wbadge kind-short" title="Short do YouTube (vídeo vertical)">Short</span>` : ""}
       ${d ? `<span class="wbadge old">parado há ${d} dias</span>` : ""}
       ${onBili(i) ? `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(onBili(i))})">já na Bilibili</span>` : ""}
     </article>`;
@@ -1457,6 +1458,7 @@ function render() {
   renderFresh();
   renderRecent();
   renderSuggest();
+  renderYtShorts();
   const items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
   const box = $("#queue");
   box.setAttribute("aria-busy", "false");
@@ -1516,11 +1518,11 @@ function render() {
 async function refresh() {
   $("#btn-refresh").classList.add("loading");
   try {
-    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList(), loadRecent(), loadSuggest()]);
+    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList(), loadRecent(), loadSuggest(), loadYtShorts()]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
     if (catalog.requests.some((r) => r.status === "ready") && !profiles.loaded) await loadProfiles().catch(() => { profiles.loaded = true; });
     state.lastRefresh = Date.now();
-    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw, recent: recent.data, suggest: sug.data });
+    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw, recent: recent.data, suggest: sug.data, ytshorts: yts.data });
     state.tokenBad = false;
     await loadRuns();
     state.loadedOnce = true;
@@ -2427,6 +2429,7 @@ function init() {
   initCatalog();
   initRecent();
   initSuggest();
+  initYtShorts();
   $("#btn-refresh").onclick = refresh;
   // Faixa de situação: "Ver" leva ao grupo certo da lista
   $("#strip").addEventListener("click", (e) => {
@@ -2706,6 +2709,7 @@ function init() {
       if (cached.bili) setBiliList(cached.bili);
       if (cached.recent) recent.data = cached.recent;
       if (cached.suggest) sug.data = cached.suggest;
+      if (cached.ytshorts) yts.data = cached.ytshorts;
       try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
     }
     refresh();

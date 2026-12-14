@@ -86,6 +86,20 @@ público chinês; e a duração (15%, o ideal é de 8 a 40 min). A lista traz v�
 gravada pelo workflow `sugestoes.yml` (`worker/yt_suggest.py`) uma vez por dia e pelo botão **Atualizar** da faixa (leva
 alguns minutos). Com o secret `YOUTUBE_API_KEY` o catálogo vem da YouTube Data API; sem ele, pelo yt-dlp.
 
+**Shorts do YouTube (seção separada):** abaixo das sugestões, a seção **Shorts do YouTube** (link **Shorts** no topo)
+lista os Shorts do seu canal que ainda não estão na Bilibili, do mais novo para o mais antigo ou por views. Cada um tem
+**Subir**, **Espera** e **Tirar** (grava em `data/yt-shorts-hidden.json` e não volta mais), e **Pôr os N na espera** põe
+os que estão na tela de uma vez. Os que já estão na fila ou na conta da Bilibili (pelo link, pelo título ou pelo título
+com a duração, como nas sugestões) somem da seção. A lista fica em `data/yt-shorts.json`, gravada pelo workflow
+`yt-shorts.yml` (`worker/yt_shorts.py`) uma vez por dia e pelo botão **Atualizar** da seção. Com `YOUTUBE_API_KEY` vem da
+playlist automática de Shorts do canal; sem ela, da aba Shorts pelo yt-dlp.
+
+A Bilibili **não tem um envio separado para vídeos curtos**: o vídeo vertical sobe pelo envio normal (mesmo 分区, tags e
+agendamento) e o app mostra ele no feed vertical (竖屏 / Story Mode). Por isso o Short entra na mesma fila, marcado com o
+selo **Short** (`"kind": "short"`), e o envio muda só duas coisas: o título vem sem `#shorts`/`#short` e, com a capa
+"do YouTube", o workflow monta uma capa 16:9 com o quadro vertical no meio sobre ele mesmo desfocado (a Bilibili mostra
+a capa em 16:9 na lista e na busca). Isso vale também para qualquer link `/shorts/` colado ou vídeo vertical de até 3 min.
+
 Marcando **"Enviar automaticamente com os dados do YouTube"** ao adicionar, o vídeo pula a revisão.
 
 **Agendamento:** a Bilibili aceita publicação agendada de 2 horas a 15 dias depois do envio.

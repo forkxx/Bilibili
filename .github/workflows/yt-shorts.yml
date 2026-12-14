@@ -1,0 +1,58 @@
+name: Shorts do YouTube
+
+# Seção "Shorts do YouTube" da tela inicial: lista os Shorts do canal e marca os que já estão na fila ou
+# na conta da Bilibili. Grava data/yt-shorts.json (worker/yt_shorts.py). O envio usa a fila normal.
+on:
+  # Uma vez por dia (06:17 em Brasília)
+  schedule:
+    - cron: "17 9 * * *"
+  # Botão "Atualizar" da seção no site
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yt-shorts
+  cancel-in-progress: false
+
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # yt-dlp precisa de um runtime JavaScript para o YouTube (usado quando não há YOUTUBE_API_KEY)
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # Lista atualizada da conta da Bilibili, para esconder os Shorts que já foram enviados
+      - name: Atualizar lista de vídeos da Bilibili
+        continue-on-error: true
+        env:
+          BRANCH: main
+          BILI_LIST_FORCE: "true"
+          BILIBILI_COOKIES_JSON: ${{ secrets.BILIBILI_COOKIES_JSON }}
+          BILIBILI_SESSDATA: ${{ secrets.BILIBILI_SESSDATA }}
+          BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
+        run: python3 worker/bili_list.py
+
+      - name: Instalar yt-dlp
+        run: pip install --upgrade "yt-dlp[default]"
+
+      - name: Listar Shorts do canal
+        env:
+          BRANCH: main
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+          YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+        run: python worker/yt_shorts.py

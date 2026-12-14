@@ -145,7 +145,7 @@ mudando só o prefixo e mantendo o resto do título:
 | 9 KINGS: | 【9 Kings】 |
 
 Também reconhece AoE3/AoE4, StarCraft 1 e 2 e DOTA 2. As regras ficam em `worker/game_prefix.py` e em
-`GAME_PREFIXES` no `docs/app.js` (mude os dois juntos). Dá para apagar ou mudar o prefixo à mão no campo do título.
+`GAME_PREFIX_RULES` no `docs/prefixos.js` (mude os dois juntos). A aba **Copiar** do site mostra esses prefixos com botão de copiar e a lista dos títulos que ainda estão com o prefixo antigo na Bilibili. Dá para apagar ou mudar o prefixo à mão no campo do título.
 O reconhecimento de "já está na Bilibili" ignora o prefixo, então vídeos com o título antigo e o novo continuam batendo.
 
 Para trocar os títulos que já estão na conta, rode o workflow **Trocar prefixos dos títulos** (Actions → Run workflow).

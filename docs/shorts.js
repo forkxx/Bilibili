@@ -45,7 +45,7 @@ const SAFE_ZONES = {
 
 const $ = (s, el = document) => el.querySelector(s);
 const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {}, camEdits: {}, kt: {},
-  safe: localStorage.getItem("yt2bili.safe") || "", twitchEdit: null };
+  safe: localStorage.getItem("yt2bili.safe") || "", twitchEdit: null, topOpen: null, topIdx: null };
 
 // ------------------------------------------------------------------ formatos, legenda e enquadramento
 const clipFormats = (c) => FORMAT_ORDER.filter((f) => (c.formats || []).includes(f)).length
@@ -685,6 +685,8 @@ function clipsHtml(job, clips) {
   if (!clips.length) return job.status === "ready" ? `<p class="muted">Nenhum corte para mostrar.</p>` : "";
   let openId = state.open[job.id];
   if (openId === undefined || (openId && !clips.some((c) => c.id === openId))) openId = clips[0].id;
+  // O mesmo corte não abre duas vezes: se está aberto no "Top 10", fica fechado aqui
+  if (openId && state.topOpen === clipKey(job.id, openId)) openId = null;
   const open = clips.find((c) => c.id === openId);
   return `<div class="clip-grid">${clips.map((c) => clipTile(job, c, c.id === openId)).join("")}</div>
     ${open ? `<div class="clip-open"><div class="clip-open-head"><span>Editando o corte ${fmtT(view(job, open).start)}–${fmtT(view(job, open).end)}</span>
@@ -884,8 +886,54 @@ async function saveTwitch() {
   }
 }
 
+// ------------------------------------------------------------------ top 10 de todos os vídeos
+const TOP_N = 10;
+
+/** Cortes sugeridos (ainda não revisados) com nota mais alta, de todos os vídeos. Descartados ou aprovados saem. */
+function topClips() {
+  const list = [];
+  for (const job of state.data.items) {
+    if (job.status !== "ready") continue;
+    const left = vodDaysLeft(job);
+    if (left != null && left <= 0) continue; // VOD já saiu da Twitch: não dá mais para gerar
+    for (const clip of job.clips || []) {
+      if (clip.status === "suggested" && clip.score != null) list.push([job, clip]);
+    }
+  }
+  list.sort((a, b) => b[1].score - a[1].score || String(b[0].created_at || "").localeCompare(String(a[0].created_at || "")));
+  return list.slice(0, TOP_N);
+}
+
+function renderTop() {
+  const el = $("#top10");
+  if (!el) return;
+  const top = topClips();
+  const has = state.data.items.some((j) => j.status === "ready");
+  el.classList.toggle("hidden", !has);
+  if (!has) return;
+  let idx = top.findIndex(([j, c]) => clipKey(j.id, c.id) === state.topOpen);
+  // O corte aberto saiu (descartado ou aprovado): abre o próximo, que subiu para o mesmo lugar
+  if (idx < 0 && state.topOpen && state.topIdx != null && top.length) idx = Math.min(state.topIdx, top.length - 1);
+  state.topOpen = idx >= 0 ? clipKey(top[idx][0].id, top[idx][1].id) : null;
+  state.topIdx = idx >= 0 ? idx : null;
+  const open = idx >= 0 ? top[idx] : null;
+  el.innerHTML = `<div class="row space wrap"><h2 id="top-h">Top ${TOP_N} cortes</h2>
+      <span class="muted small">${top.length ? `nota ${top[0][1].score} a ${top.at(-1)[1].score}` : ""}</span></div>
+    <p class="muted small">Os cortes sugeridos com nota mais alta de todos os vídeos analisados. Ao aprovar ou descartar um, ele sai daqui e o próximo melhor entra.</p>
+    ${top.length ? `<div class="clip-grid top-grid">${top.map(([job, clip], i) => `<div class="top-item" data-job="${esc(job.id)}">
+        ${clipTile(job, clip, i === idx)}
+        <span class="top-src clamp" title="${esc(job.yt?.title || job.url)}">${esc(job.yt?.title || job.url)}</span>
+      </div>`).join("")}</div>
+      ${open ? `<div class="clip-open"><div class="clip-open-head"><span>Editando ${fmtT(view(open[0], open[1]).start)}–${fmtT(view(open[0], open[1]).end)}
+          de <a href="#job-${esc(open[0].id)}" data-goto="${esc(open[0].id)}">${esc(open[0].yt?.title || open[0].url)}</a></span>
+        <button type="button" class="ghost small" data-open="" data-top="1">Fechar</button></div>${clipCard(open[0], open[1])}</div>`
+        : `<p class="muted small" style="margin-top:8px">Toque num corte para ver, aprovar ou descartar.</p>`}`
+      : `<p class="muted">Nenhum corte sugerido esperando revisão. Quando um vídeo novo for analisado, os melhores aparecem aqui.</p>`}`;
+}
+
 function render() {
   renderTwitch();
+  renderTop();
   const items = [...state.data.items].reverse();
   $("#jobs").setAttribute("aria-busy", "false");
   $("#jobs").innerHTML = items.length ? items.map(jobCard).join("") :
@@ -1221,6 +1269,7 @@ function init() {
   $("#add").classList.toggle("hidden", !ok);
   $("#jobs-wrap").classList.toggle("hidden", !ok);
   $("#twitch").classList.toggle("hidden", !ok);
+  $("#top10").classList.toggle("hidden", true);
   $("#link-actions").href = `https://github.com/${state.repo}/actions/workflows/${WORKFLOW}`;
   if (!ok) return;
 
@@ -1246,20 +1295,39 @@ function init() {
       setTimeout(loadRuns, 4000);
     } catch (e) { toast(e.message, true); }
   };
-  $("#jobs").addEventListener("click", (ev) => {
+  const area = $("#main"); // a lista de vídeos e o Top 10 usam os mesmos controles
+  area.addEventListener("click", (ev) => {
+    const go = ev.target.closest("[data-goto]");
+    if (go) {
+      ev.preventDefault();
+      document.getElementById(`job-${go.dataset.goto}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const jump = ev.target.closest("[data-jump]");
     if (jump) {
       const jobId = jump.closest("[data-job]").dataset.job;
       state.open[jobId] = jump.dataset.jump;
+      if (state.topOpen === clipKey(jobId, jump.dataset.jump)) state.topOpen = null;
       render();
       document.getElementById(`clip-${jobId}/${jump.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     const tile = ev.target.closest("[data-open]");
+    if (tile && tile.closest("#top10")) {
+      const jobId = tile.closest("[data-job]")?.dataset.job;
+      const k = tile.dataset.open && jobId ? clipKey(jobId, tile.dataset.open) : null;
+      state.topOpen = k && state.topOpen !== k ? k : null;
+      state.topIdx = null;
+      if (state.playing && state.playing !== state.topOpen) state.playing = null;
+      render();
+      if (state.topOpen) document.querySelector(`#top10 [id="clip-${CSS.escape(state.topOpen)}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
     if (tile) {
       const jobId = tile.closest("[data-job]").dataset.job;
       const id = tile.dataset.open;
-      state.open[jobId] = id && state.open[jobId] !== id ? id : null;
+      if (id && state.topOpen === clipKey(jobId, id)) { state.topOpen = null; state.open[jobId] = id; }
+      else state.open[jobId] = id && state.open[jobId] !== id ? id : null;
       if (state.playing && !state.playing.startsWith(`${jobId}/${id}`)) state.playing = null;
       render();
       if (id && state.open[jobId]) document.getElementById(`clip-${jobId}/${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1270,7 +1338,7 @@ function init() {
   });
   // Régua do corte: arrastar as alças (início/fim) ou o trecho inteiro
   let rdrag = null;
-  $("#jobs").addEventListener("pointerdown", (ev) => {
+  area.addEventListener("pointerdown", (ev) => {
     const grip = ev.target.closest(".ruler [data-drag]");
     if (!grip || grip.disabled) return;
     const ruler = grip.closest(".ruler");
@@ -1284,7 +1352,7 @@ function init() {
     grip.setPointerCapture(ev.pointerId);
     if (grip.matches("button")) grip.focus();
   });
-  $("#jobs").addEventListener("pointermove", (ev) => {
+  area.addEventListener("pointermove", (ev) => {
     if (!rdrag) return;
     const r = rdrag, box = r.ruler.getBoundingClientRect();
     const dt = ((ev.clientX - r.x0) / box.width) * (r.w1 - r.w0);
@@ -1320,10 +1388,10 @@ function init() {
     rdrag = null;
     if (r.moved && (r.s !== r.s0 || r.e !== r.e0)) setClipTimes(clipKey(r.card.dataset.job, r.card.dataset.clip), r.s, r.e);
   };
-  $("#jobs").addEventListener("pointerup", endRuler);
-  $("#jobs").addEventListener("pointercancel", endRuler);
+  area.addEventListener("pointerup", endRuler);
+  area.addEventListener("pointercancel", endRuler);
   // Teclado nas alças: setas mudam 1 s (Shift: 5 s)
-  $("#jobs").addEventListener("keydown", (ev) => {
+  area.addEventListener("keydown", (ev) => {
     const h = ev.target.closest?.(".ruler .h");
     if (!h || !["ArrowLeft", "ArrowRight"].includes(ev.key)) return;
     ev.preventDefault();
@@ -1338,7 +1406,7 @@ function init() {
   });
   // Marcar a área da câmera arrastando sobre o frame
   let drag = null;
-  $("#jobs").addEventListener("pointerdown", (ev) => {
+  area.addEventListener("pointerdown", (ev) => {
     const pick = ev.target.closest(".cam-pick");
     if (!pick || pick.classList.contains("disabled")) return;
     ev.preventDefault();
@@ -1349,7 +1417,7 @@ function init() {
     drag = { pick, rect, pt, start: pt(ev), cur: null, jobId: pick.dataset.camjob };
     pick.setPointerCapture(ev.pointerId);
   });
-  $("#jobs").addEventListener("pointermove", (ev) => {
+  area.addEventListener("pointermove", (ev) => {
     if (!drag) return;
     const [x0, y0] = drag.start, [x1, y1] = drag.pt(ev);
     drag.cur = { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
@@ -1366,11 +1434,11 @@ function init() {
     }
     render();
   };
-  $("#jobs").addEventListener("pointerup", endDrag);
-  $("#jobs").addEventListener("pointercancel", endDrag);
+  area.addEventListener("pointerup", endDrag);
+  area.addEventListener("pointercancel", endDrag);
   // Área do corte: arrastar a moldura sobre o frame
   let cdrag = null;
-  $("#jobs").addEventListener("pointerdown", (ev) => {
+  area.addEventListener("pointerdown", (ev) => {
     const pick = ev.target.closest(".crop-pick");
     if (!pick || pick.classList.contains("disabled")) return;
     ev.preventDefault();
@@ -1389,7 +1457,7 @@ function init() {
     move(ev);
     pick.setPointerCapture(ev.pointerId);
   });
-  $("#jobs").addEventListener("pointermove", (ev) => { if (cdrag) cdrag.move(ev); });
+  area.addEventListener("pointermove", (ev) => { if (cdrag) cdrag.move(ev); });
   const endCrop = () => {
     if (!cdrag) return;
     const { card, left, win } = cdrag;
@@ -1401,10 +1469,10 @@ function init() {
     if (c.frame_mode === "keys") editClip(key, { crop_keys: setKey(sortKeys(c.crop_keys), state.kt[key] || 0, x) });
     else editClip(key, { crop_x: x });
   };
-  $("#jobs").addEventListener("pointerup", endCrop);
-  $("#jobs").addEventListener("pointercancel", endCrop);
+  area.addEventListener("pointerup", endCrop);
+  area.addEventListener("pointercancel", endCrop);
   // Linha do tempo dos pontos: mostra o momento enquanto arrasta, redesenha ao soltar
-  $("#jobs").addEventListener("input", (ev) => {
+  area.addEventListener("input", (ev) => {
     if (!ev.target.matches("[data-kt]")) return;
     const card = ev.target.closest(".clip");
     const key = clipKey(card.dataset.job, card.dataset.clip);
@@ -1415,7 +1483,7 @@ function init() {
     const pick = card.querySelector(".crop-pick");
     if (pick) pick.querySelector(".crop-win").style.left = `${cropAt(c, state.kt[key]) * (1 - Number(pick.dataset.win)) * 100}%`;
   });
-  $("#jobs").addEventListener("change", (ev) => {
+  area.addEventListener("change", (ev) => {
     if (ev.target.matches("[data-f]")) onFieldChange(ev.target);
     else if (ev.target.matches("[data-kt]")) render();
     else if (ev.target.matches("[data-fmt]")) {
@@ -1441,7 +1509,7 @@ function init() {
   // Atualiza sozinho enquanto algo estiver em andamento, sem atrapalhar edição ou prévia tocando
   setInterval(() => {
     if (document.visibilityState !== "visible" || state.playing || rdrag || cdrag || state.twitchEdit) return;
-    if (document.activeElement?.matches?.("#jobs input, #jobs select")) return;
+    if (document.activeElement?.matches?.("#jobs input, #jobs select, #top10 input, #top10 select")) return;
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||
       (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||

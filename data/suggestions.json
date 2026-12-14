@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-14T00:09:08+00:00",
+ "checked_at": "2026-12-14T01:30:46+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "source": "yt-dlp",
- "catalog": 7162,
+ "catalog": 7179,
  "clean_max_pct": 5.0,
  "videos": [
   {
@@ -17,7 +17,7 @@
    "score": 99,
    "game": "Warcraft 3",
    "reasons": [
-    "7,4% de curtidas por view, acima da média do canal (6,1%)",
+    "7,4% de curtidas por view, acima da média do canal (6,7%)",
     "4,2 mil views no YouTube (top 2% do canal)",
     "tem Hawk, Grubby, conhecidos do público chinês"
    ],
@@ -51,13 +51,13 @@
    "score": 98,
    "game": "Warcraft 3",
    "reasons": [
-    "6,9% de curtidas por view, acima da média do canal (6,1%)",
+    "6,9% de curtidas por view, acima da média do canal (6,7%)",
     "3,5 mil views no YouTube (top 2% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.976,
-    "momentum": 0.847,
+    "momentum": 0.833,
     "engagement": 0.991,
     "fit": 1.0,
     "duration": 1.0
@@ -76,6 +76,74 @@
    }
   },
   {
+   "id": "k7pggpkvMIo",
+   "title": "WARCRAFT 3 REFORGED: PALADINO FIRST SURPREENDEU!? SoK (Humanos) vs. Luna (Mortos-Vivos); WC3 análise",
+   "published": "2022-06-25T17:24:16+00:00",
+   "duration": 2100,
+   "views": 5200,
+   "likes": 340,
+   "comments": 40,
+   "score": 97,
+   "game": "Warcraft 3",
+   "reasons": [
+    "5,2 mil views no YouTube (top 1% do canal)",
+    "tem Sok, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.985,
+    "momentum": 0.9,
+    "engagement": 0.99,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 34.6,
+    "chars": 38,
+    "words": [
+     "WARCRAFT",
+     "REFOTGED",
+     "PALADINO",
+     "SERIALKILLER!!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:52+00:00"
+   }
+  },
+  {
+   "id": "_X_4bfGbU4I",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft Weekly #63",
+   "published": "2023-03-31T23:40:36+00:00",
+   "duration": 1011,
+   "views": 4900,
+   "likes": 308,
+   "comments": 55,
+   "score": 97,
+   "game": "Warcraft 3",
+   "reasons": [
+    "4,9 mil views no YouTube (top 2% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.985,
+    "momentum": 0.933,
+    "engagement": 0.993,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 9.8,
+    "chars": 8,
+    "words": [
+     "VS",
+     "AMORES"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:48+00:00"
+   }
+  },
+  {
    "id": "0axzLanUzoQ",
    "title": "WARCRAFT 3 REFORGED: HAPPY BANIDO E FORA DO MUNDIAL?!",
    "published": "2024-07-12T14:46:00+00:00",
@@ -86,13 +154,13 @@
    "score": 97,
    "game": "Warcraft 3",
    "reasons": [
-    "10,4% de curtidas por view, acima da média do canal (6,1%)",
+    "10,4% de curtidas por view, acima da média do canal (6,7%)",
     "1,8 mil views no YouTube (top 6% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.936,
-    "momentum": 0.833,
+    "views": 0.937,
+    "momentum": 0.82,
     "engagement": 0.999,
     "fit": 1.0,
     "duration": 1.0
@@ -118,13 +186,13 @@
    "score": 97,
    "game": "Warcraft 3",
    "reasons": [
-    "8,1% de curtidas por view, acima da média do canal (6,1%)",
+    "8,1% de curtidas por view, acima da média do canal (6,7%)",
     "1,8 mil views no YouTube (top 6% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.936,
-    "momentum": 0.807,
+    "views": 0.937,
+    "momentum": 0.793,
     "engagement": 0.998,
     "fit": 1.0,
     "duration": 1.0
@@ -150,13 +218,13 @@
    "score": 97,
    "game": "Warcraft 3",
    "reasons": [
-    "8,6% de curtidas por view, acima da média do canal (6,1%)",
+    "8,6% de curtidas por view, acima da média do canal (6,7%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.93,
-    "momentum": 0.82,
+    "views": 0.931,
+    "momentum": 0.807,
     "engagement": 0.999,
     "fit": 1.0,
     "duration": 1.0
@@ -173,74 +241,6 @@
    }
   },
   {
-   "id": "k7pggpkvMIo",
-   "title": "WARCRAFT 3 REFORGED: PALADINO FIRST SURPREENDEU!? SoK (Humanos) vs. Luna (Mortos-Vivos); WC3 análise",
-   "published": "2022-06-25T17:24:16+00:00",
-   "duration": 2100,
-   "views": 5200,
-   "likes": 340,
-   "comments": 40,
-   "score": 96,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,5% de curtidas por view, acima da média do canal (6,1%)",
-    "5,2 mil views no YouTube (top 1% do canal)",
-    "tem Sok, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.985,
-    "momentum": 0.907,
-    "engagement": 0.991,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 34.6,
-    "chars": 38,
-    "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "PALADINO",
-     "SERIALKILLER!!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:52+00:00"
-   }
-  },
-  {
-   "id": "_X_4bfGbU4I",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft Weekly #63",
-   "published": "2023-03-31T23:40:36+00:00",
-   "duration": 1011,
-   "views": 4900,
-   "likes": 308,
-   "comments": 55,
-   "score": 96,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,3% de curtidas por view, acima da média do canal (6,1%)",
-    "4,9 mil views no YouTube (top 2% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.985,
-    "momentum": 0.933,
-    "engagement": 0.993,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 9.8,
-    "chars": 8,
-    "words": [
-     "VS",
-     "AMORES"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:48+00:00"
-   }
-  },
-  {
    "id": "yoeEtTvEuAM",
    "title": "WARCRAFT 3 REFORGED: HAPPY SURPREENDEU!? Happy (Mortos-Vivos) vs. Foggy (Elfos) na B2W Weekly #13 J3",
    "published": "2022-04-20T17:09:41+00:00",
@@ -251,15 +251,15 @@
    "score": 96,
    "game": "Warcraft 3",
    "reasons": [
-    "6,5% de curtidas por view, acima da média do canal (6,1%)",
     "3,9 mil views no YouTube (top 2% do canal)",
-    "tem Happy, Foggy, conhecidos do público chinês"
+    "tem Happy, Foggy, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
     "views": 0.98,
-    "momentum": 0.86,
+    "momentum": 0.847,
     "engagement": 0.995,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -277,74 +277,6 @@
    }
   },
   {
-   "id": "Srya4shrWvY",
-   "title": "WARCRAFT 3 REFORGED: MOON TOMOU SURPRESA DO PATO?! WC3 remaster análise de replay na W3Champions",
-   "published": "2022-05-11T16:23:11+00:00",
-   "duration": 860,
-   "views": 2300,
-   "likes": 167,
-   "comments": 12,
-   "score": 96,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,3% de curtidas por view, acima da média do canal (6,1%)",
-    "2,3 mil views no YouTube (top 5% do canal)",
-    "tem Moon, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.954,
-    "momentum": 0.72,
-    "engagement": 0.988,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 35.1,
-    "chars": 34,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "VENCENDO",
-     "UMALENDA!?"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:04+00:00"
-   }
-  },
-  {
-   "id": "_hD2hqRRIc8",
-   "title": "WARCRAFT 3 REFORGED: PATO E HAPPY SE ENCONTRARAM NOVAMENTE! WC3 replay PT-BR",
-   "published": "2024-07-19T14:45:03+00:00",
-   "duration": 1831,
-   "views": 1600,
-   "likes": 121,
-   "comments": 7,
-   "score": 96,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,6% de curtidas por view, acima da média do canal (6,1%)",
-    "1,6 mil views no YouTube (top 8% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.924,
-    "momentum": 0.8,
-    "engagement": 0.988,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 32.6,
-    "chars": 17,
-    "words": [
-     "MISSAO",
-     "IMPOSSIVEL?"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:04+00:00"
-   }
-  },
-  {
    "id": "6e41XJiQBF8",
    "title": "WARCRAFT 3 REFORGED: PATO DERROTOU MOON NA W3CHAMPIONS?! Elfos WC3 remaster; análise PT-BR",
    "published": "2023-10-29T00:18:53+00:00",
@@ -355,14 +287,14 @@
    "score": 95,
    "game": "Warcraft 3",
    "reasons": [
-    "7,8% de curtidas por view, acima da média do canal (6,1%)",
+    "7,8% de curtidas por view, acima da média do canal (6,7%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Moon, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.687,
-    "engagement": 0.991,
+    "momentum": 0.667,
+    "engagement": 0.992,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -381,75 +313,6 @@
    }
   },
   {
-   "id": "CGQBmTzvNpY",
-   "title": "WARCRAFT 3 REFORGED: HAPPY VOLTOU A SER ESPANCADO POR ORCS?! WC3 remaster análise replay PT-BR",
-   "published": "2023-10-17T18:56:59+00:00",
-   "duration": 2216,
-   "views": 1400,
-   "likes": 87,
-   "comments": 9,
-   "score": 95,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,2% de curtidas por view, acima da média do canal (6,1%)",
-    "1,4 mil views no YouTube (top 9% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.91,
-    "momentum": 0.68,
-    "engagement": 0.986,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 28.5,
-    "chars": 23,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "PERIGO!"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:04+00:00"
-   }
-  },
-  {
-   "id": "PeS5nh0hx2g",
-   "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY FIZERAM 3 JOGOS SEGUIDOS NA W3CHAMPIONS! WC3 remaster em PT-BR",
-   "published": "2022-07-26T20:09:12+00:00",
-   "duration": 3010,
-   "views": 4200,
-   "likes": 234,
-   "comments": 38,
-   "score": 94,
-   "game": "Warcraft 3",
-   "reasons": [
-    "4,2 mil views no YouTube (top 2% do canal)",
-    "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)"
-   ],
-   "parts": {
-    "views": 0.982,
-    "momentum": 0.887,
-    "engagement": 0.99,
-    "fit": 1.0,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 34.5,
-    "chars": 35,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "GRUBBY",
-     "FOIAMASSADO?!"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:04+00:00"
-   }
-  },
-  {
    "id": "zt2FpAiJ4kc",
    "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY SE ENCONTRAM NOVAMENTE NA RANKED! WC3 remaster português PT-BR",
    "published": "2025-03-27T14:42:00+00:00",
@@ -462,12 +325,12 @@
    "reasons": [
     "3,6 mil views no YouTube (top 2% do canal)",
     "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
     "views": 0.977,
     "momentum": 0.96,
-    "engagement": 0.99,
+    "engagement": 0.989,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -494,14 +357,14 @@
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "7,3% de curtidas por view, acima da média do canal (6,1%)",
+    "7,3% de curtidas por view, acima da média do canal (6,7%)",
     "3,4 mil views no YouTube (top 3% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.975,
     "momentum": 0.953,
-    "engagement": 0.996,
+    "engagement": 0.995,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -517,72 +380,68 @@
    }
   },
   {
-   "id": "Yg8T2ORktOg",
-   "title": "WARCRAFT 3 REFORGED: HUMANOS FORAM EXTERMINADOS?! PaTo vs. Hawk na W3Champions, análise de replay",
-   "published": "2022-06-08T23:28:38+00:00",
-   "duration": 1278,
-   "views": 2300,
-   "likes": 182,
-   "comments": 8,
+   "id": "SEauwDgmRl0",
+   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #26 J1",
+   "published": "2022-07-28T20:33:46+00:00",
+   "duration": 1908,
+   "views": 1900,
+   "likes": 144,
+   "comments": 14,
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "7,9% de curtidas por view, acima da média do canal (6,1%)",
-    "2,3 mil views no YouTube (top 5% do canal)",
-    "tem Hawk, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.954,
-    "momentum": 0.733,
-    "engagement": 0.988,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 36.5,
-    "chars": 41,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "RIP",
-     "MASSACRE",
-     "DO BRASILEIRO?!"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:05+00:00"
-   }
-  },
-  {
-   "id": "eIlCiAi0OQM",
-   "title": "WARCRAFT 3 REFORGED: HAPPY CAIU NOVAMENTE PRO FORTITUDE! WC3 Super Liga Chinesa, fase de grupos!",
-   "published": "2025-08-28T14:31:00+00:00",
-   "duration": 3967,
-   "views": 2000,
-   "likes": 138,
-   "comments": 10,
-   "score": 94,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,9% de curtidas por view, acima da média do canal (6,1%)",
-    "2 mil views no YouTube (top 6% do canal)",
+    "7,6% de curtidas por view, acima da média do canal (6,7%)",
+    "1,9 mil views no YouTube (top 6% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.944,
-    "momentum": 0.94,
-    "engagement": 0.986,
-    "fit": 1.0,
-    "duration": 0.7
+    "views": 0.941,
+    "momentum": 0.653,
+    "engagement": 0.992,
+    "fit": 0.954,
+    "duration": 1.0
    },
    "thumb": {
-    "text_pct": 47.8,
-    "chars": 19,
+    "text_pct": 12.5,
+    "chars": 6,
     "words": [
-     "ELEVOLTOUMAIS",
-     "FORTE!"
+     "VS",
+     "1922"
     ],
     "clean": false,
-    "at": "2026-12-14T00:09:05+00:00"
+    "at": "2026-12-11T23:15:53+00:00"
+   }
+  },
+  {
+   "id": "jPkq6nqwQDY",
+   "title": "WARCRAFT 3 REFORGED: PATO METEU ESSA NO HAPPY?! Elfos vs. Mortos-Vivos; WC3 remaster replay PT-BR",
+   "published": "2024-05-01T14:45:03+00:00",
+   "duration": 1072,
+   "views": 1500,
+   "likes": 123,
+   "comments": 25,
+   "score": 94,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,2% de curtidas por view, acima da média do canal (6,7%)",
+    "1,5 mil views no YouTube (top 8% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.918,
+    "momentum": 0.753,
+    "engagement": 0.999,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 27.2,
+    "chars": 8,
+    "words": [
+     "LADRAO?!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:59+00:00"
    }
   },
   {
@@ -596,13 +455,13 @@
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,1%)",
+    "8,2% de curtidas por view, acima da média do canal (6,7%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.627,
+    "momentum": 0.607,
     "engagement": 0.992,
     "fit": 1.0,
     "duration": 1.0
@@ -630,13 +489,13 @@
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,1%)",
+    "9,6% de curtidas por view, acima da média do canal (6,7%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.613,
+    "momentum": 0.593,
     "engagement": 0.998,
     "fit": 1.0,
     "duration": 1.0
@@ -664,14 +523,14 @@
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,1%)",
+    "9,6% de curtidas por view, acima da média do canal (6,7%)",
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.878,
-    "momentum": 0.7,
-    "engagement": 0.994,
+    "momentum": 0.68,
+    "engagement": 0.995,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -687,202 +546,103 @@
    }
   },
   {
-   "id": "SEauwDgmRl0",
-   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #26 J1",
-   "published": "2022-07-28T20:33:46+00:00",
-   "duration": 1908,
-   "views": 1900,
-   "likes": 144,
-   "comments": 14,
+   "id": "IK4BvlovcYo",
+   "title": "WARCRAFT 3 REFORGED: BRASIL CAMPEÃO?! PaTo e LawLiet vs. Kevin e Changer | 2v2 WC3 Mundial Raraland",
+   "published": "2024-08-15T14:39:00+00:00",
+   "duration": 3077,
+   "views": 7146,
+   "likes": 475,
+   "comments": 55,
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "7,6% de curtidas por view, acima da média do canal (6,1%)",
-    "1,9 mil views no YouTube (top 6% do canal)",
-    "tem Happy, conhecido do público chinês"
+    "7,1 mil views no YouTube (top 1% do canal)",
+    "tem Lawliet, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.941,
-    "momentum": 0.673,
+    "views": 0.992,
+    "momentum": 0.987,
+    "engagement": 0.99,
+    "fit": 0.954,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 37.6,
+    "chars": 17,
+    "words": [
+     "BICAMPEAD",
+     "MUNDIAL?"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:35+00:00"
+   },
+   "detail_at": "2026-12-14T01:30:24+00:00"
+  },
+  {
+   "id": "vbVaBpae-OM",
+   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1",
+   "published": "2022-04-20T23:19:01+00:00",
+   "duration": 1253,
+   "views": 1800,
+   "likes": 103,
+   "comments": 20,
+   "score": 93,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,8 mil views no YouTube (top 6% do canal)",
+    "tem Hawk, Foggy, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.937,
+    "momentum": 0.58,
     "engagement": 0.992,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 12.5,
-    "chars": 6,
-    "words": [
-     "VS",
-     "1922"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:53+00:00"
-   }
-  },
-  {
-   "id": "blEBhRAvTX4",
-   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Happy (Mortos-Vivos) | Back2Warcraft NA #87 Semifinal",
-   "published": "2023-09-17T14:55:40+00:00",
-   "duration": 2058,
-   "views": 1700,
-   "likes": 118,
-   "comments": 8,
-   "score": 93,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,9% de curtidas por view, acima da média do canal (6,1%)",
-    "1,7 mil views no YouTube (top 7% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.93,
-    "momentum": 0.74,
-    "engagement": 0.986,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 12.8,
-    "chars": 2,
-    "words": [
-     "VS"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:05+00:00"
-   }
-  },
-  {
-   "id": "jPkq6nqwQDY",
-   "title": "WARCRAFT 3 REFORGED: PATO METEU ESSA NO HAPPY?! Elfos vs. Mortos-Vivos; WC3 remaster replay PT-BR",
-   "published": "2024-05-01T14:45:03+00:00",
-   "duration": 1072,
-   "views": 1500,
-   "likes": 123,
-   "comments": 25,
-   "score": 93,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,1%)",
-    "1,5 mil views no YouTube (top 8% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.917,
-    "momentum": 0.767,
-    "engagement": 0.999,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 27.2,
+    "text_pct": 4.0,
     "chars": 8,
     "words": [
-     "LADRAO?!"
+     "SEASON10"
     ],
-    "clean": false,
-    "at": "2026-12-11T23:15:59+00:00"
+    "clean": true,
+    "at": "2026-12-11T23:15:55+00:00"
    }
   },
   {
-   "id": "w2hXlWpM6TI",
-   "title": "WARCRAFT 3 REFORGED: HAPPY CONTINUA APANHANDO DE MK?! W3Champions, WC3 remaster replay PT-BR",
-   "published": "2023-10-18T19:24:25+00:00",
-   "duration": 1896,
-   "views": 1100,
-   "likes": 96,
-   "comments": 2,
+   "id": "b4Br7enNKKw",
+   "title": "WARCRAFT 3 REFORGED: RANKED 1V1 COM O VICE-CAMPEÃO DO GRUBBY! Forkxx vs. Turin; WC3 gameplay PT-BR",
+   "published": "2025-04-29T14:31:00+00:00",
+   "duration": 1147,
+   "views": 995,
+   "likes": 92,
+   "comments": 4,
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "8,7% de curtidas por view, acima da média do canal (6,1%)",
-    "1,1 mil views no YouTube (top 12% do canal)",
-    "tem Happy, conhecido do público chinês"
+    "9,2% de curtidas por view, acima da média do canal (6,7%)",
+    "995 views no YouTube (top 16% do canal)",
+    "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.878,
-    "momentum": 0.527,
-    "engagement": 0.987,
-    "fit": 1.0,
+    "views": 0.841,
+    "momentum": 0.773,
+    "engagement": 0.992,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 38.5,
-    "chars": 26,
+    "text_pct": 43.8,
+    "chars": 22,
     "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "SALVACAO?!"
+     "Turin",
+     "BATALHA DE",
+     "STREAMER"
     ],
     "clean": false,
-    "at": "2026-12-14T00:09:06+00:00"
-   }
-  },
-  {
-   "id": "zeNBhiYc2Kg",
-   "title": "WARCRAFT 3 REFORGED: HAPPY TOMOU NOVA ESTRATÉGIA DOS HUMANOS! W3Champions; WC3 remaster replay PT-BR",
-   "published": "2024-02-22T19:07:00+00:00",
-   "duration": 1934,
-   "views": 1000,
-   "likes": 82,
-   "comments": 12,
-   "score": 93,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,1%)",
-    "1 mil views no YouTube (top 14% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.863,
-    "momentum": 0.533,
-    "engagement": 0.996,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 31.2,
-    "chars": 37,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "TOMOU",
-     "NOVAESTRATEGIA?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:58+00:00"
-   }
-  },
-  {
-   "id": "lOdc5mJqHfI",
-   "title": "WARCRAFT 3 REFORGED: Forkxx (Aleatório) vs. Life (Orcs) | WC3 085 Closed Cup 13",
-   "published": "2026-03-06T14:31:03+00:00",
-   "duration": 2044,
-   "views": 943,
-   "likes": 60,
-   "comments": 6,
-   "score": 93,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,4% de curtidas por view, acima da média do canal (6,1%)",
-    "943 views no YouTube (top 17% do canal)",
-    "tem Life, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.829,
-    "momentum": 0.92,
-    "engagement": 0.987,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 7.1,
-    "chars": 7,
-    "words": [
-     "085",
-     "LIFE"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:06+00:00"
+    "at": "2026-12-11T23:29:46+00:00"
    }
   },
   {
@@ -896,14 +656,14 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,6% de curtidas por view, acima da média do canal (6,1%)",
+    "8,6% de curtidas por view, acima da média do canal (6,7%)",
     "2,1 mil views no YouTube (top 5% do canal)",
     "tem Moon, Ted, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.947,
-    "momentum": 0.78,
-    "engagement": 0.999,
+    "momentum": 0.767,
+    "engagement": 1.0,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -921,39 +681,6 @@
    }
   },
   {
-   "id": "QeUlZgC0RIA",
-   "title": "WARCRAFT 3 REFORGED: HAPPY JÁ AMASSOU A ESTRATÉGIA INSANA DOS ORCS?! WC3 remaster replay PT-BR",
-   "published": "2024-07-12T19:01:00+00:00",
-   "duration": 3463,
-   "views": 1800,
-   "likes": 129,
-   "comments": 9,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,2% de curtidas por view, acima da média do canal (6,1%)",
-    "1,8 mil views no YouTube (top 6% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.936,
-    "momentum": 0.84,
-    "engagement": 0.988,
-    "fit": 1.0,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 30.6,
-    "chars": 19,
-    "words": [
-     "A RESPOSTA",
-     "PERFEITA?!"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:06+00:00"
-   }
-  },
-  {
    "id": "2sfgfv9IShY",
    "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY EM MAIS CONFRONTOS PESADOS! W3Champions 1v1; WC3 remaster replay",
    "published": "2024-07-03T19:15:00+00:00",
@@ -964,13 +691,13 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "7,5% de curtidas por view, acima da média do canal (6,1%)",
+    "7,5% de curtidas por view, acima da média do canal (6,7%)",
     "1,8 mil views no YouTube (top 6% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.936,
-    "momentum": 0.827,
+    "views": 0.937,
+    "momentum": 0.813,
     "engagement": 0.99,
     "fit": 1.0,
     "duration": 0.7
@@ -987,70 +714,6 @@
    }
   },
   {
-   "id": "vbVaBpae-OM",
-   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1",
-   "published": "2022-04-20T23:19:01+00:00",
-   "duration": 1253,
-   "views": 1800,
-   "likes": 103,
-   "comments": 20,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "1,8 mil views no YouTube (top 6% do canal)",
-    "tem Hawk, Foggy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)"
-   ],
-   "parts": {
-    "views": 0.936,
-    "momentum": 0.6,
-    "engagement": 0.992,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 4.0,
-    "chars": 8,
-    "words": [
-     "SEASON10"
-    ],
-    "clean": true,
-    "at": "2026-12-11T23:15:55+00:00"
-   }
-  },
-  {
-   "id": "oZZLcaPNntM",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champions Season 10 J2",
-   "published": "2022-05-12T16:42:01+00:00",
-   "duration": 1367,
-   "views": 1700,
-   "likes": 131,
-   "comments": 6,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,7% de curtidas por view, acima da média do canal (6,1%)",
-    "1,7 mil views no YouTube (top 7% do canal)",
-    "tem Happy, Lawliet, conhecidos do público chinês"
-   ],
-   "parts": {
-    "views": 0.93,
-    "momentum": 0.58,
-    "engagement": 0.986,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 4.3,
-    "chars": 8,
-    "words": [
-     "SEASON 10"
-    ],
-    "clean": true,
-    "at": "2026-12-14T00:09:06+00:00"
-   }
-  },
-  {
    "id": "iNL0imm5s70",
    "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10 J2",
    "published": "2022-05-07T20:21:43+00:00",
@@ -1061,15 +724,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "7,4% de curtidas por view, acima da média do canal (6,1%)",
+    "7,4% de curtidas por view, acima da média do canal (6,7%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Hawk, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.93,
-    "momentum": 0.567,
+    "views": 0.931,
+    "momentum": 0.547,
     "engagement": 0.993,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1094,15 +757,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,7% de curtidas por view, acima da média do canal (6,1%)",
+    "8,7% de curtidas por view, acima da média do canal (6,7%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Happy, Hawk, conhecidos do público chinês"
    ],
    "parts": {
-    "views": 0.93,
-    "momentum": 0.56,
+    "views": 0.931,
+    "momentum": 0.533,
     "engagement": 0.996,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1116,111 +779,6 @@
    }
   },
   {
-   "id": "1Gozi56rU2M",
-   "title": "WARCRAFT 3 REFORGED: HAPPY E PATO NA DECISÃO FINAL!!!! B2W Weekly #57 J3",
-   "published": "2023-02-18T20:47:17+00:00",
-   "duration": 748,
-   "views": 1200,
-   "likes": 163,
-   "comments": 20,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "13,6% de curtidas por view, acima da média do canal (6,1%)",
-    "1,2 mil views no YouTube (top 11% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.891,
-    "momentum": 0.46,
-    "engagement": 1.0,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 32.8,
-    "chars": 38,
-    "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "VENCEU",
-     "物",
-     "MELHORDOMUNDO?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:52+00:00"
-   }
-  },
-  {
-   "id": "b4Br7enNKKw",
-   "title": "WARCRAFT 3 REFORGED: RANKED 1V1 COM O VICE-CAMPEÃO DO GRUBBY! Forkxx vs. Turin; WC3 gameplay PT-BR",
-   "published": "2025-04-29T14:31:00+00:00",
-   "duration": 1147,
-   "views": 995,
-   "likes": 92,
-   "comments": 4,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "9,2% de curtidas por view, acima da média do canal (6,1%)",
-    "995 views no YouTube (top 16% do canal)",
-    "tem Grubby, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.841,
-    "momentum": 0.787,
-    "engagement": 0.992,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 43.8,
-    "chars": 22,
-    "words": [
-     "Turin",
-     "BATALHA DE",
-     "STREAMER"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:46+00:00"
-   }
-  },
-  {
-   "id": "jHwk-pHnAqM",
-   "title": "WARCRAFT 3 REFORGED: HAPPY ZEROU O WC3!",
-   "published": "2024-08-21T14:45:02+00:00",
-   "duration": 1176,
-   "views": 855,
-   "likes": 98,
-   "comments": 5,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "11,5% de curtidas por view, acima da média do canal (6,1%)",
-    "855 views no YouTube (top 20% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.802,
-    "momentum": 0.573,
-    "engagement": 0.996,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 41.2,
-    "chars": 28,
-    "words": [
-     "RA",
-     "MMR:3002",
-     "ELEFEZO",
-     "IMPOSSIVEL!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:48+00:00"
-   }
-  },
-  {
    "id": "2FitkgtYi2E",
    "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Soin (Orcs) | W3Champions Season 10 J1",
    "published": "2022-04-30T16:49:53+00:00",
@@ -1228,18 +786,18 @@
    "views": 1700,
    "likes": 121,
    "comments": 18,
-   "score": 91,
+   "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "7,1% de curtidas por view, acima da média do canal (6,1%)",
+    "7,1% de curtidas por view, acima da média do canal (6,7%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.93,
-    "momentum": 0.547,
+    "views": 0.931,
+    "momentum": 0.52,
     "engagement": 0.994,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1260,18 +818,18 @@
    "views": 1600,
    "likes": 159,
    "comments": 36,
-   "score": 91,
+   "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "9,9% de curtidas por view, acima da média do canal (6,1%)",
+    "9,9% de curtidas por view, acima da média do canal (6,7%)",
     "1,6 mil views no YouTube (top 8% do canal)",
     "tem Hawk, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.924,
-    "momentum": 0.513,
+    "momentum": 0.487,
     "engagement": 1.0,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1286,6 +844,77 @@
    }
   },
   {
+   "id": "1Gozi56rU2M",
+   "title": "WARCRAFT 3 REFORGED: HAPPY E PATO NA DECISÃO FINAL!!!! B2W Weekly #57 J3",
+   "published": "2023-02-18T20:47:17+00:00",
+   "duration": 748,
+   "views": 1200,
+   "likes": 163,
+   "comments": 20,
+   "score": 92,
+   "game": "Warcraft 3",
+   "reasons": [
+    "13,6% de curtidas por view, acima da média do canal (6,7%)",
+    "1,2 mil views no YouTube (top 11% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.891,
+    "momentum": 0.433,
+    "engagement": 1.0,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 32.8,
+    "chars": 38,
+    "words": [
+     "WARCRAFT",
+     "REFOTGED",
+     "VENCEU",
+     "物",
+     "MELHORDOMUNDO?!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:52+00:00"
+   }
+  },
+  {
+   "id": "zeNBhiYc2Kg",
+   "title": "WARCRAFT 3 REFORGED: HAPPY TOMOU NOVA ESTRATÉGIA DOS HUMANOS! W3Champions; WC3 remaster replay PT-BR",
+   "published": "2024-02-22T19:07:00+00:00",
+   "duration": 1934,
+   "views": 1000,
+   "likes": 82,
+   "comments": 12,
+   "score": 92,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,2% de curtidas por view, acima da média do canal (6,7%)",
+    "1 mil views no YouTube (top 14% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.863,
+    "momentum": 0.507,
+    "engagement": 0.996,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 31.2,
+    "chars": 37,
+    "words": [
+     "WARCRAFT",
+     "REFORGED",
+     "TOMOU",
+     "NOVAESTRATEGIA?!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:58+00:00"
+   }
+  },
+  {
    "id": "2YvIO4w-7XA",
    "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champions Season 10 J4",
    "published": "2022-05-15T23:28:44+00:00",
@@ -1296,15 +925,15 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "9,5% de curtidas por view, acima da média do canal (6,1%)",
+    "9,5% de curtidas por view, acima da média do canal (6,7%)",
     "1,5 mil views no YouTube (top 8% do canal)",
     "tem Happy, Lawliet, conhecidos do público chinês"
    ],
    "parts": {
-    "views": 0.917,
-    "momentum": 0.5,
+    "views": 0.918,
+    "momentum": 0.473,
     "engagement": 0.994,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1328,15 +957,15 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,9% de curtidas por view, acima da média do canal (6,1%)",
+    "8,9% de curtidas por view, acima da média do canal (6,7%)",
     "1,5 mil views no YouTube (top 8% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.917,
-    "momentum": 0.493,
+    "views": 0.918,
+    "momentum": 0.467,
     "engagement": 0.999,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1350,6 +979,36 @@
    }
   },
   {
+   "id": "efG9hrntxt0",
+   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J3",
+   "published": "2022-04-27T21:43:01+00:00",
+   "duration": 1436,
+   "views": 1500,
+   "likes": 112,
+   "comments": 15,
+   "score": 91,
+   "game": "Warcraft 3",
+   "reasons": [
+    "7,5% de curtidas por view, acima da média do canal (6,7%)",
+    "1,5 mil views no YouTube (top 8% do canal)",
+    "tem Lawliet, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.918,
+    "momentum": 0.46,
+    "engagement": 0.994,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 0.0,
+    "chars": 0,
+    "words": [],
+    "clean": true,
+    "at": "2026-12-11T23:16:00+00:00"
+   }
+  },
+  {
    "id": "nl9Ok74yg0A",
    "title": "WARCRAFT 3 REFORGED: HAPPY AMASSADO PELOS HUMANOS... DE NOVO?! 1v1 WC3 remaster replay PT-BR",
    "published": "2024-03-04T14:55:00+00:00",
@@ -1360,13 +1019,13 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "6,7% de curtidas por view, acima da média do canal (6,1%)",
+    "6,7% de curtidas por view, acima da média do canal (6,7%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.727,
+    "momentum": 0.713,
     "engagement": 0.99,
     "fit": 1.0,
     "duration": 0.7
@@ -1384,173 +1043,6 @@
    }
   },
   {
-   "id": "vus09Ty0yVM",
-   "title": "WARCRAFT 3 REFORGED: HAPPY CARREGA ATÉ 2V1?! WC3 remaster análise de replay em português PT-BR",
-   "published": "2023-01-22T22:55:57+00:00",
-   "duration": 2298,
-   "views": 1100,
-   "likes": 94,
-   "comments": 7,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,5% de curtidas por view, acima da média do canal (6,1%)",
-    "1,1 mil views no YouTube (top 12% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.878,
-    "momentum": 0.4,
-    "engagement": 0.992,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 34.5,
-    "chars": 39,
-    "words": [
-     "WARCRAFT",
-     "easy",
-     "REFOTGED",
-     "SOZINHO",
-     "CONTRADOIS?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:57+00:00"
-   }
-  },
-  {
-   "id": "8z4xzRvutOM",
-   "title": "WARCRAFT 3 REFORGED: Cash (Orcs) vs. KraV (Mortos-Vivos) | WC3 W3Champions Season 21",
-   "published": "2025-07-20T14:45:00+00:00",
-   "duration": 2162,
-   "views": 899,
-   "likes": 68,
-   "comments": 3,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,6% de curtidas por view, acima da média do canal (6,1%)",
-    "899 views no YouTube (top 18% do canal)",
-    "tem Cash, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.817,
-    "momentum": 0.793,
-    "engagement": 0.986,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 0.0,
-    "chars": 0,
-    "words": [],
-    "clean": true,
-    "at": "2026-12-14T00:09:07+00:00"
-   }
-  },
-  {
-   "id": "PJ1HSKru6OE",
-   "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY TRAVAM OUTRO 1V1 ÉPICO NA W3CHAMPIONS?! WC3 remaster replay PT-BR",
-   "published": "2024-05-11T22:06:00+00:00",
-   "duration": 1111,
-   "views": 884,
-   "likes": 75,
-   "comments": 7,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,5% de curtidas por view, acima da média do canal (6,1%)",
-    "884 views no YouTube (top 19% do canal)",
-    "tem Grubby, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.813,
-    "momentum": 0.507,
-    "engagement": 0.993,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 30.2,
-    "chars": 39,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "Be",
-     "GRUBBY",
-     "CAIUNOVAMENTE?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:48+00:00"
-   }
-  },
-  {
-   "id": "m1xIM0fiKDU",
-   "title": "WARCRAFT 3 REFORGED: ESTRATÉGIA ANTI-HAPPY DOS ELFOS?! 1v1 WC3 remaster replay PT-BR",
-   "published": "2024-04-24T23:49:29+00:00",
-   "duration": 882,
-   "views": 832,
-   "likes": 85,
-   "comments": 7,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "10,2% de curtidas por view, acima da média do canal (6,1%)",
-    "832 views no YouTube (top 21% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.793,
-    "momentum": 0.473,
-    "engagement": 0.996,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 31.4,
-    "chars": 38,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "ESTRATEGIA",
-     "ANTI-HAPPY?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:51+00:00"
-   }
-  },
-  {
-   "id": "efG9hrntxt0",
-   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J3",
-   "published": "2022-04-27T21:43:01+00:00",
-   "duration": 1436,
-   "views": 1500,
-   "likes": 112,
-   "comments": 15,
-   "score": 90,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,5% de curtidas por view, acima da média do canal (6,1%)",
-    "1,5 mil views no YouTube (top 8% do canal)",
-    "tem Lawliet, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.917,
-    "momentum": 0.487,
-    "engagement": 0.993,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 0.0,
-    "chars": 0,
-    "words": [],
-    "clean": true,
-    "at": "2026-12-11T23:16:00+00:00"
-   }
-  },
-  {
    "id": "Q-33pjquJKg",
    "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #24 J1",
    "published": "2022-07-15T19:57:24+00:00",
@@ -1558,18 +1050,18 @@
    "views": 1400,
    "likes": 121,
    "comments": 6,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,6% de curtidas por view, acima da média do canal (6,1%)",
+    "8,6% de curtidas por view, acima da média do canal (6,7%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.48,
+    "momentum": 0.453,
     "engagement": 0.991,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1591,18 +1083,18 @@
    "views": 1400,
    "likes": 142,
    "comments": 18,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "10,1% de curtidas por view, acima da média do canal (6,1%)",
+    "10,1% de curtidas por view, acima da média do canal (6,7%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Happy, Lawliet, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.44,
-    "engagement": 0.998,
-    "fit": 0.926,
+    "momentum": 0.413,
+    "engagement": 0.999,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1623,18 +1115,18 @@
    "views": 1400,
    "likes": 118,
    "comments": 24,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,1%)",
+    "8,4% de curtidas por view, acima da média do canal (6,7%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.433,
+    "momentum": 0.407,
     "engagement": 0.999,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1646,41 +1138,6 @@
    }
   },
   {
-   "id": "yGrJt9N715g",
-   "title": "WARCRAFT 3 REFORGED: MOON DEU O TROCO NO HAPPY NA ANCIENT OF WONDERS?! WC3 remaster replay PT-BR",
-   "published": "2023-11-30T14:51:00+00:00",
-   "duration": 4297,
-   "views": 1300,
-   "likes": 87,
-   "comments": 17,
-   "score": 90,
-   "game": "Warcraft 3",
-   "reasons": [
-    "6,7% de curtidas por view, acima da média do canal (6,1%)",
-    "1,3 mil views no YouTube (top 10% do canal)",
-    "tem Moon, Happy, conhecidos do público chinês"
-   ],
-   "parts": {
-    "views": 0.901,
-    "momentum": 0.667,
-    "engagement": 0.994,
-    "fit": 1.0,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 34.3,
-    "chars": 32,
-    "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "wasted",
-     "REVANCHE?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:49+00:00"
-   }
-  },
-  {
    "id": "AR9lwjEV7p8",
    "title": "WARCRAFT 3 REFORGED: HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 remaster replay PT-BR",
    "published": "2023-11-18T14:45:01+00:00",
@@ -1688,18 +1145,18 @@
    "views": 1100,
    "likes": 90,
    "comments": 8,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,1%)",
+    "8,2% de curtidas por view, acima da média do canal (6,7%)",
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.878,
-    "momentum": 0.54,
+    "momentum": 0.513,
     "engagement": 0.993,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1715,6 +1172,42 @@
    }
   },
   {
+   "id": "vus09Ty0yVM",
+   "title": "WARCRAFT 3 REFORGED: HAPPY CARREGA ATÉ 2V1?! WC3 remaster análise de replay em português PT-BR",
+   "published": "2023-01-22T22:55:57+00:00",
+   "duration": 2298,
+   "views": 1100,
+   "likes": 94,
+   "comments": 7,
+   "score": 91,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,5% de curtidas por view, acima da média do canal (6,7%)",
+    "1,1 mil views no YouTube (top 12% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.878,
+    "momentum": 0.373,
+    "engagement": 0.993,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 34.5,
+    "chars": 39,
+    "words": [
+     "WARCRAFT",
+     "easy",
+     "REFOTGED",
+     "SOZINHO",
+     "CONTRADOIS?!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:57+00:00"
+   }
+  },
+  {
    "id": "TQDd4e5VfPY",
    "title": "WARCRAFT 3 REFORGED: PARTIDAÇA! Colorful (Elfos) vs. Liqs (Mortos-Vivos)! WC3 replay português PT-BR",
    "published": "2024-04-10T23:08:00+00:00",
@@ -1722,18 +1215,18 @@
    "views": 1000,
    "likes": 84,
    "comments": 5,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,1%)",
+    "8,4% de curtidas por view, acima da média do canal (6,7%)",
     "1 mil views no YouTube (top 14% do canal)",
     "tem Colorful, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.863,
-    "momentum": 0.587,
+    "momentum": 0.567,
     "engagement": 0.991,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1754,18 +1247,18 @@
    "views": 969,
    "likes": 114,
    "comments": 3,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "11,8% de curtidas por view, acima da média do canal (6,1%)",
+    "11,8% de curtidas por view, acima da média do canal (6,7%)",
     "969 views no YouTube (top 17% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.835,
-    "momentum": 0.64,
-    "engagement": 0.994,
-    "fit": 0.926,
+    "momentum": 0.62,
+    "engagement": 0.995,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1787,18 +1280,18 @@
    "duration": 2340,
    "views": 960,
    "likes": 90,
-   "score": 90,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "9,4% de curtidas por view, acima da média do canal (6,1%)",
+    "9,4% de curtidas por view, acima da média do canal (6,7%)",
     "960 views no YouTube (top 17% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.833,
-    "momentum": 0.633,
-    "engagement": 0.993,
-    "fit": 0.926,
+    "momentum": 0.613,
+    "engagement": 0.994,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1812,104 +1305,142 @@
    }
   },
   {
-   "id": "qx5i1-D1h2U",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | BetBoom WC3 Season 2 Grupo B Losers",
-   "published": "2024-10-07T23:15:01+00:00",
-   "duration": 2100,
-   "views": 930,
-   "likes": 61,
-   "score": 90,
+   "id": "PJ1HSKru6OE",
+   "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY TRAVAM OUTRO 1V1 ÉPICO NA W3CHAMPIONS?! WC3 remaster replay PT-BR",
+   "published": "2024-05-11T22:06:00+00:00",
+   "duration": 1111,
+   "views": 884,
+   "likes": 75,
+   "comments": 7,
+   "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "6,6% de curtidas por view, acima da média do canal (6,1%)",
-    "930 views no YouTube (top 17% do canal)",
-    "tem Happy, conhecido do público chinês"
+    "8,5% de curtidas por view, acima da média do canal (6,7%)",
+    "884 views no YouTube (top 19% do canal)",
+    "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.825,
-    "momentum": 0.66,
-    "engagement": 0.987,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 29.8,
-    "chars": 43,
-    "words": [
-     "CLASSIC",
-     "BetBoom",
-     "MAJOR DUBAI",
-     "WARCRAFTIIIREFORGED"
-    ],
-    "clean": false,
-    "at": "2026-12-14T00:09:07+00:00"
-   }
-  },
-  {
-   "id": "pY3BAqf0B7Y",
-   "title": "WARCRAFT 3 REFORGED: PaTo e LawLiet vs. unHit e Blockkopf | 2v2 WC3 Mundial Raraland Rodada 3",
-   "published": "2024-08-14T14:45:04+00:00",
-   "duration": 912,
-   "views": 881,
-   "likes": 121,
-   "comments": 3,
-   "score": 90,
-   "game": "Warcraft 3",
-   "reasons": [
-    "13,7% de curtidas por view, acima da média do canal (6,1%)",
-    "881 views no YouTube (top 19% do canal)",
-    "tem Lawliet, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.812,
-    "momentum": 0.593,
-    "engagement": 0.997,
-    "fit": 0.926,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 29.5,
-    "chars": 24,
-    "words": [
-     "MUNDIAL",
-     "TORNEID2V2",
-     "RODADA3"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:50+00:00"
-   }
-  },
-  {
-   "id": "htxCpfnq598",
-   "title": "WARCRAFT 3 REFORGED: PATO E SOK JOGARAM COM TUDO! W3Champions Night Elf WC3 replay PT-BR",
-   "published": "2024-06-07T14:45:02+00:00",
-   "duration": 2154,
-   "views": 794,
-   "likes": 76,
-   "comments": 6,
-   "score": 90,
-   "game": "Warcraft 3",
-   "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,1%)",
-    "794 views no YouTube (top 22% do canal)",
-    "tem Sok, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.779,
-    "momentum": 0.467,
-    "engagement": 0.994,
+    "views": 0.813,
+    "momentum": 0.48,
+    "engagement": 0.993,
     "fit": 1.0,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 29.7,
-    "chars": 20,
+    "text_pct": 30.2,
+    "chars": 39,
     "words": [
-     "AOUIROLOU",
-     "INSANIDADE!"
+     "WARCRAFT",
+     "REFORGED",
+     "Be",
+     "GRUBBY",
+     "CAIUNOVAMENTE?!"
     ],
     "clean": false,
-    "at": "2026-12-11T23:29:51+00:00"
+    "at": "2026-12-11T23:29:48+00:00"
+   }
+  },
+  {
+   "id": "jHwk-pHnAqM",
+   "title": "WARCRAFT 3 REFORGED: HAPPY ZEROU O WC3!",
+   "published": "2024-08-21T14:45:02+00:00",
+   "duration": 1176,
+   "views": 855,
+   "likes": 98,
+   "comments": 5,
+   "score": 91,
+   "game": "Warcraft 3",
+   "reasons": [
+    "11,5% de curtidas por view, acima da média do canal (6,7%)",
+    "855 views no YouTube (top 20% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.802,
+    "momentum": 0.553,
+    "engagement": 0.996,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 41.2,
+    "chars": 28,
+    "words": [
+     "RA",
+     "MMR:3002",
+     "ELEFEZO",
+     "IMPOSSIVEL!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:29:48+00:00"
+   }
+  },
+  {
+   "id": "jvLZtxy1Ztc",
+   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Starbuck (Aleatório) | ATR GG!! Orc'n'Roll Cup Q1 Final",
+   "published": "2025-01-29T19:33:02+00:00",
+   "duration": 2320,
+   "views": 854,
+   "likes": 68,
+   "comments": 9,
+   "score": 91,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,0% de curtidas por view, acima da média do canal (6,7%)",
+    "854 views no YouTube (top 20% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.801,
+    "momentum": 0.687,
+    "engagement": 0.994,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 48.4,
+    "chars": 17,
+    "words": [
+     "FESTIVALDE",
+     "RANDOM!"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:35+00:00"
+   }
+  },
+  {
+   "id": "yGrJt9N715g",
+   "title": "WARCRAFT 3 REFORGED: MOON DEU O TROCO NO HAPPY NA ANCIENT OF WONDERS?! WC3 remaster replay PT-BR",
+   "published": "2023-11-30T14:51:00+00:00",
+   "duration": 4297,
+   "views": 1300,
+   "likes": 87,
+   "comments": 17,
+   "score": 90,
+   "game": "Warcraft 3",
+   "reasons": [
+    "6,7% de curtidas por view, acima da média do canal (6,7%)",
+    "1,3 mil views no YouTube (top 10% do canal)",
+    "tem Moon, Happy, conhecidos do público chinês"
+   ],
+   "parts": {
+    "views": 0.901,
+    "momentum": 0.647,
+    "engagement": 0.995,
+    "fit": 1.0,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 34.3,
+    "chars": 32,
+    "words": [
+     "WARCRAFT",
+     "REFOTGED",
+     "wasted",
+     "REVANCHE?!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:29:49+00:00"
    }
   },
   {
@@ -1920,18 +1451,18 @@
    "views": 1300,
    "likes": 116,
    "comments": 3,
-   "score": 89,
+   "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "8,9% de curtidas por view, acima da média do canal (6,1%)",
+    "8,9% de curtidas por view, acima da média do canal (6,7%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.42,
+    "momentum": 0.393,
     "engagement": 0.989,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1952,18 +1483,18 @@
    "views": 1300,
    "likes": 106,
    "comments": 15,
-   "score": 89,
+   "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,1%)",
+    "8,2% de curtidas por view, acima da média do canal (6,7%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Colorful, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.407,
+    "momentum": 0.38,
     "engagement": 0.996,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -1978,67 +1509,173 @@
    }
   },
   {
-   "id": "YVTeJwsxHec",
-   "title": "WARCRAFT 3 REFORGED: LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions Season 11 J1",
-   "published": "2022-07-19T00:35:10+00:00",
-   "duration": 1057,
-   "views": 1200,
-   "likes": 86,
-   "comments": 7,
-   "score": 89,
+   "id": "Bug6frnKNAc",
+   "title": "WARCRAFT 3 REFORGED: HAPPY NO SUFOCO CONTRA LYN! Undead vs. Orcs; WC3 análise replay da TeD Cup",
+   "published": "2023-08-18T22:06:52+00:00",
+   "duration": 1790,
+   "views": 1000,
+   "likes": 63,
+   "comments": 15,
+   "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "7,2% de curtidas por view, acima da média do canal (6,1%)",
-    "1,2 mil views no YouTube (top 11% do canal)",
-    "tem Fly100%, conhecido do público chinês"
+    "1 mil views no YouTube (top 14% do canal)",
+    "tem Lyn, Ted, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.891,
-    "momentum": 0.367,
-    "engagement": 0.989,
-    "fit": 0.926,
+    "views": 0.863,
+    "momentum": 0.4,
+    "engagement": 0.996,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 5.3,
-    "chars": 8,
+    "text_pct": 28.9,
+    "chars": 23,
     "words": [
-     "SEASON11"
+     "WARCRAFT",
+     "REFOTGED",
+     "SUFOCO!"
     ],
     "clean": false,
-    "at": "2026-12-14T00:09:07+00:00"
+    "at": "2026-12-11T23:29:52+00:00"
    }
   },
   {
-   "id": "KOY-hhHvIt0",
-   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Hitman (Orcs) | Back2Warcraft Weekly #24 Finals J2",
-   "published": "2022-07-18T15:11:41+00:00",
-   "duration": 569,
-   "views": 1200,
-   "likes": 106,
-   "comments": 2,
-   "score": 89,
+   "id": "pY3BAqf0B7Y",
+   "title": "WARCRAFT 3 REFORGED: PaTo e LawLiet vs. unHit e Blockkopf | 2v2 WC3 Mundial Raraland Rodada 3",
+   "published": "2024-08-14T14:45:04+00:00",
+   "duration": 912,
+   "views": 881,
+   "likes": 121,
+   "comments": 3,
+   "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "8,8% de curtidas por view, acima da média do canal (6,1%)",
-    "1,2 mil views no YouTube (top 11% do canal)",
-    "tem Happy, conhecido do público chinês"
+    "13,7% de curtidas por view, acima da média do canal (6,7%)",
+    "881 views no YouTube (top 19% do canal)",
+    "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.891,
-    "momentum": 0.36,
-    "engagement": 0.987,
-    "fit": 0.926,
+    "views": 0.812,
+    "momentum": 0.573,
+    "engagement": 0.997,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 13.4,
-    "chars": 2,
+    "text_pct": 29.5,
+    "chars": 24,
     "words": [
-     "VS"
+     "MUNDIAL",
+     "TORNEID2V2",
+     "RODADA3"
     ],
     "clean": false,
-    "at": "2026-12-14T00:09:08+00:00"
+    "at": "2026-12-11T23:29:50+00:00"
+   }
+  },
+  {
+   "id": "HAKMU_jDdLI",
+   "title": "WARCRAFT 3 REFORGED: PaTo e LawLiet vs. Sunshine e syNtec | 2v2 WC3 Mundial Raraland Rodada 1",
+   "published": "2024-08-12T14:53:00+00:00",
+   "duration": 582,
+   "views": 862,
+   "likes": 103,
+   "comments": 9,
+   "score": 90,
+   "game": "Warcraft 3",
+   "reasons": [
+    "11,9% de curtidas por view, acima da média do canal (6,7%)",
+    "862 views no YouTube (top 20% do canal)",
+    "tem Lawliet, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.804,
+    "momentum": 0.54,
+    "engagement": 0.998,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 30.7,
+    "chars": 24,
+    "words": [
+     "MUNDIAL",
+     "TORNEID2V2",
+     "RODADAT"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:36+00:00"
+   }
+  },
+  {
+   "id": "m1xIM0fiKDU",
+   "title": "WARCRAFT 3 REFORGED: ESTRATÉGIA ANTI-HAPPY DOS ELFOS?! 1v1 WC3 remaster replay PT-BR",
+   "published": "2024-04-24T23:49:29+00:00",
+   "duration": 882,
+   "views": 832,
+   "likes": 85,
+   "comments": 7,
+   "score": 90,
+   "game": "Warcraft 3",
+   "reasons": [
+    "10,2% de curtidas por view, acima da média do canal (6,7%)",
+    "832 views no YouTube (top 21% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.792,
+    "momentum": 0.447,
+    "engagement": 0.996,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 31.4,
+    "chars": 38,
+    "words": [
+     "WARCRAFT",
+     "REFORGED",
+     "ESTRATEGIA",
+     "ANTI-HAPPY?!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:29:51+00:00"
+   }
+  },
+  {
+   "id": "htxCpfnq598",
+   "title": "WARCRAFT 3 REFORGED: PATO E SOK JOGARAM COM TUDO! W3Champions Night Elf WC3 replay PT-BR",
+   "published": "2024-06-07T14:45:02+00:00",
+   "duration": 2154,
+   "views": 794,
+   "likes": 76,
+   "comments": 6,
+   "score": 90,
+   "game": "Warcraft 3",
+   "reasons": [
+    "9,6% de curtidas por view, acima da média do canal (6,7%)",
+    "794 views no YouTube (top 22% do canal)",
+    "tem Sok, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.779,
+    "momentum": 0.44,
+    "engagement": 0.994,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 29.7,
+    "chars": 20,
+    "words": [
+     "AOUIROLOU",
+     "INSANIDADE!"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:29:51+00:00"
    }
   },
   {
@@ -2052,15 +1689,15 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "9,7% de curtidas por view, acima da média do canal (6,1%)",
+    "9,7% de curtidas por view, acima da média do canal (6,7%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.353,
-    "engagement": 0.992,
-    "fit": 0.926,
+    "momentum": 0.327,
+    "engagement": 0.993,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -2084,15 +1721,15 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,1%)",
+    "9,6% de curtidas por view, acima da média do canal (6,7%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Chaemiko, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.347,
+    "momentum": 0.32,
     "engagement": 0.995,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -2108,6 +1745,70 @@
    }
   },
   {
+   "id": "kcBB3s48xIo",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Colorful (Elfos) | W3Champions Season 10 J2",
+   "published": "2022-05-08T16:09:24+00:00",
+   "duration": 619,
+   "views": 1200,
+   "likes": 117,
+   "comments": 16,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "9,8% de curtidas por view, acima da média do canal (6,7%)",
+    "1,2 mil views no YouTube (top 11% do canal)",
+    "tem Colorful, Happy, conhecidos do público chinês"
+   ],
+   "parts": {
+    "views": 0.891,
+    "momentum": 0.293,
+    "engagement": 0.998,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.5,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:36+00:00"
+   }
+  },
+  {
+   "id": "vMtkyyf628I",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Colorful (Elfos) | W3Champions Season 10 J1",
+   "published": "2022-05-06T23:16:15+00:00",
+   "duration": 833,
+   "views": 1200,
+   "likes": 114,
+   "comments": 15,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "9,5% de curtidas por view, acima da média do canal (6,7%)",
+    "1,2 mil views no YouTube (top 11% do canal)",
+    "tem Colorful, Happy, conhecidos do público chinês"
+   ],
+   "parts": {
+    "views": 0.891,
+    "momentum": 0.287,
+    "engagement": 0.998,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.5,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:36+00:00"
+   }
+  },
+  {
    "id": "0alJunBgjlw",
    "title": "WARCRAFT 3 REFORGED: HAPPY FOI ARREBENTADO?! vs. FoCuS (Orcs) na W3Champions, WC3 análise de replay",
    "published": "2022-12-11T14:56:00+00:00",
@@ -2118,15 +1819,15 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "7,4% de curtidas por view, acima da média do canal (6,1%)",
+    "7,4% de curtidas por view, acima da média do canal (6,7%)",
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.878,
-    "momentum": 0.373,
+    "momentum": 0.347,
     "engagement": 0.991,
-    "fit": 0.926,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
@@ -2143,72 +1844,438 @@
    }
   },
   {
-   "id": "Bug6frnKNAc",
-   "title": "WARCRAFT 3 REFORGED: HAPPY NO SUFOCO CONTRA LYN! Undead vs. Orcs; WC3 análise replay da TeD Cup",
-   "published": "2023-08-18T22:06:52+00:00",
-   "duration": 1790,
-   "views": 1000,
-   "likes": 63,
-   "comments": 15,
+   "id": "_kddX1qk6GU",
+   "title": "WARCRAFT 3 REFORGED: ORCS VIRARAM ELFOS?! WC3 análise de replay PT-BR; Fly vs. SoK",
+   "published": "",
+   "duration": 1905,
+   "views": 854,
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "6,3% de curtidas por view, acima da média do canal (6,1%)",
-    "1 mil views no YouTube (top 14% do canal)",
-    "tem Lyn, Ted, conhecidos do público chinês"
+    "854 views no YouTube (top 20% do canal)",
+    "tem Fly, Sok, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.863,
-    "momentum": 0.427,
-    "engagement": 0.995,
-    "fit": 0.926,
+    "views": 0.801,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 28.9,
-    "chars": 23,
+    "text_pct": 35.4,
+    "chars": 36,
     "words": [
      "WARCRAFT",
      "REFOTGED",
-     "SUFOCO!"
+     "OSORCS",
+     "ESTAOMALUCOS?!"
     ],
     "clean": false,
-    "at": "2026-12-11T23:29:52+00:00"
+    "at": "2026-12-14T01:30:37+00:00"
    }
   },
   {
-   "id": "_gvx_WNJCEw",
-   "title": "WARCRAFT 3 REFORGED: PATO MANDA WARDEN CONTRA HAPPY!? Elfos WC3 remaster, análise de replay PT-BR",
-   "published": "2022-12-01T20:57:50+00:00",
-   "duration": 1282,
-   "views": 921,
-   "likes": 69,
-   "comments": 13,
+   "id": "gyUTrNAIRSA",
+   "title": "WARCRAFT 3 REFORGED: Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J3",
+   "published": "",
+   "duration": 922,
+   "views": 852,
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "7,5% de curtidas por view, acima da média do canal (6,1%)",
-    "921 views no YouTube (top 18% do canal)",
-    "tem Happy, conhecido do público chinês"
+    "852 views no YouTube (top 20% do canal)",
+    "tem Fly100%, Colorful, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.824,
-    "momentum": 0.22,
-    "engagement": 0.997,
-    "fit": 1.0,
+    "views": 0.8,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 33.1,
-    "chars": 35,
+    "text_pct": 5.3,
+    "chars": 8,
     "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "WARDEN",
-     "CONTRAHAPPY?!"
+     "SEASON 11"
     ],
     "clean": false,
-    "at": "2026-12-14T00:09:08+00:00"
+    "at": "2026-12-14T01:30:37+00:00"
+   }
+  },
+  {
+   "id": "3t-dNm8eRf4",
+   "title": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. FoCuS e LawLiet | Hanse 2v2 Cup 2 Grande Final",
+   "published": "",
+   "duration": 1331,
+   "views": 849,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "849 views no YouTube (top 20% do canal)",
+    "tem Lawliet, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.799,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 26.7,
+    "chars": 18,
+    "words": [
+     "COPA 2V2",
+     "GRANDE FINAL"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:38+00:00"
+   }
+  },
+  {
+   "id": "7CDW86wJvhg",
+   "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J2",
+   "published": "",
+   "duration": 1355,
+   "views": 837,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "837 views no YouTube (top 21% do canal)",
+    "tem Hawk, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.794,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.7,
+    "chars": 8,
+    "words": [
+     "SEASON 11"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:38+00:00"
+   }
+  },
+  {
+   "id": "J-insKOx46M",
+   "title": "WARCRAFT 3: Grubby (Orc) vs. PaTo (Night Elf) | WCG 2006, WC3 replay",
+   "published": "",
+   "duration": 1020,
+   "views": 837,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "837 views no YouTube (top 21% do canal)",
+    "tem Grubby, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.794,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 8.5,
+    "chars": 7,
+    "words": [
+     "PATO",
+     "WCG"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:38+00:00"
+   }
+  },
+  {
+   "id": "MCoGNbcMI6Q",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Happy (Mortos-Vivos) | B2W Weekly Cup #113 Quartas",
+   "published": "",
+   "duration": 1384,
+   "views": 833,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "833 views no YouTube (top 21% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.793,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 12.7,
+    "chars": 2,
+    "words": [
+     "VS"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:39+00:00"
+   }
+  },
+  {
+   "id": "TP3hmzREAg8",
+   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Colorful (Elfos) | W3Champions Season 10 J1",
+   "published": "",
+   "duration": 1194,
+   "views": 830,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "830 views no YouTube (top 21% do canal)",
+    "tem Colorful, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.791,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.2,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:39+00:00"
+   }
+  },
+  {
+   "id": "zKlvrksq0Q0",
+   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Colorful (Elfos) | W3Champions Season 10 J3",
+   "published": "",
+   "duration": 1217,
+   "views": 829,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "829 views no YouTube (top 21% do canal)",
+    "tem Colorful, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.791,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.2,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:39+00:00"
+   }
+  },
+  {
+   "id": "20buXLM3Pxw",
+   "title": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. XiaoKai (Orcs) | W3Champions Season 10 J2",
+   "published": "",
+   "duration": 551,
+   "views": 827,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "827 views no YouTube (top 21% do canal)",
+    "tem Chaemiko, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.79,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 11.1,
+    "chars": 12,
+    "words": [
+     "XIAD",
+     "SEASON 10"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:40+00:00"
+   }
+  },
+  {
+   "id": "DfZr_-8Be_A",
+   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Colorful (Elfos) | W3Champions Season 10 J2",
+   "published": "",
+   "duration": 978,
+   "views": 824,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "824 views no YouTube (top 21% do canal)",
+    "tem Colorful, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.79,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.2,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:40+00:00"
+   }
+  },
+  {
+   "id": "vFWhQPJl-dI",
+   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. Lawliet (Elfos) | WC3 1v1 GG Festival Sofia Final Winners",
+   "published": "",
+   "duration": 2047,
+   "views": 821,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "821 views no YouTube (top 21% do canal)",
+    "tem Sok, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.789,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 6.8,
+    "chars": 20,
+    "words": [
+     "good",
+     "2026",
+     "game",
+     "Festival"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:41+00:00"
+   }
+  },
+  {
+   "id": "SBx8D2EGANE",
+   "title": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS LEAGUE J2",
+   "published": "",
+   "duration": 681,
+   "views": 813,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "813 views no YouTube (top 21% do canal)",
+    "tem Chaemiko, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.786,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.9,
+    "chars": 10,
+    "words": [
+     "FINAL",
+     "I",
+     "W3NL"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:41+00:00"
+   }
+  },
+  {
+   "id": "YTalq7mb0Tg",
+   "title": "WARCRAFT 3: COPA FOCS, Happy (Seras) vs. Zolo (Shiki) | WC3 Fight of Characters",
+   "published": "",
+   "duration": 2228,
+   "views": 797,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "797 views no YouTube (top 22% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.781,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 1.9,
+    "chars": 6,
+    "words": [
+     "AP",
+     "FOCS"
+    ],
+    "clean": true,
+    "at": "2026-12-14T01:30:42+00:00"
+   }
+  },
+  {
+   "id": "N1DyUkmuNIA",
+   "title": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. Sok e Chaemiko | 2v2 WC3 Double Crown",
+   "published": "",
+   "duration": 1445,
+   "views": 795,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "795 views no YouTube (top 22% do canal)",
+    "tem Sok, Chaemiko, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.779,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.1,
+    "chars": 23,
+    "words": [
+     "PATO",
+     "SOH",
+     "STARBUCH",
+     "CHAEMIHO"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:42+00:00"
    }
   },
   {
@@ -2222,14 +2289,14 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "10,5% de curtidas por view, acima da média do canal (6,1%)",
+    "10,5% de curtidas por view, acima da média do canal (6,7%)",
     "792 views no YouTube (top 22% do canal)",
     "tem Moon, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.778,
-    "momentum": 0.393,
-    "engagement": 0.991,
+    "momentum": 0.367,
+    "engagement": 0.992,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -2247,431 +2314,318 @@
    }
   },
   {
-   "id": "aDN7FCw9lE0",
-   "title": "WARCRAFT 3 REFORGED: 12V12 E LOUCURA SUPREMA! WC3 remaster gameplay testando os limites da sanidade",
+   "id": "cpybbHoXnPc",
+   "title": "WARCRAFT 3 REFORGED: Kaho (Elfos) vs. Hawk (Humanos) | W3Champions Season 11 J2",
    "published": "",
-   "duration": 2140,
-   "views": 28000,
-   "score": 88,
+   "duration": 1198,
+   "views": 785,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "28 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (36 min)"
+    "785 views no YouTube (top 23% do canal)",
+    "tem Hawk, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.999,
+    "views": 0.774,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 31.1,
-    "chars": 33,
+    "text_pct": 4.9,
+    "chars": 8,
     "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "12V12",
-     "INSANDDEMAIS"
+     "SEASON11"
     ],
-    "clean": false,
-    "at": "2026-12-11T23:30:00+00:00"
+    "clean": true,
+    "at": "2026-12-14T01:30:42+00:00"
    }
   },
   {
-   "id": "7EdweLJBklA",
-   "title": "WARCRAFT 3 REFORGED 2.0! MELHOROU MUITA COISA! Testando novidades do patch 2.0 do WC3 remaster!",
+   "id": "M9c1XFxERl0",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | W3Champions Season 11 J1",
    "published": "",
-   "duration": 2194,
-   "views": 23000,
-   "score": 88,
+   "duration": 997,
+   "views": 784,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "23 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (37 min)"
+    "784 views no YouTube (top 23% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.999,
+    "views": 0.773,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 55.0,
-    "chars": 37,
+    "text_pct": 6.0,
+    "chars": 8,
     "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "PATCH2.OFICOU",
-     "INSANO?!"
+     "SEASON11"
     ],
     "clean": false,
-    "at": "2026-12-11T23:30:01+00:00"
+    "at": "2026-12-14T01:30:43+00:00"
    }
   },
   {
-   "id": "UuIJ-tSdnkg",
-   "title": "WARCRAFT 3 REFORGED: GAMEPLAY EM PORTUGUÊS! Joguei a demo da BlizzCon em evento da Blizzard",
-   "published": "",
-   "duration": 1265,
-   "views": 22000,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "22 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (21 min)"
-   ],
-   "parts": {
-    "views": 0.999,
-    "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 38.5,
-    "chars": 24,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "GAMEPLAY"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:30:01+00:00"
-   }
-  },
-  {
-   "id": "UNToaq69grM",
-   "title": "WARCRAFT 3 REFORGED: QUE PARTIDA INCRÍVEL!!! 4v4 WC3 remaster custom gameplay em português PT-BR",
-   "published": "",
-   "duration": 1447,
-   "views": 21000,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "21 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (24 min)"
-   ],
-   "parts": {
-    "views": 0.999,
-    "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 34.5,
-    "chars": 36,
-    "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "ESSEJOGO",
-     "FOIINSANO!!!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:30:01+00:00"
-   }
-  },
-  {
-   "id": "xc5A0ttwMqs",
-   "title": "WARCRAFT 3 REFORGED: COMO JOGAR COM ORCS! Heróis, estratégias e unidades | WC3 Básico",
-   "published": "",
-   "duration": 2355,
-   "views": 16000,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "16 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (39 min)"
-   ],
-   "parts": {
-    "views": 0.998,
-    "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 32.2,
-    "chars": 29,
-    "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "ORCS",
-     "COMOJOGAR"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:30:02+00:00"
-   }
-  },
-  {
-   "id": "3dg7X99llBc",
-   "title": "WARCRAFT 3: 3V3 INCRÍVEL NOS VELHOS TEMPOS DO FROZEN THRONE! WC3 gameplay em português",
+   "id": "ICSs3wkqwWY",
+   "title": "WARCRAFT 3: Lyn (Orc) vs. Happy (Undead) - FINAL DA WGL 2019 | WC3 replay",
    "published": "",
    "duration": 929,
-   "views": 16000,
-   "score": 88,
+   "views": 784,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "16 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (15 min)"
+    "784 views no YouTube (top 23% do canal)",
+    "tem Lyn, Happy, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.998,
+    "views": 0.773,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 29.0,
-    "chars": 35,
+    "text_pct": 12.1,
+    "chars": 26,
     "words": [
+     "FINAL",
      "WARCRAFT",
-     "FROZENTHRONE",
-     "3V3",
-     "VELHOSTEMPOS"
+     "FROZEN",
+     "TENIONE"
     ],
     "clean": false,
-    "at": "2026-12-11T23:30:02+00:00"
+    "at": "2026-12-14T01:30:43+00:00"
    }
   },
   {
-   "id": "9vzs5Ed3CkU",
-   "title": "WARCRAFT 3 REFORGED: CAMPANHA NOVA, HERÓI NOVO E MUITAS NOVIDADES NO PATCH 3.0!",
+   "id": "777DhCedimg",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. LawLiet (Elfos) | W3Champions Season 11 FINAL J4",
    "published": "",
-   "duration": 1627,
-   "views": 12000,
-   "score": 88,
+   "duration": 1484,
+   "views": 776,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "12 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (27 min)"
+    "776 views no YouTube (top 23% do canal)",
+    "tem Happy, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.997,
+    "views": 0.77,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 52.5,
-    "chars": 39,
+    "text_pct": 5.2,
+    "chars": 8,
     "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "FORSAKENKINGDOM",
-     "PATCH 3.O"
+     "SEASDN11"
     ],
     "clean": false,
-    "at": "2026-12-11T23:32:47+00:00"
+    "at": "2026-12-14T01:30:43+00:00"
    }
   },
   {
-   "id": "RKaAAdJ40Bo",
-   "title": "WARCRAFT 3 REFORGED PT-BR: FALAS DOS HUMANOS EM PORTUGUÊS | Dublagem do WC3 Remaster",
+   "id": "l7i6ber8bCc",
+   "title": "WARCRAFT 3 REFORGED: ORCS DETONAM HUMANOS?! Soin vs. TH000 na W3Champions; WC3 análise de replay",
    "published": "",
-   "duration": 906,
-   "views": 12000,
-   "score": 88,
+   "duration": 1382,
+   "views": 773,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "12 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (15 min)"
+    "773 views no YouTube (top 23% do canal)",
+    "tem TH000, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.997,
+    "views": 0.769,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 29.8,
-    "chars": 31,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "DUBLAGEM",
-     "HUMANOS"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:32:47+00:00"
-   }
-  },
-  {
-   "id": "u22CaXky3ek",
-   "title": "WARCRAFT 3 REFORGED: QUE FINAL INCRÍVEL! Happy (Mortos-Vivos) vs. Foggy (Elfos) na B2W Weekly #13 J5",
-   "published": "",
-   "duration": 2901,
-   "views": 11000,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "11 mil views no YouTube (top 1% do canal)",
-    "tem Happy, Foggy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)"
-   ],
-   "parts": {
-    "views": 0.996,
-    "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.926,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 34.7,
-    "chars": 34,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "AFINAL",
-     "SENSACIONAL!"
-    ],
-    "clean": false,
-    "at": "2026-12-13T00:33:11+00:00"
-   }
-  },
-  {
-   "id": "LXMy4cuhH8k",
-   "title": "WARCRAFT 3 REFORGED: BUILDS BÁSICAS DE HUMANOS! Abertura de Humanos no WC3 e dicas para iniciantes",
-   "published": "",
-   "duration": 1481,
-   "views": 10000,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "10 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (25 min)"
-   ],
-   "parts": {
-    "views": 0.996,
-    "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 34.7,
+    "text_pct": 37.4,
     "chars": 36,
     "words": [
      "WARCRAFT",
      "REFOTGED",
-     "HUMANOS",
-     "BUILDSBASICAS"
+     "LUTANDO",
+     "EONTRAHUMANDS"
     ],
     "clean": false,
-    "at": "2026-12-13T00:33:12+00:00"
+    "at": "2026-12-14T01:30:44+00:00"
    }
   },
   {
-   "id": "z_sn_XVKHhw",
-   "title": "WARCRAFT 3 REFORGED: BUILDS BÁSICAS DE ORCS! Abertura de Orcs no WC3 e dicas para iniciantes",
+   "id": "E0DIuT4_dBQ",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Chaemiko (Humanos) | WC3 Tennisi Zug-Zug Grupos",
    "published": "",
-   "duration": 1407,
-   "views": 9600,
-   "score": 88,
+   "duration": 1651,
+   "views": 772,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "9,6 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (23 min)"
+    "772 views no YouTube (top 23% do canal)",
+    "tem Chaemiko, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
    ],
    "parts": {
-    "views": 0.996,
+    "views": 0.768,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 0.954,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 30.9,
-    "chars": 33,
+    "text_pct": 19.8,
+    "chars": 13,
+    "words": [
+     "TENNISI",
+     "ZUG",
+     "ZUG"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:44+00:00"
+   }
+  },
+  {
+   "id": "5DoR7E-DwjY",
+   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. MadMilitia (Humanos) | Back2Warcraft Weekly #24",
+   "published": "",
+   "duration": 495,
+   "views": 771,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "771 views no YouTube (top 23% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.768,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 18.2,
+    "chars": 5,
+    "words": [
+     "MAD",
+     "VS"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:45+00:00"
+   }
+  },
+  {
+   "id": "YSLT_vfG900",
+   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Dise (Elfos) | Back2Warcraft Weekly #26 Finals J1",
+   "published": "",
+   "duration": 768,
+   "views": 769,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "769 views no YouTube (top 23% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+   ],
+   "parts": {
+    "views": 0.767,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 0.954,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 13.0,
+    "chars": 2,
+    "words": [
+     "VS"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:45+00:00"
+   }
+  },
+  {
+   "id": "qruFg6rc7wQ",
+   "title": "WARCRAFT 3 REFORGED: PATO PEITOU O MESTRE LAWLIET! Elfos WC3 remaster análise de gameplay PT-BR",
+   "published": "",
+   "duration": 1659,
+   "views": 676,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Lawliet, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "duração boa para a Bilibili (28 min)"
+   ],
+   "parts": {
+    "views": 0.725,
+    "momentum": 0.5,
+    "engagement": 0.989,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 35.8,
+    "chars": 36,
     "words": [
      "WARCRAFT",
      "REFOTGED",
-     "ORCS",
-     "BUILDSBASICAS"
+     "OMELHOR",
+     "ELFODOMUNDO?!"
     ],
     "clean": false,
-    "at": "2026-12-13T00:33:12+00:00"
+    "at": "2026-12-14T01:30:46+00:00"
    }
   },
   {
-   "id": "9jfz3W4qalI",
-   "title": "WARCRAFT 3 REFORGED: BUILDS BÁSICAS DE NIGHT ELF! Abertura de Elfos no WC3 e dicas para iniciantes",
+   "id": "cBqjGho-1A8",
+   "title": "WARCRAFT 3 REFORGED: HAPPY APANHOU NA ECONOMIA?! Undead, Mortos-Vivos; WC3 remaster análise replay",
    "published": "",
-   "duration": 1351,
-   "views": 8400,
-   "score": 88,
+   "duration": 997,
+   "views": 653,
+   "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "8,4 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (23 min)"
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "duração boa para a Bilibili (17 min)"
    ],
    "parts": {
-    "views": 0.995,
+    "views": 0.711,
     "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
+    "engagement": 0.989,
+    "fit": 1.0,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 34.7,
-    "chars": 37,
+    "text_pct": 35.9,
+    "chars": 36,
     "words": [
      "WARCRAFT",
-     "REFORGED",
-     "NIGHTELF",
-     "BUILDSBASICAS"
+     "REFOTGED",
+     "HAPPYO",
+     "TAMBEMAPANHA?!"
     ],
     "clean": false,
-    "at": "2026-12-13T00:33:13+00:00"
-   }
-  },
-  {
-   "id": "hhj93T3qsFM",
-   "title": "WARCRAFT 3: HOTKEYS E TECLAS DE ATALHO, COMO CUSTOMIZAR?! Tutorial para WC3 Reforged e clássico",
-   "published": "",
-   "duration": 723,
-   "views": 8200,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,2 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 21 enviados)",
-    "duração boa para a Bilibili (12 min)"
-   ],
-   "parts": {
-    "views": 0.995,
-    "momentum": 0.5,
-    "engagement": 0.985,
-    "fit": 0.8,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 36.6,
-    "chars": 38,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "HOTKEYSO",
-     "EOUTROSATALHOS"
-    ],
-    "clean": false,
-    "at": "2026-12-13T00:33:13+00:00"
+    "at": "2026-12-14T01:30:46+00:00"
    }
   }
  ],
@@ -3955,6 +3909,38 @@
    "duration": 1903,
    "live": false,
    "at": "2026-12-14T00:09:02+00:00"
+  },
+  "u22CaXky3ek": {
+   "likes": 508,
+   "comments": 60,
+   "published": "2022-04-25T18:48:24+00:00",
+   "duration": 2901,
+   "live": false,
+   "at": "2026-12-14T01:30:19+00:00"
+  },
+  "IK4BvlovcYo": {
+   "likes": 475,
+   "comments": 55,
+   "published": "2024-08-15T14:39:00+00:00",
+   "duration": 3077,
+   "live": false,
+   "at": "2026-12-14T01:30:24+00:00"
+  },
+  "ksEkeH7V6sk": {
+   "likes": 339,
+   "comments": 46,
+   "published": "2022-04-17T23:18:59+00:00",
+   "duration": 2679,
+   "live": false,
+   "at": "2026-12-14T01:30:28+00:00"
+  },
+  "a_RdTv6sIwg": {
+   "likes": 199,
+   "comments": 19,
+   "published": "2021-08-23T15:00:00+00:00",
+   "duration": 3928,
+   "live": false,
+   "at": "2026-12-14T01:30:33+00:00"
   }
  }
 }

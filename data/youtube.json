@@ -1,8 +1,22 @@
 {
- "checked_at": "2026-12-14T11:00:50+00:00",
+ "checked_at": "2026-12-14T16:14:46+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "4c0okAwZzTc",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. d3r_schosch (Orcs) | WC3 Raraland 2027 West Open Qualifier 4",
+   "published": "2026-12-14T14:31:20+00:00",
+   "short": false,
+   "live": false
+  },
+  {
+   "id": "BosleQqMDu4",
+   "title": "WORLD TOP 15 OF THE WEEK #AOE2",
+   "published": "2026-12-14T13:27:28+00:00",
+   "short": true,
+   "live": false
+  },
   {
    "id": "Ha1jHtk1M5g",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, A CHANCE FINAL NA SELETIVA! WC3 português PT-BR",
@@ -91,20 +105,6 @@
    "id": "dlSLC2DVi14",
    "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-08T23:24:03+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "AELSfeh26H8",
-   "title": "NEM O CRIADOR ACREDITOU QUE FIZ ISSO! Lichgate Tower Survivor DEBULHADO com sucesso?!",
-   "published": "2026-12-08T19:27:08+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "GwoKu9viSqc",
-   "title": "WARCRAFT 3 REFORGED: Sorah (Orcs) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
-   "published": "2026-12-08T14:37:52+00:00",
    "short": false,
    "live": false
   }

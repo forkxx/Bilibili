@@ -2067,7 +2067,8 @@ function openEditor(id) {
 /** Valores atuais do formulário, para saber se há alterações não salvas. */
 function editorSnapshot() {
   const vals = [...document.querySelectorAll("#ed-form input, #ed-form textarea, #ed-form select")]
-    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new" && el.id !== "ed-tzh-hint")
+    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new"
+      && !["ed-tzh-hint", "ed-tzh-answer", "ed-tzh-prompt", "ed-zh-answer", "ed-zh-prompt"].includes(el.id))
     .map((el) => (el.type === "checkbox" || el.type === "radio" ? el.checked : el.value));
   return JSON.stringify([vals, !!state.coverFile]);
 }

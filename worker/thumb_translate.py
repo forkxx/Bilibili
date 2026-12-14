@@ -344,6 +344,43 @@ def analyze(im: Image.Image, job: dict) -> dict:
     return data
 
 
+def normalize_manual(a: dict, im: Image.Image) -> dict:
+    """Resposta colada do app do Claude: completa os campos que faltarem e passa as caixas de 0-1000 para pixels."""
+    a = dict(a)
+    blocks = []
+    for b in a.get("blocks") or []:
+        box = [float(v) for v in (list(b.get("box") or []) + [0, 0, 0, 0])[:4]]
+        x0, y0, x1, y1 = (v / 1000 for v in box)
+        blocks.append({
+            "text": str(b.get("text") or ""), "angle": float(b.get("angle") or 0),
+            "box": [round(min(x0, x1) * im.width), round(min(y0, y1) * im.height),
+                    round(max(x0, x1) * im.width), round(max(y0, y1) * im.height)],
+            "role": b.get("role") or ("chamada" if b.get("translate") else "outro"),
+            "translate": bool(b.get("translate")), "dominant": bool(b.get("dominant")),
+        })
+    if blocks and not any(b["dominant"] for b in blocks if b["translate"]):
+        tr = [b for b in blocks if b["translate"]]
+        if tr:
+            max(tr, key=lambda b: b["box"][3] - b["box"][1])["dominant"] = True
+    n = sum(1 for b in blocks if b["translate"])
+    trans = []
+    for t in a.get("translations") or []:
+        lines = t.get("lines") or []
+        if isinstance(lines, str):
+            lines = [lines]
+        trans.append({"lines": fit_lines([str(x) for x in lines], n), "pinyin": t.get("pinyin") or "",
+                      "parts": [p for p in (t.get("parts") or []) if isinstance(p, dict) and "zh" in p],
+                      "difference": t.get("difference") or ""})
+    if not n or not trans or not trans[0]["lines"]:
+        raise RuntimeError("A resposta colada não tem texto para traduzir ou a tradução. Gere o pedido de novo.")
+    style = {"fill": "#ffffff", "outline": "#000000", "shadow": True, "italic": False, "align": "center",
+             **(a.get("style") or {})}
+    a.update(blocks=blocks, translations=trans, style=style, ambiguous=False, question="", options=[], coords="px")
+    for k in ("source_phrase", "emotion", "interpretation", "why"):
+        a[k] = str(a.get(k) or "")
+    return a
+
+
 def fit_lines(lines: list[str], n: int) -> list[str]:
     """Garante uma linha de tradução por linha original (junta as sobras na última, ou divide a frase)."""
     lines = [s.strip() for s in lines if s.strip()]
@@ -446,7 +483,25 @@ def match_geometry(blocks: list[dict], ocr: list[dict]) -> list[dict]:
             score = iou * 0.7 + sim * 0.3
             if score > best_score:
                 best, best_score = i, score
-        if best is not None and best_score > 0.3:
+        # O OCR às vezes parte uma linha em palavras ("ESSE" + "CARA" + "É"): junta todas as que caem na caixa
+        pad_x, pad_y = (x1 - x0) * 0.08, (y1 - y0) * 0.25
+        inside = [i for i, o in enumerate(ocr) if i not in used
+                  and x0 - pad_x <= o["quad"][:, 0].mean() <= x1 + pad_x
+                  and y0 - pad_y <= o["quad"][:, 1].mean() <= y1 + pad_y]
+        if len(inside) > 1:
+            import cv2
+            pts = np.concatenate([ocr[i]["quad"] for i in inside]).astype(np.float32)
+            used.update(inside)
+            q = order_quad(cv2.boxPoints(cv2.minAreaRect(pts)).astype(float))
+            src = "ocr"
+            if abs(b.get("angle") or 0) < 3:
+                # linha reta: estende até as pontas da caixa do Claude (o OCR costuma perder letras soltas, como "É")
+                qx0, qy0 = q.min(axis=0)
+                qx1, qy1 = q.max(axis=0)
+                cap = (qx1 - qx0) * 0.25  # caixa folgada não pode esticar demais a linha
+                ex0, ex1 = max(min(qx0, x0), qx0 - cap), min(max(qx1, x1), qx1 + cap)
+                q = np.array([[ex0, qy0], [ex1, qy0], [ex1, qy1], [ex0, qy1]], float)
+        elif best is not None and best_score > 0.3:
             used.add(best)
             q = order_quad(ocr[best]["quad"])
             src = "ocr"
@@ -506,7 +561,7 @@ def quad_mask(size, quads, grow: float = 0.0) -> np.ndarray:
     return np.array(m)
 
 
-def text_mask(im: Image.Image, lines: list[dict], fill_rgb, keep_boxes=()) -> np.ndarray:
+def text_mask(im: Image.Image, lines: list[dict], fill_rgb, keep_boxes=(), outline_rgb=None) -> np.ndarray:
     """Pixels das letras originais (cor das letras + contorno e sombra em volta).
 
     A busca vai um pouco além da caixa de cada linha (acentos como o de "É" ficam fora dela), mas nunca entra
@@ -521,12 +576,20 @@ def text_mask(im: Image.Image, lines: list[dict], fill_rgb, keep_boxes=()) -> np
     region &= ~keep
     dist = np.abs(arr - np.array(fill_rgb, dtype=np.int16)).sum(axis=2)
     letters = (dist < 110) & region
+    outline = None
+    if outline_rgb is not None:
+        outline = np.abs(arr - np.array(outline_rgb, dtype=np.int16)).sum(axis=2) < 120
     mask = np.zeros(region.shape, np.uint8)
     for ln in lines:
         h = quad_metrics(ln["quad"])["h"]
         one = (quad_mask(im.size, [ln["quad"]], grow=0.45) > 0) & letters
         k = max(3, int(h * 0.16)) | 1
         grown = cv2.dilate(one.astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+        if outline is not None:
+            # contorno grosso: pega também os pixels da cor do contorno colados nas letras, senão sobra um "fantasma"
+            near = cv2.dilate(one.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1))) > 0
+            ring = (outline & near & region).astype(np.uint8) * 255
+            grown = np.maximum(grown, cv2.dilate(ring, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))))
         mask = np.maximum(mask, grown)
     tight = quad_mask(im.size, [ln["quad"] for ln in lines], grow=0.55)
     tight[keep] = 0
@@ -627,7 +690,8 @@ def draw_line(canvas: Image.Image, text: str, quad: np.ndarray, style: dict, fon
 def render_local(im: Image.Image, lines: list[dict], zh_lines: list[str], style: dict, font_name: str,
                  keep_boxes=()) -> Image.Image:
     fill = hex_rgb(style.get("fill"), (255, 255, 255))
-    mask = text_mask(im, lines, fill, keep_boxes)
+    outline = hex_rgb(style["outline"]) if str(style.get("outline") or "").startswith("#") else None
+    mask = text_mask(im, lines, fill, keep_boxes, outline)
     clean = inpaint(im, mask)
     canvas = clean.convert("RGBA")
     ff = font_path(font_name)
@@ -755,7 +819,13 @@ def process(job: dict) -> None:
 
     # 1. tradução (reaproveita a análise quando o pedido é "gerar de novo com outra opção")
     analysis = job.get("analysis")
+    if analysis and analysis.get("coords") == "norm1000":
+        # resposta colada do app do Claude (modo manual, sem chave): caixas em escala 0-1000
+        analysis = normalize_manual(analysis, original)
     if not analysis or job.get("reanalyze"):
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            raise RuntimeError("Falta a chave da Anthropic (secret ANTHROPIC_API_KEY). Sem ela, use o modo manual: "
+                               "Copiar pedido, colar no app do Claude e colar a resposta de volta.")
         set_job(jid, f"{jid} analisando", step="Escolhendo a tradução")
         analysis = analyze(original, job)
         if analysis["ambiguous"] and not job.get("target_text"):
@@ -783,7 +853,8 @@ def process(job: dict) -> None:
                   for b in analysis["blocks"] if not b["translate"]]
 
     editor = job.get("editor") or "auto"
-    use_ai = editor in ("auto", "ai") and bool(os.environ.get("GEMINI_API_KEY"))
+    # o Gemini precisa da conferência do Claude; sem a chave da Anthropic vai direto para o editor próprio
+    use_ai = editor in ("auto", "ai") and bool(os.environ.get("GEMINI_API_KEY")) and bool(os.environ.get("ANTHROPIC_API_KEY"))
     result_img, used, check, notes = None, "", None, []
     if editor == "ai" and not os.environ.get("GEMINI_API_KEY"):
         notes.append("O Gemini não está configurado (secret GEMINI_API_KEY); usei o editor próprio.")
@@ -810,8 +881,9 @@ def process(job: dict) -> None:
         result_img = render_local(base, lines, zh_lines, style, font_name, keep_boxes)
         used = "local"
         try:
-            set_job(jid, f"{jid} conferindo", step="Conferindo o resultado")
-            check = verify(base, result_img, zh_lines)
+            if os.environ.get("ANTHROPIC_API_KEY"):
+                set_job(jid, f"{jid} conferindo", step="Conferindo o resultado")
+                check = verify(base, result_img, zh_lines)
         except Exception as e:  # noqa: BLE001
             log(f"Conferência falhou: {e}")
             check = None
@@ -832,11 +904,6 @@ def main() -> int:
     todo = [j for j in data["items"] if j.get("status") == "new"]
     if not todo:
         log("Nada para traduzir.")
-        return 0
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        for j in todo:
-            set_job(j["id"], f"{j['id']} sem chave", status="error", step=None,
-                    error="Falta a chave da Anthropic: crie o secret ANTHROPIC_API_KEY no GitHub (veja o README).")
         return 0
     for j in todo:
         log(f"== {j['id']}")

@@ -82,7 +82,9 @@ function zhRender() {
   const busy = j && (j.status === "new" || j.status === "working");
   const go = document.getElementById("ed-zh-go");
   go.disabled = busy || zh.sending;
-  go.lastChild.textContent = j?.result || j?.status === "error" ? "Traduzir de novo" : "Traduzir para chinês";
+  go.lastChild.textContent = j?.result || j?.status === "error" ? "Traduzir de novo automático (precisa da chave)" : "Traduzir automático (precisa da chave)";
+  const build = document.getElementById("ed-zh-build");
+  if (build) build.disabled = busy || zh.sending;
   const more = document.getElementById("ed-zh-more");
   more.classList.toggle("hidden", !j?.result);
   let html = "";
@@ -153,7 +155,8 @@ async function zhStart(extra = {}) {
       throw new Error("Não achei a thumb deste vídeo.");
     }
     await zhMutate((d) => { d.items.push(job); }, `thumbs: traduzir a thumb de ${it.id}`);
-    toast("Pedido enviado. A thumb em chinês fica pronta em 1 a 3 minutos.");
+    toast(extra.analysis ? "Resposta recebida. A thumb em chinês fica pronta em 1 a 3 minutos." : "Pedido enviado. A thumb em chinês fica pronta em 1 a 3 minutos.");
+    if (extra.analysis) document.getElementById("ed-zh-answer").value = "";
   } catch (e) {
     toast(e.message, true);
   } finally {
@@ -163,12 +166,95 @@ async function zhStart(extra = {}) {
   }
 }
 
+
+// ---------------------------------------------------------------- modo manual (sem chave da API)
+// O site monta o pedido, a pessoa cola no app do Claude junto com a imagem e cola a resposta de volta.
+// A resposta (textos, caixas em escala 0-1000 e tradução) vai no pedido como "analysis"; o workflow
+// pula o Claude e só monta a imagem com o editor próprio.
+
+/** Endereço da imagem que vai ser traduzida (para a pessoa salvar e anexar no app do Claude). */
+function zhSourceUrl() {
+  const it = state.editing;
+  if (!it) return "";
+  if (state.coverFile) return URL.createObjectURL(state.coverFile);
+  if (it.cover && !["youtube", "none"].includes(it.cover) && !it.cover.startsWith("thumbs/out/")) return repoFileUrl(it.cover);
+  const vid = it.yt?.id || youtubeId(it.url);
+  return vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg` : "";
+}
+
+function zhManualPrompt() {
+  const target = document.getElementById("ed-zh-target").value.trim();
+  const hint = document.getElementById("ed-zh-hint").value.trim();
+  return `Você adapta textos de thumbnails brasileiras (videogames, YouTube) para chinês simplificado, para a Bilibili.
+Regra final: TRADUZIR O TEXTO, NÃO REINVENTAR A THUMBNAIL. A imagem da thumbnail está anexada.
+
+1. Identifique exatamente o texto que deve ser traduzido (${target ? `o usuário pediu este: "${target}"` : "a chamada principal da thumb"}).
+2. Interprete a frase no contexto brasileiro e a intenção emocional (humor, surpresa, provocação, exagero, ironia...).
+3. Escolha uma expressão natural para falantes nativos de chinês, com o mesmo impacto, em vez de tradução literal. Precisa funcionar como chamada curta de thumbnail da Bilibili.
+4. Não traduza nomes próprios, nicks, logos, marcas, nomes de jogos, HUD/interface do jogo nem marcas d'água.
+5. Respeite as linhas: cada linha visual traduzida recebe a sua parte da tradução, e a linha maior continua a maior. Ex.: "ESSE CARA É" / "MALUCO!" -> "这个人" / "太疯狂了！".
+6. Use pontuação chinesa de largura total (！？，) quando a original tiver pontuação.
+${hint ? `Preferência do usuário: "${hint}".\n` : ""}
+Liste TODAS as linhas de texto visíveis da imagem, uma por item, em ordem de leitura, com a caixa justa nas letras em ESCALA DE 0 A 1000 (x0 e x1 em milésimos da largura, y0 e y1 em milésimos da altura; 0,0 é o canto de cima à esquerda). Marque translate=true só nas linhas que devem virar chinês.
+
+Responda SÓ com um bloco JSON neste formato (explicações em português do Brasil):
+{
+  "blocks": [{"text": "texto como aparece", "box": [x0, y0, x1, y1], "angle": 0, "role": "chamada | nome_ou_marca | interface_do_jogo | outro", "translate": true, "dominant": true}],
+  "source_phrase": "frase original traduzida",
+  "emotion": "intenção em poucas palavras",
+  "translations": [{"lines": ["uma linha em chinês por bloco com translate=true, na mesma ordem"], "pinyin": "...", "parts": [{"zh": "...", "meaning": "significado"}], "difference": "tom desta opção"}],
+  "interpretation": "interpretação da frase",
+  "why": "por que funciona na Bilibili",
+  "style": {"fill": "#ffffff", "outline": "#000000", "shadow": true, "italic": false, "align": "center"}
+}
+Dê de 1 a 3 traduções; a primeira é a recomendada. "angle" é a inclinação da linha em graus (positivo = sobe para a direita).`;
+}
+
+/** Acha o JSON na resposta colada (pode vir com texto e cercas de código em volta). */
+function parseClaudeJson(raw) {
+  const txt = String(raw || "").replace(/```(?:json)?/gi, "");
+  const a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("Não achei o JSON na resposta. Copie a resposta inteira do Claude.");
+  try { return JSON.parse(txt.slice(a, b + 1)); } catch (_) {
+    throw new Error("A resposta colada está incompleta ou com erro. Copie de novo a resposta inteira.");
+  }
+}
+
+async function zhCopyPrompt() {
+  const text = zhManualPrompt();
+  const box = document.getElementById("ed-zh-prompt");
+  box.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    box.classList.add("hidden");
+    toast("Pedido copiado. Anexe a thumb no app do Claude e cole o pedido.");
+  } catch (_) {
+    box.classList.remove("hidden");
+    box.select();
+    toast("Não consegui copiar sozinho: selecione o texto abaixo e copie.", true);
+  }
+}
+
+async function zhBuildManual() {
+  let a;
+  try {
+    a = parseClaudeJson(document.getElementById("ed-zh-answer").value);
+    if (!Array.isArray(a.blocks) || !a.blocks.length) throw new Error("A resposta não tem a lista de textos (blocks).");
+    if (!a.blocks.some((b) => b.translate)) throw new Error("A resposta não marcou nenhum texto para traduzir.");
+    if (!Array.isArray(a.translations) || !a.translations[0]?.lines?.length) throw new Error("A resposta não tem a tradução (translations).");
+  } catch (e) { toast(e.message, true); return; }
+  a.coords = "norm1000";
+  await zhStart({ analysis: a, manual: true });
+}
+
 /** Chamado pelo app.js ao abrir a tela de revisão. */
 async function zhOnOpen(it) {
   zh.itemId = it.id;
   clearTimeout(zh.timer);
   document.getElementById("ed-zh-target").value = "";
   document.getElementById("ed-zh-hint").value = "";
+  document.getElementById("ed-zh-answer").value = "";
+  document.getElementById("ed-zh-prompt").classList.add("hidden");
   zhRender();
   try { await zhLoad(); } catch (_) { return; }
   if (state.editing?.id !== it.id) return;
@@ -180,6 +266,13 @@ async function zhOnOpen(it) {
   const go = document.getElementById("ed-zh-go");
   if (!go) return;
   go.addEventListener("click", () => zhStart());
+  document.getElementById("ed-zh-copy").addEventListener("click", zhCopyPrompt);
+  document.getElementById("ed-zh-build").addEventListener("click", zhBuildManual);
+  document.getElementById("ed-zh-src").addEventListener("click", (ev) => {
+    const url = zhSourceUrl();
+    if (!url) { ev.preventDefault(); toast("Não achei a thumb deste vídeo.", true); return; }
+    ev.currentTarget.href = url;
+  });
   document.getElementById("ed-zh-status").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-zh-answer]");
     if (b) { document.getElementById("ed-zh-target").value = b.dataset.zhAnswer; zhStart({ target_text: b.dataset.zhAnswer }); }

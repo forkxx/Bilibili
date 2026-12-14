@@ -899,3 +899,4 @@ body.has-bulk .updock { display: none; }
 .manual-steps textarea { display: block; width: 100%; margin: 6px 0; font-size: var(--t-sm); }
 .manual-steps .ic { width: 14px; height: 14px; vertical-align: -2px; }
 #ed-tzh-prompt, #ed-zh-prompt { width: 100%; font-size: var(--t-sm); }
+.ed-tzh > summary { cursor: pointer; padding: 2px 0; }

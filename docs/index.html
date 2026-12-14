@@ -207,8 +207,8 @@
           <div class="meter" data-for="ed-desc" aria-hidden="true"><i></i></div>
           <button type="button" id="ed-desc-yt" class="ghost small">Usar descrição original do YouTube</button>
 
-          <div id="ed-tzh" class="ed-zh ed-tzh" aria-live="polite">
-            <p style="margin:0"><b>Título e descrição em chinês (中文)</b></p>
+          <details id="ed-tzh" class="ed-zh ed-tzh" aria-live="polite">
+            <summary><b>Título e descrição em chinês (中文)</b></summary>
             <p class="muted small" style="margin:4px 0 0">A Bilibili não traduz o título para quem usa o app em chinês: o público chinês vê
               exatamente o que você escrever. Gera 3 títulos, descrição e tags no estilo da Bilibili. Nada muda até você clicar em Usar.</p>
             <ol class="small manual-steps">
@@ -227,7 +227,7 @@
               <button id="ed-tzh-go" type="button" class="ghost small"><i data-icon="translate"></i><span>Sugerir automático (precisa da chave)</span></button>
             </details>
             <div id="ed-tzh-status" class="ed-zh-status"></div>
-          </div>
+          </details>
 
           <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
           <div class="tagbox" id="ed-tagbox">

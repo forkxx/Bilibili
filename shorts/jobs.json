@@ -1604,23 +1604,29 @@
       "auto": "twitch",
       "vod_created_at": "2026-12-11T22:58:59+00:00",
       "yt": {
-        "source": "twitch",
-        "id": "2956058796",
+        "id": "v2956058796",
         "title": "RANKED E TORNEIO DE VERÃO | Se inscreva no !youtube",
         "duration": 33059,
-        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/d778bf02dcf0147c83e6_forkxx_319842272501_1797029931//thumb/thumb0-320x180.jpg",
+        "has_heatmap": false,
+        "source": "twitch",
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/d778bf02dcf0147c83e6_forkxx_319842272501_1797029931//thumb/thumb0-0x0.jpg",
         "channel": "Forkxx"
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49322142400",
-      "step": "baixando o áudio do VOD da Twitch",
+      "step": "procurando a sua câmera no vídeo",
       "stages": [
         {
           "k": "audio",
           "at": "2026-12-14T15:47:58+00:00"
+        },
+        {
+          "k": "camera",
+          "at": "2026-12-14T15:49:44+00:00"
         }
       ],
-      "updated_at": "2026-12-14T15:47:58+00:00"
+      "updated_at": "2026-12-14T15:49:44+00:00",
+      "transcribe_sec": 3600
     },
     {
       "id": "mxnfgxeu8ek2",

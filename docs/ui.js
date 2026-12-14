@@ -32,6 +32,11 @@ const ICONS = {
   image: '<rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.8" cy="6.2" r="1.3" fill="currentColor"/><path d="M2.5 12l3.8-3.6 2.5 2.3 2-1.8 3 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
   translate: '<path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.5 2.5 2 4.3 4.5 5.5M7.5 3.5c-.5 2.5-2 4.3-4.5 5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8.5 14l3-7.5 3 7.5M9.6 11.5h3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
   bulb: '<path d="M5.5 11.5h5M6.3 13.8h3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 1.8a4.4 4.4 0 0 0-2.6 8c.4.3.6.8.6 1.2v.5h4v-.5c0-.4.2-.9.6-1.2A4.4 4.4 0 0 0 8 1.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  film: '<rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 2.5v11M11 2.5v11M2 6h3M2 10h3M11 6h3M11 10h3" stroke="currentColor" stroke-width="1.3"/>',
+  up2: '<path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  down: '<path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  pause: '<path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  wand: '<path d="M3 13L11 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 1.5v3M10.5 3h3M14 6.5v2M13 7.5h2M7 1.5v2M6 2.5h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
   yt: '<rect x="1.5" y="3.5" width="13" height="9" rx="2.5" fill="currentColor"/><path d="M6.5 6v4l3.5-2z" fill="#fff"/>',
 };
 

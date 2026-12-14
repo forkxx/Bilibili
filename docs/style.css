@@ -881,3 +881,5 @@ body.has-bulk .updock { display: none; }
 @media (prefers-color-scheme: dark) { .wbadge.kind-short { background: #3b1222; color: #ff9fbf; } }
 @media (hover: none) { .ytstile .tile-acts { position: static; } }
 @media (max-width: 640px) { .ytshorts-row { grid-auto-columns: 42%; } }
+.wbadge.kind-editor { background: #ede5ff; color: #5b21b6; vertical-align: 2px; }
+@media (prefers-color-scheme: dark) { .wbadge.kind-editor { background: #2a1d4a; color: #c4b0ff; } }

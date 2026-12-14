@@ -1,0 +1,4 @@
+# Editor de vídeos: yt-dlp para brutos por link (Drive, YouTube não listado, Twitch...)
+yt-dlp[default]
+numpy
+requests

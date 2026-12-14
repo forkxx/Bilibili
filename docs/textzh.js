@@ -243,6 +243,7 @@ async function tzhOnOpen(it) {
   tzh.itemId = it.id;
   tzh.orig = null;
   clearTimeout(tzh.timer);
+  document.getElementById("ed-tzh").open = false; // começa recolhido; abre ao tocar no título
   document.getElementById("ed-tzh-hint").value = "";
   document.getElementById("ed-tzh-answer").value = "";
   document.getElementById("ed-tzh-prompt").classList.add("hidden");

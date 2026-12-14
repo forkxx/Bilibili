@@ -371,6 +371,30 @@ Configuração (Settings → Secrets and variables → Actions):
 
 As imagens enviadas ficam em `thumbs/in/` e as prontas em `thumbs/out/` (públicas se o repositório for público).
 
+## Ideias para as redes
+
+A aba **Ideias** (`docs/ideias.html`) é um mural de postagens de outros perfis que você guarda como referência,
+e um botão que transforma cada uma em ideias parecidas para os seus jogos de RTS.
+
+1. Cole o link de um post (TikTok, Reels, Shorts, YouTube, X, Reddit ou qualquer site) e clique em **Guardar**.
+   Dá para marcar o jogo (os mesmos perfis de tags do site), o que chamou atenção (gancho, formato, edição, thumb,
+   texto, tema), uma nota e um print. Colar uma imagem com Ctrl+V também anexa o print.
+   `ideias.html?url=<link>` já abre com o link preenchido.
+2. O workflow **Ideias para as redes** (`.github/workflows/ideias.yml`, `worker/ideias.py`) busca a imagem, o
+   texto, o perfil e os números do post, sem login: YouTube por oEmbed (e views, curtidas e comentários com
+   `YOUTUBE_API_KEY`), TikTok e X por oEmbed público, Reddit pelo `.json` do post, e as tags `og:` da página nos
+   outros sites. Instagram e Facebook costumam esconder o post de quem não está logado: a Vitrine tenta o oEmbed
+   da Meta com `FACEBOOK_PAGE_TOKEN` (só funciona se o app tiver o recurso "oEmbed Read") e, se não der, o cartão
+   pede um print.
+3. **Fazer a minha versão** (ou "Já fazer a minha versão ao guardar", marcado por padrão): o Claude olha a
+   imagem e o texto do post, explica por que ele prende, resume a estrutura e devolve 4 ideias para o jogo
+   escolhido (ou misturando os jogos), cada uma com gancho, formato, de onde tirar o material (usa os títulos
+   dos seus vídeos e lives recentes de `data/youtube.json`), roteiro em passos e legenda pronta com **Copiar**.
+   **Gerar mais 4** pede ideias novas sem repetir as anteriores; as versões antigas ficam guardadas no cartão.
+
+Precisa do secret `ANTHROPIC_API_KEY` (o mesmo das Thumbs em chinês). Leva de 1 a 2 minutos. O mural fica em
+`ideias/referencias.json`; as imagens dos posts em `ideias/img/` e os prints em `ideias/in/`.
+
 ## Desempenho
 
 A página **Desempenho** (`docs/stats.html`) mostra as visualizações de cada vídeo no YouTube, na Bilibili,
@@ -447,9 +471,9 @@ execução, então não há o que reaproveitar.
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
-| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês | Claude: escolhe a tradução, explica e confere a imagem |
+| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês e Ideias | Claude: escolhe a tradução, explica e confere a imagem; gera as ideias da aba Ideias |
 | `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
-| `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês |
+| `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês (o `CLAUDE_MODEL` vale também para Ideias) |
 
 ## Estrutura
 
@@ -467,6 +491,8 @@ stats/stats.json          números de cada vídeo por plataforma (criado pelo wo
 shorts/jobs.json          vídeos analisados e cortes sugeridos
 worker/thumb_translate.py tradução das thumbs para chinês (Claude + Gemini ou editor próprio)
 thumbs/jobs.json          pedidos de tradução de thumbs; imagens em thumbs/in e thumbs/out
+worker/ideias.py          aba Ideias: dados dos posts de referência e ideias geradas pelo Claude
+ideias/referencias.json   mural de referências; imagens em ideias/img e prints em ideias/in
 .github/workflows/        GitHub Actions
 ```
 

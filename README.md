@@ -130,6 +130,28 @@ na ordem escolhida e sem data; depois você sobe um por um, revisando cada um.
 A execução de hora em hora só instala as ferramentas quando há algo para fazer agora; vídeos agendados para
 daqui a mais de 15 dias não fazem o workflow rodar à toa.
 
+## Prefixo do jogo no título
+
+O público chinês busca pelo nome do jogo em chinês, e o formato nativo da Bilibili é 【】 no começo do título.
+Por isso o site troca o prefixo do jogo sozinho na tela **Revisar e subir** (e o workflow faz o mesmo ao enviar),
+mudando só o prefixo e mantendo o resto do título:
+
+| No YouTube | Na Bilibili |
+|---|---|
+| WARCRAFT 3: / WARCRAFT 3 REFORGED: | 【魔兽争霸3】 |
+| AGE OF EMPIRES 2: | 【帝国时代2】 |
+| AGE OF MYTHOLOGY: / AGE OF MYTHOLOGY RETOLD: | 【神话时代】 |
+| BFME2: | 【中土之战2】 |
+| 9 KINGS: | 【9 Kings】 |
+
+Também reconhece AoE3/AoE4, StarCraft 1 e 2 e DOTA 2. As regras ficam em `worker/game_prefix.py` e em
+`GAME_PREFIXES` no `docs/app.js` (mude os dois juntos). Dá para apagar ou mudar o prefixo à mão no campo do título.
+O reconhecimento de "já está na Bilibili" ignora o prefixo, então vídeos com o título antigo e o novo continuam batendo.
+
+Para trocar os títulos que já estão na conta, rode o workflow **Trocar prefixos dos títulos** (Actions → Run workflow).
+Com **Só simular** marcado ele só lista o que mudaria no resumo da execução; desmarcado, edita cada vídeo (só o
+título; cada edição passa por uma nova análise da Bilibili) e atualiza `data/bilibili.json`.
+
 ## Configuração (uma vez só)
 
 ### 1. Ativar o site

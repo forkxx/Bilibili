@@ -1,0 +1,127 @@
+"""Troca em lote o prefixo do jogo nos títulos dos vídeos que já estão na Bilibili.
+
+"WARCRAFT 3: Fulano vs. Ciclano" -> "【魔兽争霸3】Fulano vs. Ciclano" (regras em worker/game_prefix.py).
+Só o título muda: descrição, tags, capa, categoria e o resto são reenviados como estão. Cada edição passa
+por uma nova análise da Bilibili.
+
+Variáveis:
+  DRY_RUN=1   só lista o que mudaria (padrão)
+  LIMIT=N     edita no máximo N vídeos (0 = todos)
+  PAUSE=S     segundos entre uma edição e outra (padrão 8)
+
+Só biblioteca padrão. Roda pelo workflow "Trocar prefixos dos títulos".
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+import bili_list
+import game_prefix
+
+DRY_RUN = os.environ.get("DRY_RUN", "1").lower() not in ("0", "false", "no", "")
+LIMIT = int(os.environ.get("LIMIT", "0") or 0)
+PAUSE = float(os.environ.get("PAUSE", "8") or 8)
+
+# Campos do vídeo que a tela de edição da Bilibili reenvia. Só os que existirem na resposta entram.
+KEEP = ("aid", "copyright", "source", "tid", "tid_v2", "cover", "tag", "desc", "desc_format_id", "dynamic",
+        "mission_id", "topic_id", "no_reprint", "open_elec", "up_selection_reply", "up_close_reply",
+        "up_close_danmu", "is_only_self", "lossless_music", "dolby", "recreate", "no_disturbance", "neutral_mark",
+        "is_360", "interactive")
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def request(jar: dict, url: str, body: dict | None = None) -> dict:
+    cookie = "; ".join(f"{k}={v}" for k, v in jar.items())
+    headers = {"User-Agent": "Mozilla/5.0", "Referer": "https://member.bilibili.com/platform/upload-manager/article",
+               "Origin": "https://member.bilibili.com", "Cookie": cookie}
+    data = None
+    if body is not None:
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        headers["Content-Type"] = "application/json;charset=UTF-8"
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def view(jar: dict, bvid: str) -> dict:
+    url = "https://member.bilibili.com/x/vupre/web/archive/view?" + urllib.parse.urlencode({"bvid": bvid})
+    res = request(jar, url)
+    if res.get("code") != 0:
+        raise RuntimeError(f"não consegui ler {bvid}: {res.get('code')} {res.get('message')}")
+    return res["data"]
+
+
+def payload(data: dict, title: str) -> dict:
+    arc = data.get("archive") or {}
+    body = {k: arc[k] for k in KEEP if arc.get(k) is not None}
+    body["title"] = title
+    # Publicação agendada que ainda não aconteceu: mantém o horário
+    dtime = int(arc.get("dtime") or 0)
+    if dtime and dtime > time.time() + 7200:
+        body["dtime"] = dtime
+    body["videos"] = [{"filename": v.get("filename"), "title": v.get("title") or "", "desc": v.get("desc") or "",
+                       "cid": v.get("cid")} for v in data.get("videos") or []]
+    if not body.get("aid") or not body["videos"]:
+        raise RuntimeError("resposta da Bilibili sem aid ou sem as partes do vídeo")
+    return body
+
+
+def edit(jar: dict, bvid: str, title: str) -> None:
+    csrf = jar.get("bili_jct") or ""
+    if not csrf:
+        raise RuntimeError("falta o cookie bili_jct no login da Bilibili")
+    body = payload(view(jar, bvid), title)
+    res = request(jar, "https://member.bilibili.com/x/vu/web/edit?csrf=" + urllib.parse.quote(csrf), body)
+    if res.get("code") != 0:
+        raise RuntimeError(f"{res.get('code')} {res.get('message')}")
+
+
+def summary(lines: list[str]) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+def main() -> int:
+    jar = bili_list.cookies()
+    plan = []
+    for arc in bili_list.archives(jar):
+        old = str(arc.get("title") or "")
+        new = game_prefix.apply(old)
+        if arc.get("bvid") and new != old:
+            plan.append((arc["bvid"], old, new))
+    if LIMIT:
+        plan = plan[:LIMIT]
+    log(f"{len(plan)} título(s) para trocar{' (simulação, nada foi alterado)' if DRY_RUN else ''}")
+    rows = ["| BV | Antes | Depois | Resultado |", "|---|---|---|---|"]
+    ok = fail = 0
+    for n, (bv, old, new) in enumerate(plan, 1):
+        result = "simulação"
+        if not DRY_RUN:
+            try:
+                edit(jar, bv, new)
+                result, ok = "ok", ok + 1
+            except Exception as e:  # noqa: BLE001
+                result, fail = f"erro: {e}", fail + 1
+            time.sleep(PAUSE)
+        log(f"[{n}/{len(plan)}] {bv}: {old!r} -> {new!r} ({result})")
+        rows.append(f"| {bv} | {old.replace('|', '¦')} | {new.replace('|', '¦')} | {result} |")
+    head = (f"### Prefixos: {len(plan)} título(s) (simulação)" if DRY_RUN
+            else f"### Prefixos: {ok} trocado(s), {fail} com erro")
+    summary([head, "", *rows])
+    log(head)
+    return 1 if fail and not ok else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

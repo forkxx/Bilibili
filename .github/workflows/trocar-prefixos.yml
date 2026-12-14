@@ -1,0 +1,51 @@
+name: Trocar prefixos dos títulos
+
+# Troca o prefixo do jogo nos títulos que já estão na Bilibili ("WARCRAFT 3: ..." -> "【魔兽争霸3】...").
+# Só o título muda. Rode primeiro com "simular" marcado para ver a lista no resumo da execução.
+on:
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Só simular (não altera nada na Bilibili)"
+        type: boolean
+        default: true
+      limite:
+        description: "Máximo de vídeos para editar (0 = todos)"
+        default: "0"
+
+permissions:
+  contents: write # atualizar data/bilibili.json com os títulos novos
+
+concurrency:
+  group: trocar-prefixos
+  cancel-in-progress: false
+
+jobs:
+  trocar:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      BILIBILI_COOKIES_JSON: ${{ secrets.BILIBILI_COOKIES_JSON }}
+      BILIBILI_SESSDATA: ${{ secrets.BILIBILI_SESSDATA }}
+      BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Trocar prefixos
+        env:
+          DRY_RUN: ${{ inputs.simular && '1' || '0' }}
+          LIMIT: ${{ inputs.limite }}
+        run: python3 worker/bili_rename.py
+
+      - name: Atualizar lista de vídeos da Bilibili
+        if: ${{ !inputs.simular }}
+        continue-on-error: true
+        env:
+          BRANCH: main
+          BILI_LIST_FORCE: "true"
+        run: python3 worker/bili_list.py

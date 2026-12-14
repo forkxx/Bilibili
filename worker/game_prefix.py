@@ -1,7 +1,7 @@
 """Prefixo do jogo no começo do título, no formato que o público chinês da Bilibili busca.
 
 "WARCRAFT 3: Fulano vs. Ciclano" -> "【魔兽争霸3】Fulano vs. Ciclano". Só troca o prefixo; o resto do título fica igual.
-As mesmas regras estão em docs/app.js (GAME_PREFIXES); mude as duas juntas.
+As mesmas regras estão em docs/prefixos.js (GAME_PREFIX_RULES); mude os dois juntos.
 """
 
 from __future__ import annotations

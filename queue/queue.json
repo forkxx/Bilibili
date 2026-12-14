@@ -4518,7 +4518,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-14T16:19:52+00:00",
+      "updated_at": "2026-12-14T17:18:26+00:00",
       "error": null,
       "step": null,
       "yt_blocks": 0,
@@ -4567,17 +4567,21 @@
         "upload_date": "20240507"
       },
       "uploaded_at": "2026-12-14T16:19:44+00:00",
-      "bvid": null,
+      "bvid": "BV1VvUFzFE4m",
       "scheduled_dtime": null,
       "force_reupload": false,
       "resumed": null,
       "cached_bytes": null,
       "review": {
+        "kind": "live",
+        "label": "No ar",
+        "code": 0,
+        "reason": null,
+        "state_desc": "开放浏览",
+        "aid": 117785569074973,
+        "checked_at": "2026-12-14T17:18:26+00:00",
         "recheck": false,
-        "checked_at": "2026-12-14T16:19:52+00:00",
-        "kind": "review",
-        "label": "Em análise",
-        "reason": null
+        "changed_at": "2026-12-14T17:18:26+00:00"
       }
     },
     {

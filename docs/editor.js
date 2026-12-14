@@ -839,6 +839,7 @@ function renderOut() {
       <div class="ed-fbody"><b>${esc(label)}</b><span class="muted small">${vertical ? "1080×1920" : "1920×1080"} · ${fmtBytes(out.size || 0)} · ${timeHtml(out.at, fmtAgo(out.at))}</span>
         <div class="row wrap">
           <a class="btn ghost small" href="${esc(out.url)}" download>${icon("download")}Baixar MP4</a>
+          <button class="ghost small icon-only danger" type="button" data-act="out-del" data-key="${esc(key)}" aria-label="Apagar este vídeo do GitHub" title="Apagar este vídeo do GitHub">${icon("trash")}</button>
           ${q[key] ? `<a class="btn ghost small" href="./">${icon("check")}Na fila da Bilibili</a>`
             : `<button class="primary bili small" type="button" data-act="queue" data-key="${esc(key)}">${icon("up")}${vertical ? "Mandar para a fila" : "Mandar para a fila da Bilibili"}</button>`}
         </div></div></article>`;
@@ -1093,6 +1094,143 @@ async function sendToQueue(key) {
   } catch (e) { toast(e.message, true); }
 }
 
+// ------------------------------------------------------------------ arquivos guardados no GitHub (apagar)
+const STORE_TAGS = [["editor", "Editor de vídeos"], ["shorts", "Cortes p/ Shorts"]];
+const SHORTS_JOBS = "shorts/jobs.json";
+
+async function listAssets(tag) {
+  let rel;
+  try { rel = await gh(`/releases/tags/${tag}`); } catch (e) { if (e.status === 404) return []; throw e; }
+  const out = [];
+  for (let page = 1; ; page++) {
+    const got = await gh(`/releases/${rel.id}/assets?per_page=100&page=${page}`);
+    out.push(...got.map((a) => ({ id: a.id, name: a.name, size: a.size, url: a.browser_download_url, at: a.created_at, tag })));
+    if (got.length < 100) return out;
+  }
+}
+
+/** O que é cada arquivo do editor, pelo nome: <projeto>-<bruto>-bruto|previa|capa, <projeto>-final-16x9-…, <projeto>-short-<id>-… */
+function describeAsset(a) {
+  if (a.tag !== "editor") return { group: `shorts`, label: a.name, kind: /\.mp4$/i.test(a.name) ? "Corte" : "Arquivo" };
+  const pid = a.name.split("-")[0];
+  const p = state.data.items.find((x) => x.id === pid);
+  const rest = a.name.slice(pid.length + 1);
+  const clip = (p?.clips || []).find((c) => rest.startsWith(`${c.id}-`));
+  const jpg = /\.jpg$/i.test(a.name);
+  let kind = "Arquivo";
+  if (/^final-16x9/.test(rest)) kind = jpg ? "Capa do vídeo 16:9" : "Vídeo 16:9 pronto";
+  else if (/^short-/.test(rest)) kind = jpg ? "Capa do Short" : "Short 9:16 pronto";
+  else if (/-bruto/.test(rest)) kind = "Original (bruto)";
+  else if (/-previa\.mp4$/.test(rest)) kind = "Prévia leve";
+  else if (/-capa\.jpg$/.test(rest)) kind = "Miniatura do bruto";
+  return { group: `editor:${pid}`, groupName: p ? p.name : "Projeto já excluído", label: clip ? `${kind} · ${clip.name}` : kind, kind };
+}
+
+/** Tira das listas do site (editor e cortes) os links dos arquivos apagados. */
+async function forgetUrls(urls) {
+  const gone = new Set(urls.filter(Boolean));
+  if (!gone.size) return;
+  const touchesEditor = state.data.items.some((p) => JSON.stringify(p).split('"').some((x) => gone.has(x)));
+  if (touchesEditor) {
+    await mutate((d) => {
+      for (const p of d.items) {
+        for (const c of p.clips || []) {
+          if ((c.raw || []).some((a) => gone.has(a.url))) { c.raw = null; c.raw_expired = true; }
+          if (gone.has(c.proxy_url)) c.proxy_url = null;
+          if (gone.has(c.poster_url)) c.poster_url = null;
+        }
+        const o = p.render?.outputs;
+        if (!o) continue;
+        if (o.h && gone.has(o.h.url)) o.h = null;
+        else if (o.h && gone.has(o.h.thumb_url)) o.h.thumb_url = null;
+        o.v = (o.v || []).filter((x) => !gone.has(x.url));
+        o.v.forEach((x) => { if (gone.has(x.thumb_url)) x.thumb_url = null; });
+        if (!o.h && !o.v.length && p.render.status === "done") p.render.status = null;
+      }
+    }, `apagar ${gone.size} arquivo(s)`);
+  }
+  // Cortes p/ Shorts: o corte volta para "sugerido" quando todos os arquivos dele somem
+  try {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const f = await gh(`/contents/${SHORTS_JOBS}?ref=${BRANCH}&t=${Date.now()}`);
+      const text = f.content ? b64decodeUtf8(f.content) : b64decodeUtf8((await gh(`/git/blobs/${f.sha}`)).content);
+      if (![...gone].some((u) => text.includes(u))) return;
+      const data = JSON.parse(text);
+      for (const j of data.items || []) for (const c of j.clips || []) {
+        if (c.files) for (const [fmt, x] of Object.entries(c.files)) if (gone.has(x?.url)) delete c.files[fmt];
+        if (gone.has(c.file_url)) { c.file_url = null; c.file_size = null; }
+        if (c.files && !Object.keys(c.files).length) c.files = null;
+        if (c.status === "done" && !c.file_url && !c.files) c.status = "suggested";
+      }
+      try {
+        await gh(`/contents/${SHORTS_JOBS}`, { method: "PUT", body: JSON.stringify({ message: `shorts: ${gone.size} arquivo(s) apagado(s) pelo site`, branch: BRANCH, sha: f.sha,
+          content: b64encodeUtf8(JSON.stringify(data, null, 2) + "\n") }) });
+        return;
+      } catch (e) { if (e.status !== 409 && e.status !== 422) throw e; await sleep(700 * (attempt + 1)); }
+    }
+  } catch (e) { if (e.status !== 404) throw e; }
+}
+
+/** Vídeos na fila que ainda não subiram e dependem desses arquivos. */
+async function queueUsing(urls) {
+  try {
+    const f = await gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+    const q = JSON.parse(f.content ? b64decodeUtf8(f.content) : b64decodeUtf8((await gh(`/git/blobs/${f.sha}`)).content));
+    return (q.items || []).filter((i) => i.file_url && urls.includes(i.file_url) && i.status !== "done");
+  } catch (_) { return []; }
+}
+
+async function deleteAssets(list, what) {
+  if (!list.length) return false;
+  const size = list.reduce((t, a) => t + (a.size || 0), 0);
+  const inQueue = await queueUsing(list.map((a) => a.url));
+  if (!confirm(`Apagar ${what} (${fmtBytes(size)}) do GitHub?\n\nNão dá para desfazer.` +
+    (inQueue.length ? `\n\nAtenção: ${inQueue.length} vídeo(s) na fila ainda não subiram para a Bilibili e usam este arquivo. Eles vão falhar se você apagar.` : ""))) return false;
+  let done = 0;
+  for (const a of list) {
+    try { await gh(`/releases/assets/${a.id}`, { method: "DELETE" }); done++; } catch (e) { if (e.status === 404) done++; else toast(`Não apagou ${a.name}: ${e.message}`, true); }
+  }
+  await forgetUrls(list.map((a) => a.url));
+  toast(`${done} arquivo(s) apagado(s), ${fmtBytes(size)} liberados.`);
+  return true;
+}
+
+async function loadStorage() {
+  const box = $("#store-list");
+  box.innerHTML = `<p class="muted small">${icon("spinner")} Lendo os arquivos…</p>`;
+  try {
+    const lists = await Promise.all(STORE_TAGS.map(([t]) => listAssets(t)));
+    state.assets = lists.flat();
+    let branch = false;
+    try { await gh(`/git/ref/heads/${UP_BRANCH}`); branch = true; } catch (_) { /* não existe */ }
+    state.upBranch = branch;
+    renderStorage();
+  } catch (e) { box.innerHTML = `<p class="ed-err small">${esc(e.message)}</p>`; }
+}
+
+function renderStorage() {
+  const all = state.assets || [];
+  const total = all.reduce((t, a) => t + a.size, 0);
+  $("#store-sum").textContent = all.length ? `${all.length} arquivo(s) · ${fmtBytes(total)}` : "";
+  const groups = new Map();
+  for (const a of all) {
+    const d = describeAsset(a);
+    const g = groups.get(d.group) || { name: d.group === "shorts" ? "Cortes p/ Shorts" : d.groupName, items: [] };
+    g.items.push({ ...a, label: d.label });
+    groups.set(d.group, g);
+  }
+  $("#store-list").innerHTML = (all.length ? [...groups.entries()].map(([key, g]) => {
+    const size = g.items.reduce((t, a) => t + a.size, 0);
+    return `<details class="ed-sgroup"><summary><b>${esc(g.name)}</b> <span class="muted small">${g.items.length} arquivo(s) · ${fmtBytes(size)}</span>
+        <button class="ghost small danger" type="button" data-sdel-group="${esc(key)}">${icon("trash")}Apagar todos</button></summary>
+      <ul class="ed-slist">${g.items.sort((a, b) => b.size - a.size).map((a) => `<li><a href="${esc(a.url)}" target="_blank" rel="noopener" class="ed-sname" title="${esc(a.name)}">${esc(a.label)}</a>
+        <span class="muted small">${fmtBytes(a.size)} · ${timeHtml(a.at, fmtAgo(a.at))}</span>
+        <button class="ghost small icon-only danger" type="button" data-sdel="${a.id}" aria-label="Apagar ${esc(a.label)}">${icon("trash")}</button></li>`).join("")}</ul></details>`;
+  }).join("") : `<p class="muted small">Nenhum vídeo guardado no GitHub agora.</p>`) +
+    (state.upBranch ? `<p class="muted small">Também existe a branch temporária <b>${UP_BRANCH}</b> com pedaços de envios. Ela some sozinha quando os envios terminam.</p>` : "");
+  state.storeGroups = groups;
+}
+
 // ------------------------------------------------------------------ atualização
 const busy = (p) => !!p.delete || ["analyze", "analyzing"].includes(p.status) || ["requested", "rendering"].includes(p.render?.status) ||
   (p.clips || []).some((c) => c.remove || c.status === "processing");
@@ -1225,6 +1363,33 @@ async function init() {
   });
   $("#out-go").onclick = requestRender;
   $("#out-files").addEventListener("click", (e) => { const b = e.target.closest("[data-act=queue]"); if (b) { b.disabled = true; sendToQueue(b.dataset.key); } });
+  $("#out-files").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act=out-del]");
+    if (!b) return;
+    const p = proj(), o = p.render?.outputs || {}, key = b.dataset.key;
+    const out = key === "h" ? o.h : (o.v || []).find((x) => `v:${x.id}` === key);
+    if (!out) return;
+    try {
+      const assets = (await listAssets("editor")).filter((a) => a.url === out.url || a.url === out.thumb_url);
+      if (!assets.length) { await forgetUrls([out.url, out.thumb_url]); render(); return; }
+      if (await deleteAssets(assets, key === "h" ? "o vídeo 16:9" : "este Short")) render();
+    } catch (err) { toast(err.message, true); }
+  });
+
+  // arquivos guardados no GitHub
+  $("#store").addEventListener("toggle", () => { if ($("#store").open && !state.assets) loadStorage(); });
+  $("#store-refresh").onclick = (e) => { e.preventDefault(); loadStorage(); };
+  $("#store-list").addEventListener("click", async (e) => {
+    const one = e.target.closest("[data-sdel]"), grp = e.target.closest("[data-sdel-group]");
+    if (!one && !grp) return;
+    e.preventDefault();
+    let list, what;
+    if (one) { const a = state.assets.find((x) => String(x.id) === one.dataset.sdel); list = [a]; what = `"${describeAsset(a).label}"`; }
+    else { const g = state.storeGroups.get(grp.dataset.sdelGroup); list = g.items; what = `os ${list.length} arquivo(s) de "${g.name}"`; }
+    try {
+      if (await deleteAssets(list.filter(Boolean), what)) { await loadStorage(); render(); }
+    } catch (err) { toast(err.message, true); }
+  });
 
   $("#btn-run").onclick = async () => {
     try {
@@ -1244,6 +1409,7 @@ async function init() {
   render();
   await refresh();
   render();
+  if (location.hash === "#arquivos" && !state.cur) { $("#store").open = true; $("#store").scrollIntoView(); }
   if (state.data.items.some(busy)) poll();
 }
 

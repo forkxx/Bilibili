@@ -315,6 +315,12 @@ os vídeos prontos ficam visíveis na página de Releases; excluir o projeto apa
 parados há 30 dias são apagados sozinhos (variável `EDITOR_KEEP_RAW_DAYS`); a prévia e os vídeos prontos ficam.
 Variáveis opcionais: `EDITOR_CRF` (18) e `EDITOR_PRESET` (`fast`).
 
+**Apagar vídeos guardados:** cada vídeo pronto do editor tem um botão de lixeira, e cada bruto tem **Remover**. Na tela
+inicial do Editor, **Arquivos guardados no GitHub** lista tudo o que está nas releases `editor` e `shorts` (Cortes p/ Shorts),
+agrupado por projeto, com o tamanho de cada arquivo, e deixa apagar um por um ou **Apagar todos** do grupo. O site tira os links
+apagados dos projetos e dos cortes (o corte volta para "sugerido") e avisa se algum vídeo da fila que ainda não subiu depende do
+arquivo. Na página de Cortes, o menu **⋯ → Apagar arquivos** abre essa lista. Nada é apagado na Bilibili.
+
 ## Outras plataformas: Dailymotion e Facebook
 
 O mesmo vídeo que vai para a Bilibili pode subir também na sua **Página do Facebook**. No editor, aba

@@ -2024,6 +2024,7 @@ function openEditor(id) {
   $("#ed-source").value = it.source || "";
   radio("ed-cover", String(it.cover || "").startsWith("thumbs/out/") ? "zh" : it.cover && it.cover !== "youtube" ? "custom" : "youtube");
   if (typeof zhOnOpen === "function") zhOnOpen(it);
+  if (typeof tzhOnOpen === "function") tzhOnOpen(it);
   $("#ed-cover-file").value = "";
   // Lista de espera não tem horário marcado: começa "publicar na hora" (dá para agendar aqui se quiser)
   const pubAt = it.status === "waiting" ? null : it.publish_at;
@@ -2065,7 +2066,7 @@ function openEditor(id) {
 /** Valores atuais do formulário, para saber se há alterações não salvas. */
 function editorSnapshot() {
   const vals = [...document.querySelectorAll("#ed-form input, #ed-form textarea, #ed-form select")]
-    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new")
+    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new" && el.id !== "ed-tzh-hint")
     .map((el) => (el.type === "checkbox" || el.type === "radio" ? el.checked : el.value));
   return JSON.stringify([vals, !!state.coverFile]);
 }

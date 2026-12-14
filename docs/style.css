@@ -861,6 +861,15 @@ body.has-bulk .updock { display: none; }
 .ed-zh-zh { font-size: 26px; font-weight: 800; line-height: 1.25; margin: 4px 0; }
 .ed-zh-opts label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-sm); margin-top: 8px; }
 .ed-zh .th-warn { color: var(--amber); }
+.ed-tzh { margin-top: 12px; }
+.ed-tzh #ed-tzh-go .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.tzh-res { margin-top: 8px; }
+.tzh-opt { border-top: 1px solid var(--line); padding: 8px 0; }
+.tzh-opt p { margin: 2px 0; }
+.tzh-zh { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.tzh-desc { white-space: pre-wrap; font-size: var(--t-sm); }
+.tzh-tag { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: var(--t-sm); }
+.tzh-opt button .ic, .tzh-res > p button .ic { width: 14px; height: 14px; vertical-align: -2px; }
 @media (prefers-reduced-motion: reduce) { .zh-spin .ic { animation: none; } }
 
 /* Shorts do YouTube (seção da tela inicial): capa vertical 9:16 */

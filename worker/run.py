@@ -305,6 +305,13 @@ def fetch_info(item: dict) -> None:
     from ytdl import run_with_fallbacks
 
     log(f"[info] {item['id']} {item['url']}")
+    if item.get("file_url"):
+        # Vídeo montado no Editor do site: não há nada para ler no YouTube
+        cur = current(item["id"]) or item
+        title = (cur.get("title") or (cur.get("yt") or {}).get("title") or "Sem título")[:TITLE_MAX]
+        update_item(item["id"], status="ready" if cur.get("auto_approve") else "draft", error=None,
+                    title=title, desc=cur.get("desc") or title)
+        return
 
     def extract(o: dict) -> dict:
         with yt_dlp.YoutubeDL(o) as ydl:
@@ -391,7 +398,47 @@ def schedule_decision(item: dict) -> tuple[bool, int | None, str]:
     return True, None, "horário já passou; publicação imediata"
 
 
+def download_file(item: dict, dest: Path) -> tuple[Path, Path | None]:
+    """Vídeo pronto do Editor do site (MP4 na release "editor" do repositório) e a capa sugerida."""
+    import urllib.request
+
+    video = dest / "video.mp4"
+    log(f"[download] {item['file_url']}")
+    req = urllib.request.Request(item["file_url"], headers={"User-Agent": "Mozilla/5.0"})
+    started = time.time()
+    with urllib.request.urlopen(req, timeout=120) as r, open(video, "wb") as fh:
+        total = int(r.headers.get("Content-Length") or 0)
+        got = 0
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            fh.write(b)
+            got += len(b)
+            speed = got / max(0.1, time.time() - started)
+            PROGRESS.publish({
+                "id": item["id"], "phase": "download", "label": "Baixando o vídeo do Editor",
+                "percent": round(min(99.9, 100.0 * got / total), 1) if total else None,
+                "done_bytes": got, "total_bytes": total or None, "speed": speed,
+                "eta": int((total - got) / speed) if total and speed else None,
+            })
+    PROGRESS.publish({"id": item["id"], "phase": "download", "label": "Download concluído", "percent": 100}, force=True)
+    thumb = None
+    if item.get("thumb_url"):
+        try:
+            t = dest / "thumb.jpg"
+            with urllib.request.urlopen(urllib.request.Request(item["thumb_url"], headers={"User-Agent": "Mozilla/5.0"}),
+                                        timeout=60) as r:
+                t.write_bytes(r.read())
+            thumb = t
+        except Exception as e:  # noqa: BLE001
+            log(f"[capa] não consegui baixar a capa do Editor: {e}")
+    return video, thumb
+
+
 def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
+    if item.get("file_url"):
+        return download_file(item, dest)
     import yt_dlp
     from yt_dlp.postprocessor.common import PostProcessor
 
@@ -769,7 +816,8 @@ def upload(item: dict, dtime: int | None) -> None:
         cookie_file = bilibili_cookie_file()
         # Trava: só envia se o item ainda estiver "ready" no repositório (evita envio duplo)
         claimed = update_item(item_id, expect=("ready",), status="uploading", error=None,
-                              step="baixando do YouTube", run_url=RUN_URL)
+                              step="baixando o vídeo do Editor" if item.get("file_url") else "baixando do YouTube",
+                              run_url=RUN_URL)
         if claimed is None:
             return
         item = claimed

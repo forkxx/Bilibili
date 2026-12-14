@@ -9,6 +9,7 @@ const SHELL = [
   "stories.html", "stories.js", "stories.css", "stories/modelo.png", "stories/modelo-novo.png",
   "thumbs.html", "thumbs.js", "thumbs.css", "thumbzh.js", "textzh.js",
   "ideias.html", "ideias.js", "ideias.css",
+  "editor.html", "editor.js", "editor.css",
   "ui.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
 ];
 

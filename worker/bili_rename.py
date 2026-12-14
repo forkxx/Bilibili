@@ -14,6 +14,7 @@ Só biblioteca padrão. Roda pelo workflow "Trocar prefixos dos títulos".
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import sys
@@ -90,10 +91,27 @@ def edit(jar: dict, bvid: str, title: str) -> None:
         log("  videos:", json.dumps(data.get("videos"), ensure_ascii=False)[:600])
         log("  envio:", json.dumps({k: v for k, v in body.items() if k != "desc"}, ensure_ascii=False)[:1500])
     res = request(jar, "https://member.bilibili.com/x/vu/web/edit?csrf=" + urllib.parse.quote(csrf), body)
+    if res.get("code") == 266008:
+        # "当前版本不支持编辑": vídeo enviado pela API do cliente (envios antigos); só edita pela mesma API
+        token = access_token()
+        if not token:
+            raise RuntimeError("266008: vídeo enviado pelo cliente e o login não tem access_token")
+        res = request(jar, "https://member.bilibili.com/x/vu/client/edit?" + urllib.parse.urlencode({"access_key": token}),
+                      body)
     if res.get("code") != 0:
         if DEBUG:
             log("  resposta:", json.dumps(res, ensure_ascii=False)[:500])
         raise RuntimeError(f"{res.get('code')} {res.get('message')}")
+
+
+def access_token() -> str:
+    """access_token do login do biliup (token_info em BILIBILI_COOKIES_JSON), usado pela API do cliente."""
+    raw = os.environ.get("BILIBILI_COOKIES_JSON", "").strip()
+    if not raw:
+        return ""
+    if not raw.startswith("{"):
+        raw = base64.b64decode(raw).decode("utf-8")
+    return str((json.loads(raw).get("token_info") or {}).get("access_token") or "")
 
 
 def summary(lines: list[str]) -> None:

@@ -31,6 +31,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import game_prefix
+
 ROOT = Path(__file__).resolve().parent.parent
 LIST_REL = "data/bilibili.json"
 LIST_PATH = ROOT / LIST_REL
@@ -63,8 +65,8 @@ def parse_dt(value) -> datetime | None:
 
 
 def norm_title(t: str) -> str:
-    """Igual ao run.norm_title e ao normTitle do site: sem espaços, pontuação e maiúsculas, até 80 caracteres."""
-    return re.sub(r"[\W_]+", "", (t or "")[:TITLE_MAX].lower())
+    """Igual ao run.norm_title e ao normTitle do site: sem o prefixo do jogo, espaços, pontuação e maiúsculas."""
+    return game_prefix.match_key(t)
 
 
 def cookies() -> dict:

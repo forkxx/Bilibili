@@ -306,9 +306,47 @@ const BILI_LIST_PATH = "data/bilibili.json";
 const BILI_LIST_EVERY = 5 * 60 * 1000;
 const bili = { byVid: new Map(), byTitle: new Map(), checkedAt: null, count: 0, loadedAt: 0 };
 
-/** Igual ao norm_title do worker: sem espaços, pontuação e maiúsculas, até 80 caracteres. */
+// Prefixo do jogo no formato que o público chinês busca: "WARCRAFT 3: Fulano vs. Ciclano" -> "【魔兽争霸3】Fulano vs. Ciclano".
+// Mesmas regras de worker/game_prefix.py; mude os dois juntos.
+const GAME_PREFIXES = [
+  [String.raw`warcraft\s*(?:3|iii)(?:\s*[:：-]?\s*(?:reforged|remastered|the\s+frozen\s+throne|tft))?|war\s*3|wc\s*3`, "【魔兽争霸3】"],
+  [String.raw`age\s+of\s+empires\s*(?:2|ii)(?:\s*[:：-]?\s*(?:de|definitive\s+edition|hd))?|aoe\s*(?:2|ii)(?:\s*[:：-]?\s*de)?`, "【帝国时代2】"],
+  [String.raw`age\s+of\s+empires\s*(?:3|iii)(?:\s*[:：-]?\s*(?:de|definitive\s+edition))?|aoe\s*(?:3|iii)(?:\s*[:：-]?\s*de)?`, "【帝国时代3】"],
+  [String.raw`age\s+of\s+empires\s*(?:4|iv)|aoe\s*(?:4|iv)`, "【帝国时代4】"],
+  [String.raw`age\s+of\s+mythology(?:\s*[:：-]?\s*(?:retold|extended\s+edition))?|aom(?:\s*[:：-]?\s*retold)?`, "【神话时代】"],
+  [String.raw`(?:(?:the\s+)?lord\s+of\s+the\s+rings\s*[:：-]?\s*)?(?:the\s+)?battle\s+for\s+middle[\s-]*earth\s*(?:2|ii)|bfme\s*(?:2|ii)`, "【中土之战2】"],
+  [String.raw`starcraft\s*(?:2|ii)|sc\s*2`, "【星际争霸2】"],
+  [String.raw`starcraft(?:\s*[:：-]?\s*(?:brood\s+war|remastered))?`, "【星际争霸】"],
+  [String.raw`dota\s*2`, "【DOTA2】"],
+  [String.raw`9\s+kings`, "【9 Kings】"],
+].map(([pat, prefix]) => [
+  new RegExp(String.raw`^\s*(?:[\[【]\s*(?:${pat})\s*[\]】]\s*[:：|｜-]?|(?:${pat})\s*[:：|｜]|(?:${pat})\s+-)\s*`, "i"), prefix]);
+
+/** Título com o prefixo do jogo trocado pelo formato chinês (igual se não reconhecer o jogo). */
+function gamePrefix(title) {
+  const t = String(title || "");
+  if (GAME_PREFIXES.some(([, p]) => t.trimStart().startsWith(p))) return t;
+  for (const [rx, prefix] of GAME_PREFIXES) {
+    const m = t.match(rx);
+    if (m && t.slice(m[0].length).trim()) return prefix + t.slice(m[0].length);
+  }
+  return t;
+}
+
+/** Título sem o prefixo do jogo (antigo ou 【】), para reconhecer vídeos de antes e depois da troca. */
+function stripGamePrefix(title) {
+  const t = String(title || "").trimStart();
+  for (const [, p] of GAME_PREFIXES) if (t.startsWith(p)) return t.slice(p.length).trimStart();
+  for (const [rx] of GAME_PREFIXES) {
+    const m = t.match(rx);
+    if (m && t.slice(m[0].length).trim()) return t.slice(m[0].length);
+  }
+  return t;
+}
+
+/** Igual ao norm_title do worker: sem o prefixo do jogo, primeiros 50 caracteres, sem espaços, pontuação e maiúsculas. */
 function normTitle(t) {
-  return Array.from(String(t || "")).slice(0, 80).join("").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  return Array.from(stripGamePrefix(t)).slice(0, 50).join("").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
 async function loadBiliList(force = false) {
@@ -327,7 +365,7 @@ function setBiliList(data) {
   bili.byTitle.clear();
   for (const v of data?.videos || []) {
     for (const id of v.yt || []) if (!bili.byVid.has(id)) bili.byVid.set(id, v.bv);
-    const n = v.n || normTitle(v.title);
+    const n = normTitle(v.title); // não usa v.n: pode ter sido gravado com a regra antiga
     if (n && !bili.byTitle.has(n)) bili.byTitle.set(n, v.bv);
   }
   bili.checkedAt = data?.checked_at || null;
@@ -1988,14 +2026,16 @@ function openEditor(id) {
   if (bvAlready) toast(`Atenção: este vídeo já está na sua conta da Bilibili (${bvAlready}). Se aprovar, sobe de novo.`, true);
   $("#ed-url").textContent = it.url;
   $("#ed-url").href = it.url;
-  $("#ed-title").value = it.title || "";
+  // Antes de subir, o prefixo do jogo já vem no formato chinês (【魔兽争霸3】...); dá para mudar à mão
+  const autoTitle = (t) => (it.status === "done" ? t : gamePrefix(t));
+  $("#ed-title").value = autoTitle(it.title || "");
   $("#ed-desc").value = it.desc || "";
   // Na lista de espera ainda não há dados do YouTube: preenche título e descrição com o título do vídeo (o padrão)
   const vid = youtubeId(it.url);
   if (it.status === "waiting" && !it.title && vid) {
     fetchYtTitle(vid).then((info) => {
       if (!info || state.editing !== it) return;
-      const t = info.title.slice(0, 80);
+      const t = Array.from(autoTitle(info.title)).slice(0, 80).join("");
       if (!$("#ed-title").value) $("#ed-title").value = t;
       if (!$("#ed-desc").value) $("#ed-desc").value = t;
       updateCounters();

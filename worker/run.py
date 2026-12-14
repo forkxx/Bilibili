@@ -27,6 +27,8 @@ import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import game_prefix
+
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_REL = "queue/queue.json"
 QUEUE_PATH = ROOT / QUEUE_REL
@@ -354,7 +356,7 @@ def fetch_info(item: dict) -> None:
     # Só preenche o que você ainda não editou
     # Padrão: título do YouTube, descrição igual ao título e tags vazias
     yt_title = clean_short_title(yt["title"]) if cur.get("kind") == "short" else yt["title"]
-    title = cur.get("title") or yt_title[:TITLE_MAX]
+    title = cur.get("title") or game_prefix.apply(yt_title)[:TITLE_MAX]
     if not cur.get("title"):
         fields["title"] = title
     if not cur.get("desc"):
@@ -822,7 +824,7 @@ def upload(item: dict, dtime: int | None) -> None:
             return
         item = claimed
         # Segurança extra: se já existe na Bilibili um envio recente com o mesmo título, não envia de novo
-        title_check = (item.get("title") or item.get("yt", {}).get("title") or "")[:TITLE_MAX]
+        title_check = game_prefix.apply(item.get("title") or item.get("yt", {}).get("title") or "")[:TITLE_MAX]
         existing = find_bvid(cookie_file, title_check, max_age_hours=DUPLICATE_WINDOW_HOURS) if title_check else None
         if existing and not item.get("force_reupload"):
             log(f"[duplicado] já existe {existing} com o mesmo título enviado nas últimas "
@@ -854,7 +856,8 @@ def upload(item: dict, dtime: int | None) -> None:
 
         item = current(item_id) or item  # pega edições feitas enquanto baixava
         cover = prepare_cover(item, yt_thumb, dest, video)
-        title = (item.get("title") or item.get("yt", {}).get("title") or "Sem título")[:TITLE_MAX]
+        # Prefixo do jogo no formato chinês (【魔兽争霸3】...), mesmo em títulos aprovados antes da troca
+        title = game_prefix.apply(item.get("title") or item.get("yt", {}).get("title") or "Sem título")[:TITLE_MAX]
         # A Bilibili não aceita envio sem nenhuma tag: se ficou vazio, usa uma tag padrão
         tags = clean_tags(item.get("tags")) or [os.environ.get("BILIBILI_DEFAULT_TAG", "").strip() or "YouTube"]
         copyright = int(item.get("copyright") or 1)
@@ -986,10 +989,10 @@ _BILI_INDEX_ERROR: Exception | None = None
 
 
 def norm_title(t: str) -> str:
-    """Título para comparar: sem espaços, pontuação e maiúsculas, cortado no limite da Bilibili."""
-    import re
+    """Título para comparar: sem o prefixo do jogo (antigo ou 【】), espaços, pontuação e maiúsculas."""
+    import game_prefix
 
-    return re.sub(r"[\W_]+", "", (t or "")[:TITLE_MAX].lower())
+    return game_prefix.match_key(t)
 
 
 def bili_index(cookie_file: str | None = None) -> dict:
@@ -1045,7 +1048,7 @@ def check_reviews() -> None:
         cookie_file = bilibili_cookie_file()
         found: dict[str, tuple[dict, list]] = {}
         want_bv = {i["bvid"]: i for i in items if i.get("bvid")}
-        want_title = {(i.get("title") or "")[:TITLE_MAX]: i for i in items if not i.get("bvid")}
+        want_title = {game_prefix.apply(i.get("title") or "")[:TITLE_MAX]: i for i in items if not i.get("bvid")}
         for arc, videos in bili_archives(cookie_file):
             it = want_bv.get(arc.get("bvid"))
             if it is None and arc.get("title") in want_title:

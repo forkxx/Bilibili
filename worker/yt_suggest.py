@@ -43,6 +43,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import game_prefix
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_REL = "data/suggestions.json"
 DATA_PATH = ROOT / DATA_REL
@@ -69,13 +71,13 @@ YT_RE = re.compile(r"(?:youtu\.be/|youtube\.com/(?:watch\?(?:[^\s]*&)?v=|shorts/
 
 # Jogos: (nome, padrão no título, quanto o jogo é popular na Bilibili de 0 a 1)
 GAMES = [
-    ("Warcraft 3", re.compile(r"warcraft\s*(3|iii)|\bwc3\b|reforged", re.I), 1.0),
-    ("StarCraft", re.compile(r"starcraft|\bsc2\b|\bscbw\b", re.I), 0.95),
-    ("Age of Empires 2", re.compile(r"age of empires\s*(2|ii)|\baoe\s*2\b|\baoe2\b", re.I), 0.8),
-    ("Age of Empires 4", re.compile(r"age of empires\s*(4|iv)|\baoe\s*4\b", re.I), 0.7),
-    ("Age of Mythology", re.compile(r"age of mythology|\baom\b", re.I), 0.6),
-    ("Age of Empires 3", re.compile(r"age of empires\s*(3|iii)|\baoe\s*3\b", re.I), 0.5),
-    ("Battle for Middle-earth", re.compile(r"middle[\s-]*earth|\bbfme", re.I), 0.4),
+    ("Warcraft 3", re.compile(r"warcraft\s*(3|iii)|\bwc3\b|reforged|魔兽争霸", re.I), 1.0),
+    ("StarCraft", re.compile(r"starcraft|\bsc2\b|\bscbw\b|星际争霸", re.I), 0.95),
+    ("Age of Empires 2", re.compile(r"age of empires\s*(2|ii)|\baoe\s*2\b|\baoe2\b|帝国时代2", re.I), 0.8),
+    ("Age of Empires 4", re.compile(r"age of empires\s*(4|iv)|\baoe\s*4\b|帝国时代4", re.I), 0.7),
+    ("Age of Mythology", re.compile(r"age of mythology|\baom\b|神话时代", re.I), 0.6),
+    ("Age of Empires 3", re.compile(r"age of empires\s*(3|iii)|\baoe\s*3\b|帝国时代3", re.I), 0.5),
+    ("Battle for Middle-earth", re.compile(r"middle[\s-]*earth|\bbfme|中土之战", re.I), 0.4),
 ]
 OTHER_GAME = ("Outros", None, 0.3)
 
@@ -112,7 +114,8 @@ def read_json(path: Path) -> dict:
 
 
 def norm_title(t: str) -> str:
-    return re.sub(r"[\W_]+", "", (t or "")[:80].lower())
+    """Igual ao bili_list.norm_title: sem o prefixo do jogo (antigo ou 【】), espaços, pontuação e maiúsculas."""
+    return game_prefix.match_key(t)
 
 
 def get(url: str, timeout: int = 30) -> bytes:
@@ -271,7 +274,7 @@ def core_key(title: str) -> str:
     sem "REFORGED"/"RETOLD" e sem o que vem depois do "|" (nome completo do campeonato, temporada, fase).
     Ex.: "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1" e
     "WARCRAFT 3: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions" dão a mesma chave."""
-    t = re.sub(r"\b(reforged|retold|definitive edition)\b", " ", (title or "").split("|")[0], flags=re.I)
+    t = re.sub(r"\b(reforged|retold|definitive edition)\b", " ", game_prefix.strip(title).split("|")[0], flags=re.I)
     return re.sub(r"[\W_]+", "", t.lower())
 
 
@@ -323,7 +326,7 @@ def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
             ids.add(vid)
     for b in read_json(BILI_PATH).get("videos") or []:
         ids.update(b.get("yt") or [])
-        t = b.get("n") or norm_title(b.get("title") or "")
+        t = norm_title(b.get("title") or "")  # não usa "n": pode ter sido gravado com a regra antiga
         if t:
             titles.add(t)
             titles.add(t.replace("reforged", ""))

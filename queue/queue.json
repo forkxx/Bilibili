@@ -4038,7 +4038,7 @@
     {
       "id": "mxmlg67zdwd5",
       "url": "https://www.youtube.com/watch?v=2YvIO4w-7XA",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-14T01:28:29.568Z",
       "title": "WARCRAFT 3: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | W3Champions",
@@ -4061,9 +4061,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-14T01:31:25+00:00",
+      "updated_at": "2026-12-14T01:31:27+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "2YvIO4w-7XA",
         "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champions Season 10 J4",
@@ -4103,7 +4103,8 @@
         "height": 1080,
         "channel": "Forkxx",
         "upload_date": "20220515"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49191937606"
     }
   ]
 }

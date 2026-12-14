@@ -1,5 +1,28 @@
 {
-  "items": [],
+  "items": [
+    {
+      "id": "mxneq3dgo0rw",
+      "url": "https://www.twitch.tv/videos/2958090073",
+      "status": "new",
+      "options": {
+        "count": 8,
+        "min": 20,
+        "max": 60
+      },
+      "created_at": "2026-12-14T15:08:01+00:00",
+      "clips": [],
+      "auto": "twitch",
+      "vod_created_at": "2026-12-13T23:02:38+00:00",
+      "yt": {
+        "source": "twitch",
+        "id": "2958090073",
+        "title": "BRASIL NA TTL6 BY @t90official | Se inscreva no !youtube",
+        "duration": 7870,
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/944b26d9f270fd9922c1_forkxx_319763144694_1797202950//thumb/thumb0-320x180.jpg",
+        "channel": "Forkxx"
+      }
+    }
+  ],
   "twitch_watch": {
     "channel": "forkxx",
     "enabled": true,
@@ -9,12 +32,20 @@
       "min": 20,
       "max": 60
     },
-    "error": "Faltam os secrets TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET (veja \"VODs da Twitch\" no README).",
-    "checked_at": "2026-12-14T14:58:22+00:00",
-    "user_id": null,
-    "seen": [],
-    "last_found": null,
+    "error": null,
+    "checked_at": "2026-12-14T15:08:01+00:00",
+    "user_id": "19531901",
+    "seen": [
+      "2958090073"
+    ],
+    "last_found": {
+      "count": 1,
+      "at": "2026-12-14T15:08:01+00:00"
+    },
     "since": "2026-12-05T18:34:29.876Z",
-    "check_now": true
+    "check_now": false,
+    "display_name": "Forkxx",
+    "live": false,
+    "waiting_live": false
   }
 }

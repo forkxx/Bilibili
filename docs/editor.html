@@ -76,6 +76,13 @@
           <button id="new-go" class="primary" type="button"><i data-icon="plus"></i>Criar</button>
         </div>
       </section>
+      <details id="store" class="card ed-store">
+        <summary><h2>Arquivos guardados no GitHub <span class="muted small" id="store-sum"></span></h2></summary>
+        <p class="muted small">Os vídeos do Editor e dos Cortes p/ Shorts ficam nas Releases do repositório. Aqui dá para ver quanto
+          cada um ocupa e apagar o que não precisa mais. Apagar um vídeo pronto não mexe no que já foi publicado na Bilibili.
+          <a href="#" id="store-refresh">Atualizar lista</a></p>
+        <div id="store-list"></div>
+      </details>
       <section aria-labelledby="list-h">
         <h2 id="list-h">Projetos <span class="muted" id="proj-count"></span></h2>
         <div id="projects" aria-live="polite"></div>

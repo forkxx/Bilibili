@@ -2136,23 +2136,29 @@
       "auto": "twitch",
       "vod_created_at": "2026-12-12T15:15:01+00:00",
       "yt": {
-        "source": "twitch",
-        "id": "2956673366",
+        "id": "v2956673366",
         "title": "BRASIL NA TTL6 - GABI VS ANTAGONIST | Se inscreva no !youtube",
         "duration": 5073,
-        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/d536258b7a7904eb3a8d_forkxx_319848053621_1797088493//thumb/thumb0-320x180.jpg",
+        "has_heatmap": false,
+        "source": "twitch",
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/d536258b7a7904eb3a8d_forkxx_319848053621_1797088493//thumb/thumb0-0x0.jpg",
         "channel": "Forkxx"
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49322142400",
-      "step": "baixando o áudio do VOD da Twitch",
+      "step": "procurando a sua câmera no vídeo",
       "stages": [
         {
           "k": "audio",
           "at": "2026-12-14T16:03:23+00:00"
+        },
+        {
+          "k": "camera",
+          "at": "2026-12-14T16:03:43+00:00"
         }
       ],
-      "updated_at": "2026-12-14T16:03:24+00:00"
+      "updated_at": "2026-12-14T16:03:43+00:00",
+      "transcribe_sec": null
     },
     {
       "id": "mxnfgxeux46r",

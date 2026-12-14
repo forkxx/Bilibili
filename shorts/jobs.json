@@ -543,23 +543,29 @@
       "auto": "twitch",
       "vod_created_at": "2026-12-06T17:56:19+00:00",
       "yt": {
-        "source": "twitch",
-        "id": "2951228294",
+        "id": "v2951228294",
         "title": "MUNDIAL DE WARCRAFT 3 - SELETIVAS FECHADAS | Se inscreva no !youtube",
         "duration": 8949,
-        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/644907752f8dd337d2e7_forkxx_319788742517_1796579771//thumb/thumb0-320x180.jpg",
+        "has_heatmap": false,
+        "source": "twitch",
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/644907752f8dd337d2e7_forkxx_319788742517_1796579771//thumb/thumb0-0x0.jpg",
         "channel": "Forkxx"
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49322142400",
-      "step": "baixando o áudio do VOD da Twitch",
+      "step": "procurando a sua câmera no vídeo",
       "stages": [
         {
           "k": "audio",
           "at": "2026-12-14T15:29:36+00:00"
+        },
+        {
+          "k": "camera",
+          "at": "2026-12-14T15:30:10+00:00"
         }
       ],
-      "updated_at": "2026-12-14T15:29:37+00:00"
+      "updated_at": "2026-12-14T15:30:11+00:00",
+      "transcribe_sec": 3600
     },
     {
       "id": "mxnfgxeubqxe",

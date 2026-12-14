@@ -506,6 +506,15 @@ Os Reels dos cortes aparecem numa lista à parte.
 
 O workflow **Estatísticas** (`.github/workflows/estatisticas.yml`) coleta os números todo dia às 06:17
 (horário de Brasília) e grava em `stats/stats.json`; o botão **Atualizar números** roda na hora.
+
+**Ganhando views agora (1 h / 12 h / 24 h):** no topo da página, um ranking dos vídeos que mais ganharam views
+no YouTube e na Bilibili no período escolhido. Vem do workflow **Views de hora em hora**
+(`.github/workflows/views-hora.yml` + `worker/stats_hourly.py`), que coleta só as views uma vez por hora e grava
+`hourly.json` na branch `views-hora` (um único commit sem histórico, guarda as últimas ~50 h). Como o cron do
+GitHub neste repositório atrasa horas, cada execução fica acordada ~5 h coletando de hora em hora e depois
+dispara a próxima; o cron a cada 3 h só religa a corrente se ela parar. Custo: 1 unidade da cota da YouTube
+Data API por coleta (de 10.000 por dia) e minutos grátis do Actions (repositório público). Os números de
+12 h e 24 h só ficam completos depois de 12 h e 24 h de coleta; até lá a página avisa e mostra o período real.
 Sem configuração extra ele usa o yt-dlp para o YouTube e o login da Bilibili que já existe. Se a Bilibili
 não devolveu o BV no envio, a coleta procura pelo título e grava o BV na fila. Opcional: o secret
 `YOUTUBE_API_KEY` (YouTube Data API v3, cota grátis) deixa a parte do YouTube mais rápida e estável.
@@ -590,6 +599,7 @@ worker/due.py             decide se a execução de hora em hora tem algo a faze
 worker/shorts.py          análise e geração dos cortes para Shorts (e Reels no Facebook)
 worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números
 worker/stats.py           coleta diária para a página Desempenho
+worker/stats_hourly.py    coleta de hora em hora (ranking "Ganhando views agora")
 stats/stats.json          números de cada vídeo por plataforma (criado pelo workflow)
 shorts/jobs.json          vídeos analisados e cortes sugeridos
 worker/thumb_translate.py tradução das thumbs para chinês (Claude + Gemini ou editor próprio)

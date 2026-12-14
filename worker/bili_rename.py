@@ -28,11 +28,10 @@ DRY_RUN = os.environ.get("DRY_RUN", "1").lower() not in ("0", "false", "no", "")
 LIMIT = int(os.environ.get("LIMIT", "0") or 0)
 PAUSE = float(os.environ.get("PAUSE", "8") or 8)
 
-# Campos do vídeo que a tela de edição da Bilibili reenvia. Só os que existirem na resposta entram.
-KEEP = ("aid", "copyright", "source", "tid", "tid_v2", "cover", "tag", "desc", "desc_format_id", "dynamic",
-        "mission_id", "topic_id", "no_reprint", "open_elec", "up_selection_reply", "up_close_reply",
-        "up_close_danmu", "is_only_self", "lossless_music", "dolby", "recreate", "no_disturbance", "neutral_mark",
-        "is_360", "interactive")
+# Campos do vídeo que o envio pela web aceita (os mesmos que o biliup manda). Só os que existirem entram.
+KEEP = ("aid", "copyright", "source", "tid", "tid_v2", "cover", "desc_format_id", "desc", "dynamic", "tag",
+        "dolby", "no_reprint", "is_only_self")
+DEBUG = os.environ.get("DEBUG", "") == "1"
 
 
 def log(*a):
@@ -64,6 +63,9 @@ def payload(data: dict, title: str) -> dict:
     arc = data.get("archive") or {}
     body = {k: arc[k] for k in KEEP if arc.get(k) is not None}
     body["title"] = title
+    body["subtitle"] = {"open": 0, "lan": ""}
+    if not body.get("tid_v2"):
+        body.pop("tid_v2", None)
     # Publicação agendada que ainda não aconteceu: mantém o horário
     dtime = int(arc.get("dtime") or 0)
     if dtime and dtime > time.time() + 7200:
@@ -79,9 +81,18 @@ def edit(jar: dict, bvid: str, title: str) -> None:
     csrf = jar.get("bili_jct") or ""
     if not csrf:
         raise RuntimeError("falta o cookie bili_jct no login da Bilibili")
-    body = payload(view(jar, bvid), title)
+    data = view(jar, bvid)
+    body = payload(data, title)
+    if DEBUG:
+        arc = data.get("archive") or {}
+        log("  archive:", json.dumps({k: (v if not isinstance(v, str) or len(v) < 60 else v[:60] + "…")
+                                      for k, v in arc.items()}, ensure_ascii=False))
+        log("  videos:", json.dumps(data.get("videos"), ensure_ascii=False)[:600])
+        log("  envio:", json.dumps({k: v for k, v in body.items() if k != "desc"}, ensure_ascii=False)[:1500])
     res = request(jar, "https://member.bilibili.com/x/vu/web/edit?csrf=" + urllib.parse.quote(csrf), body)
     if res.get("code") != 0:
+        if DEBUG:
+            log("  resposta:", json.dumps(res, ensure_ascii=False)[:500])
         raise RuntimeError(f"{res.get('code')} {res.get('message')}")
 
 

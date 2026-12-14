@@ -280,6 +280,33 @@ def suffix_key(title: str) -> str:
     return re.sub(r"[\W_]+", "", title.split("|", 1)[1].lower()) if "|" in (title or "") else ""
 
 
+# Palavras que não ajudam a dizer se dois títulos são do mesmo vídeo (jogo, formato, artigos)
+TOKEN_STOP = {"warcraft", "3", "iii", "reforged", "wc3", "ranked", "gameplay", "1v1", "2v2", "age", "of",
+              "mythology", "retold", "aom", "replay", "replays", "empires", "2", "aoe2", "remastered", "bfme2",
+              "o", "a", "e", "de", "do", "da", "na", "no", "the", "vs"}
+
+
+def title_tokens(title: str) -> frozenset:
+    import unicodedata
+
+    t = unicodedata.normalize("NFKD", (title or "").lower())
+    t = re.sub(r"(.)\1{2,}", r"\1", "".join(c for c in t if not unicodedata.combining(c)))  # INFERNOOOO
+    return frozenset(w for w in re.findall(r"[a-z0-9%]+", t) if w not in TOKEN_STOP)
+
+
+def same_video(title: str, dur: int, bili: list) -> bool:
+    """Enviado por fora com o título reescrito ("PISTOLOU CONTRA OS ELFOS" -> "MANDOU RAGE CONTRA OS
+    ELFOS"): a Bilibili guarda a duração com ~1 s de diferença, então duração igual (±3 s) + algumas
+    palavras em comum bastam."""
+    if not dur:
+        return False
+    mine = title_tokens(title)
+    for bdur, btoks in bili:
+        if abs(bdur - dur) <= 3 and mine and btoks and len(mine & btoks) / min(len(mine), len(btoks)) >= 0.3:
+            return True
+    return False
+
+
 DUR_TOL = 15  # segundos de diferença aceitos entre a duração no YouTube e na Bilibili
 
 
@@ -289,6 +316,7 @@ def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
     ids: set[str] = set()
     titles: set[str] = set()
     cores: dict[str, list] = {}
+    by_dur: list = []
     for it in read_json(QUEUE_PATH).get("items") or []:
         vid = (it.get("yt") or {}).get("id") or next(iter(YT_RE.findall(it.get("url") or "")), None)
         if vid:
@@ -302,6 +330,9 @@ def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
         k = core_key(b.get("title") or "")
         if len(k) >= 12:  # chave curta demais ("WARCRAFT 3:") reconheceria vídeos que não são o mesmo
             cores.setdefault(k, []).append((b.get("duration"), suffix_key(b.get("title") or "")))
+        if b.get("duration"):
+            by_dur.append((int(b["duration"]), title_tokens(b.get("title") or "")))
+    cores[""] = by_dur  # (chave vazia nunca é de título: guarda a lista por duração)
     return ids, titles, cores
 
 
@@ -310,6 +341,8 @@ def is_known(v: dict, ids: set[str], titles: set[str], cores: dict[str, list] | 
         return True
     t = norm_title(v["title"])
     if t and (t in titles or t.replace("reforged", "") in titles):
+        return True
+    if same_video(v["title"], v.get("duration") or 0, (cores or {}).get("") or []):
         return True
     # Título encurtado na Bilibili: mesma chave e, quando a Bilibili informa a duração, a mesma duração
     # (o campeonato encurtado na Bilibili tem que estar dentro do campeonato do YouTube)

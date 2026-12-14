@@ -45,9 +45,14 @@ input.sr-only:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 
 }
 .recent-head > .recent-tools { min-width: 0; max-width: 100%; }
 
-/* Cabeçalho em celular pequeno (360px): os 6 ícones de página + Processar + menu passavam
-   da tela e o botão de menu (⋯) ficava cortado. Os ícones dividem o espaço que sobra. */
-@media (max-width: 400px) {
+/* Cabeçalho no celular: com 7 páginas (Editor novo), os ícones + Processar + menu passavam
+   da tela (até 412px) e o botão de menu (⋯) ficava cortado. Os ícones dividem o espaço que sobra.
+   O rótulo das páginas some no celular em todas as páginas (antes dependia do plataformas.css). */
+@media (max-width: 1000px) {
+  .pages .nav-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pages a .ic { width: 20px; height: 20px; }
+}
+@media (max-width: 560px) {
   .topbar-inner { gap: 4px; padding: 8px 8px; }
   .actions { gap: 4px; }
   .pages { flex: 1 1 auto; min-width: 0; gap: 0; justify-content: space-between; }
@@ -104,11 +109,11 @@ input.sr-only:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 
   .subs-edit .grid3 { grid-template-columns: 1fr; }
 }
 
-/* Celular deitado, tablet e notebook pequeno (761–1300px): o cabeçalho com todos os rótulos
-   passava da tela (até 350px a mais em 800px) e a página rolava para o lado.
-   Nessa faixa "Execuções" e "Configurar" vão para o menu ⋯, como no celular; abaixo de 1000px
-   o menu de páginas mostra só os ícones. */
-@media (min-width: 761px) and (max-width: 1300px) {
+/* Celular deitado, tablet e notebook (761–1600px): com 7 páginas no menu, o cabeçalho com todos os rótulos
+   passava da tela (350px a mais em 800px, 120px a mais em 1440px) e a página rolava para o lado.
+   Nessa faixa "Execuções" e "Configurar" vão para o menu ⋯, como no celular
+   (abaixo de 1000px o menu de páginas já mostra só os ícones, ver regra do cabeçalho acima). */
+@media (min-width: 761px) and (max-width: 1600px) {
   .topbar-inner { gap: 10px; }
   .pages a { padding-left: 9px; padding-right: 9px; }
   #btn-menu { display: inline-flex; }
@@ -122,6 +127,14 @@ input.sr-only:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 
 }
 @media (min-width: 761px) and (max-width: 1000px) {
   .brand-text small { display: none; }
-  .pages .nav-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .pages a .ic { width: 20px; height: 20px; }
 }
+
+/* Fila entre 481 e 640px (celular grande deitado / tablet pequeno): abas + grade/lista + Atualizar
+   ficavam numa linha só e passavam da tela. Agora quebram em duas linhas. */
+@media (max-width: 640px) {
+  .queue-tools { width: 100%; flex-wrap: wrap; }
+  .queue-tools .seg:not(.view-toggle) { flex: 1 1 100%; min-width: 0; display: flex; }
+  .queue-tools .seg:not(.view-toggle) button { flex: 1 1 auto; }
+  .queue-tools .seg.view-toggle { margin-left: auto; }
+}
+@media (min-width: 1101px) { .topbar-inner { max-width: 1280px; } }

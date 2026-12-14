@@ -90,7 +90,7 @@ function youtubeId(url) {
 
 function ytThumb(item) {
   const id = item.yt?.id || youtubeId(item.url);
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : "";
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : (item.yt?.thumbnail || "");
 }
 
 function ytThumbMax(item) {
@@ -1141,7 +1141,7 @@ function itemHtml(i) {
       </div>
       <div class="body">
         ${platformsHtml(i)}
-        <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${i.kind === "short" ? `<span class="wbadge kind-short" title="Short do YouTube (vídeo vertical)">Short</span> ` : ""}${esc(title)}</h3>
+        <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${i.kind === "short" ? `<span class="wbadge kind-short" title="${i.origin === "editor" ? "Vídeo vertical montado no Editor" : "Short do YouTube (vídeo vertical)"}">Short</span> ` : ""}${i.origin === "editor" ? `<span class="wbadge kind-editor" title="Montado no Editor de vídeos">Editor</span> ` : ""}${esc(title)}</h3>
         ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
         ${auto ? autoBoxHtml(auto) : stepsHtml(i)}
         ${notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
@@ -1298,7 +1298,8 @@ function tileHtml(i) {
         <button class="ghost small" data-act="unwait" aria-label="Remover da lista de espera" title="Remover da lista de espera">${icon("trash")}<span class="tile-lbl">Remover</span></button>
       </div></div>
       <h3 id="t-${esc(i.id)}" class="clamp" title="${esc(title)}"${needsTitle ? ` data-oembed="${esc(vid)}"` : ""}>${esc(title)}</h3>
-      ${i.kind === "short" ? `<span class="wbadge kind-short" title="Short do YouTube (vídeo vertical)">Short</span>` : ""}
+      ${i.kind === "short" ? `<span class="wbadge kind-short" title="${i.origin === "editor" ? "Vídeo vertical montado no Editor" : "Short do YouTube (vídeo vertical)"}">Short</span>` : ""}
+      ${i.origin === "editor" ? `<span class="wbadge kind-editor" title="Montado no Editor de vídeos">Editor</span>` : ""}
       ${d ? `<span class="wbadge old">parado há ${d} dias</span>` : ""}
       ${onBili(i) ? `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(onBili(i))})">já na Bilibili</span>` : ""}
     </article>`;
@@ -2066,7 +2067,8 @@ function openEditor(id) {
 /** Valores atuais do formulário, para saber se há alterações não salvas. */
 function editorSnapshot() {
   const vals = [...document.querySelectorAll("#ed-form input, #ed-form textarea, #ed-form select")]
-    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new" && el.id !== "ed-tzh-hint")
+    .filter((el) => el.type !== "file" && el.id !== "prof-name" && el.id !== "cat-search" && el.id !== "ed-tag-new"
+      && !["ed-tzh-hint", "ed-tzh-answer", "ed-tzh-prompt", "ed-zh-answer", "ed-zh-prompt"].includes(el.id))
     .map((el) => (el.type === "checkbox" || el.type === "radio" ? el.checked : el.value));
   return JSON.stringify([vals, !!state.coverFile]);
 }

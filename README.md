@@ -283,6 +283,38 @@ entram VODs dos últimos 3 dias. Uma live que ainda está no ar espera terminar.
 ou só para inscritos ficam de fora. Cada vídeo da Twitch mostra em quantos dias o VOD some, porque depois
 disso não dá mais para gerar cortes novos dele (os que já estão prontos continuam).
 
+## Editor de vídeos
+
+A página **Editor** (`docs/editor.html`, link no topo do site) recebe as gravações brutas, sugere a edição e gera
+o vídeo **1080p horizontal (16:9)** e os **Shorts/Reels verticais (9:16)**.
+
+1. Crie um projeto e escolha (ou arraste) os vídeos brutos. Eles sobem em pedaços de 16 MB pela API do GitHub,
+   direto do navegador (a página precisa ficar aberta até terminar; se parar, escolha o mesmo arquivo de novo e
+   o envio continua de onde parou). Arquivo muito grande? Cole um link do Google Drive, YouTube não listado,
+   VOD da Twitch ou MP4 direto, e o GitHub baixa de lá.
+2. O workflow **Editor de vídeos** (`.github/workflows/editor.yml`, `worker/editor.py`) junta os pedaços, guarda o
+   original na release `editor` e, numa passada só do ffmpeg, faz uma prévia leve (480p) e mede a cada 0,5 s o
+   volume do áudio, a mudança na imagem (batalha, câmera andando) e as telas paradas por 4 s ou mais
+   (carregamento, menu, pausa). Uma hora de gravação leva uns 10 a 20 minutos.
+3. A sugestão é montada no próprio navegador a partir dessas medições (mudar uma opção é instantâneo):
+   - **Vídeo 16:9:** corta telas paradas e trechos sem som e sem ação; se escolher **~8**, **~12** ou **~20 min**,
+     tira os trechos mais calmos até caber. **Gancho** abre o vídeo com o lance mais forte (8 s).
+   - **Shorts/Reels:** os trechos de 30, 45 ou 60 s com mais ação, sem repetir. Enquadramento **Tela inteira +
+     fundo** (o jogo inteiro no meio, com o próprio vídeo desfocado atrás, bom para RTS porque aparece o mapa
+     todo; tem posição e zoom) ou **Recorte vertical** (uma faixa da tela, com a posição escolhida).
+   - O mapa "Como cada bruto foi usado" mostra o que entrou, o que foi cortado e por quê.
+4. Ajuste à vontade: início e fim de cada trecho, ordem, ligar/desligar, apagar, adicionar trecho ou Short. A
+   prévia toca a edição inteira em sequência (ou o Short no formato vertical). As mudanças salvam sozinhas.
+5. **Gerar vídeos** monta o 16:9 em 1920×1080 (H.264, CRF 18, 30 ou 60 fps conforme os brutos) e cada Short em
+   1080×1920. Cada vídeo pronto tem **Baixar MP4** e **Mandar para a fila da Bilibili**: entra na lista de espera
+   da Fila (os verticais com o selo Short e a capa 16:9 montada sozinha) e sobe como qualquer outro vídeo.
+
+Limites: o runner do GitHub tem uns 14 GB livres de disco e 6 horas por execução; para gravações muito longas ou
+pesadas, use o runner no seu PC (`RUNNER_LABEL`, veja acima). Como o repositório é público, os brutos, as prévias e
+os vídeos prontos ficam visíveis na página de Releases; excluir o projeto apaga todos. Os originais de projetos
+parados há 30 dias são apagados sozinhos (variável `EDITOR_KEEP_RAW_DAYS`); a prévia e os vídeos prontos ficam.
+Variáveis opcionais: `EDITOR_CRF` (18) e `EDITOR_PRESET` (`fast`).
+
 ## Outras plataformas: Dailymotion e Facebook
 
 O mesmo vídeo que vai para a Bilibili pode subir também na sua **Página do Facebook**. No editor, aba
@@ -391,13 +423,20 @@ A Bilibili não traduz o título para o público chinês. A tradução automáti
 e danmaku) aparece só para quem usa o app ou o site em **inglês** ou **chinês tradicional**; quem usa em chinês
 simplificado (o padrão na China) vê o título exatamente como foi enviado. Por isso vale publicar em chinês.
 
-Na tela **Revisar e subir para a Bilibili**, aba **Texto**, o botão **Sugerir em chinês** pede ao Claude 3 títulos
+Na tela **Revisar e subir para a Bilibili**, aba **Texto**, o quadro **Título e descrição em chinês** pede ao Claude 3 títulos
 (recomendado, mais chamativo e mais informativo, com o nome do jogo entre 【】 como 【War3】), uma descrição curta e
 tags no jeito que o público chinês busca, cada um com a tradução de volta para o português. Nada muda até você clicar
 em **Usar este título**, **Usar esta descrição**, **Adicionar às tags** ou **Usar tudo**; **Voltar ao original**
 desfaz. Em **Opções** dá para dar uma preferência ("citar que o jogador é brasileiro").
 
-O pedido fica em `textos/jobs.json` e o workflow **Títulos em chinês** (`.github/workflows/textos-zh.yml`,
+**Sem chave da API (modo manual, sem custo extra):** clique em **Copiar pedido**, cole no app do Claude que você já usa,
+copie a resposta inteira e cole no campo da tela; **Ler resposta** mostra as mesmas opções para usar. O mesmo vale para a
+thumb: na aba **Thumb**, marque **Traduzida para chinês (中文)**, abra a thumb e salve a imagem, clique em **Copiar
+pedido**, anexe a imagem no app do Claude junto com o pedido e cole a resposta de volta. **Montar a thumb em chinês**
+manda a resposta para o workflow **Thumbs em chinês**, que monta a imagem com o editor próprio (sem chave nenhuma) em 1 a
+3 minutos. Sem a chave da Anthropic a conferência final pelo Claude e o Gemini ficam de fora.
+
+Com a chave, o botão automático fica em **Opções**: o pedido vai para `textos/jobs.json` e o workflow **Títulos em chinês** (`.github/workflows/textos-zh.yml`,
 `worker/text_zh.py`) responde em cerca de 1 minuto. Usa o mesmo secret `ANTHROPIC_API_KEY` das Thumbs em chinês
 (e a variável `CLAUDE_MODEL`). Custa menos de 1 centavo de dólar por pedido.
 

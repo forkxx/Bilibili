@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Editor de vídeos · Vitrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vitrine">
+  <script>
+    // Troca de página sem piscar: o conteúdo ganha nome de transição só durante a navegação entre as páginas
+    (function () {
+      var h = document.documentElement;
+      function on(e) { if (!e.viewTransition) return; h.classList.add("vt-nav"); e.viewTransition.finished.finally(function () { h.classList.remove("vt-nav"); }); }
+      addEventListener("pageswap", on);
+      addEventListener("pagereveal", on);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>Vitrine</b><small>Editor de vídeos</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="editor.html" aria-current="page"><i data-icon="film"></i><span class="nav-lbl">Editor</span></a>
+        <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+        <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
+      </nav>
+      <div class="actions">
+        <button id="btn-run" class="ghost" title="Começa agora a preparar os brutos e gerar os vídeos pedidos"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
+          <a id="link-release" class="btn ghost" target="_blank" rel="noopener"><i data-icon="download"></i>Arquivos (release)</a>
+          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Editor de vídeos</h1>
+
+    <section id="need-token" class="card hidden">
+      <h2>Falta configurar</h2>
+      <p>Para usar o editor, conecte o site ao GitHub primeiro.</p>
+      <a href="./#configurar" class="btn primary"><i data-icon="gear"></i>Abrir a configuração</a>
+    </section>
+
+    <!-- Lista de projetos -->
+    <section id="home" class="hidden">
+      <section class="card" aria-labelledby="new-h">
+        <h2 id="new-h">Novo projeto</h2>
+        <p class="muted small">Suba as gravações brutas (uma partida, várias partes, a câmera…). A Vitrine mede o som e a ação de cada
+          uma, sugere o que cortar e em que ordem, mostra a prévia e gera o vídeo em <b>1080p horizontal (16:9)</b> e os
+          <b>Shorts/Reels verticais (9:16)</b>, prontos para mandar para a fila da Bilibili.</p>
+        <div class="row ed-new">
+          <label for="new-name" class="sr-only">Nome do projeto</label>
+          <input id="new-name" placeholder="Nome do projeto (ex.: AOE2 · ranked contra mongóis)" autocomplete="off" maxlength="80">
+          <button id="new-go" class="primary" type="button"><i data-icon="plus"></i>Criar</button>
+        </div>
+      </section>
+      <section aria-labelledby="list-h">
+        <h2 id="list-h">Projetos <span class="muted" id="proj-count"></span></h2>
+        <div id="projects" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <!-- Projeto aberto -->
+    <section id="proj" class="hidden" aria-labelledby="proj-name">
+      <div class="row wrap ed-head">
+        <button id="proj-back" class="ghost small" type="button"><i data-icon="left"></i>Projetos</button>
+        <h2 id="proj-name" class="ed-title" tabindex="-1"></h2>
+        <span id="proj-badge"></span>
+        <span class="spacer"></span>
+        <span id="save-state" class="muted small" aria-live="polite"></span>
+        <button id="proj-rename" class="ghost small" type="button"><i data-icon="pen"></i>Renomear</button>
+        <button id="proj-del" class="ghost small danger" type="button"><i data-icon="trash"></i>Excluir</button>
+      </div>
+
+      <section class="card" aria-labelledby="raw-h">
+        <div class="row space wrap">
+          <h2 id="raw-h">1. Materiais brutos</h2>
+          <span class="muted small" id="raw-sum"></span>
+        </div>
+        <label id="drop" class="ed-drop" for="raw-files">
+          <i data-icon="up"></i>
+          <span><b>Escolher vídeos</b> ou arrastar para cá<br>
+            <span class="muted small">MP4, MKV, MOV… em qualquer resolução. A ordem da lista é a ordem do vídeo final (dá para mudar).</span></span>
+          <input id="raw-files" type="file" accept="video/*,.mkv,.flv,.ts" multiple class="sr-only">
+        </label>
+        <details class="ed-link">
+          <summary>Arquivo muito grande? Cole um link</summary>
+          <p class="muted small">Google Drive (compartilhado como "qualquer pessoa com o link"), YouTube não listado, VOD da Twitch ou
+            link direto de um MP4. O GitHub baixa direto de lá, sem passar pela sua internet.</p>
+          <div class="row">
+            <label for="raw-url" class="sr-only">Link do vídeo bruto</label>
+            <input id="raw-url" type="url" inputmode="url" placeholder="https://drive.google.com/file/d/…" autocomplete="off">
+            <button id="raw-url-go" class="ghost" type="button"><i data-icon="plus"></i>Adicionar</button>
+          </div>
+        </details>
+        <ol id="clips" class="ed-clips"></ol>
+        <p class="muted small ed-note"><i data-icon="alert"></i><span>O repositório é público: os brutos, as prévias e os vídeos prontos ficam
+          na release <b>editor</b> e podem ser vistos por quem abrir a página de Releases. Ao excluir o projeto, tudo é apagado.</span></p>
+      </section>
+
+      <section id="sug" class="card hidden" aria-labelledby="sug-h">
+        <div class="row space wrap">
+          <h2 id="sug-h">2. Sugestão de edição</h2>
+          <button id="sug-redo" class="ghost small" type="button"><i data-icon="wand"></i>Sugerir de novo</button>
+        </div>
+        <div class="ed-opts">
+          <div class="ed-opt"><span class="ed-lbl" id="opt-target-l">Duração do vídeo 16:9</span>
+            <div class="seg" id="opt-target" role="group" aria-labelledby="opt-target-l"></div></div>
+          <div class="ed-opt"><span class="ed-lbl" id="opt-shorts-l">Shorts/Reels</span>
+            <div class="seg" id="opt-shorts" role="group" aria-labelledby="opt-shorts-l"></div>
+            <div class="seg" id="opt-slen" role="group" aria-label="Duração de cada Short"></div></div>
+          <label class="inline"><input type="checkbox" id="opt-hook">Abrir com um gancho (o momento mais forte nos primeiros segundos)</label>
+        </div>
+        <p id="sug-sum" class="ed-sum"></p>
+        <div class="seg ed-tabs" role="tablist" aria-label="Formato">
+          <button type="button" role="tab" id="tab-h" aria-controls="pane-h" aria-pressed="true" aria-selected="true">Vídeo 16:9 · 1080p</button>
+          <button type="button" role="tab" id="tab-v" aria-controls="pane-v" aria-pressed="false" aria-selected="false">Shorts/Reels 9:16 <b id="v-count">0</b></button>
+        </div>
+
+        <div id="pane-h" role="tabpanel" aria-labelledby="tab-h">
+          <div class="ed-player">
+            <div class="ed-stage h" id="stage-h"><video id="pv-h" playsinline preload="metadata"></video>
+              <div class="ed-stage-msg hidden" id="msg-h"></div></div>
+            <div class="ed-ctrl row wrap">
+              <button id="h-prev" class="ghost small icon-only" type="button" aria-label="Trecho anterior"><i data-icon="left"></i></button>
+              <button id="h-play" class="primary small" type="button"><i data-icon="play"></i><span>Ver prévia</span></button>
+              <button id="h-next" class="ghost small icon-only" type="button" aria-label="Próximo trecho"><i data-icon="right"></i></button>
+              <span id="h-pos" class="muted small ed-pos"></span>
+            </div>
+            <div id="h-timeline" class="ed-timeline" aria-label="Linha do tempo do vídeo final"></div>
+          </div>
+          <h3 class="ed-sub">Como cada bruto foi usado</h3>
+          <div id="h-map" class="ed-map"></div>
+          <div class="row space wrap ed-sub">
+            <h3>Trechos, na ordem do vídeo</h3>
+            <button id="h-add" class="ghost small" type="button"><i data-icon="plus"></i>Adicionar trecho</button>
+          </div>
+          <ol id="h-segs" class="ed-segs"></ol>
+        </div>
+
+        <div id="pane-v" role="tabpanel" aria-labelledby="tab-v" class="hidden">
+          <div class="ed-vwrap">
+            <div class="ed-player v">
+              <div class="ed-stage v" id="stage-v">
+                <video id="pv-vbg" muted playsinline preload="metadata" aria-hidden="true"></video>
+                <video id="pv-v" playsinline preload="metadata"></video>
+                <div class="ed-safe hidden" id="v-safe" aria-hidden="true"></div>
+                <div class="ed-stage-msg hidden" id="msg-v"></div>
+              </div>
+              <div class="ed-ctrl row wrap">
+                <button id="v-play" class="primary small" type="button"><i data-icon="play"></i><span>Ver prévia</span></button>
+                <span id="v-pos" class="muted small ed-pos"></span>
+              </div>
+              <label class="inline small"><input type="checkbox" id="v-safe-on">Mostrar o que os botões do app cobrem</label>
+            </div>
+            <div class="ed-vside">
+              <ol id="v-list" class="ed-shorts"></ol>
+              <button id="v-add" class="ghost small" type="button"><i data-icon="plus"></i>Novo Short</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="out" class="card hidden" aria-labelledby="out-h">
+        <h2 id="out-h">3. Gerar os vídeos</h2>
+        <div id="out-want" class="ed-want"></div>
+        <div class="row wrap">
+          <button id="out-go" class="primary" type="button"><i data-icon="film"></i>Gerar vídeos</button>
+          <span id="out-step" class="muted small" aria-live="polite"></span>
+        </div>
+        <div id="out-files" class="ed-files"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="seg-dlg" class="ed-dlg" aria-labelledby="seg-dlg-h">
+    <form method="dialog">
+      <h2 id="seg-dlg-h">Adicionar trecho</h2>
+      <label>Bruto <select id="sd-clip"></select></label>
+      <div class="row">
+        <label>Começa em <input id="sd-start" placeholder="0:00" inputmode="decimal"></label>
+        <label>Termina em <input id="sd-end" placeholder="0:30" inputmode="decimal"></label>
+      </div>
+      <p class="muted small">Use minutos:segundos (ex.: 12:05) ou só segundos.</p>
+      <div class="row end">
+        <button value="cancel" class="ghost" type="submit">Cancelar</button>
+        <button id="sd-ok" value="ok" class="primary" type="submit">Adicionar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="./#ytshorts">Shorts do YouTube</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="editor.html">Editor</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="editor.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

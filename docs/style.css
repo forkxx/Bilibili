@@ -890,3 +890,12 @@ body.has-bulk .updock { display: none; }
 @media (prefers-color-scheme: dark) { .wbadge.kind-short { background: #3b1222; color: #ff9fbf; } }
 @media (hover: none) { .ytstile .tile-acts { position: static; } }
 @media (max-width: 640px) { .ytshorts-row { grid-auto-columns: 42%; } }
+.wbadge.kind-editor { background: #ede5ff; color: #5b21b6; vertical-align: 2px; }
+@media (prefers-color-scheme: dark) { .wbadge.kind-editor { background: #2a1d4a; color: #c4b0ff; } }
+
+/* Modo manual (pedido copiado para o app do Claude e resposta colada de volta) */
+.manual-steps { margin: 8px 0 4px; padding-left: 20px; }
+.manual-steps li { margin: 6px 0; }
+.manual-steps textarea { display: block; width: 100%; margin: 6px 0; font-size: var(--t-sm); }
+.manual-steps .ic { width: 14px; height: 14px; vertical-align: -2px; }
+#ed-tzh-prompt, #ed-zh-prompt { width: 100%; font-size: var(--t-sm); }

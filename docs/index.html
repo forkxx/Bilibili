@@ -204,6 +204,21 @@
           <div class="meter" data-for="ed-desc" aria-hidden="true"><i></i></div>
           <button type="button" id="ed-desc-yt" class="ghost small">Usar descrição original do YouTube</button>
 
+          <div id="ed-tzh" class="ed-zh ed-tzh" aria-live="polite">
+            <p class="row space wrap" style="margin:0">
+              <b>Título e descrição em chinês (中文)</b>
+              <button id="ed-tzh-go" type="button" class="ghost small"><i data-icon="translate"></i><span>Sugerir em chinês</span></button>
+            </p>
+            <p class="muted small" style="margin:4px 0 0">A Bilibili não traduz o título para quem usa o app em chinês: o público chinês vê
+              exatamente o que você escrever. Sugere 3 títulos, descrição e tags no estilo da Bilibili. Nada muda até você clicar em Usar.</p>
+            <details class="ed-zh-opts">
+              <summary>Opções</summary>
+              <label>Preferência <span class="muted">(opcional)</span>
+                <input id="ed-tzh-hint" placeholder="ex.: citar que o jogador é brasileiro, mais curto"></label>
+            </details>
+            <div id="ed-tzh-status" class="ed-zh-status"></div>
+          </div>
+
           <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
           <div class="tagbox" id="ed-tagbox">
             <span id="ed-tag-pills" class="row wrap" style="gap:6px"></span>
@@ -334,6 +349,7 @@
   <script src="ytshorts.js"></script>
   <script src="app.js"></script>
   <script src="thumbzh.js"></script>
+  <script src="textzh.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

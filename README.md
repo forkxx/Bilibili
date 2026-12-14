@@ -385,6 +385,22 @@ Configuração (Settings → Secrets and variables → Actions):
 
 As imagens enviadas ficam em `thumbs/in/` e as prontas em `thumbs/out/` (públicas se o repositório for público).
 
+## Título e descrição em chinês
+
+A Bilibili não traduz o título para o público chinês. A tradução automática dela (títulos, descrições, comentários
+e danmaku) aparece só para quem usa o app ou o site em **inglês** ou **chinês tradicional**; quem usa em chinês
+simplificado (o padrão na China) vê o título exatamente como foi enviado. Por isso vale publicar em chinês.
+
+Na tela **Revisar e subir para a Bilibili**, aba **Texto**, o botão **Sugerir em chinês** pede ao Claude 3 títulos
+(recomendado, mais chamativo e mais informativo, com o nome do jogo entre 【】 como 【War3】), uma descrição curta e
+tags no jeito que o público chinês busca, cada um com a tradução de volta para o português. Nada muda até você clicar
+em **Usar este título**, **Usar esta descrição**, **Adicionar às tags** ou **Usar tudo**; **Voltar ao original**
+desfaz. Em **Opções** dá para dar uma preferência ("citar que o jogador é brasileiro").
+
+O pedido fica em `textos/jobs.json` e o workflow **Títulos em chinês** (`.github/workflows/textos-zh.yml`,
+`worker/text_zh.py`) responde em cerca de 1 minuto. Usa o mesmo secret `ANTHROPIC_API_KEY` das Thumbs em chinês
+(e a variável `CLAUDE_MODEL`). Custa menos de 1 centavo de dólar por pedido.
+
 ## Ideias para as redes
 
 A aba **Ideias** (`docs/ideias.html`) é um mural de postagens de outros perfis que você guarda como referência,
@@ -485,7 +501,7 @@ execução, então não há o que reaproveitar.
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
-| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês e Ideias | Claude: escolhe a tradução, explica e confere a imagem; gera as ideias da aba Ideias |
+| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês e Ideias | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
 | `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
 | `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês (o `CLAUDE_MODEL` vale também para Ideias) |
 
@@ -505,6 +521,8 @@ stats/stats.json          números de cada vídeo por plataforma (criado pelo wo
 shorts/jobs.json          vídeos analisados e cortes sugeridos
 worker/thumb_translate.py tradução das thumbs para chinês (Claude + Gemini ou editor próprio)
 thumbs/jobs.json          pedidos de tradução de thumbs; imagens em thumbs/in e thumbs/out
+worker/text_zh.py         sugestão de título, descrição e tags em chinês (Claude)
+textos/jobs.json          pedidos de sugestão de título em chinês
 worker/ideias.py          aba Ideias: dados dos posts de referência e ideias geradas pelo Claude
 ideias/referencias.json   mural de referências; imagens em ideias/img e prints em ideias/in
 .github/workflows/        GitHub Actions

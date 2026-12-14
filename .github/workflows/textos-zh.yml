@@ -1,0 +1,55 @@
+name: Títulos em chinês
+
+on:
+  # O site grava textos/jobs.json -> roda na hora
+  push:
+    branches: [main]
+    paths: ["textos/jobs.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # gravar o resultado em textos/jobs.json
+
+concurrency:
+  group: textos-zh
+  cancel-in-progress: false
+
+jobs:
+  sugerir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Verificar se há algo a fazer
+        id: check
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          p = "textos/jobs.json"
+          jobs = json.load(open(p, encoding="utf-8")).get("items", []) if os.path.exists(p) else []
+          print("work=" + ("true" if any(j.get("status") == "new" for j in jobs) else "false"))
+          PY
+
+      - uses: actions/setup-python@v6
+        if: steps.check.outputs.work == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        if: steps.check.outputs.work == 'true'
+        run: pip install --upgrade "anthropic>=2.20"
+
+      - name: Sugerir título e descrição em chinês
+        if: steps.check.outputs.work == 'true'
+        env:
+          BRANCH: main
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          python worker/text_zh.py

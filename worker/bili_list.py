@@ -12,7 +12,8 @@ Atualiza quando:
 Formato:
   {
     "checked_at": "...", "count": 123,
-    "videos": [{"bv": "BV...", "title": "...", "n": "<título normalizado>", "yt": ["<id>", ...], "ctime": 1700000000}]
+    "videos": [{"bv": "BV...", "title": "...", "n": "<título normalizado>", "yt": ["<id>", ...], "ctime": 1700000000,
+                "duration": 1250}]
   }
 """
 
@@ -112,7 +113,7 @@ def build(jar: dict) -> list[dict]:
         title = str(arc.get("title") or "")
         yt = list(dict.fromkeys(YT_RE.findall(f"{arc.get('source') or ''} {arc.get('desc') or ''}")))
         out.append({"bv": bv, "title": title[:120], "n": norm_title(title), "yt": yt,
-                    "ctime": int(arc.get("ctime") or 0) or None})
+                    "ctime": int(arc.get("ctime") or 0) or None, "duration": int(arc.get("duration") or 0) or None})
     return out
 
 

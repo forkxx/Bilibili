@@ -266,10 +266,29 @@ def load_hidden() -> None:
     HIDDEN.update(h.get("id") for h in read_json(HIDDEN_PATH).get("hidden") or [] if h.get("id"))
 
 
-def known_on_bilibili() -> tuple[set[str], set[str]]:
-    """IDs do YouTube e títulos normalizados que já estão na fila ou na conta da Bilibili."""
+def core_key(title: str) -> str:
+    """Título reduzido ao essencial, para reconhecer na Bilibili um vídeo enviado com o título encurtado:
+    sem "REFORGED"/"RETOLD" e sem o que vem depois do "|" (nome completo do campeonato, temporada, fase).
+    Ex.: "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1" e
+    "WARCRAFT 3: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions" dão a mesma chave."""
+    t = re.sub(r"\b(reforged|retold|definitive edition)\b", " ", (title or "").split("|")[0], flags=re.I)
+    return re.sub(r"[\W_]+", "", t.lower())
+
+
+def suffix_key(title: str) -> str:
+    """O que vem depois do "|" (campeonato), normalizado."""
+    return re.sub(r"[\W_]+", "", title.split("|", 1)[1].lower()) if "|" in (title or "") else ""
+
+
+DUR_TOL = 15  # segundos de diferença aceitos entre a duração no YouTube e na Bilibili
+
+
+def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
+    """IDs do YouTube, títulos normalizados e chaves de título (com a duração na Bilibili, se conhecida)
+    que já estão na fila ou na conta da Bilibili."""
     ids: set[str] = set()
     titles: set[str] = set()
+    cores: dict[str, list] = {}
     for it in read_json(QUEUE_PATH).get("items") or []:
         vid = (it.get("yt") or {}).get("id") or next(iter(YT_RE.findall(it.get("url") or "")), None)
         if vid:
@@ -280,14 +299,27 @@ def known_on_bilibili() -> tuple[set[str], set[str]]:
         if t:
             titles.add(t)
             titles.add(t.replace("reforged", ""))
-    return ids, titles
+        k = core_key(b.get("title") or "")
+        if len(k) >= 12:  # chave curta demais ("WARCRAFT 3:") reconheceria vídeos que não são o mesmo
+            cores.setdefault(k, []).append((b.get("duration"), suffix_key(b.get("title") or "")))
+    return ids, titles, cores
 
 
-def is_known(v: dict, ids: set[str], titles: set[str]) -> bool:
+def is_known(v: dict, ids: set[str], titles: set[str], cores: dict[str, list] | None = None) -> bool:
     if v["id"] in ids or v["id"] in HIDDEN:
         return True
     t = norm_title(v["title"])
-    return bool(t) and (t in titles or t.replace("reforged", "") in titles)
+    if t and (t in titles or t.replace("reforged", "") in titles):
+        return True
+    # Título encurtado na Bilibili: mesma chave e, quando a Bilibili informa a duração, a mesma duração
+    # (o campeonato encurtado na Bilibili tem que estar dentro do campeonato do YouTube)
+    suffix = suffix_key(v["title"])
+    for dur, suf in (cores or {}).get(core_key(v["title"])) or []:
+        if suf and suf not in suffix:
+            continue
+        if dur is None or not v.get("duration") or abs(int(dur) - int(v["duration"])) <= DUR_TOL:
+            return True
+    return False
 
 
 # ---------------------------------------------------------------- nota
@@ -547,11 +579,11 @@ def main() -> int:
                and not (0 < v["duration"] <= SHORT_SEC and "#short" in v["title"].lower())]
     log(f"[sugestões] {len(videos)} vídeo(s) no canal, {len(regular)} sem Shorts nem lives (fonte: {source})")
 
-    ids, titles = known_on_bilibili()
+    ids, titles, cores = known_on_bilibili()
     load_hidden()
     cache = old.get("cache") or {}
     score(regular)  # a nota usa o canal todo como referência, inclusive o que já foi enviado
-    free = [v for v in regular if not is_known(v, ids, titles)]
+    free = [v for v in regular if not is_known(v, ids, titles, cores)]
     free.sort(key=lambda v: (-v["score"], -v["views"]))
     if source == "yt-dlp":
         # A aba "Vídeos" não traz curtidas, comentários nem data: lê a página dos candidatos mais promissores
@@ -559,7 +591,7 @@ def main() -> int:
         details_ytdlp(free[:DETAIL_MAX], cache)
         regular = [v for v in regular if not v["live"]]
         score(regular)
-        free = [v for v in regular if not is_known(v, ids, titles)]
+        free = [v for v in regular if not is_known(v, ids, titles, cores)]
         free.sort(key=lambda v: (-v["score"], -v["views"]))
         limit = now() - timedelta(days=60)
         cache = {k: c for k, c in cache.items() if (parse_dt(c.get("at")) or limit) > limit}

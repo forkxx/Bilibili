@@ -3,10 +3,11 @@
 // item_id); o workflow "Títulos em chinês" (worker/text_zh.py) pede ao Claude 3 títulos, descrição e tags no estilo
 // da Bilibili. Nada muda no formulário até clicar em Usar; "Voltar ao original" desfaz.
 // Usa gh(), state, BRANCH, editorTags()/setEditorTags(), updateCounters() e updatePreview() do app.js,
-// e zhB64()/zhUnb64() do thumbzh.js.
+// e zhB64()/zhUnb64()/parseClaudeJson() do thumbzh.js.
+// Sem a chave da API (modo manual): "Copiar pedido" -> a pessoa cola no app do Claude -> cola a resposta de volta.
 
 const TZH_JOBS = "textos/jobs.json";
-const tzh = { jobs: [], sha: null, timer: null, itemId: null, sending: false, orig: null };
+const tzh = { jobs: [], sha: null, timer: null, itemId: null, sending: false, orig: null, manual: {} };
 
 async function tzhLoad() {
   try {
@@ -37,6 +38,12 @@ async function tzhMutate(fn, message) {
     }
   }
   throw new Error("Conflito ao salvar. Tente de novo.");
+}
+
+/** Sugestões a mostrar: as coladas do app do Claude nesta tela, ou as do pedido automático. */
+function tzhResult() {
+  const id = state.editing?.id;
+  return (id && tzh.manual[id]) || tzhJob()?.result || null;
 }
 
 /** Pedido mais recente deste vídeo. */
@@ -78,13 +85,13 @@ function tzhRender() {
   const busy = j && (j.status === "new" || j.status === "working");
   const go = document.getElementById("ed-tzh-go");
   go.disabled = busy || tzh.sending;
-  go.lastElementChild.textContent = j?.result || j?.status === "error" ? "Sugerir de novo" : "Sugerir em chinês";
+  go.lastElementChild.textContent = j?.result || j?.status === "error" ? "Sugerir de novo automático (precisa da chave)" : "Sugerir automático (precisa da chave)";
   let html = "";
   if (tzh.sending) html = `<p class="small"><span class="zh-spin">${icon("spinner")}</span> Enviando o pedido…</p>`;
   else if (busy) html = `<p class="small"><span class="zh-spin">${icon("spinner")}</span> Escrevendo as sugestões… (cerca de 1 minuto; pode fechar esta tela)</p>`;
-  else if (j?.status === "error") html = errorHtml(j.error, j.log_url);
-  const r = j?.result;
-  if (r && !busy) {
+  else if (j?.status === "error" && !tzh.manual[state.editing.id]) html = errorHtml(j.error, j.log_url);
+  const r = tzhResult();
+  if (r && !(busy && !tzh.manual[state.editing.id])) {
     const cur = tzhFormValues();
     const used = (txt) => (cur.title === txt ? " (em uso)" : "");
     html += `<div class="tzh-res">
@@ -156,12 +163,89 @@ async function tzhStart() {
   }
 }
 
+
+// ---------------------------------------------------------------- modo manual (sem chave da API)
+
+function tzhManualPrompt() {
+  const it = state.editing;
+  const base = tzh.orig || tzhFormValues();
+  const ytTitle = it?.yt?.title && it.yt.title !== base.title ? it.yt.title : "";
+  const ytDesc = it?.yt?.description && it.yt.description !== base.desc ? it.yt.description.slice(0, 3000) : "";
+  const hint = document.getElementById("ed-tzh-hint").value.trim();
+  return `Você é um uploader chinês experiente da Bilibili (B站), do nicho de jogos de estratégia em tempo real (RTS): Warcraft III (魔兽争霸3 / War3), StarCraft (星际争霸), Age of Empires (帝国时代), DotA 1 e parecidos. Um criador brasileiro reposta os vídeos do YouTube dele na Bilibili e precisa de título, descrição e tags em chinês simplificado que pareçam escritos por um nativo e atraiam o público chinês.
+
+Título (até 80 caracteres; 20 a 40 é o ideal):
+- Comece com o nome do jogo entre 【】 quando for um jogo conhecido, do jeito que o público chinês usa: 【War3】 ou 【魔兽争霸3】, 【星际争霸2】, 【帝国时代2】, 【DotA】. Raças/heróis/unidades no jeito chinês (人族, 兽族, 暗夜精灵, 不死族, 剑圣, 恶魔猎手…).
+- Mantenha o sentido e o gancho do título original, adaptando ao jeito que o público chinês fala, sem tradução literal. Não invente fatos.
+- Estilo nativo de B站: chamativo mas não falso (！？…, números, 神操作, 离谱, 极限翻盘, 逆天 quando combinar). Não use emojis.
+- Nicks e nomes próprios ficam como estão. Se fizer sentido, deixe claro que é do Brasil (巴西, 外服).
+- Dê 3 opções: 1) recomendada, equilibrada; 2) mais chamativa; 3) mais informativa e sóbria.
+
+Descrição (curta, 2 a 5 linhas, em chinês): o que acontece no vídeo e um convite natural para 点赞/投币/收藏/关注 e comentar. O vídeo é do próprio autor (não é 搬运). Mantenha os links da descrição original exatamente.
+
+Tags: até 10, cada uma com até 20 caracteres, do jeito que o público chinês busca (nome do jogo em chinês e abreviado, 即时战略, raças/heróis, 游戏解说, 对战, 精彩集锦, nicks conhecidos).
+
+Vídeo:
+Título: ${base.title || "(vazio)"}
+${ytTitle ? `Título original no YouTube: ${ytTitle}\n` : ""}Descrição:
+${(base.desc || "(vazia)").slice(0, 3000)}
+${ytDesc ? `Descrição original no YouTube:\n${ytDesc}\n` : ""}${base.tags.length ? `Tags atuais: ${base.tags.join(", ")}\n` : ""}${hint ? `Preferência do criador: ${hint}\n` : ""}
+Responda SÓ com um bloco JSON neste formato (traduções e explicação em português do Brasil):
+{"titles": [{"zh": "título em chinês", "pt": "o que diz, em português", "style": "estilo em 2 a 4 palavras"}], "desc_zh": "descrição em chinês", "desc_pt": "o que a descrição diz", "tags": ["tag1", "tag2"], "why": "por que o título recomendado funciona na Bilibili"}`;
+}
+
+/** Mesmas regras do worker/text_zh.py: limites da Bilibili e sem repetidos. */
+function tzhClean(r) {
+  const titles = [];
+  for (const t of r.titles || []) {
+    const zh = String(t?.zh || "").split(/\s+/).join(" ").trim().slice(0, 80);
+    if (zh && !titles.some((x) => x.zh === zh)) titles.push({ zh, pt: t.pt || "", style: t.style || "" });
+  }
+  if (!titles.length) throw new Error("A resposta não tem nenhum título (titles).");
+  const tags = [];
+  for (let t of r.tags || []) {
+    t = String(t).trim().replace(/,/g, " ").slice(0, 20);
+    if (t && !tags.some((x) => x.toLowerCase() === t.toLowerCase())) tags.push(t);
+  }
+  return { titles: titles.slice(0, 3), desc_zh: String(r.desc_zh || "").trim().slice(0, 2000), desc_pt: r.desc_pt || "",
+    tags: tags.slice(0, 10), why: r.why || "" };
+}
+
+async function tzhCopyPrompt() {
+  const text = tzhManualPrompt();
+  const box = document.getElementById("ed-tzh-prompt");
+  box.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    box.classList.add("hidden");
+    toast("Pedido copiado. Cole no app do Claude.");
+  } catch (_) {
+    box.classList.remove("hidden");
+    box.select();
+    toast("Não consegui copiar sozinho: selecione o texto abaixo e copie.", true);
+  }
+}
+
+function tzhUseAnswer() {
+  try {
+    const r = tzhClean(parseClaudeJson(document.getElementById("ed-tzh-answer").value));
+    tzh.manual[state.editing.id] = r;
+    document.getElementById("ed-tzh-answer").value = "";
+    tzhRender();
+    toast("Sugestões prontas. Escolha o que usar.");
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
 /** Chamado pelo app.js ao abrir a tela de revisão. */
 async function tzhOnOpen(it) {
   tzh.itemId = it.id;
   tzh.orig = null;
   clearTimeout(tzh.timer);
   document.getElementById("ed-tzh-hint").value = "";
+  document.getElementById("ed-tzh-answer").value = "";
+  document.getElementById("ed-tzh-prompt").classList.add("hidden");
   tzhRender();
   try { await tzhLoad(); } catch (_) { return; }
   if (state.editing?.id !== it.id) return;
@@ -172,9 +256,11 @@ async function tzhOnOpen(it) {
 (function tzhInit() {
   const go = document.getElementById("ed-tzh-go");
   if (!go) return;
-  go.addEventListener("click", () => tzhStart());
+  go.addEventListener("click", () => { delete tzh.manual[state.editing?.id]; tzhStart(); });
+  document.getElementById("ed-tzh-copy").addEventListener("click", tzhCopyPrompt);
+  document.getElementById("ed-tzh-use").addEventListener("click", tzhUseAnswer);
   document.getElementById("ed-tzh-status").addEventListener("click", (ev) => {
-    const r = tzhJob()?.result;
+    const r = tzhResult();
     const b = ev.target.closest("button");
     if (!b) return;
     if (b.hasAttribute("data-tzh-undo")) {
@@ -195,6 +281,6 @@ async function tzhOnOpen(it) {
   });
   // Ao editar o título/descrição à mão, atualiza os botões "em uso"
   ["ed-title", "ed-desc"].forEach((id) => document.getElementById(id).addEventListener("input", () => {
-    if (tzhJob()?.result) tzhRender();
+    if (tzhResult()) tzhRender();
   }));
 })();

@@ -423,13 +423,20 @@ A Bilibili não traduz o título para o público chinês. A tradução automáti
 e danmaku) aparece só para quem usa o app ou o site em **inglês** ou **chinês tradicional**; quem usa em chinês
 simplificado (o padrão na China) vê o título exatamente como foi enviado. Por isso vale publicar em chinês.
 
-Na tela **Revisar e subir para a Bilibili**, aba **Texto**, o botão **Sugerir em chinês** pede ao Claude 3 títulos
+Na tela **Revisar e subir para a Bilibili**, aba **Texto**, o quadro **Título e descrição em chinês** pede ao Claude 3 títulos
 (recomendado, mais chamativo e mais informativo, com o nome do jogo entre 【】 como 【War3】), uma descrição curta e
 tags no jeito que o público chinês busca, cada um com a tradução de volta para o português. Nada muda até você clicar
 em **Usar este título**, **Usar esta descrição**, **Adicionar às tags** ou **Usar tudo**; **Voltar ao original**
 desfaz. Em **Opções** dá para dar uma preferência ("citar que o jogador é brasileiro").
 
-O pedido fica em `textos/jobs.json` e o workflow **Títulos em chinês** (`.github/workflows/textos-zh.yml`,
+**Sem chave da API (modo manual, sem custo extra):** clique em **Copiar pedido**, cole no app do Claude que você já usa,
+copie a resposta inteira e cole no campo da tela; **Ler resposta** mostra as mesmas opções para usar. O mesmo vale para a
+thumb: na aba **Thumb**, marque **Traduzida para chinês (中文)**, abra a thumb e salve a imagem, clique em **Copiar
+pedido**, anexe a imagem no app do Claude junto com o pedido e cole a resposta de volta. **Montar a thumb em chinês**
+manda a resposta para o workflow **Thumbs em chinês**, que monta a imagem com o editor próprio (sem chave nenhuma) em 1 a
+3 minutos. Sem a chave da Anthropic a conferência final pelo Claude e o Gemini ficam de fora.
+
+Com a chave, o botão automático fica em **Opções**: o pedido vai para `textos/jobs.json` e o workflow **Títulos em chinês** (`.github/workflows/textos-zh.yml`,
 `worker/text_zh.py`) responde em cerca de 1 minuto. Usa o mesmo secret `ANTHROPIC_API_KEY` das Thumbs em chinês
 (e a variável `CLAUDE_MODEL`). Custa menos de 1 centavo de dólar por pedido.
 

@@ -206,16 +206,23 @@
           <button type="button" id="ed-desc-yt" class="ghost small">Usar descrição original do YouTube</button>
 
           <div id="ed-tzh" class="ed-zh ed-tzh" aria-live="polite">
-            <p class="row space wrap" style="margin:0">
-              <b>Título e descrição em chinês (中文)</b>
-              <button id="ed-tzh-go" type="button" class="ghost small"><i data-icon="translate"></i><span>Sugerir em chinês</span></button>
-            </p>
+            <p style="margin:0"><b>Título e descrição em chinês (中文)</b></p>
             <p class="muted small" style="margin:4px 0 0">A Bilibili não traduz o título para quem usa o app em chinês: o público chinês vê
-              exatamente o que você escrever. Sugere 3 títulos, descrição e tags no estilo da Bilibili. Nada muda até você clicar em Usar.</p>
+              exatamente o que você escrever. Gera 3 títulos, descrição e tags no estilo da Bilibili. Nada muda até você clicar em Usar.</p>
+            <ol class="small manual-steps">
+              <li><button id="ed-tzh-copy" type="button" class="ghost small"><i data-icon="copy"></i>Copiar pedido</button></li>
+              <li>Cole no app do Claude e envie.</li>
+              <li>Copie a resposta inteira e cole aqui:
+                <textarea id="ed-tzh-answer" rows="3" placeholder="Cole aqui a resposta do Claude"></textarea>
+                <button id="ed-tzh-use" type="button" class="primary small">Ler resposta</button></li>
+            </ol>
+            <textarea id="ed-tzh-prompt" class="hidden" rows="5" readonly aria-label="Pedido para copiar"></textarea>
             <details class="ed-zh-opts">
               <summary>Opções</summary>
               <label>Preferência <span class="muted">(opcional)</span>
                 <input id="ed-tzh-hint" placeholder="ex.: citar que o jogador é brasileiro, mais curto"></label>
+              <p class="muted small">Com o secret ANTHROPIC_API_KEY criado no GitHub, dá para gerar sozinho, sem copiar e colar:</p>
+              <button id="ed-tzh-go" type="button" class="ghost small"><i data-icon="translate"></i><span>Sugerir automático (precisa da chave)</span></button>
             </details>
             <div id="ed-tzh-status" class="ed-zh-status"></div>
           </div>
@@ -271,7 +278,18 @@
                 <label>Preferência de tradução <span class="muted">(opcional)</span>
                   <input id="ed-zh-hint" placeholder="ex.: mais engraçado, manter curto"></label>
               </details>
-              <p class="row wrap"><button id="ed-zh-go" type="button" class="primary"><i data-icon="translate"></i>Traduzir para chinês</button>
+              <p class="small" style="margin:8px 0 4px"><b>Sem chave da API, pelo app do Claude:</b></p>
+              <ol class="small manual-steps">
+                <li><a id="ed-zh-src" href="#" target="_blank" rel="noopener">Abrir a thumb</a> e salvar a imagem.</li>
+                <li><button id="ed-zh-copy" type="button" class="ghost small"><i data-icon="copy"></i>Copiar pedido</button></li>
+                <li>No app do Claude, anexe a imagem, cole o pedido e envie.</li>
+                <li>Copie a resposta inteira e cole aqui:
+                  <textarea id="ed-zh-answer" rows="3" placeholder="Cole aqui a resposta do Claude"></textarea>
+                  <button id="ed-zh-build" type="button" class="primary small">Montar a thumb em chinês</button></li>
+              </ol>
+              <textarea id="ed-zh-prompt" class="hidden" rows="5" readonly aria-label="Pedido para copiar"></textarea>
+              <p class="muted small">O site monta a imagem com o editor próprio em 1 a 3 minutos, sem custo.</p>
+              <p class="row wrap"><button id="ed-zh-go" type="button" class="ghost" title="Precisa do secret ANTHROPIC_API_KEY no GitHub"><i data-icon="translate"></i>Traduzir automático (precisa da chave)</button>
                 <a id="ed-zh-more" class="btn ghost hidden" href="thumbs.html" target="_blank" rel="noopener"><i data-icon="external"></i>Outras opções de tradução</a></p>
             </div>
             <p><button id="ed-cover-download" type="button" class="ghost" title="Salva no seu computador a imagem que está na prévia, na maior resolução disponível"><i data-icon="download"></i>Baixar thumb em alta qualidade</button></p>

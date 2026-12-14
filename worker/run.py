@@ -361,6 +361,8 @@ def fetch_info(item: dict) -> None:
         fields["title"] = title
     if not cur.get("desc"):
         fields["desc"] = title
+    elif game_prefix.apply(cur["desc"]) != cur["desc"]:
+        fields["desc"] = game_prefix.apply(cur["desc"])
     update_item(item["id"], **fields)
 
 
@@ -872,7 +874,7 @@ def upload(item: dict, dtime: int | None) -> None:
             tag=",".join(tags),
             copyright=copyright,
             source=source,
-            desc=(item.get("desc") or "")[:DESC_MAX],
+            desc=game_prefix.apply(item.get("desc") or "")[:DESC_MAX],  # mesmo prefixo do título
             dynamic=item.get("dynamic") or "",
             cover=cover,
             dtime=dtime,

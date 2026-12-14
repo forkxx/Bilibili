@@ -1993,7 +1993,7 @@ function openEditor(id) {
   // Antes de subir, o prefixo do jogo já vem no formato chinês (【魔兽争霸3】...); dá para mudar à mão
   const autoTitle = (t) => (it.status === "done" ? t : gamePrefix(t));
   $("#ed-title").value = autoTitle(it.title || "");
-  $("#ed-desc").value = it.desc || "";
+  $("#ed-desc").value = autoTitle(it.desc || ""); // a descrição começa igual ao título: mesmo prefixo
   // Na lista de espera ainda não há dados do YouTube: preenche título e descrição com o título do vídeo (o padrão)
   const vid = youtubeId(it.url);
   if (it.status === "waiting" && !it.title && vid) {

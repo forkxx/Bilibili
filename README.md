@@ -334,7 +334,7 @@ reconstruído de uma captura em metade da resolução, então o título fica um 
 
 ## Thumbs em chinês
 
-A página **Thumbs 中文** (`docs/thumbs.html`, link no topo do site) troca o texto de uma thumb por chinês
+A página **Thumbs 中文** (`docs/thumbs.html`, aberta pelo link **Outras opções de tradução** da aba Thumb da revisão) troca o texto de uma thumb por chinês
 simplificado e mantém todo o resto da imagem (pessoas, logos, nicks, fundo, efeitos e enquadramento).
 
 1. Cole o link do vídeo (ou escolha um da fila), ou envie/cole a imagem da thumb, e clique em **Traduzir**.

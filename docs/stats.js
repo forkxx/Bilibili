@@ -3,6 +3,8 @@
 // Os números vêm de stats/stats.json, gravado uma vez por dia pelo workflow estatisticas.yml.
 
 const STATS_PATH = "stats/stats.json";
+// Coleta de hora em hora (workflow views-hora.yml), numa branch própria para não encher a main de commits
+const HOURLY = { path: "hourly.json", branch: "views-hora", workflow: "views-hora.yml" };
 const WORKFLOW = "estatisticas.yml";
 const BRANCH = "main";
 const PF = {
@@ -13,6 +15,7 @@ const $ = (s) => document.querySelector(s);
 const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
   data: null, sort: localStorage.getItem("vitrine.stats.sort") || "views",
+  hourly: null, win: Number(localStorage.getItem("vitrine.stats.win")) || 24,
 };
 
 function esc(s) {
@@ -194,10 +197,105 @@ function videoHtml(id, v) {
     </article>`;
 }
 
+// ------------------------------------------------------------------ ganhando views agora (1 h / 12 h / 24 h)
+const PF_IDX = [["youtube", 0], ["bilibili", 1]];
+const hhmm = (iso) => {
+  const d = new Date(iso), t = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  return days === 0 ? t : days === 1 ? `ontem ${t}` : `${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${t}`;
+};
+const spanTxt = (ms) => {
+  const h = ms / 3600000;
+  return h < 1.5 ? `${Math.max(1, Math.round(ms / 60000))} min` : `${Math.round(h)} h`;
+};
+
+/** Ganho de cada vídeo entre a coleta mais nova e a de `hours` horas atrás. */
+function trendGains(hourly, hours) {
+  const snaps = (hourly?.snaps || []).map((s) => ({ ...s, ms: Date.parse(s.t) })).sort((a, b) => a.ms - b.ms);
+  if (snaps.length < 2) return { snaps, rows: [] };
+  const last = snaps[snaps.length - 1];
+  const target = last.ms - hours * 3600000 + 5 * 60000; // 5 min de folga para o atraso do GitHub
+  const baseIdx = Math.max(0, snaps.findLastIndex((s) => s.ms <= target));
+  const base = snaps[baseIdx];
+  const partial = base.ms > target;
+  const rows = [];
+  for (const id of Object.keys(last.v || {})) {
+    const g = {};
+    for (const [p, k] of PF_IDX) {
+      const end = last.v[id]?.[k];
+      if (typeof end !== "number") continue;
+      // Ponto de partida: a coleta-base ou, para vídeo novo, a primeira em que ele aparece depois dela
+      const from = snaps.slice(baseIdx, -1).find((s) => typeof s.v?.[id]?.[k] === "number");
+      if (from) g[p] = Math.max(0, end - from.v[id][k]);
+    }
+    const total = Object.values(g).reduce((a, b) => a + b, 0);
+    if (total > 0) rows.push({ id, g, total });
+  }
+  rows.sort((a, b) => b.total - a.total);
+  return { snaps, rows, base, last, partial };
+}
+
+function renderTrend() {
+  const box = $("#trend");
+  const h = state.hourly;
+  document.querySelectorAll("[data-win]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.win) === state.win)));
+  if (!h) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const { snaps, rows, base, last, partial } = trendGains(h, state.win);
+  const body = $("#trend-body");
+  if (snaps.length < 2) {
+    body.innerHTML = `<p class="muted">A coleta de hora em hora começou ${snaps[0] ? timeHtml(snaps[0].t, `às ${hhmm(snaps[0].t)}`) : "agora"}. Os primeiros números aparecem depois da próxima coleta, em cerca de 1 hora.</p>`;
+    return;
+  }
+  const span = last.ms - base.ms;
+  const total = rows.reduce((a, r) => a + r.total, 0);
+  const byPf = Object.fromEntries(PF_IDX.map(([p]) => [p, rows.reduce((a, r) => a + (r.g[p] || 0), 0)]));
+  const meta = h.meta || {}, vids = state.data?.videos || {};
+  const top = rows.slice(0, 10);
+  const max = top[0]?.total || 0;
+  const note = partial
+    ? `<p class="trend-note small">Ainda juntando dados: a coleta de hora em hora começou ${timeHtml(snaps[0].t, `${/^\d/.test(hhmm(snaps[0].t)) ? "às " : ""}${hhmm(snaps[0].t)}`)}, então por enquanto o número cobre só as últimas ${spanTxt(span)}. As ${state.win} h completas ficam prontas ${timeHtml(new Date(snaps[0].ms + state.win * 3600000).toISOString(), fmtAhead(new Date(snaps[0].ms + state.win * 3600000).toISOString()))}.</p>`
+    : "";
+  body.innerHTML = `
+    <p class="trend-sum"><b>${total ? "+" : ""}${num(total)}</b> views ${partial ? `nas últimas ${spanTxt(span)}` : `nas últimas ${state.win} h`}</p>
+    <p class="muted small trend-meta">${PF_IDX.map(([p]) => `${PF[p]} +${num(byPf[p])}`).join(" · ")} · de ${timeHtml(base.t, hhmm(base.t))} a ${timeHtml(last.t, hhmm(last.t))}</p>
+    ${note}
+    ${top.length ? `<ol class="trend-list">${top.map((r, i) => {
+      const m = { ...meta[r.id], ...vids[r.id] };
+      const thumb = m.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(m.yt_id)}/mqdefault.jpg` : "";
+      const pct = max ? Math.max(2, Math.round((100 * r.total) / max)) : 0;
+      return `<li>
+        <span class="pos">${i + 1}</span>
+        <span class="tthumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</span>
+        <span class="tmain">
+          <span class="ttitle clamp">${esc(m.title || r.id)}</span>
+          <span class="tbar" aria-hidden="true">${PF_IDX.map(([p]) => r.g[p] ? `<b style="width:${((pct * r.g[p]) / r.total).toFixed(1)}%;background:var(--pf-${p})"></b>` : "").join("")}</span>
+          <span class="tpf small">${PF_IDX.filter(([p]) => r.g[p] > 0).map(([p]) => `<span><i style="background:var(--pf-${p})"></i>${PF[p]} +${num(r.g[p])}</span>`).join("")}</span>
+        </span>
+        <span class="tgain">+${num(r.total)}</span>
+      </li>`;
+    }).join("")}</ol>` : `<p class="muted">Nenhum vídeo ganhou views nesse período.</p>`}
+    ${rows.length > top.length ? `<p class="muted small">Mais ${rows.length - top.length} vídeo${rows.length - top.length === 1 ? "" : "s"} também ganharam views.</p>` : ""}
+    <p class="muted small">Coleta automática de hora em hora · última ${timeHtml(last.t, fmtAgo(last.t))}. O GitHub às vezes atrasa ou pula uma coleta; o período mostrado acima é o real.</p>`;
+}
+
+async function loadHourly() {
+  try {
+    const f = await gh(`/contents/${HOURLY.path}?ref=${HOURLY.branch}&t=${Date.now()}`);
+    state.hourly = JSON.parse(b64decodeUtf8(f.content));
+    cachePut("desempenho-hora", state.hourly);
+  } catch (e) {
+    if (e.status !== 404) return;
+    state.hourly = { snaps: [] }; // ainda não rodou: mostra o aviso de que a coleta vai começar
+  }
+  renderTrend();
+}
+
 function render() {
   const d = state.data;
   if (!d) return;
   const entries = Object.entries(d.videos || {});
+  renderTrend();
   renderSummary(entries.map(([, v]) => v));
   renderBili(entries.map(([, v]) => v));
   const total = (v) => Object.values(v.now || {}).reduce((a, s) => a + (s.views || 0), 0);
@@ -243,6 +341,7 @@ async function load() {
     if (e.status === 404) renderEmpty();
     else toast(e.message, true);
   }
+  loadHourly();
   loadRuns();
 }
 
@@ -276,6 +375,12 @@ function init() {
   $("#btn-run").onclick = runNow;
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-act=run]")) runNow();
+    const w = ev.target.closest("[data-win]");
+    if (w) {
+      state.win = Number(w.dataset.win);
+      localStorage.setItem("vitrine.stats.win", String(state.win));
+      renderTrend();
+    }
     const s = ev.target.closest("[data-sort]");
     if (s) {
       state.sort = s.dataset.sort;
@@ -285,6 +390,7 @@ function init() {
   });
   // Volta de outra página: mostra os números da última visita na hora e atualiza em seguida
   const cached = cacheGet("desempenho");
+  state.hourly = cacheGet("desempenho-hora");
   if (cached) {
     state.data = cached;
     try { render(); } catch (_) { /* load() desenha de novo */ }

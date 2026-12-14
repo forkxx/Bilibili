@@ -4126,16 +4126,32 @@
     {
       "id": "mxmspuo6q1jr",
       "url": "https://www.youtube.com/watch?v=N1DyUkmuNIA",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-14T04:51:58.470Z",
-      "title": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. Sok e Chaemiko | 2v2 WC3 Double Crown",
-      "desc": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. Sok e Chaemiko | 2v2 WC3 Double Crown",
-      "tags": [],
+      "title": "WARCRAFT 3: PaTo e Starbuck vs. Sok e Chaemiko | 2v2 WC3 Double Crown",
+      "desc": "WARCRAFT 3: PaTo e Starbuck vs. Sok e Chaemiko | 2v2 WC3 Double Crown",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-14T04:56:28.706Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxmsqc7lotjk",

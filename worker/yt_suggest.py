@@ -54,7 +54,7 @@ HIDDEN_PATH = ROOT / "data" / "suggestions-hidden.json"  # tirados da lista no s
 BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 
-KEEP = int(os.environ.get("SUGGEST_KEEP", "80"))  # candidatos gravados (o site mostra os 10 melhores)
+KEEP = int(os.environ.get("SUGGEST_KEEP", "150"))  # candidatos gravados (o site mostra os 50 melhores)
 DETAIL_MAX = int(os.environ.get("SUGGEST_DETAIL_MAX", "150"))  # sem API: páginas de vídeo lidas no yt-dlp
 DETAIL_DAYS = 7  # curtidas/comentários lidos na página do vídeo valem por esse tempo
 OCR_DAYS = 30  # thumb conferida de novo depois disso (pode ter mudado)

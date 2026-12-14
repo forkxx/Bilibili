@@ -1,20 +1,20 @@
 "use strict";
-// Sugestões para a Bilibili: os 10 vídeos do seu canal do YouTube (catálogo inteiro, sem Shorts nem
+// Sugestões para a Bilibili: os 50 vídeos do seu canal do YouTube (catálogo inteiro, sem Shorts nem
 // VODs de live) com mais chance de ir bem na Bilibili e que ainda não estão na fila nem na conta.
 // data/suggestions.json é gravado pelo workflow sugestoes.yml (worker/yt_suggest.py): nota de 0 a 100
 // pelos números do YouTube + encaixe na Bilibili, motivos e quanto texto tem na thumb (OCR).
-// Filtro "Só thumbs limpas": mostra só os vídeos com pouco ou nenhum texto na thumb.
+// Mostra vídeos com e sem thumb limpa (selo em cada um); o filtro Todas / Thumb limpa / Com texto escolhe quais.
 // Usa as funções e o estado de app.js e recent.js (carregados antes/depois deste arquivo).
 
 const SUG_PATH = "data/suggestions.json";
 const SUG_EVERY = 10 * 60 * 1000;
 const SUG_WORKFLOW = "sugestoes.yml";
 const SUG_WAIT = 25 * 60 * 1000;
-const SUG_SHOW = 10;
-const SUG_CLEAN_KEY = "vitrine.sugClean";
+const SUG_SHOW = 50;
+const SUG_FILTER_KEY = "vitrine.sugFilter"; // "all" | "clean" | "text"
 const SUG_HIDDEN_PATH = "data/suggestions-hidden.json"; // vídeos que você tirou da lista (nunca voltam)
 const sugHidden = { list: [], sha: null };
-const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, clean: localStorage.getItem(SUG_CLEAN_KEY) === "1" };
+const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, filter: ["clean", "text"].includes(localStorage.getItem(SUG_FILTER_KEY)) ? localStorage.getItem(SUG_FILTER_KEY) : "all" };
 
 async function loadSuggest(force = false) {
   if (!force && Date.now() - sug.loadedAt < SUG_EVERY) return;
@@ -82,6 +82,7 @@ async function sugSetHidden(v, hide) {
 /** Ainda pode ir para a Bilibili? (não está na fila em nenhum status nem na conta) */
 const sugFree = (v) => !sugIsHidden(v.id) && !queuedByVid(v.id) && !biliMatch(v.id, v.title);
 const sugClean = (v) => !!v.thumb?.clean;
+const SUG_FILTERS = { all: () => true, clean: sugClean, text: (v) => !sugClean(v) };
 
 function fmtCount(n) {
   n = Number(n) || 0;
@@ -133,26 +134,30 @@ function renderSuggest(force = false) {
   const box = $("#suggest");
   if (!box) return;
   const d = sug.data;
-  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.clean}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.filter}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
   if (!force && sig === sug.sig) return;
   sug.sig = sig;
   box.classList.toggle("hidden", !state.token || !state.loadedOnce);
   const all = d?.videos || [];
   const free = all.filter(sugFree);
-  const pool = sug.clean ? free.filter(sugClean) : free;
+  // "Todas": os 50 melhores, com e sem thumb limpa. Os filtros pegam os 50 melhores de cada tipo.
+  const pools = Object.fromEntries(Object.entries(SUG_FILTERS).map(([k, fn]) => [k, free.filter(fn)]));
+  const pool = pools[sug.filter] || pools.all;
   const show = pool.slice(0, SUG_SHOW);
   const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
   const sub = [d?.channel ? `${esc(d.channel)} no YouTube` : "", d?.catalog ? `${d.catalog} vídeos analisados` : "", when].filter(Boolean).join(" · ");
   const head = `<div class="row space wrap recent-head">
       <div>
         <h2 id="suggest-h">Sugestões para a Bilibili</h2>
-        <p class="muted small">${sub || "Os 10 vídeos do canal com mais chance de ir bem na Bilibili"}</p>
+        <p class="muted small">${sub || "Os 50 vídeos do canal com mais chance de ir bem na Bilibili"}</p>
       </div>
       <div class="row wrap recent-tools">
-        <label class="inline sug-filter" title="Mostra só vídeos com pouco ou nenhum texto na thumb">
-          <input type="checkbox" data-sact="clean" ${sug.clean ? "checked" : ""}> Só thumbs limpas
-        </label>
+        <div class="seg sug-filter" role="group" aria-label="Filtrar pela thumb">
+          ${[["all", "Todas", "Vídeos com e sem thumb limpa"], ["clean", "Thumb limpa", "Só vídeos com pouco ou nenhum texto na thumb"],
+            ["text", "Com texto", "Só vídeos com texto na thumb (ou ainda não analisada)"]]
+            .map(([f, label, tip, n = Math.min(SUG_SHOW, pools[f].length)]) => `<button type="button" data-sact="filter" data-f="${f}" aria-pressed="${sug.filter === f}" title="${esc(tip)}">${label} <b>${n}</b></button>`).join("")}
+        </div>
         ${sug.refreshing
           ? `<button type="button" class="ghost small recent-refresh loading" aria-disabled="true" title="Analisando o canal (leva alguns minutos)">${icon("refresh")}Atualizando…</button>`
           : `<button type="button" class="ghost small recent-refresh" data-sact="refresh" title="Analisa de novo o canal: números, vídeos já enviados e texto das thumbs">${icon("refresh")}Atualizar</button>`}
@@ -167,11 +172,12 @@ function renderSuggest(force = false) {
   const notes = [];
   if (skipped) notes.push(`${skipped === 1 ? "1 sugestão já está" : `${skipped} sugestões já estão`} na fila ou na Bilibili e ${skipped === 1 ? "foi pulada" : "foram puladas"}.`);
   if (sugHidden.list.length) notes.push(`${sugHidden.list.length === 1 ? "1 vídeo tirado" : `${sugHidden.list.length} vídeos tirados`} por você não ${sugHidden.list.length === 1 ? "aparece" : "aparecem"} mais.`);
-  if (sug.clean && pool.length && pool.length < SUG_SHOW) notes.push(`Só ${pool.length} dos ${free.length} melhores candidatos têm thumb limpa.`);
+  if (sug.filter !== "all" && pool.length && pool.length < SUG_SHOW)
+    notes.push(`Só ${pool.length} dos ${free.length} candidatos ${sug.filter === "clean" ? "têm thumb limpa" : "têm texto na thumb"}.`);
   notes.push(`A nota junta views, curtidas e comentários no YouTube, o quanto o jogo e o formato rendem na sua Bilibili, jogadores conhecidos na China e a duração.`);
   let body;
   if (show.length) body = `<div class="recent-row sug-row">${show.map((v, i) => sugTile(v, i + 1)).join("")}</div>`;
-  else if (sug.clean && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos tem thumb limpa. Desmarque <b>Só thumbs limpas</b> para ver todos.</p>`;
+  else if (sug.filter !== "all" && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos ${sug.filter === "clean" ? "tem thumb limpa" : "tem texto na thumb"}. Escolha <b>Todas</b> para ver todos.</p>`;
   else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Nada a sugerir agora.</b><br><span class="muted small">Os vídeos mais promissores do canal já estão na fila ou na Bilibili. Clique em Atualizar para buscar mais.</span></div></div>`;
   box.innerHTML = head + body + `<p class="muted small recent-note">${notes.join(" ")}</p>`;
 }
@@ -206,17 +212,17 @@ async function refreshSuggest() {
 function initSuggest() {
   const box = $("#suggest");
   if (!box) return;
-  box.addEventListener("change", (e) => {
-    if (e.target.dataset.sact !== "clean") return;
-    sug.clean = e.target.checked;
-    localStorage.setItem(SUG_CLEAN_KEY, sug.clean ? "1" : "0");
-    renderSuggest(true);
-  });
   box.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-sact]");
     if (!btn || sug.busy) return;
     const act = btn.dataset.sact;
     if (act === "refresh") { refreshSuggest(); return; }
+    if (act === "filter") {
+      sug.filter = SUG_FILTERS[btn.dataset.f] ? btn.dataset.f : "all";
+      localStorage.setItem(SUG_FILTER_KEY, sug.filter);
+      renderSuggest(true);
+      return;
+    }
     const vid = btn.closest("[data-vid]")?.dataset.vid;
     const v = (sug.data?.videos || []).find((x) => x.id === vid);
     if (!v) return;

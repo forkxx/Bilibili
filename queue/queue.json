@@ -4038,16 +4038,32 @@
     {
       "id": "mxmlg67zdwd5",
       "url": "https://www.youtube.com/watch?v=2YvIO4w-7XA",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-14T01:28:29.568Z",
-      "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champi",
-      "desc": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champi",
-      "tags": [],
+      "title": "WARCRAFT 3: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | W3Champions",
+      "desc": "WARCRAFT 3: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | W3Champions",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-14T01:29:04.760Z",
+      "error": null,
+      "step": null
     }
   ]
 }

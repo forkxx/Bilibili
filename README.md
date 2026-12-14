@@ -148,6 +148,10 @@ Também reconhece AoE3/AoE4, StarCraft 1 e 2 e DOTA 2. As regras ficam em `worke
 `GAME_PREFIX_RULES` no `docs/prefixos.js` (mude os dois juntos). A aba **Copiar** do site mostra esses prefixos com botão de copiar e a lista dos títulos que ainda estão com o prefixo antigo na Bilibili. Dá para apagar ou mudar o prefixo à mão no campo do título.
 O reconhecimento de "já está na Bilibili" ignora o prefixo, então vídeos com o título antigo e o novo continuam batendo.
 
+A aba **Copiar** também tem **Notas (PC ↔ celular)**: cole um texto no PC, salve e copie no celular. As notas ficam em
+`notas/notas.json` criptografadas (AES-GCM, chave tirada da sua senha); a senha fica só no navegador de cada aparelho,
+então, mesmo com o repositório público, ninguém lê sem ela. Se esquecer a senha, apague `notas/notas.json` e comece de novo.
+
 Para trocar os títulos que já estão na conta, rode o workflow **Trocar prefixos dos títulos** (Actions → Run workflow).
 Com **Só simular** marcado ele só lista o que mudaria no resumo da execução; desmarcado, edita cada vídeo (só o
 título; cada edição passa por uma nova análise da Bilibili) e atualiza `data/bilibili.json`.

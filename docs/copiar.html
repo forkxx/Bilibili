@@ -64,6 +64,34 @@
       <ul id="prefix-list" class="copy-list"></ul>
     </section>
 
+    <section id="notes" class="card" aria-labelledby="notes-h">
+      <h2 id="notes-h">Notas (PC ↔ celular)</h2>
+      <p class="muted small">Cole um texto aqui no PC, salve, e abra esta aba no celular para copiar. As notas ficam no repositório <b>criptografadas com a sua senha</b>: o repositório é público, mas sem a senha ninguém consegue ler. Use a mesma senha nos dois aparelhos (ela fica guardada só neste navegador).</p>
+      <form id="notes-lock" class="notes-lock hidden">
+        <label for="notes-pass">Senha das notas</label>
+        <div class="row wrap">
+          <input id="notes-pass" type="password" autocomplete="current-password" required minlength="4">
+          <button type="submit" class="primary">Abrir notas</button>
+        </div>
+        <p id="notes-lock-msg" class="muted small"></p>
+      </form>
+      <div id="notes-body" class="hidden">
+        <form id="notes-form">
+          <label for="notes-text" class="sr-only">Texto da nota</label>
+          <textarea id="notes-text" rows="4" placeholder="Cole aqui o texto para levar ao outro aparelho" required></textarea>
+          <div class="row space wrap notes-actions">
+            <button type="submit" class="primary" id="notes-save"><i data-icon="plus"></i>Salvar nota</button>
+            <span class="row wrap">
+              <button type="button" class="ghost small" id="notes-refresh"><i data-icon="refresh"></i>Atualizar</button>
+              <button type="button" class="ghost small" id="notes-forget">Trocar senha</button>
+            </span>
+          </div>
+        </form>
+        <ul id="notes-list" class="copy-list" aria-live="polite"></ul>
+      </div>
+      <p id="notes-msg" class="muted small hidden"></p>
+    </section>
+
     <section id="todo" class="card" aria-labelledby="todo-h">
       <div class="row space wrap">
         <h2 id="todo-h">Títulos para trocar à mão</h2>

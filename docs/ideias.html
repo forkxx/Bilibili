@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ideias para as redes · Vitrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plataformas.css">
+  <link rel="stylesheet" href="ideias.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vitrine">
+  <script>
+    // Troca de página sem piscar: o conteúdo ganha nome de transição só durante a navegação entre as páginas
+    (function () {
+      var h = document.documentElement;
+      function on(e) { if (!e.viewTransition) return; h.classList.add("vt-nav"); e.viewTransition.finished.finally(function () { h.classList.remove("vt-nav"); }); }
+      addEventListener("pageswap", on);
+      addEventListener("pagereveal", on);
+    })();
+  </script>
+</head>
+<body>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <span class="brand-text"><b>Vitrine</b><small>Ideias para as redes</small></span>
+      </a>
+      <nav class="pages" aria-label="Páginas">
+        <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
+        <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+        <a href="ideias.html" aria-current="page"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
+      </nav>
+      <div class="actions">
+        <button id="btn-run" class="ghost" title="Começa agora a ler os posts e gerar as ideias pedidas"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
+        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
+        <div id="more" class="more">
+          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
+          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr-only">Ideias para as redes sociais</h1>
+
+    <section id="need-token" class="card hidden">
+      <h2>Falta configurar</h2>
+      <p>Para guardar referências, conecte o site ao GitHub primeiro.</p>
+      <a href="./#configurar" class="btn primary"><i data-icon="gear"></i>Abrir a configuração</a>
+    </section>
+
+    <section id="add" class="card hidden" aria-labelledby="add-h">
+      <h2 id="add-h">Guardar uma referência</h2>
+      <p class="muted small">Cole o link de um post de outro perfil (TikTok, Reels, Shorts, YouTube, X, Reddit…). A Vitrine busca a
+        imagem, o texto e os números, e depois o Claude transforma o post em ideias para os seus jogos.</p>
+      <div class="row id-url">
+        <label for="id-url" class="sr-only">Link da postagem</label>
+        <input id="id-url" type="url" inputmode="url" placeholder="Cole o link de uma postagem" autocomplete="off">
+        <button id="id-go" class="primary" type="button"><i data-icon="plus"></i>Guardar</button>
+      </div>
+      <div class="id-opts">
+        <div class="id-field"><span class="id-lbl">Jogo</span><div class="chips" id="id-game" role="group" aria-label="Jogo"></div></div>
+        <div class="id-field"><span class="id-lbl">O que chamou atenção</span><div class="chips" id="id-tags" role="group" aria-label="O que chamou atenção"></div></div>
+      </div>
+      <details class="id-more" id="id-more">
+        <summary>Nota e print <span class="muted">(opcional)</span></summary>
+        <label>Nota
+          <input id="id-note" placeholder="ex.: isso daria certo com o rush de orcs no WC3">
+        </label>
+        <div class="row wrap">
+          <label class="btn ghost id-file"><i data-icon="up"></i>Enviar print
+            <input id="id-file" type="file" accept="image/*" class="sr-only"></label>
+          <span class="muted small">Instagram e Facebook costumam esconder o post de quem não está logado. Um print (ou Ctrl+V) deixa o Claude ver o conteúdo.</span>
+        </div>
+        <div id="id-preview" class="id-preview hidden"><img alt="Print escolhido"><button type="button" id="id-clear" class="ghost small">Tirar</button></div>
+      </details>
+      <label class="inline"><input type="checkbox" id="id-auto" checked>Já fazer a minha versão ao guardar</label>
+    </section>
+
+    <section id="list-wrap" class="hidden" aria-labelledby="list-h">
+      <div class="row space wrap id-head">
+        <h2 id="list-h">Mural <span class="muted" id="id-count"></span></h2>
+        <div class="row wrap id-tools">
+          <label for="id-q" class="sr-only">Buscar</label>
+          <input id="id-q" type="search" placeholder="Buscar no mural">
+          <div class="seg" id="id-filter" role="group" aria-label="Filtrar por jogo"></div>
+          <button id="btn-refresh" class="ghost small icon-only" type="button" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
+        </div>
+      </div>
+      <div id="refs" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="ui.js"></script>
+  <script src="ideias.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

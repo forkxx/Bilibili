@@ -1,0 +1,140 @@
+/* ==================================================================
+   Ajustes de celular (auditoria de layout em 360–412px)
+   Carregado depois de style.css em todas as páginas.
+   ================================================================== */
+
+/* Campo de arquivo escondido (sr-only): a regra geral de input dava width 100% + padding,
+   o que alargava a página e criava rolagem para o lado no celular. */
+input.sr-only:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; }
+
+/* Sugestões e Shorts: no celular os botões ficam embaixo da capa. Os selos (#, nota, duração)
+   eram presos à caixa toda (capa + botões), e a duração caía em cima da fileira de botões.
+   Agora a capa e os selos dividem a mesma célula da grade, e os botões ficam na linha de baixo. */
+@media (hover: none) {
+  .stile .tile-cover, .ytstile .tile-cover { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "cover" "acts"; }
+  .stile .tile-cover > .thumb, .ytstile .tile-cover > .thumb { grid-area: cover; }
+  .stile .tile-cover > .tile-acts, .ytstile .tile-cover > .tile-acts { grid-area: acts; min-width: 0; }
+  .stile .sug-rank, .stile .sug-score, .stile .sug-dur, .ytstile .sug-dur {
+    grid-area: cover; position: relative; inset: auto; margin: 6px; width: max-content; height: max-content;
+  }
+  .stile .sug-rank { align-self: start; justify-self: start; }
+  .stile .sug-score { align-self: start; justify-self: end; }
+  .stile .sug-dur, .ytstile .sug-dur { align-self: end; justify-self: end; }
+  /* Short é estreito: "Subir" ocupa a linha toda e "+" e "X" dividem a de baixo, sem cortar o texto */
+  .ytstile .tile-acts { flex-wrap: wrap; gap: 6px; }
+  .ytstile .tile-acts button.primary { flex: 1 1 100%; }
+  .ytstile .tile-acts button.ghost { flex: 1 1 0; width: auto; }
+}
+
+/* Filtros em abas (Todas / Thumb limpa / Com texto; jogos nas Ideias): em tela estreita
+   a caixa ocupa a largura toda e os botões dividem o espaço; se ainda não couber, rola para o lado
+   dentro da própria caixa em vez de vazar do card. */
+@media (max-width: 640px) {
+  .sug-filter, #id-filter { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .sug-filter::-webkit-scrollbar, #id-filter::-webkit-scrollbar { display: none; }
+  .sug-filter { flex: 1 1 100%; }
+  .sug-filter button { flex: 1 0 auto; padding: 4px 6px; gap: 4px; font-size: 13px; }
+  .sug-filter button b { min-width: 0; padding: 0 5px; font-size: 11px; }
+  #id-filter button { flex: 0 0 auto; }
+}
+
+/* Carrosséis (Últimos vídeos, Sugestões, Shorts): a fileira vai até a borda do card,
+   então o card seguinte aparece "espiando" na borda em vez de cortado no meio do card. */
+@media (max-width: 640px) {
+  .card > .recent-row, .card .recent-row { margin-inline: -18px; padding-inline: 18px; scroll-padding-inline: 18px; }
+}
+.recent-head > .recent-tools { min-width: 0; max-width: 100%; }
+
+/* Cabeçalho no celular: com 7 páginas (Editor novo), os ícones + Processar + menu passavam
+   da tela (até 412px) e o botão de menu (⋯) ficava cortado. Os ícones dividem o espaço que sobra.
+   O rótulo das páginas some no celular em todas as páginas (antes dependia do plataformas.css). */
+@media (max-width: 1000px) {
+  .pages .nav-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pages a .ic { width: 20px; height: 20px; }
+}
+@media (max-width: 560px) {
+  .topbar-inner { gap: 4px; padding: 8px 8px; }
+  .actions { gap: 4px; }
+  .pages { flex: 1 1 auto; min-width: 0; gap: 0; justify-content: space-between; }
+  .pages a { padding: 8px 6px; min-width: 0; flex: 0 1 auto; }
+}
+
+/* Abas da fila (Pendentes / Na espera / Enviados / Todos) em 360px: o texto passava da aba */
+@media (max-width: 400px) {
+  .queue-tools .seg:not(.view-toggle) button { font-size: 12px; padding: 4px 1px; gap: 3px; letter-spacing: -.01em; }
+  .queue-tools .seg:not(.view-toggle) button b { padding: 0 4px; font-size: 11px; }
+}
+
+/* Stories, "Tamanho": os dois botões eram espremidos na mesma linha e o texto de um passava por cima do outro.
+   Agora cada botão tem a largura do próprio texto e desce para a linha de baixo quando não cabe. */
+@media (max-width: 480px) {
+  .st-group .seg { display: flex; max-width: 100%; }
+  .st-group .seg button { flex: 1 1 auto; min-width: max-content; }
+}
+
+/* Revisar e subir: as 4 abas (Texto / Thumb / Publicação / Avançado) passavam da tela em 360px
+   e "Avançado" ficava cortado. As abas dividem a largura com menos folga lateral. */
+@media (max-width: 480px) {
+  #editor .tabs { gap: 0; }
+  #editor .tabs [role=tab] { flex: 1 1 auto; padding: 8px 4px; }
+}
+
+/* Desempenho, "Por vídeo": a escolha Mais vistos / Mais recentes encostava na primeira thumb,
+   e a linha "assistem em média" deixava o quadradinho azul sozinho numa linha quando quebrava. */
+#videos > .row { margin-bottom: 12px; }
+@media (max-width: 640px) {
+  .watch { display: block; line-height: 1.6; }
+  .watch > i { display: inline-block; margin-right: 6px; vertical-align: -1px; }
+  .vid .thumb { max-width: none; }
+}
+
+/* Traduzir thumb e Ideias: o campo de link ficava espremido ao lado do botão
+   ("Link do You…"). Em tela estreita o campo ocupa a linha toda e o botão vai embaixo. */
+@media (max-width: 480px) {
+  .th-url, .id-url { flex-wrap: wrap; }
+  .th-url input, .id-url input { flex: 1 1 100%; }
+  .th-url .th-file, .id-url > button { flex: 1 1 100%; }
+}
+
+/* Configurar: o botão "Abrir o GitHub para criar o token" passava da borda do card no celular */
+.setup .btn, .setup button { max-width: 100%; white-space: normal; text-align: left; }
+
+/* Cortes: o editor do corte fica dentro de 3 caixas com borda, e no celular sobrava pouco espaço.
+   Menos margem interna, e "Modo" / "Estilo" / "Posição" usam a largura toda para o texto não cortar. */
+@media (max-width: 480px) {
+  .clip-open { padding: 0 10px; }
+  .cam-edit, .frame-edit, .subs-edit, .fmts { padding-left: 10px; padding-right: 10px; }
+  .frame-edit > .row > label.inline { display: flex; flex: 1 1 100%; margin: 4px 0 0; }
+  .frame-edit > .row > label.inline select { flex: 1; min-width: 0; margin: 0; }
+  .subs-edit .grid3 { grid-template-columns: 1fr; }
+}
+
+/* Celular deitado, tablet e notebook (761–1600px): com 7 páginas no menu, o cabeçalho com todos os rótulos
+   passava da tela (350px a mais em 800px, 120px a mais em 1440px) e a página rolava para o lado.
+   Nessa faixa "Execuções" e "Configurar" vão para o menu ⋯, como no celular
+   (abaixo de 1000px o menu de páginas já mostra só os ícones, ver regra do cabeçalho acima). */
+@media (min-width: 761px) and (max-width: 1600px) {
+  .topbar-inner { gap: 10px; }
+  .pages a { padding-left: 9px; padding-right: 9px; }
+  #btn-menu { display: inline-flex; }
+  .more {
+    display: none; position: absolute; right: 0; top: calc(100% + 8px); flex-direction: column; gap: 2px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 200px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .18); z-index: 6;
+  }
+  .more.open { display: flex; }
+  .more .btn, .more button { border-color: transparent; justify-content: flex-start; width: 100%; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .brand-text small { display: none; }
+}
+
+/* Fila entre 481 e 640px (celular grande deitado / tablet pequeno): abas + grade/lista + Atualizar
+   ficavam numa linha só e passavam da tela. Agora quebram em duas linhas. */
+@media (max-width: 640px) {
+  .queue-tools { width: 100%; flex-wrap: wrap; }
+  .queue-tools .seg:not(.view-toggle) { flex: 1 1 100%; min-width: 0; display: flex; }
+  .queue-tools .seg:not(.view-toggle) button { flex: 1 1 auto; }
+  .queue-tools .seg.view-toggle { margin-left: auto; }
+}
+@media (min-width: 1101px) { .topbar-inner { max-width: 1280px; } }

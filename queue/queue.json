@@ -923,7 +923,7 @@
     {
       "id": "mxcveu7al32i",
       "url": "https://www.youtube.com/watch?v=vQ-mlN-gC3U",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】dogao vs. KingstoNe | AOE2 The Garrison Qualifier",
@@ -948,9 +948,41 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T02:40:14.264Z",
+      "updated_at": "2026-12-15T02:41:21+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "vQ-mlN-gC3U",
+        "title": "AGE OF EMPIRES 2: dogao vs. KingstoNe | AOE2 The Garrison Qualifier",
+        "description": "AGE OF EMPIRES 2: dogao vs. KingstoNe | AOE2 The Garrison Qualifier\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/Jt4uUgXFdPqCw69pzJYhEK",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "the garrison",
+          "age of empires the garrison",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 kingstone",
+          "aoe 2 kingstone"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/vQ-mlN-gC3U/maxresdefault.webp",
+        "duration": 6355,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20250108"
+      }
     },
     {
       "id": "mxcx8tuebmp9",

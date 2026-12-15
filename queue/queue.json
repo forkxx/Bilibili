@@ -1039,7 +1039,7 @@
     {
       "id": "mxcx8tuev6yr",
       "url": "https://www.youtube.com/watch?v=HvRp5PCP0cc",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "【帝国时代2】Hera vs. ACCM | AOE2 Brazilian Dynasty Grande Semifinal",
@@ -1066,11 +1066,11 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T16:19:38+00:00",
+      "updated_at": "2026-12-15T16:19:40+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt_blocks": 0,
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49577250250",
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49587070002",
       "next_try_at": null,
       "yt": {
         "id": "HvRp5PCP0cc",

@@ -16,7 +16,11 @@ const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
   data: null, sort: localStorage.getItem("vitrine.stats.sort") || "views",
   hourly: null, win: Number(localStorage.getItem("vitrine.stats.win")) || 24,
+  pf: ["youtube", "bilibili"].includes(localStorage.getItem("vitrine.stats.pf")) ? localStorage.getItem("vitrine.stats.pf") : "all",
 };
+/** Filtro do topo: mostra só as views de uma plataforma, ou de todas. */
+const shown = (p) => state.pf === "all" || p === state.pf;
+const noPf = () => (state.pf === "all" ? "" : `${state.pf === "bilibili" ? "na" : "no"} ${PF[state.pf]}`);
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -71,6 +75,7 @@ function renderSummary(videos) {
   const tot = {}, g7 = {};
   for (const v of videos) {
     for (const [p, s] of Object.entries(v.now || {})) {
+      if (!shown(p)) continue;
       tot[p] = (tot[p] || 0) + (s.views || 0);
       const g = gain(v.history?.[p]);
       if (g !== null) g7[p] = (g7[p] || 0) + g;
@@ -84,7 +89,7 @@ function renderSummary(videos) {
   $("#summary").innerHTML = `
     <div class="sum-head">
       <div>
-        <h2 id="sum-h">Visualizações somadas</h2>
+        <h2 id="sum-h">${state.pf === "all" ? "Visualizações somadas" : `Visualizações ${esc(noPf())}`}</h2>
         <div class="big-num">${num(all)}</div>
         <p class="muted small">${videos.length} vídeo${videos.length === 1 ? "" : "s"}${Object.keys(g7).length ? ` · ${allGain >= 0 ? "+" : ""}${num(allGain)} nos últimos 7 dias` : ""}</p>
       </div>
@@ -122,7 +127,7 @@ function renderBili(videos) {
   const src = state.data.bili_sources;
   const withData = videos.filter((v) => v.bili_data);
   const box = $("#bili");
-  if (!src && !withData.length) { box.classList.add("hidden"); return; }
+  if (!shown("bilibili") || (!src && !withData.length)) { box.classList.add("hidden"); return; }
   const comp = withData.map((v) => v.bili_data.completion).filter((x) => typeof x === "number");
   const avgComp = comp.length ? comp.reduce((a, b) => a + b, 0) / comp.length : null;
   const ex = withData.map((v) => [v.bili_data.exit_3s, v.bili_data.exit_3s_peers]).filter(([a]) => typeof a === "number");
@@ -173,7 +178,7 @@ function watchHtml(v) {
 }
 
 function videoHtml(id, v) {
-  const keys = Object.keys(PF).filter((p) => v.now?.[p]);
+  const keys = Object.keys(PF).filter((p) => v.now?.[p] && shown(p));
   const max = Math.max(0, ...keys.map((p) => v.now[p].views || 0));
   const total = keys.reduce((a, p) => a + (v.now[p].views || 0), 0);
   const thumb = v.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(v.yt_id)}/mqdefault.jpg` : "";
@@ -183,7 +188,7 @@ function videoHtml(id, v) {
       <div class="thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</div>
       <div>
         <h3 class="clamp">${esc(v.title)}</h3>
-        <p class="sub"><span><b>${num(total)}</b> visualizações</span>${v.uploaded_at ? `<span>na Bilibili ${timeHtml(v.uploaded_at, fmtAgo(v.uploaded_at))}</span>` : ""}${best ? `<span>rende mais no ${esc(PF[best])}</span>` : ""}</p>
+        <p class="sub"><span><b>${num(total)}</b> visualizações${state.pf === "all" ? "" : ` ${esc(noPf())}`}</span>${v.uploaded_at ? `<span>na Bilibili ${timeHtml(v.uploaded_at, fmtAgo(v.uploaded_at))}</span>` : ""}${best ? `<span>rende mais no ${esc(PF[best])}</span>` : ""}</p>
         <div class="pf-rows">${keys.map((p) => {
           const s = v.now[p];
           const bits = [s.likes != null ? `${num(s.likes)} curtidas` : "", s.comments != null ? `${num(s.comments)} coment.` : "",
@@ -191,14 +196,15 @@ function videoHtml(id, v) {
           const g = gain(v.history?.[p]);
           return pfRow(p, s, max, `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="Abrir no ${esc(PF[p])}">${icon("external")}</a>` : ""}
             <small>${[g ? `+${num(g)} em 7 dias` : "", bits].filter(Boolean).join(" · ") || "&nbsp;"}</small>`);
-        }).join("") || `<p class="muted small">Sem números ainda.</p>`}</div>
-        ${watchHtml(v)}
+        }).join("") || `<p class="muted small">Sem números ainda${state.pf === "all" ? "" : ` ${esc(noPf())}`}.</p>`}</div>
+        ${shown("bilibili") ? watchHtml(v) : ""}
       </div>
     </article>`;
 }
 
 // ------------------------------------------------------------------ ganhando views agora (1 h / 12 h / 24 h)
-const PF_IDX = [["youtube", 0], ["bilibili", 1]];
+const PF_ALL = [["youtube", 0], ["bilibili", 1]];
+const pfIdx = () => PF_ALL.filter(([p]) => shown(p));
 const hhmm = (iso) => {
   const d = new Date(iso), t = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
@@ -221,7 +227,7 @@ function trendGains(hourly, hours) {
   const rows = [];
   for (const id of Object.keys(last.v || {})) {
     const g = {};
-    for (const [p, k] of PF_IDX) {
+    for (const [p, k] of pfIdx()) {
       const end = last.v[id]?.[k];
       if (typeof end !== "number") continue;
       // Ponto de partida: a coleta-base ou, para vídeo novo, a primeira em que ele aparece depois dela
@@ -249,7 +255,7 @@ function renderTrend() {
   }
   const span = last.ms - base.ms;
   const total = rows.reduce((a, r) => a + r.total, 0);
-  const byPf = Object.fromEntries(PF_IDX.map(([p]) => [p, rows.reduce((a, r) => a + (r.g[p] || 0), 0)]));
+  const byPf = Object.fromEntries(pfIdx().map(([p]) => [p, rows.reduce((a, r) => a + (r.g[p] || 0), 0)]));
   const meta = h.meta || {}, vids = state.data?.videos || {};
   const top = rows.slice(0, 10);
   const max = top[0]?.total || 0;
@@ -257,8 +263,8 @@ function renderTrend() {
     ? `<p class="trend-note small">Ainda juntando dados: a coleta de hora em hora começou ${timeHtml(snaps[0].t, `${/^\d/.test(hhmm(snaps[0].t)) ? "às " : ""}${hhmm(snaps[0].t)}`)}, então por enquanto o número cobre só as últimas ${spanTxt(span)}. As ${state.win} h completas ficam prontas ${timeHtml(new Date(snaps[0].ms + state.win * 3600000).toISOString(), fmtAhead(new Date(snaps[0].ms + state.win * 3600000).toISOString()))}.</p>`
     : "";
   body.innerHTML = `
-    <p class="trend-sum"><b>${total ? "+" : ""}${num(total)}</b> views ${partial ? `nas últimas ${spanTxt(span)}` : `nas últimas ${state.win} h`}</p>
-    <p class="muted small trend-meta">${PF_IDX.map(([p]) => `${PF[p]} +${num(byPf[p])}`).join(" · ")} · de ${timeHtml(base.t, hhmm(base.t))} a ${timeHtml(last.t, hhmm(last.t))}</p>
+    <p class="trend-sum"><b>${total ? "+" : ""}${num(total)}</b> views${state.pf === "all" ? "" : ` ${esc(noPf())}`} ${partial ? `nas últimas ${spanTxt(span)}` : `nas últimas ${state.win} h`}</p>
+    <p class="muted small trend-meta">${state.pf === "all" ? `${pfIdx().map(([p]) => `${PF[p]} +${num(byPf[p])}`).join(" · ")} · ` : ""}de ${timeHtml(base.t, hhmm(base.t))} a ${timeHtml(last.t, hhmm(last.t))}</p>
     ${note}
     ${top.length ? `<ol class="trend-list">${top.map((r, i) => {
       const m = { ...meta[r.id], ...vids[r.id] };
@@ -269,8 +275,8 @@ function renderTrend() {
         <span class="tthumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</span>
         <span class="tmain">
           <span class="ttitle clamp">${esc(m.title || r.id)}</span>
-          <span class="tbar" aria-hidden="true">${PF_IDX.map(([p]) => r.g[p] ? `<b style="width:${((pct * r.g[p]) / r.total).toFixed(1)}%;background:var(--pf-${p})"></b>` : "").join("")}</span>
-          <span class="tpf small">${PF_IDX.filter(([p]) => r.g[p] > 0).map(([p]) => `<span><i style="background:var(--pf-${p})"></i>${PF[p]} +${num(r.g[p])}</span>`).join("")}</span>
+          <span class="tbar" aria-hidden="true">${pfIdx().map(([p]) => r.g[p] ? `<b style="width:${((pct * r.g[p]) / r.total).toFixed(1)}%;background:var(--pf-${p})"></b>` : "").join("")}</span>
+          <span class="tpf small">${pfIdx().filter(([p]) => r.g[p] > 0).map(([p]) => `<span><i style="background:var(--pf-${p})"></i>${PF[p]} +${num(r.g[p])}</span>`).join("")}</span>
         </span>
         <span class="tgain">+${num(r.total)}</span>
       </li>`;
@@ -292,13 +298,14 @@ async function loadHourly() {
 }
 
 function render() {
+  document.querySelectorAll("[data-pf]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pf === state.pf)));
   const d = state.data;
   if (!d) return;
   const entries = Object.entries(d.videos || {});
   renderTrend();
   renderSummary(entries.map(([, v]) => v));
   renderBili(entries.map(([, v]) => v));
-  const total = (v) => Object.values(v.now || {}).reduce((a, s) => a + (s.views || 0), 0);
+  const total = (v) => Object.entries(v.now || {}).reduce((a, [p, s]) => a + (shown(p) ? s.views || 0 : 0), 0);
   entries.sort(state.sort === "recent"
     ? (a, b) => String(b[1].uploaded_at || "").localeCompare(String(a[1].uploaded_at || ""))
     : (a, b) => total(b[1]) - total(a[1]));
@@ -307,7 +314,8 @@ function render() {
     `<p class="muted">Nenhum vídeo enviado ainda.</p>`;
   $("#videos").classList.remove("hidden");
 
-  const reels = Object.entries(d.reels || {});
+  // Reels são do Facebook/Instagram: só aparecem com o filtro em "Todas"
+  const reels = state.pf === "all" ? Object.entries(d.reels || {}) : [];
   $("#reels").classList.toggle("hidden", !reels.length);
   if (reels.length) {
     const max = Math.max(0, ...reels.map(([, r]) => r.now?.views || 0));
@@ -371,6 +379,7 @@ function init() {
     $("#need-token").classList.remove("hidden");
     return;
   }
+  $("#pf-filter").classList.remove("hidden");
   $("#link-actions").href = `https://github.com/${state.repo}/actions/workflows/${WORKFLOW}`;
   $("#btn-run").onclick = runNow;
   document.addEventListener("click", (ev) => {
@@ -380,6 +389,13 @@ function init() {
       state.win = Number(w.dataset.win);
       localStorage.setItem("vitrine.stats.win", String(state.win));
       renderTrend();
+    }
+    const f = ev.target.closest("[data-pf]");
+    if (f) {
+      state.pf = f.dataset.pf;
+      localStorage.setItem("vitrine.stats.pf", state.pf);
+      render();
+      if (!state.data) renderTrend();
     }
     const s = ev.target.closest("[data-sort]");
     if (s) {

@@ -4,9 +4,20 @@
       "id": "mxp7crpd3b3u",
       "name": "Smurf",
       "status": "draft",
-      "clips": [],
+      "clips": [
+        {
+          "id": "mxp7cvp17akc",
+          "name": "2026-12-15 18-16-24.mp4",
+          "size": 13039672,
+          "type": "video/mp4",
+          "source": "upload",
+          "status": "uploading",
+          "added_at": "2026-12-15T21:17:19.861Z",
+          "chunk": 16777216
+        }
+      ],
       "created_at": "2026-12-15T21:17:15.273Z",
-      "updated_at": "2026-12-15T21:17:15.273Z"
+      "updated_at": "2026-12-15T21:17:20.252Z"
     }
   ]
 }

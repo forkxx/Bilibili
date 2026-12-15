@@ -4512,16 +4512,32 @@
     {
       "id": "mxmsryfj1cta",
       "url": "https://www.youtube.com/watch?v=AR9lwjEV7p8",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-14T04:53:36.655Z",
-      "title": "WARCRAFT 3 REFORGED: HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 rem",
-      "desc": "WARCRAFT 3 REFORGED: HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 rem",
-      "tags": [],
+      "title": "【魔兽争霸3】HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 replay",
+      "desc": "【魔兽争霸3】HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 replay",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-15T02:42:59.007Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "mxmsscos8v4r",

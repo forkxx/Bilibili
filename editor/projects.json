@@ -11,12 +11,27 @@
           "size": 13039672,
           "type": "video/mp4",
           "source": "upload",
-          "status": "processing",
+          "status": "ready",
           "added_at": "2026-12-15T21:17:19.861Z",
           "chunk": 16777216,
           "error": null,
           "uploaded_at": "2026-12-15T21:17:30.875Z",
-          "step": "Medindo e preparando a prévia (0 min)"
+          "step": null,
+          "raw": [
+            {
+              "id": 887191525,
+              "url": "https://github.com/forkxx/Bilibili/releases/download/editor/mxp7crpd3b3u-mxp7cvp17akc-bruto.mp4",
+              "size": 13039672
+            }
+          ],
+          "proxy_url": "https://github.com/forkxx/Bilibili/releases/download/editor/mxp7crpd3b3u-mxp7cvp17akc-previa.mp4",
+          "poster_url": "https://github.com/forkxx/Bilibili/releases/download/editor/mxp7crpd3b3u-mxp7cvp17akc-capa.jpg",
+          "analysis": "editor/analysis/mxp7crpd3b3u-mxp7cvp17akc.json",
+          "duration": 18.2,
+          "width": 1920,
+          "height": 1080,
+          "fps": 60.0,
+          "has_audio": true
         }
       ],
       "created_at": "2026-12-15T21:17:15.273Z",

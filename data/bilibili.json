@@ -1,7 +1,23 @@
 {
- "checked_at": "2026-12-15T02:39:20+00:00",
- "count": 115,
+ "checked_at": "2026-12-15T03:36:46+00:00",
+ "count": 117,
  "videos": [
+  {
+   "bv": "BV1kfUwznEyZ",
+   "title": "【帝国时代2】Lucho vs. Nicov | AOE2 Brazilian Dynasty Regional Qualifier",
+   "n": "luchovsnicovaoe2braziliandynastyregional",
+   "yt": [],
+   "ctime": 1797305777,
+   "duration": null
+  },
+  {
+   "bv": "BV16NUAzjEkN",
+   "title": "【帝国时代2】dogao vs. KingstoNe | AOE2 The Garrison Qualifier",
+   "n": "dogaovskingstoneaoe2thegarrisonqualifier",
+   "yt": [],
+   "ctime": 1797304800,
+   "duration": 6356
+  },
   {
    "bv": "BV15fUAzgEev",
    "title": "【魔兽争霸3】Verdi (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland",

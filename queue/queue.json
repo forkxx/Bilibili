@@ -5323,17 +5323,34 @@
     {
       "id": "mxp1vnq9f5iw",
       "url": "https://www.youtube.com/watch?v=htzF9hbIQoU",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-15T18:43:58.305Z",
-      "title": "WORLD TOP 15 OF THE WEEK #AoE2",
-      "desc": "WORLD TOP 15 OF THE WEEK #AoE2",
-      "tags": [],
+      "title": "【帝国时代2】WORLD TOP 15 OF THE WEEK #AoE2",
+      "desc": "【帝国时代2】WORLD TOP 15 OF THE WEEK #AoE2",
+      "tags": [
+        "Age of Empires 2",
+        "AOE2",
+        "RTS",
+        "AOE",
+        "Age of Empires",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "kind": "short"
+      "kind": "short",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-15T18:44:36.027Z",
+      "error": null,
+      "step": null
     }
   ]
 }

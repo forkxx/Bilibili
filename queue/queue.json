@@ -1045,7 +1045,7 @@
     {
       "id": "mxcx8tuedewd",
       "url": "https://www.youtube.com/watch?v=3xc89Op5nqI",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "【帝国时代2】Lucho vs. Nicov | AOE2 Brazilian Dynasty Regional Qualifier",
@@ -1072,9 +1072,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T02:41:26+00:00",
+      "updated_at": "2026-12-15T03:20:08+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "3xc89Op5nqI",
         "title": "AGE OF EMPIRES 2: Lucho vs. Nicov | AOE2 Brazilian Dynasty Regional Qualifier",
@@ -1104,7 +1104,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20260616"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49448516164"
     },
     {
       "id": "mxcx8tue94u5",

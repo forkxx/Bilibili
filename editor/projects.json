@@ -30,16 +30,44 @@
           "duration": 18.2,
           "width": 1920,
           "height": 1080,
-          "fps": 60.0,
+          "fps": 60,
           "has_audio": true
         }
       ],
       "created_at": "2026-12-15T21:17:15.273Z",
-      "updated_at": "2026-12-15T21:19:01+00:00",
+      "updated_at": "2026-12-15T21:19:16.326Z",
       "error": null,
       "step": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49649635987",
-      "analyzed_at": "2026-12-15T21:19:01+00:00"
+      "analyzed_at": "2026-12-15T21:19:01+00:00",
+      "plan": {
+        "opts": {
+          "target": 720,
+          "hook": true,
+          "shorts": 3,
+          "slen": 45
+        },
+        "clips": [
+          "mxp7cvp17akc"
+        ],
+        "h": {
+          "segments": [
+            {
+              "id": "mxp7f9o0c5vf",
+              "clip": "mxp7cvp17akc",
+              "start": 0,
+              "end": 18.2,
+              "role": "conteudo",
+              "reason": "Ação forte",
+              "keep": true
+            }
+          ],
+          "removed": []
+        },
+        "v": [],
+        "made_at": "2026-12-15T21:19:11.280Z",
+        "updated_at": "2026-12-15T21:19:11.282Z"
+      }
     }
   ]
 }

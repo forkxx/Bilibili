@@ -35,7 +35,7 @@
         }
       ],
       "created_at": "2026-12-15T21:17:15.273Z",
-      "updated_at": "2026-12-15T21:19:47.915Z",
+      "updated_at": "2026-12-15T21:19:57.829Z",
       "error": null,
       "step": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49649635987",
@@ -64,9 +64,22 @@
           ],
           "removed": []
         },
-        "v": [],
+        "v": [
+          {
+            "id": "mxp7g6yeyy9j",
+            "clip": "mxp7cvp17akc",
+            "start": 0,
+            "end": 18.2,
+            "reason": "Escolhido por você",
+            "framing": "blur",
+            "zoom": 1.2,
+            "x": 0.5,
+            "title": "",
+            "keep": true
+          }
+        ],
         "made_at": "2026-12-15T21:19:44.497Z",
-        "updated_at": "2026-12-15T21:19:44.498Z"
+        "updated_at": "2026-12-15T21:19:54.422Z"
       }
     }
   ]

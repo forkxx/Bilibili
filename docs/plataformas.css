@@ -106,3 +106,14 @@
   .trend-list li { grid-template-columns: 16px 64px minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; }
   .trend-list .ttitle { -webkit-line-clamp: 1; }
 }
+
+/* Filtro do topo do Desempenho: Todas / YouTube / Bilibili */
+.pf-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; }
+.pf-filter .seg button { gap: 6px; }
+.pf-filter .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.pf-filter .seg button[aria-pressed="true"] .dot { box-shadow: 0 0 0 1.5px #fff; }
+@media (max-width: 560px) {
+  .pf-filter { flex-direction: column; align-items: stretch; }
+  .pf-filter .seg { display: flex; }
+  .pf-filter .seg button { flex: 1; justify-content: center; }
+}

@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-15T02:41:41+00:00",
+ "checked_at": "2026-12-15T15:30:57+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "LQ8oW4se8oM",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
+   "published": "2026-12-15T14:31:14+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "A54lafddNc0",
    "title": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
@@ -98,13 +105,6 @@
    "id": "winONYWNGqc",
    "title": "WARCRAFT 3 REFORGED: Inspired (Humanos) vs. SeTh (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-09T20:19:16+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "Ql9MFBV10FE",
-   "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 3",
-   "published": "2026-12-09T14:31:26+00:00",
    "short": false,
    "live": false
   }

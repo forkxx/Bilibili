@@ -1039,7 +1039,7 @@
     {
       "id": "mxcx8tuev6yr",
       "url": "https://www.youtube.com/watch?v=HvRp5PCP0cc",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "【帝国时代2】Hera vs. ACCM | AOE2 Brazilian Dynasty Grande Semifinal",
@@ -1066,12 +1066,42 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T15:35:42+00:00",
+      "updated_at": "2026-12-15T16:19:37+00:00",
       "error": null,
       "step": "O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora (tentativa 1 de 6)",
       "yt_blocks": 1,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49577250250",
-      "next_try_at": "2026-12-15T16:15:42+00:00"
+      "next_try_at": "2026-12-15T16:15:42+00:00",
+      "yt": {
+        "id": "HvRp5PCP0cc",
+        "title": "AGE OF EMPIRES 2: Hera vs. ACCM | AOE2 Brazilian Dynasty Grande Semifinal",
+        "description": "AGE OF EMPIRES 2: Hera vs. ACCM | AOE2 Brazilian Dynasty Grande Semifinal\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 gabi",
+          "aoe2 gabi"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/HvRp5PCP0cc/maxresdefault.webp",
+        "duration": 13025,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20260721"
+      }
     },
     {
       "id": "mxcx8tuedewd",

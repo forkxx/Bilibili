@@ -4713,7 +4713,7 @@
     {
       "id": "mxmssjo81s37",
       "url": "https://www.youtube.com/watch?v=SEauwDgmRl0",
-      "status": "waiting",
+      "status": "done",
       "auto_approve": false,
       "created_at": "2026-12-14T04:54:04.184Z",
       "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #",
@@ -4722,7 +4722,13 @@
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "error": null,
+      "step": null,
+      "dup_bvid": null,
+      "bvid": "BV1uZUMzjEnY",
+      "sent_outside": true,
+      "updated_at": "2026-12-15T18:43:45.616Z"
     },
     {
       "id": "mxmssu8tk3ya",
@@ -4741,7 +4747,7 @@
     {
       "id": "mxmst2z9ghw4",
       "url": "https://www.youtube.com/watch?v=Q-33pjquJKg",
-      "status": "waiting",
+      "status": "done",
       "auto_approve": false,
       "created_at": "2026-12-14T04:54:29.205Z",
       "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #",
@@ -4750,7 +4756,13 @@
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "error": null,
+      "step": null,
+      "dup_bvid": null,
+      "bvid": "BV1uZUMzjEnY",
+      "sent_outside": true,
+      "updated_at": "2026-12-15T18:43:45.616Z"
     },
     {
       "id": "mxmstfcaa5sd",

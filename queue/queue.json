@@ -4547,7 +4547,7 @@
     {
       "id": "mxmsryfj1cta",
       "url": "https://www.youtube.com/watch?v=AR9lwjEV7p8",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-14T04:53:36.655Z",
       "title": "【魔兽争霸3】HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 replay",
@@ -4570,9 +4570,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T03:42:32+00:00",
+      "updated_at": "2026-12-15T03:43:35+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "AR9lwjEV7p8",
         "title": "WARCRAFT 3 REFORGED: HAPPY SOFREU PRA ESSA UNIDADE?! Undead vs. Humanos; WC3 remaster replay PT-BR",
@@ -4610,7 +4610,13 @@
         "channel": "Forkxx",
         "upload_date": "20231118"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49449061947"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49449061947",
+      "uploaded_at": "2026-12-15T03:43:35+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxmsscos8v4r",

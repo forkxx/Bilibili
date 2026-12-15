@@ -4788,7 +4788,7 @@
     {
       "id": "mxnzx5blu6yf",
       "url": "https://www.youtube.com/watch?v=A54lafddNc0",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-15T01:01:22.354Z",
       "title": "【魔兽争霸3】Verdi (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland",
@@ -4811,9 +4811,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T01:04:17+00:00",
+      "updated_at": "2026-12-15T01:04:19+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "A54lafddNc0",
         "title": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
@@ -4847,7 +4847,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20261214"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49434479582"
     }
   ]
 }

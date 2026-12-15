@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-15T05:40:17+00:00",
+ "checked_at": "2026-12-15T18:48:41+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "source": "yt-dlp",
- "catalog": 7153,
+ "catalog": 7182,
  "clean_max_pct": 5.0,
  "videos": [
   {
@@ -17,14 +17,14 @@
    "score": 98,
    "game": "Warcraft 3",
    "reasons": [
-    "6,9% de curtidas por view, acima da média do canal (6,6%)",
+    "6,9% de curtidas por view, acima da média do canal (6,5%)",
     "3,5 mil views no YouTube (top 2% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.976,
-    "momentum": 0.853,
-    "engagement": 0.991,
+    "momentum": 0.833,
+    "engagement": 0.992,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -52,15 +52,15 @@
    "score": 97,
    "game": "Warcraft 3",
    "reasons": [
+    "6,5% de curtidas por view, acima da média do canal (6,5%)",
     "5,2 mil views no YouTube (top 1% do canal)",
-    "tem Sok, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "tem Sok, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.985,
-    "momentum": 0.92,
-    "engagement": 0.99,
-    "fit": 0.954,
+    "momentum": 0.9,
+    "engagement": 0.991,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -89,13 +89,13 @@
    "reasons": [
     "3,9 mil views no YouTube (top 2% do canal)",
     "tem Happy, Foggy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.98,
-    "momentum": 0.867,
+    "momentum": 0.847,
     "engagement": 0.995,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -113,38 +113,6 @@
    }
   },
   {
-   "id": "0axzLanUzoQ",
-   "title": "WARCRAFT 3 REFORGED: HAPPY BANIDO E FORA DO MUNDIAL?!",
-   "published": "2024-07-12T14:46:00+00:00",
-   "duration": 863,
-   "views": 1800,
-   "likes": 188,
-   "comments": 23,
-   "score": 97,
-   "game": "Warcraft 3",
-   "reasons": [
-    "10,4% de curtidas por view, acima da média do canal (6,6%)",
-    "1,8 mil views no YouTube (top 6% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.937,
-    "momentum": 0.84,
-    "engagement": 0.999,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 35.6,
-    "chars": 8,
-    "words": [
-     "BANIDO?!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:46+00:00"
-   }
-  },
-  {
    "id": "Gh61JbkH1NY",
    "title": "WARCRAFT 3 REFORGED: HAPPY ENFRENTOU O BLADEMASTER MAIS MORTAL?! WC3 remaster replay português PT-BR",
    "published": "2024-07-25T14:45:00+00:00",
@@ -155,13 +123,13 @@
    "score": 97,
    "game": "Warcraft 3",
    "reasons": [
-    "8,6% de curtidas por view, acima da média do canal (6,6%)",
+    "8,6% de curtidas por view, acima da média do canal (6,5%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.931,
-    "momentum": 0.827,
+    "momentum": 0.813,
     "engagement": 0.999,
     "fit": 1.0,
     "duration": 1.0
@@ -178,70 +146,38 @@
    }
   },
   {
-   "id": "zt2FpAiJ4kc",
-   "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY SE ENCONTRAM NOVAMENTE NA RANKED! WC3 remaster português PT-BR",
-   "published": "2025-03-27T14:42:00+00:00",
-   "duration": 5260,
-   "views": 3600,
-   "likes": 203,
-   "comments": 33,
-   "score": 95,
+   "id": "Srya4shrWvY",
+   "title": "WARCRAFT 3 REFORGED: MOON TOMOU SURPRESA DO PATO?! WC3 remaster análise de replay na W3Champions",
+   "published": "2022-05-11T16:23:11+00:00",
+   "duration": 860,
+   "views": 2300,
+   "likes": 167,
+   "comments": 12,
+   "score": 96,
    "game": "Warcraft 3",
    "reasons": [
-    "3,6 mil views no YouTube (top 2% do canal)",
-    "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "7,3% de curtidas por view, acima da média do canal (6,5%)",
+    "2,3 mil views no YouTube (top 5% do canal)",
+    "tem Moon, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.977,
-    "momentum": 0.973,
-    "engagement": 0.99,
+    "views": 0.954,
+    "momentum": 0.72,
+    "engagement": 0.989,
     "fit": 1.0,
-    "duration": 0.7
+    "duration": 1.0
    },
    "thumb": {
-    "text_pct": 54.2,
-    "chars": 23,
+    "text_pct": 35.1,
+    "chars": 34,
     "words": [
-     "W",
-     "DUELO LENDARIO NA",
-     "RANKED!"
+     "WARCRAFT",
+     "REFORGED",
+     "VENCENDO",
+     "UMALENDA!?"
     ],
     "clean": false,
-    "at": "2026-12-14T00:09:05+00:00"
-   }
-  },
-  {
-   "id": "Zh3j79lGHYE",
-   "title": "WARCRAFT 3 REFORGED: HAPPY QUEBROU NOVAMENTE O WC3!!!! Replay em português PT-BR",
-   "published": "2025-02-09T14:37:00+00:00",
-   "duration": 4922,
-   "views": 3400,
-   "likes": 247,
-   "comments": 40,
-   "score": 95,
-   "game": "Warcraft 3",
-   "reasons": [
-    "7,3% de curtidas por view, acima da média do canal (6,6%)",
-    "3,4 mil views no YouTube (top 3% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.975,
-    "momentum": 0.967,
-    "engagement": 0.995,
-    "fit": 1.0,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 37.5,
-    "chars": 21,
-    "words": [
-     "REVOLUCIONOUO",
-     "WARCRAFT"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:15:59+00:00"
+    "at": "2026-12-15T18:48:35+00:00"
    }
   },
   {
@@ -255,14 +191,14 @@
    "score": 95,
    "game": "Warcraft 3",
    "reasons": [
-    "7,8% de curtidas por view, acima da média do canal (6,6%)",
+    "7,8% de curtidas por view, acima da média do canal (6,5%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Moon, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.707,
-    "engagement": 0.991,
+    "momentum": 0.687,
+    "engagement": 0.992,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -293,12 +229,12 @@
    "reasons": [
     "4,2 mil views no YouTube (top 2% do canal)",
     "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.982,
-    "momentum": 0.9,
-    "engagement": 0.989,
+    "momentum": 0.88,
+    "engagement": 0.99,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -316,6 +252,105 @@
    }
   },
   {
+   "id": "zt2FpAiJ4kc",
+   "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY SE ENCONTRAM NOVAMENTE NA RANKED! WC3 remaster português PT-BR",
+   "published": "2025-03-27T14:42:00+00:00",
+   "duration": 5260,
+   "views": 3600,
+   "likes": 203,
+   "comments": 33,
+   "score": 94,
+   "game": "Warcraft 3",
+   "reasons": [
+    "3,6 mil views no YouTube (top 2% do canal)",
+    "tem Grubby, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.977,
+    "momentum": 0.96,
+    "engagement": 0.99,
+    "fit": 1.0,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 54.2,
+    "chars": 23,
+    "words": [
+     "W",
+     "DUELO LENDARIO NA",
+     "RANKED!"
+    ],
+    "clean": false,
+    "at": "2026-12-14T00:09:05+00:00"
+   }
+  },
+  {
+   "id": "Zh3j79lGHYE",
+   "title": "WARCRAFT 3 REFORGED: HAPPY QUEBROU NOVAMENTE O WC3!!!! Replay em português PT-BR",
+   "published": "2025-02-09T14:37:00+00:00",
+   "duration": 4922,
+   "views": 3400,
+   "likes": 247,
+   "comments": 40,
+   "score": 94,
+   "game": "Warcraft 3",
+   "reasons": [
+    "7,3% de curtidas por view, acima da média do canal (6,5%)",
+    "3,4 mil views no YouTube (top 3% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.975,
+    "momentum": 0.953,
+    "engagement": 0.996,
+    "fit": 1.0,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 37.5,
+    "chars": 21,
+    "words": [
+     "REVOLUCIONOUO",
+     "WARCRAFT"
+    ],
+    "clean": false,
+    "at": "2026-12-11T23:15:59+00:00"
+   }
+  },
+  {
+   "id": "vbVaBpae-OM",
+   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1",
+   "published": "2022-04-20T23:19:01+00:00",
+   "duration": 1253,
+   "views": 1800,
+   "likes": 103,
+   "comments": 20,
+   "score": 94,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,8 mil views no YouTube (top 6% do canal)",
+    "tem Hawk, Foggy, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.937,
+    "momentum": 0.613,
+    "engagement": 0.993,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.0,
+    "chars": 8,
+    "words": [
+     "SEASON10"
+    ],
+    "clean": true,
+    "at": "2026-12-11T23:15:55+00:00"
+   }
+  },
+  {
    "id": "eb_Ks_F9Gws",
    "title": "WARCRAFT 3 REFORGED: GRUBBY TENTOU MAROTAR O PATO?! W3Champions WC3 remaster análise de replay PT-BR",
    "published": "2023-09-10T00:33:39+00:00",
@@ -326,13 +361,13 @@
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,6%)",
+    "8,2% de curtidas por view, acima da média do canal (6,5%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.66,
+    "momentum": 0.64,
     "engagement": 0.993,
     "fit": 1.0,
     "duration": 1.0
@@ -360,13 +395,13 @@
    "score": 94,
    "game": "Warcraft 3",
    "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,6%)",
+    "9,6% de curtidas por view, acima da média do canal (6,5%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.647,
+    "momentum": 0.627,
     "engagement": 0.998,
     "fit": 1.0,
     "duration": 1.0
@@ -384,35 +419,39 @@
    }
   },
   {
-   "id": "vbVaBpae-OM",
-   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1",
-   "published": "2022-04-20T23:19:01+00:00",
-   "duration": 1253,
-   "views": 1800,
-   "likes": 103,
-   "comments": 20,
+   "id": "ksEkeH7V6sk",
+   "title": "WARCRAFT 3 REFORGED: HAPPY AMEAÇADO?! Happy (Mortos-Vivos) vs. Foggy (Elfos) na B2W Weekly #13 J2",
+   "published": "2022-04-17T23:18:59+00:00",
+   "duration": 2679,
+   "views": 5800,
+   "likes": 339,
+   "comments": 46,
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "1,8 mil views no YouTube (top 6% do canal)",
-    "tem Hawk, Foggy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "5,8 mil views no YouTube (top 1% do canal)",
+    "tem Happy, Foggy, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
-    "views": 0.937,
-    "momentum": 0.633,
-    "engagement": 0.992,
-    "fit": 0.954,
-    "duration": 1.0
+    "views": 0.989,
+    "momentum": 0.92,
+    "engagement": 0.989,
+    "fit": 0.966,
+    "duration": 0.7
    },
    "thumb": {
-    "text_pct": 4.0,
-    "chars": 8,
+    "text_pct": 34.6,
+    "chars": 35,
     "words": [
-     "SEASON10"
+     "WARCRAFT",
+     "REFOTGED",
+     "AFINAL",
+     "SENSACIONAL!",
+     "2"
     ],
-    "clean": true,
-    "at": "2026-12-11T23:15:55+00:00"
+    "clean": false,
+    "at": "2026-12-15T18:48:35+00:00"
    }
   },
   {
@@ -426,15 +465,15 @@
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "7,4% de curtidas por view, acima da média do canal (6,6%)",
+    "7,4% de curtidas por view, acima da média do canal (6,5%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Hawk, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.931,
-    "momentum": 0.593,
-    "engagement": 0.993,
-    "fit": 0.954,
+    "momentum": 0.573,
+    "engagement": 0.994,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -459,15 +498,15 @@
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "8,7% de curtidas por view, acima da média do canal (6,6%)",
+    "8,7% de curtidas por view, acima da média do canal (6,5%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Happy, Hawk, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.931,
-    "momentum": 0.58,
+    "momentum": 0.56,
     "engagement": 0.996,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -491,21 +530,54 @@
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "7,1% de curtidas por view, acima da média do canal (6,6%)",
+    "7,1% de curtidas por view, acima da média do canal (6,5%)",
     "1,7 mil views no YouTube (top 7% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.931,
-    "momentum": 0.567,
+    "momentum": 0.547,
     "engagement": 0.994,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
     "text_pct": 4.3,
     "chars": 8,
     "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-11T23:15:56+00:00"
+   }
+  },
+  {
+   "id": "_Q6LSQYXCZA",
+   "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10 J1",
+   "published": "2022-05-05T18:37:28+00:00",
+   "duration": 552,
+   "views": 1600,
+   "likes": 159,
+   "comments": 36,
+   "score": 93,
+   "game": "Warcraft 3",
+   "reasons": [
+    "9,9% de curtidas por view, acima da média do canal (6,5%)",
+    "1,6 mil views no YouTube (top 8% do canal)",
+    "tem Hawk, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.924,
+    "momentum": 0.52,
+    "engagement": 1.0,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 5.0,
+    "chars": 10,
+    "words": [
+     "期电",
      "SEASON 10"
     ],
     "clean": true,
@@ -523,13 +595,13 @@
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "13,6% de curtidas por view, acima da média do canal (6,6%)",
+    "13,6% de curtidas por view, acima da média do canal (6,5%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.5,
+    "momentum": 0.48,
     "engagement": 1.0,
     "fit": 1.0,
     "duration": 1.0
@@ -559,14 +631,14 @@
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,6%)",
+    "8,2% de curtidas por view, acima da média do canal (6,5%)",
     "1 mil views no YouTube (top 14% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.863,
-    "momentum": 0.56,
-    "engagement": 0.996,
+    "momentum": 0.54,
+    "engagement": 0.997,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -594,15 +666,15 @@
    "score": 93,
    "game": "Warcraft 3",
    "reasons": [
-    "9,2% de curtidas por view, acima da média do canal (6,6%)",
+    "9,2% de curtidas por view, acima da média do canal (6,5%)",
     "996 views no YouTube (top 16% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.842,
-    "momentum": 0.8,
+    "momentum": 0.787,
     "engagement": 0.992,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -628,14 +700,14 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,6% de curtidas por view, acima da média do canal (6,6%)",
+    "8,6% de curtidas por view, acima da média do canal (6,5%)",
     "2,1 mil views no YouTube (top 5% do canal)",
     "tem Moon, Ted, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.947,
-    "momentum": 0.793,
-    "engagement": 0.999,
+    "momentum": 0.78,
+    "engagement": 1.0,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -663,14 +735,14 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "7,5% de curtidas por view, acima da média do canal (6,6%)",
+    "7,5% de curtidas por view, acima da média do canal (6,5%)",
     "1,8 mil views no YouTube (top 6% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.937,
-    "momentum": 0.833,
-    "engagement": 0.99,
+    "momentum": 0.82,
+    "engagement": 0.991,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -686,39 +758,6 @@
    }
   },
   {
-   "id": "_Q6LSQYXCZA",
-   "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10 J1",
-   "published": "2022-05-05T18:37:28+00:00",
-   "duration": 552,
-   "views": 1600,
-   "likes": 159,
-   "comments": 36,
-   "score": 92,
-   "game": "Warcraft 3",
-   "reasons": [
-    "9,9% de curtidas por view, acima da média do canal (6,6%)",
-    "1,6 mil views no YouTube (top 8% do canal)",
-    "tem Hawk, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.924,
-    "momentum": 0.54,
-    "engagement": 1.0,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 5.0,
-    "chars": 10,
-    "words": [
-     "期电",
-     "SEASON 10"
-    ],
-    "clean": true,
-    "at": "2026-12-11T23:15:56+00:00"
-   }
-  },
-  {
    "id": "j68o5rIcgBA",
    "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Soin (Orcs) | W3Champions Season 10 J2",
    "published": "2022-05-01T16:24:08+00:00",
@@ -729,15 +768,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,9% de curtidas por view, acima da média do canal (6,6%)",
+    "8,9% de curtidas por view, acima da média do canal (6,5%)",
     "1,5 mil views no YouTube (top 8% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.918,
-    "momentum": 0.527,
+    "momentum": 0.507,
     "engagement": 0.999,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -761,15 +800,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "7,5% de curtidas por view, acima da média do canal (6,6%)",
+    "7,5% de curtidas por view, acima da média do canal (6,5%)",
     "1,5 mil views no YouTube (top 8% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.918,
-    "momentum": 0.52,
+    "momentum": 0.5,
     "engagement": 0.994,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -778,6 +817,68 @@
     "words": [],
     "clean": true,
     "at": "2026-12-11T23:16:00+00:00"
+   }
+  },
+  {
+   "id": "HKIzNujMeBY",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champions Season 10 J1",
+   "published": "2022-05-09T22:46:58+00:00",
+   "duration": 766,
+   "views": 1400,
+   "likes": 142,
+   "comments": 18,
+   "score": 92,
+   "game": "Warcraft 3",
+   "reasons": [
+    "10,1% de curtidas por view, acima da média do canal (6,5%)",
+    "1,4 mil views no YouTube (top 9% do canal)",
+    "tem Happy, Lawliet, conhecidos do público chinês"
+   ],
+   "parts": {
+    "views": 0.91,
+    "momentum": 0.46,
+    "engagement": 0.999,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.3,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-11T23:16:01+00:00"
+   }
+  },
+  {
+   "id": "LrIBj2SDXj4",
+   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J1",
+   "published": "2022-04-23T22:49:43+00:00",
+   "duration": 1356,
+   "views": 1400,
+   "likes": 118,
+   "comments": 24,
+   "score": 92,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,4% de curtidas por view, acima da média do canal (6,5%)",
+    "1,4 mil views no YouTube (top 9% do canal)",
+    "tem Lawliet, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.91,
+    "momentum": 0.453,
+    "engagement": 0.999,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 0.0,
+    "chars": 0,
+    "words": [],
+    "clean": true,
+    "at": "2026-12-11T23:16:01+00:00"
    }
   },
   {
@@ -791,13 +892,13 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,5% de curtidas por view, acima da média do canal (6,6%)",
+    "8,5% de curtidas por view, acima da média do canal (6,5%)",
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.878,
-    "momentum": 0.447,
+    "momentum": 0.427,
     "engagement": 0.993,
     "fit": 1.0,
     "duration": 1.0
@@ -827,15 +928,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,6%)",
+    "8,4% de curtidas por view, acima da média do canal (6,5%)",
     "1 mil views no YouTube (top 14% do canal)",
     "tem Colorful, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.863,
-    "momentum": 0.613,
-    "engagement": 0.991,
-    "fit": 0.954,
+    "momentum": 0.593,
+    "engagement": 0.992,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -858,15 +959,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "9,4% de curtidas por view, acima da média do canal (6,6%)",
+    "9,4% de curtidas por view, acima da média do canal (6,5%)",
     "960 views no YouTube (top 17% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.833,
-    "momentum": 0.667,
+    "momentum": 0.647,
     "engagement": 0.994,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -880,6 +981,40 @@
    }
   },
   {
+   "id": "qx5i1-D1h2U",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | BetBoom WC3 Season 2 Grupo B Losers",
+   "published": "2024-10-07T23:15:01+00:00",
+   "duration": 2100,
+   "views": 933,
+   "likes": 61,
+   "score": 92,
+   "game": "Warcraft 3",
+   "reasons": [
+    "6,5% de curtidas por view, acima da média do canal (6,5%)",
+    "933 views no YouTube (top 17% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.826,
+    "momentum": 0.667,
+    "engagement": 0.989,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 29.8,
+    "chars": 43,
+    "words": [
+     "CLASSIC",
+     "BetBoom",
+     "MAJOR DUBAI",
+     "WARCRAFTIIIREFORGED"
+    ],
+    "clean": false,
+    "at": "2026-12-15T18:48:35+00:00"
+   }
+  },
+  {
    "id": "jHwk-pHnAqM",
    "title": "WARCRAFT 3 REFORGED: HAPPY ZEROU O WC3!",
    "published": "2024-08-21T14:45:02+00:00",
@@ -890,13 +1025,13 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "11,4% de curtidas por view, acima da média do canal (6,6%)",
+    "11,4% de curtidas por view, acima da média do canal (6,5%)",
     "856 views no YouTube (top 20% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.802,
-    "momentum": 0.6,
+    "momentum": 0.58,
     "engagement": 0.996,
     "fit": 1.0,
     "duration": 1.0
@@ -925,15 +1060,15 @@
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
-    "8,0% de curtidas por view, acima da média do canal (6,6%)",
+    "8,0% de curtidas por view, acima da média do canal (6,5%)",
     "854 views no YouTube (top 20% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.801,
-    "momentum": 0.72,
-    "engagement": 0.994,
-    "fit": 0.954,
+    "momentum": 0.7,
+    "engagement": 0.995,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -958,14 +1093,14 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "6,7% de curtidas por view, acima da média do canal (6,6%)",
+    "6,7% de curtidas por view, acima da média do canal (6,5%)",
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.91,
-    "momentum": 0.747,
-    "engagement": 0.99,
+    "momentum": 0.727,
+    "engagement": 0.991,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -982,68 +1117,6 @@
    }
   },
   {
-   "id": "HKIzNujMeBY",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Winners W3Champions Season 10 J1",
-   "published": "2022-05-09T22:46:58+00:00",
-   "duration": 766,
-   "views": 1400,
-   "likes": 142,
-   "comments": 18,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "10,1% de curtidas por view, acima da média do canal (6,6%)",
-    "1,4 mil views no YouTube (top 9% do canal)",
-    "tem Happy, Lawliet, conhecidos do público chinês"
-   ],
-   "parts": {
-    "views": 0.91,
-    "momentum": 0.48,
-    "engagement": 0.999,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 4.3,
-    "chars": 8,
-    "words": [
-     "SEASON 10"
-    ],
-    "clean": true,
-    "at": "2026-12-11T23:16:01+00:00"
-   }
-  },
-  {
-   "id": "LrIBj2SDXj4",
-   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J1",
-   "published": "2022-04-23T22:49:43+00:00",
-   "duration": 1356,
-   "views": 1400,
-   "likes": 118,
-   "comments": 24,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,6%)",
-    "1,4 mil views no YouTube (top 9% do canal)",
-    "tem Lawliet, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.91,
-    "momentum": 0.473,
-    "engagement": 0.999,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 0.0,
-    "chars": 0,
-    "words": [],
-    "clean": true,
-    "at": "2026-12-11T23:16:01+00:00"
-   }
-  },
-  {
    "id": "UR-dZZbdNrQ",
    "title": "WARCRAFT 3 REFORGED: FoCus (Orcs) vs. Colorful (Elfos) | W3Champions Season 10 J3",
    "published": "2022-05-25T15:58:16+00:00",
@@ -1054,15 +1127,15 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,6%)",
+    "8,2% de curtidas por view, acima da média do canal (6,5%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Colorful, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.453,
+    "momentum": 0.433,
     "engagement": 0.996,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1087,13 +1160,13 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "8,5% de curtidas por view, acima da média do canal (6,6%)",
+    "8,5% de curtidas por view, acima da média do canal (6,5%)",
     "884 views no YouTube (top 19% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.813,
-    "momentum": 0.533,
+    "momentum": 0.513,
     "engagement": 0.994,
     "fit": 1.0,
     "duration": 1.0
@@ -1123,15 +1196,15 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "13,7% de curtidas por view, acima da média do canal (6,6%)",
+    "13,7% de curtidas por view, acima da média do canal (6,5%)",
     "881 views no YouTube (top 19% do canal)",
     "tem Lawliet, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.812,
-    "momentum": 0.627,
+    "views": 0.811,
+    "momentum": 0.607,
     "engagement": 0.997,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1147,6 +1220,73 @@
    }
   },
   {
+   "id": "HAKMU_jDdLI",
+   "title": "WARCRAFT 3 REFORGED: PaTo e LawLiet vs. Sunshine e syNtec | 2v2 WC3 Mundial Raraland Rodada 1",
+   "published": "2024-08-12T14:53:00+00:00",
+   "duration": 582,
+   "views": 862,
+   "likes": 103,
+   "comments": 9,
+   "score": 91,
+   "game": "Warcraft 3",
+   "reasons": [
+    "11,9% de curtidas por view, acima da média do canal (6,5%)",
+    "862 views no YouTube (top 20% do canal)",
+    "tem Lawliet, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.804,
+    "momentum": 0.567,
+    "engagement": 0.999,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 30.7,
+    "chars": 24,
+    "words": [
+     "MUNDIAL",
+     "TORNEID2V2",
+     "RODADAT"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:36+00:00"
+   }
+  },
+  {
+   "id": "3t-dNm8eRf4",
+   "title": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. FoCuS e LawLiet | Hanse 2v2 Cup 2 Grande Final",
+   "published": "2024-09-10T14:45:00+00:00",
+   "duration": 1273,
+   "views": 849,
+   "likes": 88,
+   "comments": 2,
+   "score": 91,
+   "game": "Warcraft 3",
+   "reasons": [
+    "10,4% de curtidas por view, acima da média do canal (6,5%)",
+    "849 views no YouTube (top 20% do canal)",
+    "tem Lawliet, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.799,
+    "momentum": 0.6,
+    "engagement": 0.993,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 26.7,
+    "chars": 18,
+    "words": [
+     "COPA 2V2",
+     "GRANDE FINAL"
+    ],
+    "clean": false,
+    "at": "2026-12-14T01:30:38+00:00"
+   }
+  },
+  {
    "id": "m1xIM0fiKDU",
    "title": "WARCRAFT 3 REFORGED: ESTRATÉGIA ANTI-HAPPY DOS ELFOS?! 1v1 WC3 remaster replay PT-BR",
    "published": "2024-04-24T23:49:29+00:00",
@@ -1157,14 +1297,14 @@
    "score": 91,
    "game": "Warcraft 3",
    "reasons": [
-    "10,2% de curtidas por view, acima da média do canal (6,6%)",
+    "10,2% de curtidas por view, acima da média do canal (6,5%)",
     "833 views no YouTube (top 21% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.793,
-    "momentum": 0.513,
-    "engagement": 0.996,
+    "momentum": 0.493,
+    "engagement": 0.997,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -1182,39 +1322,6 @@
    }
   },
   {
-   "id": "htxCpfnq598",
-   "title": "WARCRAFT 3 REFORGED: PATO E SOK JOGARAM COM TUDO! W3Champions Night Elf WC3 replay PT-BR",
-   "published": "2024-06-07T14:45:02+00:00",
-   "duration": 2154,
-   "views": 794,
-   "likes": 76,
-   "comments": 6,
-   "score": 91,
-   "game": "Warcraft 3",
-   "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,6%)",
-    "794 views no YouTube (top 22% do canal)",
-    "tem Sok, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.779,
-    "momentum": 0.507,
-    "engagement": 0.994,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 29.7,
-    "chars": 20,
-    "words": [
-     "AOUIROLOU",
-     "INSANIDADE!"
-    ],
-    "clean": false,
-    "at": "2026-12-11T23:29:51+00:00"
-   }
-  },
-  {
    "id": "yGrJt9N715g",
    "title": "WARCRAFT 3 REFORGED: MOON DEU O TROCO NO HAPPY NA ANCIENT OF WONDERS?! WC3 remaster replay PT-BR",
    "published": "2023-11-30T14:51:00+00:00",
@@ -1225,13 +1332,13 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "6,7% de curtidas por view, acima da média do canal (6,6%)",
+    "6,7% de curtidas por view, acima da média do canal (6,5%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Moon, Happy, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.693,
+    "momentum": 0.673,
     "engagement": 0.995,
     "fit": 1.0,
     "duration": 0.7
@@ -1260,15 +1367,15 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "7,2% de curtidas por view, acima da média do canal (6,6%)",
+    "7,2% de curtidas por view, acima da média do canal (6,5%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Fly100%, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.413,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "momentum": 0.393,
+    "engagement": 0.99,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1292,15 +1399,15 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "9,6% de curtidas por view, acima da média do canal (6,6%)",
+    "9,6% de curtidas por view, acima da média do canal (6,5%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Chaemiko, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.407,
+    "momentum": 0.387,
     "engagement": 0.995,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1326,15 +1433,15 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "9,8% de curtidas por view, acima da média do canal (6,6%)",
+    "9,8% de curtidas por view, acima da média do canal (6,5%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Colorful, Happy, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.38,
+    "momentum": 0.36,
     "engagement": 0.998,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1358,15 +1465,15 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "9,5% de curtidas por view, acima da média do canal (6,6%)",
+    "9,5% de curtidas por view, acima da média do canal (6,5%)",
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Colorful, Happy, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.891,
-    "momentum": 0.373,
+    "momentum": 0.353,
     "engagement": 0.998,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1390,15 +1497,15 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "7,4% de curtidas por view, acima da média do canal (6,6%)",
+    "7,4% de curtidas por view, acima da média do canal (6,5%)",
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.878,
-    "momentum": 0.42,
-    "engagement": 0.991,
-    "fit": 0.954,
+    "momentum": 0.4,
+    "engagement": 0.992,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1427,13 +1534,13 @@
    "reasons": [
     "1 mil views no YouTube (top 14% do canal)",
     "tem Lyn, Ted, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.863,
-    "momentum": 0.467,
-    "engagement": 0.995,
-    "fit": 0.954,
+    "momentum": 0.447,
+    "engagement": 0.996,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1449,70 +1556,36 @@
    }
   },
   {
-   "id": "HAKMU_jDdLI",
-   "title": "WARCRAFT 3 REFORGED: PaTo e LawLiet vs. Sunshine e syNtec | 2v2 WC3 Mundial Raraland Rodada 1",
-   "published": "2024-08-12T14:53:00+00:00",
-   "duration": 582,
-   "views": 862,
-   "likes": 103,
-   "comments": 9,
+   "id": "htxCpfnq598",
+   "title": "WARCRAFT 3 REFORGED: PATO E SOK JOGARAM COM TUDO! W3Champions Night Elf WC3 replay PT-BR",
+   "published": "2024-06-07T14:45:02+00:00",
+   "duration": 2154,
+   "views": 794,
+   "likes": 76,
+   "comments": 6,
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "11,9% de curtidas por view, acima da média do canal (6,6%)",
-    "862 views no YouTube (top 20% do canal)",
-    "tem Lawliet, conhecido do público chinês"
+    "9,6% de curtidas por view, acima da média do canal (6,5%)",
+    "794 views no YouTube (top 22% do canal)",
+    "tem Sok, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.805,
-    "momentum": 0.587,
-    "engagement": 0.998,
-    "fit": 0.954,
+    "views": 0.779,
+    "momentum": 0.487,
+    "engagement": 0.995,
+    "fit": 1.0,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 30.7,
-    "chars": 24,
+    "text_pct": 29.7,
+    "chars": 20,
     "words": [
-     "MUNDIAL",
-     "TORNEID2V2",
-     "RODADAT"
+     "AOUIROLOU",
+     "INSANIDADE!"
     ],
     "clean": false,
-    "at": "2026-12-14T01:30:36+00:00"
-   }
-  },
-  {
-   "id": "3t-dNm8eRf4",
-   "title": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. FoCuS e LawLiet | Hanse 2v2 Cup 2 Grande Final",
-   "published": "2024-09-10T14:45:00+00:00",
-   "duration": 1273,
-   "views": 849,
-   "likes": 88,
-   "comments": 2,
-   "score": 90,
-   "game": "Warcraft 3",
-   "reasons": [
-    "10,4% de curtidas por view, acima da média do canal (6,6%)",
-    "849 views no YouTube (top 20% do canal)",
-    "tem Lawliet, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.799,
-    "momentum": 0.62,
-    "engagement": 0.992,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 26.7,
-    "chars": 18,
-    "words": [
-     "COPA 2V2",
-     "GRANDE FINAL"
-    ],
-    "clean": false,
-    "at": "2026-12-14T01:30:38+00:00"
+    "at": "2026-12-11T23:29:51+00:00"
    }
   },
   {
@@ -1526,13 +1599,13 @@
    "score": 90,
    "game": "Warcraft 3",
    "reasons": [
-    "10,5% de curtidas por view, acima da média do canal (6,6%)",
+    "10,5% de curtidas por view, acima da média do canal (6,5%)",
     "792 views no YouTube (top 22% do canal)",
     "tem Moon, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.778,
-    "momentum": 0.44,
+    "momentum": 0.42,
     "engagement": 0.992,
     "fit": 1.0,
     "duration": 1.0
@@ -1563,13 +1636,13 @@
    "reasons": [
     "1,5 mil views no YouTube (top 8% do canal)",
     "tem Moon, Grubby, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.918,
-    "momentum": 0.24,
+    "momentum": 0.22,
     "engagement": 0.995,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1595,15 +1668,15 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "9,0% de curtidas por view, acima da média do canal (6,6%)",
+    "9,0% de curtidas por view, acima da média do canal (6,5%)",
     "1 mil views no YouTube (top 14% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.863,
-    "momentum": 0.347,
-    "engagement": 0.998,
-    "fit": 0.954,
+    "momentum": 0.327,
+    "engagement": 0.999,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1630,15 +1703,15 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "12,5% de curtidas por view, acima da média do canal (6,6%)",
+    "12,5% de curtidas por view, acima da média do canal (6,5%)",
     "1 mil views no YouTube (top 14% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.863,
-    "momentum": 0.307,
+    "momentum": 0.287,
     "engagement": 1.0,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1652,6 +1725,38 @@
    }
   },
   {
+   "id": "NL3CBdESL-8",
+   "title": "WARCRAFT 3 REFORGED: LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions Season 11 J2",
+   "published": "2022-07-19T23:44:47+00:00",
+   "duration": 817,
+   "views": 1000,
+   "likes": 73,
+   "comments": 5,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "7,3% de curtidas por view, acima da média do canal (6,5%)",
+    "1 mil views no YouTube (top 14% do canal)",
+    "tem Fly100%, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.863,
+    "momentum": 0.267,
+    "engagement": 0.989,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 5.3,
+    "chars": 8,
+    "words": [
+     "SEASON11"
+    ],
+    "clean": false,
+    "at": "2026-12-15T18:48:36+00:00"
+   }
+  },
+  {
    "id": "_gvx_WNJCEw",
    "title": "WARCRAFT 3 REFORGED: PATO MANDA WARDEN CONTRA HAPPY!? Elfos WC3 remaster, análise de replay PT-BR",
    "published": "2022-12-01T20:57:50+00:00",
@@ -1662,13 +1767,13 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "7,5% de curtidas por view, acima da média do canal (6,6%)",
+    "7,5% de curtidas por view, acima da média do canal (6,5%)",
     "921 views no YouTube (top 18% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.824,
-    "momentum": 0.293,
+    "views": 0.823,
+    "momentum": 0.273,
     "engagement": 0.997,
     "fit": 1.0,
     "duration": 1.0
@@ -1697,14 +1802,14 @@
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "8,1% de curtidas por view, acima da média do canal (6,6%)",
+    "8,1% de curtidas por view, acima da média do canal (6,5%)",
     "875 views no YouTube (top 19% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.81,
-    "momentum": 0.26,
-    "engagement": 0.997,
+    "momentum": 0.24,
+    "engagement": 0.998,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -1722,38 +1827,34 @@
    }
   },
   {
-   "id": "ahv4fUTFY70",
-   "title": "WARCRAFT 3 REFORGED: HAPPY PODE SER DERROTADO?! COMO??? WC3 remaster análise de replay PT-BR",
-   "published": "2023-08-27T00:12:19+00:00",
-   "duration": 1344,
-   "views": 793,
-   "likes": 67,
-   "comments": 10,
+   "id": "5DoR7E-DwjY",
+   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. MadMilitia (Humanos) | Back2Warcraft Weekly #24",
+   "published": "",
+   "duration": 495,
+   "views": 771,
    "score": 89,
    "game": "Warcraft 3",
    "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,6%)",
-    "793 views no YouTube (top 22% do canal)",
-    "tem Happy, conhecido do público chinês"
+    "771 views no YouTube (top 23% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
-    "views": 0.779,
-    "momentum": 0.32,
-    "engagement": 0.997,
-    "fit": 1.0,
+    "views": 0.768,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 31.4,
-    "chars": 33,
+    "text_pct": 18.2,
+    "chars": 5,
     "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "COMO",
-     "VENCERHAPPY?!"
+     "MAD",
+     "VS"
     ],
     "clean": false,
-    "at": "2026-12-14T04:26:08+00:00"
+    "at": "2026-12-15T18:48:36+00:00"
    }
   },
   {
@@ -1767,13 +1868,13 @@
    "reasons": [
     "769 views no YouTube (top 23% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.767,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1797,13 +1898,13 @@
    "reasons": [
     "768 views no YouTube (top 23% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
-    "views": 0.767,
+    "views": 0.766,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -1817,6 +1918,345 @@
    }
   },
   {
+   "id": "xxIFS1AnW-U",
+   "title": "WARCRAFT 3: Grubby (Orc) vs. PaTo (Night Elf) | ESWC 2005, WC3 replay jogo 1",
+   "published": "",
+   "duration": 907,
+   "views": 766,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "766 views no YouTube (top 23% do canal)",
+    "tem Grubby, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.766,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 6.6,
+    "chars": 4,
+    "words": [
+     "PATO"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:09+00:00"
+   }
+  },
+  {
+   "id": "w26g2zNpPLs",
+   "title": "WARCRAFT 3 REFORGED: MOON MANDOU O SOLO DH NERVOSO! WC3 replay, Infi (Mortos-Vivos) vs. Moon (Elfos)",
+   "published": "",
+   "duration": 2058,
+   "views": 765,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "765 views no YouTube (top 23% do canal)",
+    "tem Infi, Moon, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.765,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 34.1,
+    "chars": 35,
+    "words": [
+     "WARCRAFT",
+     "REFOTGED",
+     "ELEFAZ",
+     "MUITOMILAGRE!"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:09+00:00"
+   }
+  },
+  {
+   "id": "PbLMxnTtnEE",
+   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. Soin (Orcs) | W3Champions Season 11 J1",
+   "published": "",
+   "duration": 1541,
+   "views": 762,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "762 views no YouTube (top 24% do canal)",
+    "tem Sok, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.764,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 5.7,
+    "chars": 8,
+    "words": [
+     "SEASON 11"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:09+00:00"
+   }
+  },
+  {
+   "id": "w87MkahguiA",
+   "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
+   "published": "",
+   "duration": 1829,
+   "views": 761,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "761 views no YouTube (top 24% do canal)",
+    "tem Cash, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.763,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.7,
+    "chars": 6,
+    "words": [
+     "DEAFHE"
+    ],
+    "clean": true,
+    "at": "2026-12-14T04:26:10+00:00"
+   }
+  },
+  {
+   "id": "W5VCnSpS7Lw",
+   "title": "WARCRAFT 3 REFORGED: LawLiet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 11 J2",
+   "published": "",
+   "duration": 1042,
+   "views": 746,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "746 views no YouTube (top 24% do canal)",
+    "tem Lawliet, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.757,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 10.6,
+    "chars": 10,
+    "words": [
+     "LP",
+     "SEASDN11"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:10+00:00"
+   }
+  },
+  {
+   "id": "tyOxu76J-ds",
+   "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup #163 Semifinal",
+   "published": "",
+   "duration": 1768,
+   "views": 736,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "736 views no YouTube (top 25% do canal)",
+    "tem Chaemiko, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.75,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.0,
+    "chars": 8,
+    "words": [
+     "DEAFHEAV"
+    ],
+    "clean": true,
+    "at": "2026-12-14T04:26:10+00:00"
+   }
+  },
+  {
+   "id": "2Y7Dj87Xq4o",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Happy (Mortos-Vivos) | Back2Warcraft Weekly #67 J1",
+   "published": "",
+   "duration": 763,
+   "views": 736,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "736 views no YouTube (top 25% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.75,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 12.8,
+    "chars": 2,
+    "words": [
+     "VS"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:10+00:00"
+   }
+  },
+  {
+   "id": "vcmGpJ4DWUk",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | W3Champions Season 11 J2",
+   "published": "",
+   "duration": 890,
+   "views": 734,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (15 min)"
+   ],
+   "parts": {
+    "views": 0.749,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 6.0,
+    "chars": 8,
+    "words": [
+     "SEASON11"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:11+00:00"
+   }
+  },
+  {
+   "id": "xGXDYg0h2k8",
+   "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
+   "published": "",
+   "duration": 2149,
+   "views": 727,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Hawk, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (36 min)"
+   ],
+   "parts": {
+    "views": 0.747,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 13.0,
+    "chars": 10,
+    "words": [
+     "SM",
+     "nielnwon"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:11+00:00"
+   }
+  },
+  {
+   "id": "bSsfT-CN4eQ",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Sheik (Mortos-Vivos) | Back2Warcraft Weekly #66 Final",
+   "published": "",
+   "duration": 1520,
+   "views": 724,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (25 min)"
+   ],
+   "parts": {
+    "views": 0.746,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 14.0,
+    "chars": 8,
+    "words": [
+     "VSi",
+     "SHEIK"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:11+00:00"
+   }
+  },
+  {
+   "id": "qruFg6rc7wQ",
+   "title": "WARCRAFT 3 REFORGED: PATO PEITOU O MESTRE LAWLIET! Elfos WC3 remaster análise de gameplay PT-BR",
+   "published": "",
+   "duration": 1659,
+   "views": 676,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Lawliet, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (28 min)"
+   ],
+   "parts": {
+    "views": 0.725,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 35.8,
+    "chars": 36,
+    "words": [
+     "WARCRAFT",
+     "REFOTGED",
+     "OMELHOR",
+     "ELFODOMUNDO?!"
+    ],
+    "clean": false,
+    "at": "2026-12-15T18:48:36+00:00"
+   }
+  },
+  {
    "id": "cBqjGho-1A8",
    "title": "WARCRAFT 3 REFORGED: HAPPY APANHOU NA ECONOMIA?! Undead, Mortos-Vivos; WC3 remaster análise replay",
    "published": "",
@@ -1826,13 +2266,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (17 min)"
    ],
    "parts": {
     "views": 0.711,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -1859,13 +2299,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
     "views": 0.706,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -1892,13 +2332,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Lyn, Moon, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (30 min)"
    ],
    "parts": {
     "views": 0.699,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -1922,13 +2362,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "40 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (31 min)"
    ],
    "parts": {
     "views": 1.0,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -1955,13 +2395,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "28 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (32 min)"
    ],
    "parts": {
     "views": 1.0,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -1988,13 +2428,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "28 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (36 min)"
    ],
    "parts": {
     "views": 1.0,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2021,13 +2461,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "23 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (37 min)"
    ],
    "parts": {
     "views": 0.999,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2054,13 +2494,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "22 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (21 min)"
    ],
    "parts": {
     "views": 0.999,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2086,13 +2526,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "21 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
     "views": 0.999,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2119,13 +2559,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "16 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (39 min)"
    ],
    "parts": {
     "views": 0.998,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2152,13 +2592,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "16 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (15 min)"
    ],
    "parts": {
     "views": 0.998,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2185,13 +2625,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "12 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (27 min)"
    ],
    "parts": {
     "views": 0.997,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2218,13 +2658,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "12 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (15 min)"
    ],
    "parts": {
     "views": 0.997,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2251,13 +2691,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "10 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (25 min)"
    ],
    "parts": {
     "views": 0.996,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2284,13 +2724,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "9,6 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (23 min)"
    ],
    "parts": {
     "views": 0.996,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2317,13 +2757,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "8,4 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (23 min)"
    ],
    "parts": {
     "views": 0.995,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2350,13 +2790,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "8,2 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (12 min)"
    ],
    "parts": {
     "views": 0.995,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2383,13 +2823,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "7,6 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (12 min)"
    ],
    "parts": {
     "views": 0.993,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2415,13 +2855,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "7,5 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (27 min)"
    ],
    "parts": {
     "views": 0.993,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2450,13 +2890,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "7,4 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (36 min)"
    ],
    "parts": {
     "views": 0.993,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2481,13 +2921,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "7 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (35 min)"
    ],
    "parts": {
     "views": 0.992,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2514,13 +2954,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "7 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (34 min)"
    ],
    "parts": {
     "views": 0.992,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2547,13 +2987,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "6,9 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (18 min)"
    ],
    "parts": {
     "views": 0.992,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2580,13 +3020,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "6,3 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
     "views": 0.991,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2613,13 +3053,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "6,3 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (33 min)"
    ],
    "parts": {
     "views": 0.991,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2646,13 +3086,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "6,2 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (26 min)"
    ],
    "parts": {
     "views": 0.991,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2679,13 +3119,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "6,1 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (27 min)"
    ],
    "parts": {
     "views": 0.99,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2712,13 +3152,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,9 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
     "views": 0.99,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2745,13 +3185,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,5 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (27 min)"
    ],
    "parts": {
     "views": 0.988,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2778,13 +3218,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,5 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (38 min)"
    ],
    "parts": {
     "views": 0.988,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2811,13 +3251,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,5 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
     "views": 0.988,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2844,13 +3284,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,4 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (12 min)"
    ],
    "parts": {
     "views": 0.987,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2877,13 +3317,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,4 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (18 min)"
    ],
    "parts": {
     "views": 0.987,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2910,13 +3350,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "5,4 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (26 min)"
    ],
    "parts": {
     "views": 0.987,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -2934,131 +3374,34 @@
    }
   },
   {
-   "id": "YJY7OiGyrxw",
-   "title": "WARCRAFT 3 REFORGED: GRUBBY VS. CRYPT LORD! Rei dos Orcs contra KraV (Mortos-Vivos); WC3 replay",
+   "id": "iTdYamp8WnM",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Fortitude (Humanos) | WC3 DFMC Mid-2025 Grande Final",
    "published": "",
-   "duration": 2603,
-   "views": 3600,
+   "duration": 5039,
+   "views": 2400,
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "3,6 mil views no YouTube (top 2% do canal)",
-    "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "2,4 mil views no YouTube (top 4% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
-    "views": 0.977,
+    "views": 0.957,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
-    "text_pct": 38.6,
-    "chars": 36,
-    "words": [
-     "WARCRAFT",
-     "REFORGED",
-     "EPICO!!!",
-     "GRUBBY",
-     "VS",
-     "HRAV"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:01+00:00"
-   }
-  },
-  {
-   "id": "ZcXBRMG-0H4",
-   "title": "WARCRAFT 3 REFORGED: HAPPY É IMPLACÁVEL DEMAIS! Mortos-Vivos vs. Sok (Humanos); WC3 Super Liga",
-   "published": "",
-   "duration": 3045,
-   "views": 3400,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "3,4 mil views no YouTube (top 3% do canal)",
-    "tem Happy, Sok, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.975,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 48.3,
+    "text_pct": 46.9,
     "chars": 17,
     "words": [
-     "NAO TEM PRA",
-     "NINGUEM!"
+     "DIMPERADOR",
+     "VOLTOU?"
     ],
     "clean": false,
-    "at": "2026-12-14T04:26:02+00:00"
-   }
-  },
-  {
-   "id": "urPmsIalHTo",
-   "title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Colorful (Elfos) | 1v1 WC3 Mundial Raraland Final",
-   "published": "",
-   "duration": 4046,
-   "views": 2900,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "2,9 mil views no YouTube (top 3% do canal)",
-    "tem Colorful, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.967,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 32.8,
-    "chars": 18,
-    "words": [
-     "GRANDE FINAL",
-     "MUNDIAL"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:02+00:00"
-   }
-  },
-  {
-   "id": "PoKP4SGC-g8",
-   "title": "WARCRAFT 3 REFORGED: A GRANDE FINAL! Happy (Mortos-Vivos) vs. LabyRinth (Mortos-Vivos) | WC3 Liga",
-   "published": "",
-   "duration": 3046,
-   "views": 2700,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "2,7 mil views no YouTube (top 4% do canal)",
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.963,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 51.1,
-    "chars": 15,
-    "words": [
-     "OGRANDE",
-     "CAMPEAO!"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:02+00:00"
+    "at": "2026-12-15T18:48:36+00:00"
    }
   },
   {
@@ -3072,13 +3415,13 @@
    "reasons": [
     "2,3 mil views no YouTube (top 5% do canal)",
     "tem Moon, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.954,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -3104,13 +3447,13 @@
    "reasons": [
     "2,3 mil views no YouTube (top 5% do canal)",
     "tem Moon, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.954,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -3135,13 +3478,13 @@
    "reasons": [
     "2,2 mil views no YouTube (top 5% do canal)",
     "tem Fly100%, Sok, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.951,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -3166,13 +3509,13 @@
    "reasons": [
     "2,2 mil views no YouTube (top 5% do canal)",
     "tem Moon, Happy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.951,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -3199,13 +3542,13 @@
    "reasons": [
     "2,1 mil views no YouTube (top 5% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.947,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -3222,6 +3565,34 @@
    }
   },
   {
+   "id": "09cAugrvFLs",
+   "title": "WARCRAFT 3 REFORGED: Starbuck (Humanos) vs. Foggy (Elfos) | WC3 Dolphin Cup West Qualifier",
+   "published": "",
+   "duration": 3394,
+   "views": 1700,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,7 mil views no YouTube (top 7% do canal)",
+    "tem Foggy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.931,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 0.0,
+    "chars": 0,
+    "words": [],
+    "clean": true,
+    "at": "2026-12-14T05:02:24+00:00"
+   }
+  },
+  {
    "id": "4I7jsYP2FkM",
    "title": "AGE OF EMPIRES 2: HERA JÁ DESTRUIU COM TUPIS NA RANKED! O melhor do mundo no AOE2:DE!",
    "published": "",
@@ -3232,13 +3603,13 @@
    "reasons": [
     "1,6 mil views no YouTube (top 8% do canal)",
     "tem Hera, conhecido do público chinês",
-    "Age of Empires 2 rende bem na sua Bilibili (média de 7 views nos 14 enviados)"
+    "Age of Empires 2 rende bem na sua Bilibili (média de 7 views nos 17 enviados)"
    ],
    "parts": {
     "views": 0.924,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.84,
+    "engagement": 0.988,
+    "fit": 0.851,
     "duration": 1.0
    },
    "thumb": {
@@ -3253,6 +3624,91 @@
    }
   },
   {
+   "id": "eDq5Y1nPkvQ",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
+   "published": "",
+   "duration": 2985,
+   "views": 1600,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,6 mil views no YouTube (top 8% do canal)",
+    "tem Cash, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.924,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 4.0,
+    "chars": 9,
+    "words": [
+     "PRO",
+     "LEAGUE"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:02:25+00:00"
+   }
+  },
+  {
+   "id": "d9D394TXObA",
+   "title": "WARCRAFT 3 REFORGED: HAPPY TOMOU NOVA ESTRATÉGIA DOS ORCS?! Happy vs. Lyn na TP League; WC3 replay",
+   "published": "",
+   "duration": 3711,
+   "views": 1600,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,6 mil views no YouTube (top 8% do canal)",
+    "tem Lyn, Happy, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.924,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 35.9,
+    "chars": 35,
+    "at": "2026-12-14T05:02:25+00:00",
+    "clean": false
+   }
+  },
+  {
+   "id": "W8hwzB5Itqs",
+   "title": "WARCRAFT 3 REFORGED: GRUBBY VS. TOD PEGOU FOGO! WC3 remaster análise de replay na W3Champions",
+   "published": "",
+   "duration": 2784,
+   "views": 1600,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,6 mil views no YouTube (top 8% do canal)",
+    "tem Grubby, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.924,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 8.2,
+    "chars": 22,
+    "at": "2026-12-14T05:02:26+00:00",
+    "clean": false
+   }
+  },
+  {
    "id": "Hc18gts_vO0",
    "title": "WARCRAFT 3 REFORGED: HAPPY CAIU PERANTE O LYN?! WC3 remaster análise de campeonato",
    "published": "2022-07-15T16:45:56+00:00",
@@ -3263,13 +3719,13 @@
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "7,8% de curtidas por view, acima da média do canal (6,6%)",
+    "7,8% de curtidas por view, acima da média do canal (6,5%)",
     "1,3 mil views no YouTube (top 10% do canal)",
     "tem Lyn, Happy, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.901,
-    "momentum": 0.46,
+    "momentum": 0.44,
     "engagement": 0.99,
     "fit": 1.0,
     "duration": 0.7
@@ -3299,12 +3755,12 @@
    "reasons": [
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Sok, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.891,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -3331,12 +3787,12 @@
    "reasons": [
     "1,2 mil views no YouTube (top 11% do canal)",
     "tem Lyn, Happy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.891,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -3362,12 +3818,12 @@
    "reasons": [
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Hera, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.878,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -3393,12 +3849,12 @@
    "reasons": [
     "1,1 mil views no YouTube (top 12% do canal)",
     "tem Lyn, Happy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.878,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -3426,12 +3882,12 @@
    "reasons": [
     "1 mil views no YouTube (top 14% do canal)",
     "tem Happy, Sok, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.863,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -3458,12 +3914,12 @@
    "reasons": [
     "1 mil views no YouTube (top 14% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.863,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 1.0,
     "duration": 0.7
    },
@@ -3481,6 +3937,97 @@
    }
   },
   {
+   "id": "z8UQ6xGhaIA",
+   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Dise (Elfos) | Back2Warcraft Weekly #26 Finals J3",
+   "published": "2022-08-01T18:48:47+00:00",
+   "duration": 936,
+   "views": 946,
+   "likes": 102,
+   "comments": 9,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "10,8% de curtidas por view, acima da média do canal (6,5%)",
+    "946 views no YouTube (top 17% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.83,
+    "momentum": 0.233,
+    "engagement": 0.998,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 13.0,
+    "chars": 2,
+    "at": "2026-12-14T05:02:30+00:00",
+    "clean": false
+   }
+  },
+  {
+   "id": "EcH_Pt1aDa8",
+   "title": "WARCRAFT 3 REFORGED: Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
+   "published": "2022-07-21T16:03:54+00:00",
+   "duration": 1818,
+   "views": 939,
+   "likes": 83,
+   "comments": 8,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,8% de curtidas por view, acima da média do canal (6,5%)",
+    "939 views no YouTube (top 17% do canal)",
+    "tem Fly100%, Colorful, conhecidos do público chinês"
+   ],
+   "parts": {
+    "views": 0.828,
+    "momentum": 0.227,
+    "engagement": 0.995,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 5.3,
+    "chars": 8,
+    "at": "2026-12-14T05:02:30+00:00",
+    "clean": false
+   }
+  },
+  {
+   "id": "w2N-3H683Mo",
+   "title": "WARCRAFT 3: COPA FOCS, Happy (Gilgamesh) vs. Mogu (Ishida) | WC3 Fight of Characters",
+   "published": "2023-05-09T14:49:00+00:00",
+   "duration": 1528,
+   "views": 886,
+   "likes": 28,
+   "comments": 12,
+   "score": 88,
+   "game": "Warcraft 3",
+   "reasons": [
+    "886 views no YouTube (top 19% do canal)",
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.813,
+    "momentum": 0.32,
+    "engagement": 0.989,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 9.3,
+    "chars": 6,
+    "words": [
+     "VS",
+     "FOCS"
+    ],
+    "clean": false,
+    "at": "2026-12-15T18:48:37+00:00"
+   }
+  },
+  {
    "id": "8aGzDjEPJmc",
    "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Dise (Elfos) | Back2Warcraft Weekly #81 Final",
    "published": "2023-08-10T23:12:49+00:00",
@@ -3493,13 +4040,13 @@
    "reasons": [
     "874 views no YouTube (top 19% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
-    "views": 0.81,
-    "momentum": 0.387,
+    "views": 0.809,
+    "momentum": 0.367,
     "engagement": 0.99,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -3515,95 +4062,38 @@
    }
   },
   {
-   "id": "rf1IBKS6otU",
-   "title": "WARCRAFT 3 REFORGED: PATO FEZ VIRADINHA CONTRA HAPPY?! B2W Weekly #57 J2",
-   "published": "2023-02-18T00:43:06+00:00",
-   "duration": 993,
-   "views": 790,
-   "likes": 101,
-   "comments": 9,
+   "id": "ahv4fUTFY70",
+   "title": "WARCRAFT 3 REFORGED: HAPPY PODE SER DERROTADO?! COMO??? WC3 remaster análise de replay PT-BR",
+   "published": "2023-08-27T00:12:19+00:00",
+   "duration": 1344,
+   "views": 793,
+   "likes": 67,
+   "comments": 10,
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "12,8% de curtidas por view, acima da média do canal (6,6%)",
-    "790 views no YouTube (top 22% do canal)",
+    "8,4% de curtidas por view, acima da média do canal (6,5%)",
+    "793 views no YouTube (top 22% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.778,
-    "momentum": 0.213,
-    "engagement": 0.999,
+    "momentum": 0.3,
+    "engagement": 0.997,
     "fit": 1.0,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 31.8,
-    "chars": 37,
-    "at": "2026-12-14T05:02:33+00:00",
-    "clean": false
-   }
-  },
-  {
-   "id": "xxIFS1AnW-U",
-   "title": "WARCRAFT 3: Grubby (Orc) vs. PaTo (Night Elf) | ESWC 2005, WC3 replay jogo 1",
-   "published": "",
-   "duration": 907,
-   "views": 766,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "766 views no YouTube (top 23% do canal)",
-    "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.766,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 6.6,
-    "chars": 4,
-    "words": [
-     "PATO"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:09+00:00"
-   }
-  },
-  {
-   "id": "w26g2zNpPLs",
-   "title": "WARCRAFT 3 REFORGED: MOON MANDOU O SOLO DH NERVOSO! WC3 replay, Infi (Mortos-Vivos) vs. Moon (Elfos)",
-   "published": "",
-   "duration": 2058,
-   "views": 765,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "765 views no YouTube (top 23% do canal)",
-    "tem Infi, Moon, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.766,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 34.1,
-    "chars": 35,
+    "text_pct": 31.4,
+    "chars": 33,
     "words": [
      "WARCRAFT",
      "REFOTGED",
-     "ELEFAZ",
-     "MUITOMILAGRE!"
+     "COMO",
+     "VENCERHAPPY?!"
     ],
     "clean": false,
-    "at": "2026-12-14T04:26:09+00:00"
+    "at": "2026-12-14T04:26:08+00:00"
    }
   },
   {
@@ -3617,13 +4107,13 @@
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,6%)",
+    "8,4% de curtidas por view, acima da média do canal (6,5%)",
     "763 views no YouTube (top 24% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.765,
-    "momentum": 0.3,
+    "views": 0.764,
+    "momentum": 0.28,
     "engagement": 0.997,
     "fit": 1.0,
     "duration": 1.0
@@ -3641,66 +4131,6 @@
    }
   },
   {
-   "id": "PbLMxnTtnEE",
-   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. Soin (Orcs) | W3Champions Season 11 J1",
-   "published": "",
-   "duration": 1541,
-   "views": 762,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "762 views no YouTube (top 24% do canal)",
-    "tem Sok, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.764,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 5.7,
-    "chars": 8,
-    "words": [
-     "SEASON 11"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:09+00:00"
-   }
-  },
-  {
-   "id": "w87MkahguiA",
-   "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
-   "published": "",
-   "duration": 1829,
-   "views": 761,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "761 views no YouTube (top 24% do canal)",
-    "tem Cash, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.764,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 2.7,
-    "chars": 6,
-    "words": [
-     "DEAFHE"
-    ],
-    "clean": true,
-    "at": "2026-12-14T04:26:10+00:00"
-   }
-  },
-  {
    "id": "FiCaTDR1gMg",
    "title": "WARCRAFT 3: GRUBBY E MATTA TRAVARAM DUELO NA ANTIGUIDADE!!! WC3 análise de replay em português PT-BR",
    "published": "2023-07-19T14:49:00+00:00",
@@ -3711,14 +4141,14 @@
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "8,7% de curtidas por view, acima da média do canal (6,6%)",
+    "8,7% de curtidas por view, acima da média do canal (6,5%)",
     "758 views no YouTube (top 24% do canal)",
     "tem Grubby, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.762,
-    "momentum": 0.267,
-    "engagement": 0.995,
+    "momentum": 0.247,
+    "engagement": 0.996,
     "fit": 1.0,
     "duration": 1.0
    },
@@ -3727,189 +4157,6 @@
     "chars": 33,
     "at": "2026-12-14T05:02:33+00:00",
     "clean": false
-   }
-  },
-  {
-   "id": "W5VCnSpS7Lw",
-   "title": "WARCRAFT 3 REFORGED: LawLiet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 11 J2",
-   "published": "",
-   "duration": 1042,
-   "views": 746,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "746 views no YouTube (top 24% do canal)",
-    "tem Lawliet, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.757,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 10.6,
-    "chars": 10,
-    "words": [
-     "LP",
-     "SEASDN11"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:10+00:00"
-   }
-  },
-  {
-   "id": "tyOxu76J-ds",
-   "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup #163 Semifinal",
-   "published": "",
-   "duration": 1768,
-   "views": 736,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "736 views no YouTube (top 25% do canal)",
-    "tem Chaemiko, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.751,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 4.0,
-    "chars": 8,
-    "words": [
-     "DEAFHEAV"
-    ],
-    "clean": true,
-    "at": "2026-12-14T04:26:10+00:00"
-   }
-  },
-  {
-   "id": "2Y7Dj87Xq4o",
-   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Happy (Mortos-Vivos) | Back2Warcraft Weekly #67 J1",
-   "published": "",
-   "duration": 763,
-   "views": 736,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "736 views no YouTube (top 25% do canal)",
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.751,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 12.8,
-    "chars": 2,
-    "words": [
-     "VS"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:10+00:00"
-   }
-  },
-  {
-   "id": "vcmGpJ4DWUk",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | W3Champions Season 11 J2",
-   "published": "",
-   "duration": 890,
-   "views": 733,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (15 min)"
-   ],
-   "parts": {
-    "views": 0.75,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 6.0,
-    "chars": 8,
-    "words": [
-     "SEASON11"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:11+00:00"
-   }
-  },
-  {
-   "id": "xGXDYg0h2k8",
-   "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
-   "published": "",
-   "duration": 2149,
-   "views": 727,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Hawk, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (36 min)"
-   ],
-   "parts": {
-    "views": 0.747,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 13.0,
-    "chars": 10,
-    "words": [
-     "SM",
-     "nielnwon"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:11+00:00"
-   }
-  },
-  {
-   "id": "bSsfT-CN4eQ",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Sheik (Mortos-Vivos) | Back2Warcraft Weekly #66 Final",
-   "published": "",
-   "duration": 1520,
-   "views": 724,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (25 min)"
-   ],
-   "parts": {
-    "views": 0.746,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 14.0,
-    "chars": 8,
-    "words": [
-     "VSi",
-     "SHEIK"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:11+00:00"
    }
   },
   {
@@ -3922,14 +4169,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (11 min)"
    ],
    "parts": {
-    "views": 0.746,
+    "views": 0.745,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -3952,14 +4199,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (22 min)"
    ],
    "parts": {
-    "views": 0.746,
+    "views": 0.745,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -3982,14 +4229,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, Hawk, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (16 min)"
    ],
    "parts": {
-    "views": 0.746,
+    "views": 0.745,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4016,14 +4263,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Hawk, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
     "views": 0.743,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4044,14 +4291,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (16 min)"
    ],
    "parts": {
-    "views": 0.743,
+    "views": 0.742,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4074,14 +4321,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Lawliet, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (33 min)"
    ],
    "parts": {
     "views": 0.742,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4109,14 +4356,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (14 min)"
    ],
    "parts": {
-    "views": 0.742,
+    "views": 0.741,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4139,14 +4386,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (26 min)"
    ],
    "parts": {
-    "views": 0.741,
+    "views": 0.74,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4169,14 +4416,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, Sok, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (37 min)"
    ],
    "parts": {
-    "views": 0.738,
+    "views": 0.737,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4192,37 +4439,6 @@
    }
   },
   {
-   "id": "FRSkjioX6zM",
-   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #43 Final J3",
-   "published": "",
-   "duration": 1099,
-   "views": 701,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (18 min)"
-   ],
-   "parts": {
-    "views": 0.737,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 12.5,
-    "chars": 6,
-    "words": [
-     "VS",
-     "1922"
-    ],
-    "clean": false,
-    "at": "2026-12-14T05:01:40+00:00"
-   }
-  },
-  {
    "id": "oSSx-Kbzo0M",
    "title": "WARCRAFT 3 REFORGED: Happy (Humanos) vs. Fish (Humanos) | Back2Warcraft Weekly #55",
    "published": "",
@@ -4232,14 +4448,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (28 min)"
    ],
    "parts": {
-    "views": 0.737,
+    "views": 0.736,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4263,14 +4479,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (16 min)"
    ],
    "parts": {
-    "views": 0.737,
+    "views": 0.736,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4293,14 +4509,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Fly100%, Happy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (17 min)"
    ],
    "parts": {
-    "views": 0.737,
+    "views": 0.736,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4323,14 +4539,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Fly100%, Happy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (16 min)"
    ],
    "parts": {
-    "views": 0.737,
+    "views": 0.736,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4354,13 +4570,13 @@
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "8,5% de curtidas por view, acima da média do canal (6,6%)",
+    "8,5% de curtidas por view, acima da média do canal (6,5%)",
     "tem Grubby, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.734,
-    "momentum": 0.333,
+    "momentum": 0.313,
     "engagement": 0.991,
     "fit": 1.0,
     "duration": 1.0
@@ -4388,14 +4604,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (12 min)"
    ],
    "parts": {
-    "views": 0.733,
+    "views": 0.732,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4404,37 +4620,6 @@
     "words": [
      "SENILO",
      "VS"
-    ],
-    "clean": false,
-    "at": "2026-12-14T05:01:42+00:00"
-   }
-  },
-  {
-   "id": "sIo2rdItnag",
-   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #37 J2",
-   "published": "",
-   "duration": 874,
-   "views": 686,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (15 min)"
-   ],
-   "parts": {
-    "views": 0.73,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 12.5,
-    "chars": 6,
-    "words": [
-     "VS",
-     "1922"
     ],
     "clean": false,
     "at": "2026-12-14T05:01:42+00:00"
@@ -4450,14 +4635,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Hawk, Cash, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (32 min)"
    ],
    "parts": {
-    "views": 0.727,
+    "views": 0.726,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4481,14 +4666,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Lawliet, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (20 min)"
    ],
    "parts": {
-    "views": 0.727,
+    "views": 0.726,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4508,14 +4693,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, Lawliet, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (25 min)"
    ],
    "parts": {
-    "views": 0.727,
+    "views": 0.726,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4538,14 +4723,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
-    "views": 0.725,
+    "views": 0.724,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4565,14 +4750,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Moon, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (20 min)"
    ],
    "parts": {
     "views": 0.724,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4592,14 +4777,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Hawk, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (14 min)"
    ],
    "parts": {
     "views": 0.724,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4622,46 +4807,19 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Remind, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (14 min)"
    ],
    "parts": {
     "views": 0.723,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
     "text_pct": 18.6,
     "chars": 19,
-    "at": "2026-12-14T05:01:45+00:00",
-    "clean": false
-   }
-  },
-  {
-   "id": "al72ro79H5s",
-   "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #43 Final J1",
-   "published": "",
-   "duration": 946,
-   "views": 670,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (16 min)"
-   ],
-   "parts": {
-    "views": 0.721,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 12.5,
-    "chars": 6,
     "at": "2026-12-14T05:01:45+00:00",
     "clean": false
    }
@@ -4676,14 +4834,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
     "views": 0.72,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -4694,138 +4852,33 @@
    }
   },
   {
-   "id": "bTr4i_1Wwmo",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Dise (Elfos) | B2W Weekly #94 Semifinal",
+   "id": "p9v3cKBPcgY",
+   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Colorful (Elfos) | W3Champions Season 10 J4",
    "published": "",
-   "duration": 1958,
-   "views": 664,
+   "duration": 806,
+   "views": 656,
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (33 min)"
+    "tem Colorful, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (13 min)"
    ],
    "parts": {
-    "views": 0.718,
+    "views": 0.712,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
-    "text_pct": 13.1,
-    "chars": 2,
-    "at": "2026-12-14T05:01:46+00:00",
-    "clean": false
-   }
-  },
-  {
-   "id": "191RfsSLq4s",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Dise (Elfos) | Back2Warcraft Weekly Final #45",
-   "published": "",
-   "duration": 2366,
-   "views": 662,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (39 min)"
-   ],
-   "parts": {
-    "views": 0.717,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 12.8,
-    "chars": 2,
-    "at": "2026-12-14T05:02:34+00:00",
-    "clean": false
-   }
-  },
-  {
-   "id": "fj9FJpdQ6tA",
-   "title": "WARCRAFT 3 REFORGED: MOON E DISE FORAM ATÉ O LIMITE NESSE JOGO! Night Elf WC3 remaster replay PT-BR",
-   "published": "",
-   "duration": 1295,
-   "views": 606,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Moon, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (22 min)"
-   ],
-   "parts": {
-    "views": 0.683,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 30.5,
-    "chars": 29,
-    "at": "2026-12-14T05:01:47+00:00",
-    "clean": false
-   }
-  },
-  {
-   "id": "3dKbKUMfJIY",
-   "title": "WARCRAFT 3 REFORGED: GRUBBY, SKY E MAIS NESSE 3V3 INSANO DO STARS WAR! WC3 remastered análise replay",
-   "published": "",
-   "duration": 1567,
-   "views": 579,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Sky, Grubby, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (26 min)"
-   ],
-   "parts": {
-    "views": 0.665,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 32.8,
-    "chars": 31,
-    "at": "2026-12-14T05:01:47+00:00",
-    "clean": false
-   }
-  },
-  {
-   "id": "zCt2VIKPddU",
-   "title": "WARCRAFT 3 REFORGED PT-BR: FALAS DOS MORTOS VIVOS EM PORTUGUÊS | Dublagem do WC3 Remaster",
-   "published": "",
-   "duration": 681,
-   "views": 5300,
-   "score": 87,
-   "game": "Warcraft 3",
-   "reasons": [
-    "5,3 mil views no YouTube (top 1% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (11 min)"
-   ],
-   "parts": {
-    "views": 0.986,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.8,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 31.6,
-    "chars": 35,
-    "at": "2026-12-14T04:26:01+00:00",
-    "clean": false
+    "text_pct": 4.2,
+    "chars": 8,
+    "words": [
+     "SEASON 10"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:02:35+00:00"
    }
   },
   {
@@ -4838,13 +4891,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "3,7 mil views no YouTube (top 2% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
     "views": 0.978,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -4867,13 +4920,13 @@
    "reasons": [
     "2 mil views no YouTube (top 6% do canal)",
     "tem Happy, Lawliet, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.945,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.65
    },
    "thumb": {
@@ -4896,13 +4949,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "1,8 mil views no YouTube (top 6% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (22 min)"
    ],
    "parts": {
     "views": 0.937,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -4912,65 +4965,6 @@
     "words": [],
     "clean": true,
     "at": "2026-12-14T05:02:23+00:00"
-   }
-  },
-  {
-   "id": "09cAugrvFLs",
-   "title": "WARCRAFT 3 REFORGED: Starbuck (Humanos) vs. Foggy (Elfos) | WC3 Dolphin Cup West Qualifier",
-   "published": "",
-   "duration": 3394,
-   "views": 1700,
-   "score": 87,
-   "game": "Warcraft 3",
-   "reasons": [
-    "1,7 mil views no YouTube (top 7% do canal)",
-    "tem Foggy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.931,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 0.0,
-    "chars": 0,
-    "words": [],
-    "clean": true,
-    "at": "2026-12-14T05:02:24+00:00"
-   }
-  },
-  {
-   "id": "eDq5Y1nPkvQ",
-   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
-   "published": "",
-   "duration": 2985,
-   "views": 1600,
-   "score": 87,
-   "game": "Warcraft 3",
-   "reasons": [
-    "1,6 mil views no YouTube (top 8% do canal)",
-    "tem Cash, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.924,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 4.0,
-    "chars": 9,
-    "words": [
-     "PRO",
-     "LEAGUE"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:02:25+00:00"
    }
   },
   {
@@ -4984,13 +4978,13 @@
    "reasons": [
     "1,5 mil views no YouTube (top 8% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.918,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -5012,13 +5006,13 @@
    "reasons": [
     "1,4 mil views no YouTube (top 9% do canal)",
     "tem Moon, Happy, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.91,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -5032,6 +5026,36 @@
    }
   },
   {
+   "id": "deJAsFs1v5A",
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Hawk (Humanos) | B2W NA Season 4 Semifinal",
+   "published": "",
+   "duration": 4924,
+   "views": 1200,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "1,2 mil views no YouTube (top 11% do canal)",
+    "tem Hawk, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.891,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 4.8,
+    "chars": 6,
+    "words": [
+     "FINAIS"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:25+00:00"
+   }
+  },
+  {
    "id": "5u--y9feh1U",
    "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Lawliet (Elfos) | Grand Final W3Champions Season 10 J2",
    "published": "2022-06-02T14:35:24+00:00",
@@ -5042,15 +5066,15 @@
    "score": 87,
    "game": "Warcraft 3",
    "reasons": [
-    "11,4% de curtidas por view, acima da média do canal (6,6%)",
+    "11,4% de curtidas por view, acima da média do canal (6,5%)",
     "958 views no YouTube (top 17% do canal)",
     "tem Happy, Lawliet, conhecidos do público chinês"
    ],
    "parts": {
-    "views": 0.833,
-    "momentum": 0.227,
+    "views": 0.832,
+    "momentum": 0.207,
     "engagement": 0.997,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5074,15 +5098,15 @@
    "score": 87,
    "game": "Warcraft 3",
    "reasons": [
-    "8,6% de curtidas por view, acima da média do canal (6,6%)",
+    "8,6% de curtidas por view, acima da média do canal (6,5%)",
     "942 views no YouTube (top 17% do canal)",
     "tem Foggy, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.829,
-    "momentum": 0.2,
+    "momentum": 0.187,
     "engagement": 0.998,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5096,36 +5120,6 @@
    }
   },
   {
-   "id": "p9v3cKBPcgY",
-   "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Colorful (Elfos) | W3Champions Season 10 J4",
-   "published": "",
-   "duration": 806,
-   "views": 656,
-   "score": 87,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Colorful, Lawliet, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (13 min)"
-   ],
-   "parts": {
-    "views": 0.713,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 4.2,
-    "chars": 8,
-    "words": [
-     "SEASON 10"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:02:35+00:00"
-   }
-  },
-  {
    "id": "5XTpTCdAqG8",
    "title": "WARCRAFT 3 REFORGED: Starbuck (Orcs) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup #172 Semifinal",
    "published": "",
@@ -5135,14 +5129,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Chaemiko, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
     "views": 0.695,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5163,14 +5157,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, Lawliet, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (21 min)"
    ],
    "parts": {
     "views": 0.692,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5193,14 +5187,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Chaemiko, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (22 min)"
    ],
    "parts": {
     "views": 0.69,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5224,14 +5218,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Lyn, Life, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
-    "views": 0.685,
+    "views": 0.684,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5254,14 +5248,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (15 min)"
    ],
    "parts": {
-    "views": 0.669,
+    "views": 0.668,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5275,6 +5269,216 @@
    }
   },
   {
+   "id": "jZI1UhVYiqo",
+   "title": "WARCRAFT 3 REFORGED: Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS; MUNDIAL WC3 J2",
+   "published": "",
+   "duration": 1760,
+   "views": 579,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Foggy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (29 min)"
+   ],
+   "parts": {
+    "views": 0.664,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.7,
+    "chars": 7,
+    "words": [
+     "MUNDIAL"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:35+00:00"
+   }
+  },
+  {
+   "id": "0CF_wwO5EkQ",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | RCADIA PLAYOFFS; MUNDIAL WC3 J3",
+   "published": "",
+   "duration": 1013,
+   "views": 572,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (17 min)"
+   ],
+   "parts": {
+    "views": 0.66,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.8,
+    "chars": 7,
+    "words": [
+     "MUNDIAL"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:36+00:00"
+   }
+  },
+  {
+   "id": "zBY0KUtMQw8",
+   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J2",
+   "published": "",
+   "duration": 1465,
+   "views": 572,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Sok, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (24 min)"
+   ],
+   "parts": {
+    "views": 0.66,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.8,
+    "chars": 7,
+    "words": [
+     "MUNDIAL"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:37+00:00"
+   }
+  },
+  {
+   "id": "GmaTqgC1xo8",
+   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J1",
+   "published": "",
+   "duration": 1632,
+   "views": 564,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Sok, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (27 min)"
+   ],
+   "parts": {
+    "views": 0.655,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.8,
+    "chars": 7,
+    "words": [
+     "MUNDIAL"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:37+00:00"
+   }
+  },
+  {
+   "id": "REh2wqeFJSo",
+   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Kaho (Elfos) | W3Champions Season 11 J2",
+   "published": "",
+   "duration": 988,
+   "views": 564,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Foggy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (16 min)"
+   ],
+   "parts": {
+    "views": 0.655,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.9,
+    "chars": 8,
+    "words": [
+     "SEASON11"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:38+00:00"
+   }
+  },
+  {
+   "id": "61HMtyMD67c",
+   "title": "WARCRAFT 3 REFORGED: Kaho (Elfos) vs. Hawk (Humanos) | W3Champions Season 11 J3",
+   "published": "",
+   "duration": 731,
+   "views": 560,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Hawk, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (12 min)"
+   ],
+   "parts": {
+    "views": 0.651,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 4.9,
+    "chars": 8,
+    "words": [
+     "SEASON11"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:39+00:00"
+   }
+  },
+  {
+   "id": "B8SuWxlOVEU",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. LawLiet (Elfos) | RCADIA GRAND FINALS; MUNDIAL WC3 J1",
+   "published": "",
+   "duration": 817,
+   "views": 558,
+   "score": 87,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Happy, Lawliet, conhecidos do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (14 min)"
+   ],
+   "parts": {
+    "views": 0.65,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.8,
+    "chars": 7,
+    "words": [
+     "MUNDIAL"
+    ],
+    "clean": true,
+    "at": "2026-12-14T05:03:39+00:00"
+   }
+  },
+  {
    "id": "agEg7S6W_XU",
    "title": "WARCRAFT 3 REFORGED: SEGURA O CAPIROTO! Ranked 1v1 WC3 gameplay em português PT-BR",
    "published": "",
@@ -5284,13 +5488,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "1,7 mil views no YouTube (top 7% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (19 min)"
    ],
    "parts": {
     "views": 0.931,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -5312,13 +5516,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "1,6 mil views no YouTube (top 8% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (17 min)"
    ],
    "parts": {
     "views": 0.924,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -5340,13 +5544,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "1,3 mil views no YouTube (top 10% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (19 min)"
    ],
    "parts": {
     "views": 0.901,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -5368,13 +5572,13 @@
    "game": "Warcraft 3",
    "reasons": [
     "1,3 mil views no YouTube (top 10% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (25 min)"
    ],
    "parts": {
     "views": 0.901,
     "momentum": 0.5,
-    "engagement": 0.989,
+    "engagement": 0.988,
     "fit": 0.8,
     "duration": 1.0
    },
@@ -5384,36 +5588,6 @@
     "words": [],
     "clean": true,
     "at": "2026-12-14T05:03:14+00:00"
-   }
-  },
-  {
-   "id": "deJAsFs1v5A",
-   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Hawk (Humanos) | B2W NA Season 4 Semifinal",
-   "published": "",
-   "duration": 4924,
-   "views": 1200,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "1,2 mil views no YouTube (top 11% do canal)",
-    "tem Hawk, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
-   ],
-   "parts": {
-    "views": 0.891,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 0.7
-   },
-   "thumb": {
-    "text_pct": 4.8,
-    "chars": 6,
-    "words": [
-     "FINAIS"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:25+00:00"
    }
   },
   {
@@ -5427,13 +5601,13 @@
    "reasons": [
     "1 mil views no YouTube (top 14% do canal)",
     "tem Life, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.863,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -5455,13 +5629,13 @@
    "reasons": [
     "1 mil views no YouTube (top 14% do canal)",
     "tem Life, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.863,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -5483,13 +5657,13 @@
    "reasons": [
     "1 mil views no YouTube (top 14% do canal)",
     "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)"
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
     "views": 0.863,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 0.7
    },
    "thumb": {
@@ -5503,6 +5677,34 @@
    }
   },
   {
+   "id": "dx27oZQq2Xk",
+   "title": "WARCRAFT 3 REFORGED: Cash (Orcs) vs. Sonik (Elfos) | WC3 W3Champions Season 21",
+   "published": "",
+   "duration": 3124,
+   "views": 973,
+   "score": 86,
+   "game": "Warcraft 3",
+   "reasons": [
+    "973 views no YouTube (top 16% do canal)",
+    "tem Cash, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
+   ],
+   "parts": {
+    "views": 0.836,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 0.7
+   },
+   "thumb": {
+    "text_pct": 0.0,
+    "chars": 0,
+    "words": [],
+    "clean": true,
+    "at": "2026-12-15T18:48:37+00:00"
+   }
+  },
+  {
    "id": "7CDW86wJvhg",
    "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J2",
    "published": "2022-07-30T01:35:47+00:00",
@@ -5513,15 +5715,15 @@
    "score": 86,
    "game": "Warcraft 3",
    "reasons": [
-    "8,2% de curtidas por view, acima da média do canal (6,6%)",
+    "8,2% de curtidas por view, acima da média do canal (6,5%)",
     "837 views no YouTube (top 21% do canal)",
     "tem Hawk, conhecido do público chinês"
    ],
    "parts": {
     "views": 0.794,
-    "momentum": 0.173,
+    "momentum": 0.16,
     "engagement": 0.993,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5545,15 +5747,15 @@
    "score": 86,
    "game": "Warcraft 3",
    "reasons": [
-    "8,1% de curtidas por view, acima da média do canal (6,6%)",
+    "8,1% de curtidas por view, acima da média do canal (6,5%)",
     "830 views no YouTube (top 21% do canal)",
     "tem Colorful, Lawliet, conhecidos do público chinês"
    ],
    "parts": {
-    "views": 0.792,
-    "momentum": 0.147,
+    "views": 0.791,
+    "momentum": 0.133,
     "engagement": 0.998,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5577,15 +5779,15 @@
    "score": 86,
    "game": "Warcraft 3",
    "reasons": [
-    "7,6% de curtidas por view, acima da média do canal (6,6%)",
+    "7,6% de curtidas por view, acima da média do canal (6,5%)",
     "829 views no YouTube (top 21% do canal)",
     "tem Colorful, Lawliet, conhecidos do público chinês"
    ],
    "parts": {
     "views": 0.791,
-    "momentum": 0.153,
+    "momentum": 0.14,
     "engagement": 0.993,
-    "fit": 0.954,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5599,213 +5801,37 @@
    }
   },
   {
-   "id": "jZI1UhVYiqo",
-   "title": "WARCRAFT 3 REFORGED: Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS; MUNDIAL WC3 J2",
-   "published": "",
-   "duration": 1760,
-   "views": 579,
+   "id": "SBx8D2EGANE",
+   "title": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS LEAGUE J2",
+   "published": "2022-06-29T17:37:16+00:00",
+   "duration": 681,
+   "views": 813,
+   "likes": 82,
+   "comments": 3,
    "score": 86,
    "game": "Warcraft 3",
    "reasons": [
-    "tem Foggy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (29 min)"
+    "10,1% de curtidas por view, acima da média do canal (6,5%)",
+    "813 views no YouTube (top 21% do canal)",
+    "tem Chaemiko, conhecido do público chinês"
    ],
    "parts": {
-    "views": 0.665,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 2.7,
-    "chars": 7,
-    "words": [
-     "MUNDIAL"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:35+00:00"
-   }
-  },
-  {
-   "id": "0CF_wwO5EkQ",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | RCADIA PLAYOFFS; MUNDIAL WC3 J3",
-   "published": "",
-   "duration": 1013,
-   "views": 572,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (17 min)"
-   ],
-   "parts": {
-    "views": 0.661,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 2.8,
-    "chars": 7,
-    "words": [
-     "MUNDIAL"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:36+00:00"
-   }
-  },
-  {
-   "id": "zBY0KUtMQw8",
-   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J2",
-   "published": "",
-   "duration": 1465,
-   "views": 572,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Sok, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (24 min)"
-   ],
-   "parts": {
-    "views": 0.661,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 2.8,
-    "chars": 7,
-    "words": [
-     "MUNDIAL"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:37+00:00"
-   }
-  },
-  {
-   "id": "GmaTqgC1xo8",
-   "title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J1",
-   "published": "",
-   "duration": 1632,
-   "views": 564,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Sok, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (27 min)"
-   ],
-   "parts": {
-    "views": 0.656,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 2.8,
-    "chars": 7,
-    "words": [
-     "MUNDIAL"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:37+00:00"
-   }
-  },
-  {
-   "id": "REh2wqeFJSo",
-   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Kaho (Elfos) | W3Champions Season 11 J2",
-   "published": "",
-   "duration": 988,
-   "views": 564,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Foggy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (16 min)"
-   ],
-   "parts": {
-    "views": 0.656,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "views": 0.786,
+    "momentum": 0.127,
+    "engagement": 0.994,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
     "text_pct": 4.9,
-    "chars": 8,
+    "chars": 10,
     "words": [
-     "SEASON11"
+     "FINAL",
+     "I",
+     "W3NL"
     ],
     "clean": true,
-    "at": "2026-12-14T05:03:38+00:00"
-   }
-  },
-  {
-   "id": "61HMtyMD67c",
-   "title": "WARCRAFT 3 REFORGED: Kaho (Elfos) vs. Hawk (Humanos) | W3Champions Season 11 J3",
-   "published": "",
-   "duration": 731,
-   "views": 560,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Hawk, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (12 min)"
-   ],
-   "parts": {
-    "views": 0.652,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 4.9,
-    "chars": 8,
-    "words": [
-     "SEASON11"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:39+00:00"
-   }
-  },
-  {
-   "id": "B8SuWxlOVEU",
-   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. LawLiet (Elfos) | RCADIA GRAND FINALS; MUNDIAL WC3 J1",
-   "published": "",
-   "duration": 817,
-   "views": 558,
-   "score": 86,
-   "game": "Warcraft 3",
-   "reasons": [
-    "tem Happy, Lawliet, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (14 min)"
-   ],
-   "parts": {
-    "views": 0.651,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 2.8,
-    "chars": 7,
-    "words": [
-     "MUNDIAL"
-    ],
-    "clean": true,
-    "at": "2026-12-14T05:03:39+00:00"
+    "at": "2026-12-15T18:48:40+00:00"
    }
   },
   {
@@ -5818,14 +5844,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Chaemiko, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (16 min)"
    ],
    "parts": {
-    "views": 0.644,
+    "views": 0.643,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5846,14 +5872,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Moon, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (37 min)"
    ],
    "parts": {
-    "views": 0.641,
+    "views": 0.64,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5876,14 +5902,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Happy, Lawliet, conhecidos do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (9 min)"
    ],
    "parts": {
-    "views": 0.641,
+    "views": 0.64,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5906,14 +5932,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Foggy, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (22 min)"
    ],
    "parts": {
-    "views": 0.639,
+    "views": 0.638,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5936,14 +5962,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Sok, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (33 min)"
    ],
    "parts": {
-    "views": 0.638,
+    "views": 0.637,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5966,14 +5992,14 @@
    "game": "Warcraft 3",
    "reasons": [
     "tem Hawk, conhecido do público chinês",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (17 min)"
    ],
    "parts": {
-    "views": 0.626,
+    "views": 0.625,
     "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.954,
+    "engagement": 0.988,
+    "fit": 0.966,
     "duration": 1.0
    },
    "thumb": {
@@ -5983,70 +6009,84 @@
     "clean": true,
     "at": "2026-12-14T09:55:41+00:00"
    }
-  },
-  {
-   "id": "sTp9V4uptcs",
-   "title": "WARCRAFT 3 REFORGED: AmoresBR (Humanos) vs. Ember (Mortos-Vivos) | Back2Warcraft NA Weekly #22",
-   "published": "",
-   "duration": 1487,
-   "views": 1900,
-   "score": 85,
-   "game": "Warcraft 3",
-   "reasons": [
-    "1,9 mil views no YouTube (top 6% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (25 min)"
-   ],
-   "parts": {
-    "views": 0.942,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.754,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 3.1,
-    "chars": 6,
-    "words": [
-     "AMORES"
-    ],
-    "clean": true,
-    "at": "2026-12-14T09:55:56+00:00"
-   }
-  },
-  {
-   "id": "CTWoQj6jaFA",
-   "title": "WARCRAFT 3 REFORGED: Soin (Orcs)  vs. 15sui (Elfos) | W3Champions Season 10 J2",
-   "published": "",
-   "duration": 519,
-   "views": 1500,
-   "score": 85,
-   "game": "Warcraft 3",
-   "reasons": [
-    "1,5 mil views no YouTube (top 8% do canal)",
-    "Warcraft 3 rende bem na sua Bilibili (média de 12 views nos 25 enviados)",
-    "duração boa para a Bilibili (9 min)"
-   ],
-   "parts": {
-    "views": 0.918,
-    "momentum": 0.5,
-    "engagement": 0.989,
-    "fit": 0.754,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 5.0,
-    "chars": 10,
-    "words": [
-     "期电",
-     "SEASON 10"
-    ],
-    "clean": true,
-    "at": "2026-12-14T09:56:07+00:00"
-   }
   }
  ],
  "thumbs": {
+  "bTr4i_1Wwmo": {
+   "text_pct": 13.1,
+   "chars": 2,
+   "at": "2026-12-14T05:01:46+00:00"
+  },
+  "191RfsSLq4s": {
+   "text_pct": 12.8,
+   "chars": 2,
+   "at": "2026-12-14T05:02:34+00:00"
+  },
+  "mkoRJzCzdLA": {
+   "text_pct": 13.1,
+   "chars": 2,
+   "at": "2026-12-14T05:02:34+00:00"
+  },
+  "Mwhdoy_2YOw": {
+   "text_pct": 5.2,
+   "chars": 8,
+   "at": "2026-12-14T05:02:34+00:00"
+  },
+  "MA1h9RYzBvc": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:02:35+00:00"
+  },
+  "Y09XBKhmHkc": {
+   "text_pct": 19.5,
+   "chars": 19,
+   "at": "2026-12-14T05:02:35+00:00"
+  },
+  "HcO-t_ye4-I": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:02:36+00:00"
+  },
+  "TncXaSsqD2k": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:02:36+00:00"
+  },
+  "cnTh6ePYlJ4": {
+   "text_pct": 3.3,
+   "chars": 13,
+   "at": "2026-12-14T05:02:36+00:00"
+  },
+  "2UtR2sC-rGk": {
+   "text_pct": 13.3,
+   "chars": 3,
+   "at": "2026-12-14T05:02:37+00:00"
+  },
+  "ZX4fFClVaEQ": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:02:37+00:00"
+  },
+  "9uS-k-0NkCU": {
+   "text_pct": 13.4,
+   "chars": 3,
+   "at": "2026-12-14T05:02:38+00:00"
+  },
+  "fj9FJpdQ6tA": {
+   "text_pct": 30.5,
+   "chars": 29,
+   "at": "2026-12-14T05:01:47+00:00"
+  },
+  "3dKbKUMfJIY": {
+   "text_pct": 32.8,
+   "chars": 31,
+   "at": "2026-12-14T05:01:47+00:00"
+  },
+  "zCt2VIKPddU": {
+   "text_pct": 31.6,
+   "chars": 35,
+   "at": "2026-12-14T04:26:01+00:00"
+  },
   "5n5JidJEbak": {
    "text_pct": 17.1,
    "chars": 6,
@@ -6467,16 +6507,6 @@
    "chars": 29,
    "at": "2026-12-14T05:02:24+00:00"
   },
-  "d9D394TXObA": {
-   "text_pct": 35.9,
-   "chars": 35,
-   "at": "2026-12-14T05:02:25+00:00"
-  },
-  "W8hwzB5Itqs": {
-   "text_pct": 8.2,
-   "chars": 22,
-   "at": "2026-12-14T05:02:26+00:00"
-  },
   "4eMPVzPq-9U": {
    "text_pct": 26.1,
    "chars": 11,
@@ -6497,10 +6527,35 @@
    "chars": 37,
    "at": "2026-12-14T05:02:28+00:00"
   },
+  "hq0xCAw_e1Q": {
+   "text_pct": 6.6,
+   "chars": 3,
+   "at": "2026-12-14T05:03:21+00:00"
+  },
+  "ecEZxTMGt6c": {
+   "text_pct": 34.1,
+   "chars": 22,
+   "at": "2026-12-14T05:03:23+00:00"
+  },
+  "pCG96uoqjS8": {
+   "text_pct": 29.1,
+   "chars": 26,
+   "at": "2026-12-14T05:03:24+00:00"
+  },
+  "gKheOQ-WV-I": {
+   "text_pct": 45.5,
+   "chars": 17,
+   "at": "2026-12-14T05:03:27+00:00"
+  },
   "01dn-fwbdnc": {
    "text_pct": 15.5,
    "chars": 34,
    "at": "2026-12-14T05:02:28+00:00"
+  },
+  "Lnimin751As": {
+   "text_pct": 15.1,
+   "chars": 36,
+   "at": "2026-12-14T05:03:32+00:00"
   },
   "596Maa0KxSY": {
    "text_pct": 35.5,
@@ -6511,16 +6566,6 @@
    "text_pct": 35.3,
    "chars": 39,
    "at": "2026-12-14T05:02:29+00:00"
-  },
-  "z8UQ6xGhaIA": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:02:30+00:00"
-  },
-  "EcH_Pt1aDa8": {
-   "text_pct": 5.3,
-   "chars": 8,
-   "at": "2026-12-14T05:02:30+00:00"
   },
   "08zW6PEOYzs": {
    "text_pct": 31.8,
@@ -6547,55 +6592,10 @@
    "chars": 36,
    "at": "2026-12-14T05:03:33+00:00"
   },
-  "mkoRJzCzdLA": {
-   "text_pct": 13.1,
-   "chars": 2,
-   "at": "2026-12-14T05:02:34+00:00"
-  },
-  "Mwhdoy_2YOw": {
-   "text_pct": 5.2,
-   "chars": 8,
-   "at": "2026-12-14T05:02:34+00:00"
-  },
-  "MA1h9RYzBvc": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:02:35+00:00"
-  },
-  "Y09XBKhmHkc": {
-   "text_pct": 19.5,
-   "chars": 19,
-   "at": "2026-12-14T05:02:35+00:00"
-  },
-  "HcO-t_ye4-I": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:02:36+00:00"
-  },
-  "TncXaSsqD2k": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:02:36+00:00"
-  },
-  "cnTh6ePYlJ4": {
-   "text_pct": 3.3,
-   "chars": 13,
-   "at": "2026-12-14T05:02:36+00:00"
-  },
-  "2UtR2sC-rGk": {
-   "text_pct": 13.3,
-   "chars": 3,
-   "at": "2026-12-14T05:02:37+00:00"
-  },
-  "ZX4fFClVaEQ": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:02:37+00:00"
-  },
-  "9uS-k-0NkCU": {
-   "text_pct": 13.4,
-   "chars": 3,
-   "at": "2026-12-14T05:02:38+00:00"
+  "rf1IBKS6otU": {
+   "text_pct": 31.8,
+   "chars": 37,
+   "at": "2026-12-14T05:02:33+00:00"
   },
   "BN3w4fmKv8A": {
    "text_pct": 13.6,
@@ -6626,11 +6626,6 @@
    "text_pct": 15.5,
    "chars": 34,
    "at": "2026-12-14T05:02:40+00:00"
-  },
-  "HBQmtFIEIkM": {
-   "text_pct": 12.5,
-   "chars": 6,
-   "at": "2026-12-14T05:02:41+00:00"
   },
   "TmivUztnSOk": {
    "text_pct": 14.1,
@@ -6666,6 +6661,56 @@
    "text_pct": 13.2,
    "chars": 3,
    "at": "2026-12-14T05:02:44+00:00"
+  },
+  "-SoMO6tRi_E": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:03:35+00:00"
+  },
+  "9G_CSWMz364": {
+   "text_pct": 32.4,
+   "chars": 34,
+   "at": "2026-12-14T05:03:36+00:00"
+  },
+  "1VtUkdxAOkg": {
+   "text_pct": 12.4,
+   "chars": 2,
+   "at": "2026-12-14T05:03:37+00:00"
+  },
+  "09v45zKuvBU": {
+   "text_pct": 14.0,
+   "chars": 8,
+   "at": "2026-12-14T05:03:38+00:00"
+  },
+  "z-Y5gDZCSek": {
+   "text_pct": 18.4,
+   "chars": 31,
+   "at": "2026-12-14T05:03:38+00:00"
+  },
+  "nUZ_bM3rc5Y": {
+   "text_pct": 17.7,
+   "chars": 7,
+   "at": "2026-12-14T05:03:39+00:00"
+  },
+  "zgc30HKux1A": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:03:40+00:00"
+  },
+  "CE95EZ96i_8": {
+   "text_pct": 11.6,
+   "chars": 10,
+   "at": "2026-12-14T05:03:40+00:00"
+  },
+  "NhGFe1IxFCE": {
+   "text_pct": 30.3,
+   "chars": 29,
+   "at": "2026-12-14T05:03:40+00:00"
+  },
+  "c2d-wholuzk": {
+   "text_pct": 12.1,
+   "chars": 26,
+   "at": "2026-12-14T05:03:41+00:00"
   },
   "1leAiZZkgpY": {
    "text_pct": 26.8,
@@ -6777,10 +6822,100 @@
    "chars": 11,
    "at": "2026-12-14T05:02:54+00:00"
   },
+  "B0kDf2X8Sz0": {
+   "text_pct": 31.7,
+   "chars": 40,
+   "at": "2026-12-14T05:02:55+00:00"
+  },
+  "hIAblTob0Qo": {
+   "text_pct": 32.6,
+   "chars": 41,
+   "at": "2026-12-14T09:55:47+00:00"
+  },
   "en3oz0ZPtTc": {
    "text_pct": 55.7,
    "chars": 50,
    "at": "2026-12-14T05:02:55+00:00"
+  },
+  "MeV9lLPijWA": {
+   "text_pct": 5.3,
+   "chars": 10,
+   "at": "2026-12-14T09:55:47+00:00"
+  },
+  "sYe1liEHaWU": {
+   "text_pct": 31.1,
+   "chars": 39,
+   "at": "2026-12-14T09:55:48+00:00"
+  },
+  "PfkJDlgTDHs": {
+   "text_pct": 28.5,
+   "chars": 28,
+   "at": "2026-12-14T09:55:48+00:00"
+  },
+  "O7gKI1Un3u8": {
+   "text_pct": 8.5,
+   "chars": 12,
+   "at": "2026-12-14T09:55:49+00:00"
+  },
+  "7k-qAskILBw": {
+   "text_pct": 15.0,
+   "chars": 12,
+   "at": "2026-12-14T09:55:49+00:00"
+  },
+  "6PuGpP2bsy0": {
+   "text_pct": 36.4,
+   "chars": 37,
+   "at": "2026-12-14T09:55:50+00:00"
+  },
+  "Aw3eTZavDZQ": {
+   "text_pct": 28.5,
+   "chars": 28,
+   "at": "2026-12-14T09:55:50+00:00"
+  },
+  "nndd4sn-hSo": {
+   "text_pct": 34.8,
+   "chars": 37,
+   "at": "2026-12-14T09:55:51+00:00"
+  },
+  "KrBhHW-3QUI": {
+   "text_pct": 16.4,
+   "chars": 13,
+   "at": "2026-12-14T09:55:51+00:00"
+  },
+  "G7O7bcgx0WE": {
+   "text_pct": 36.2,
+   "chars": 39,
+   "at": "2026-12-14T09:55:52+00:00"
+  },
+  "jDgv4-Ub6IQ": {
+   "text_pct": 25.2,
+   "chars": 30,
+   "at": "2026-12-14T09:55:52+00:00"
+  },
+  "WCnPwUJ7eR0": {
+   "text_pct": 35.9,
+   "chars": 41,
+   "at": "2026-12-14T09:55:53+00:00"
+  },
+  "g09Gd8DD2rc": {
+   "text_pct": 15.0,
+   "chars": 12,
+   "at": "2026-12-14T09:55:53+00:00"
+  },
+  "OHuzbdzxIuU": {
+   "text_pct": 49.8,
+   "chars": 17,
+   "at": "2026-12-14T09:55:53+00:00"
+  },
+  "3qZjWG1D2jI": {
+   "text_pct": 52.1,
+   "chars": 19,
+   "at": "2026-12-14T09:55:54+00:00"
+  },
+  "LLiEZrnTCVo": {
+   "text_pct": 15.1,
+   "chars": 15,
+   "at": "2026-12-14T09:55:54+00:00"
   },
   "fjmAs6R9IjA": {
    "text_pct": 47.9,
@@ -7037,11 +7172,6 @@
    "chars": 19,
    "at": "2026-12-14T05:03:21+00:00"
   },
-  "hq0xCAw_e1Q": {
-   "text_pct": 6.6,
-   "chars": 3,
-   "at": "2026-12-14T05:03:21+00:00"
-  },
   "BP_4QhzC4Ok": {
    "text_pct": 49.2,
    "chars": 19,
@@ -7066,16 +7196,6 @@
    "text_pct": 44.2,
    "chars": 20,
    "at": "2026-12-14T05:03:23+00:00"
-  },
-  "ecEZxTMGt6c": {
-   "text_pct": 34.1,
-   "chars": 22,
-   "at": "2026-12-14T05:03:23+00:00"
-  },
-  "pCG96uoqjS8": {
-   "text_pct": 29.1,
-   "chars": 26,
-   "at": "2026-12-14T05:03:24+00:00"
   },
   "k4qspNUt1NI": {
    "text_pct": 30.3,
@@ -7112,11 +7232,6 @@
    "chars": 28,
    "at": "2026-12-14T05:03:27+00:00"
   },
-  "gKheOQ-WV-I": {
-   "text_pct": 45.5,
-   "chars": 17,
-   "at": "2026-12-14T05:03:27+00:00"
-  },
   "wrdhCZinUUs": {
    "text_pct": 41.2,
    "chars": 15,
@@ -7147,20 +7262,55 @@
    "chars": 2,
    "at": "2026-12-14T05:03:31+00:00"
   },
-  "Lnimin751As": {
-   "text_pct": 15.1,
-   "chars": 36,
-   "at": "2026-12-14T05:03:32+00:00"
-  },
   "dzHSq8jq2MA": {
    "text_pct": 54.5,
    "chars": 49,
    "at": "2026-12-14T05:03:32+00:00"
   },
-  "IuRGoApDX3A": {
-   "text_pct": 12.5,
-   "chars": 6,
-   "at": "2026-12-14T05:03:32+00:00"
+  "59pSBnaN64k": {
+   "text_pct": 34.7,
+   "chars": 56,
+   "at": "2026-12-15T18:48:37+00:00"
+  },
+  "aRaE66_OVpg": {
+   "text_pct": 9.3,
+   "chars": 18,
+   "at": "2026-12-15T18:48:38+00:00"
+  },
+  "vOkIWAJde40": {
+   "text_pct": 6.6,
+   "chars": 4,
+   "at": "2026-12-15T18:48:38+00:00"
+  },
+  "KRWtWg2dOKM": {
+   "text_pct": 44.4,
+   "chars": 19,
+   "at": "2026-12-15T18:48:38+00:00"
+  },
+  "zJFk-Kfmu9U": {
+   "text_pct": 18.4,
+   "chars": 32,
+   "at": "2026-12-15T18:48:39+00:00"
+  },
+  "-kRnX8Xt2g0": {
+   "text_pct": 12.7,
+   "chars": 13,
+   "at": "2026-12-15T18:48:39+00:00"
+  },
+  "anMJ5LnlxDA": {
+   "text_pct": 14.0,
+   "chars": 41,
+   "at": "2026-12-15T18:48:39+00:00"
+  },
+  "Eo5Ub1zUL1Q": {
+   "text_pct": 5.9,
+   "chars": 14,
+   "at": "2026-12-15T18:48:40+00:00"
+  },
+  "apYHlbM60bE": {
+   "text_pct": 17.7,
+   "chars": 13,
+   "at": "2026-12-15T18:48:40+00:00"
   },
   "gyUTrNAIRSA": {
    "text_pct": 5.3,
@@ -7197,55 +7347,10 @@
    "chars": 34,
    "at": "2026-12-14T05:03:35+00:00"
   },
-  "-SoMO6tRi_E": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:03:35+00:00"
-  },
-  "9G_CSWMz364": {
-   "text_pct": 32.4,
-   "chars": 34,
-   "at": "2026-12-14T05:03:36+00:00"
-  },
-  "1VtUkdxAOkg": {
-   "text_pct": 12.4,
-   "chars": 2,
-   "at": "2026-12-14T05:03:37+00:00"
-  },
-  "09v45zKuvBU": {
-   "text_pct": 14.0,
-   "chars": 8,
-   "at": "2026-12-14T05:03:38+00:00"
-  },
-  "z-Y5gDZCSek": {
-   "text_pct": 18.4,
-   "chars": 31,
-   "at": "2026-12-14T05:03:38+00:00"
-  },
-  "nUZ_bM3rc5Y": {
-   "text_pct": 17.7,
-   "chars": 7,
-   "at": "2026-12-14T05:03:39+00:00"
-  },
-  "zgc30HKux1A": {
-   "text_pct": 13.0,
-   "chars": 2,
-   "at": "2026-12-14T05:03:40+00:00"
-  },
-  "CE95EZ96i_8": {
-   "text_pct": 11.6,
-   "chars": 10,
-   "at": "2026-12-14T05:03:40+00:00"
-  },
-  "NhGFe1IxFCE": {
-   "text_pct": 30.3,
-   "chars": 29,
-   "at": "2026-12-14T05:03:40+00:00"
-  },
-  "c2d-wholuzk": {
-   "text_pct": 12.1,
-   "chars": 26,
-   "at": "2026-12-14T05:03:41+00:00"
+  "l7i6ber8bCc": {
+   "text_pct": 37.4,
+   "chars": 36,
+   "at": "2026-12-15T18:48:40+00:00"
   },
   "ZD8R5ol74QU": {
    "text_pct": 23.1,
@@ -7337,6 +7442,36 @@
    "chars": 2,
    "at": "2026-12-15T05:40:17+00:00"
   },
+  "d9D394TXObA": {
+   "text_pct": 35.9,
+   "chars": 35,
+   "at": "2026-12-14T05:02:25+00:00"
+  },
+  "W8hwzB5Itqs": {
+   "text_pct": 8.2,
+   "chars": 22,
+   "at": "2026-12-14T05:02:26+00:00"
+  },
+  "z8UQ6xGhaIA": {
+   "text_pct": 13.0,
+   "chars": 2,
+   "at": "2026-12-14T05:02:30+00:00"
+  },
+  "EcH_Pt1aDa8": {
+   "text_pct": 5.3,
+   "chars": 8,
+   "at": "2026-12-14T05:02:30+00:00"
+  },
+  "HBQmtFIEIkM": {
+   "text_pct": 12.5,
+   "chars": 6,
+   "at": "2026-12-14T05:02:41+00:00"
+  },
+  "IuRGoApDX3A": {
+   "text_pct": 12.5,
+   "chars": 6,
+   "at": "2026-12-14T05:03:32+00:00"
+  },
   "B2Xm0jJti8g": {
    "text_pct": 29.6,
    "chars": 24,
@@ -7366,96 +7501,6 @@
    "text_pct": 28.4,
    "chars": 25,
    "at": "2026-12-14T09:55:47+00:00"
-  },
-  "B0kDf2X8Sz0": {
-   "text_pct": 31.7,
-   "chars": 40,
-   "at": "2026-12-14T05:02:55+00:00"
-  },
-  "hIAblTob0Qo": {
-   "text_pct": 32.6,
-   "chars": 41,
-   "at": "2026-12-14T09:55:47+00:00"
-  },
-  "MeV9lLPijWA": {
-   "text_pct": 5.3,
-   "chars": 10,
-   "at": "2026-12-14T09:55:47+00:00"
-  },
-  "sYe1liEHaWU": {
-   "text_pct": 31.1,
-   "chars": 39,
-   "at": "2026-12-14T09:55:48+00:00"
-  },
-  "PfkJDlgTDHs": {
-   "text_pct": 28.5,
-   "chars": 28,
-   "at": "2026-12-14T09:55:48+00:00"
-  },
-  "O7gKI1Un3u8": {
-   "text_pct": 8.5,
-   "chars": 12,
-   "at": "2026-12-14T09:55:49+00:00"
-  },
-  "7k-qAskILBw": {
-   "text_pct": 15.0,
-   "chars": 12,
-   "at": "2026-12-14T09:55:49+00:00"
-  },
-  "6PuGpP2bsy0": {
-   "text_pct": 36.4,
-   "chars": 37,
-   "at": "2026-12-14T09:55:50+00:00"
-  },
-  "Aw3eTZavDZQ": {
-   "text_pct": 28.5,
-   "chars": 28,
-   "at": "2026-12-14T09:55:50+00:00"
-  },
-  "nndd4sn-hSo": {
-   "text_pct": 34.8,
-   "chars": 37,
-   "at": "2026-12-14T09:55:51+00:00"
-  },
-  "KrBhHW-3QUI": {
-   "text_pct": 16.4,
-   "chars": 13,
-   "at": "2026-12-14T09:55:51+00:00"
-  },
-  "G7O7bcgx0WE": {
-   "text_pct": 36.2,
-   "chars": 39,
-   "at": "2026-12-14T09:55:52+00:00"
-  },
-  "jDgv4-Ub6IQ": {
-   "text_pct": 25.2,
-   "chars": 30,
-   "at": "2026-12-14T09:55:52+00:00"
-  },
-  "WCnPwUJ7eR0": {
-   "text_pct": 35.9,
-   "chars": 41,
-   "at": "2026-12-14T09:55:53+00:00"
-  },
-  "g09Gd8DD2rc": {
-   "text_pct": 15.0,
-   "chars": 12,
-   "at": "2026-12-14T09:55:53+00:00"
-  },
-  "OHuzbdzxIuU": {
-   "text_pct": 49.8,
-   "chars": 17,
-   "at": "2026-12-14T09:55:53+00:00"
-  },
-  "3qZjWG1D2jI": {
-   "text_pct": 52.1,
-   "chars": 19,
-   "at": "2026-12-14T09:55:54+00:00"
-  },
-  "LLiEZrnTCVo": {
-   "text_pct": 15.1,
-   "chars": 15,
-   "at": "2026-12-14T09:55:54+00:00"
   },
   "kgIt96g3QHo": {
    "text_pct": 26.2,
@@ -7621,36 +7666,6 @@
    "text_pct": 17.7,
    "chars": 7,
    "at": "2026-12-14T05:01:46+00:00"
-  },
-  "bTr4i_1Wwmo": {
-   "text_pct": 13.1,
-   "chars": 2,
-   "at": "2026-12-14T05:01:46+00:00"
-  },
-  "fj9FJpdQ6tA": {
-   "text_pct": 30.5,
-   "chars": 29,
-   "at": "2026-12-14T05:01:47+00:00"
-  },
-  "3dKbKUMfJIY": {
-   "text_pct": 32.8,
-   "chars": 31,
-   "at": "2026-12-14T05:01:47+00:00"
-  },
-  "zCt2VIKPddU": {
-   "text_pct": 31.6,
-   "chars": 35,
-   "at": "2026-12-14T04:26:01+00:00"
-  },
-  "rf1IBKS6otU": {
-   "text_pct": 31.8,
-   "chars": 37,
-   "at": "2026-12-14T05:02:33+00:00"
-  },
-  "191RfsSLq4s": {
-   "text_pct": 12.8,
-   "chars": 2,
-   "at": "2026-12-14T05:02:34+00:00"
   },
   "fjI3yKPb9Nk": {
    "text_pct": 5.2,
@@ -9165,6 +9180,38 @@
    "duration": 494,
    "live": false,
    "at": "2026-12-15T05:40:15+00:00"
+  },
+  "YJY7OiGyrxw": {
+   "likes": 224,
+   "comments": 12,
+   "published": "2020-07-02T23:33:32+00:00",
+   "duration": 2603,
+   "live": false,
+   "at": "2026-12-15T18:48:22+00:00"
+  },
+  "ZcXBRMG-0H4": {
+   "likes": 211,
+   "comments": 7,
+   "published": "2025-08-25T14:45:04+00:00",
+   "duration": 3045,
+   "live": false,
+   "at": "2026-12-15T18:48:25+00:00"
+  },
+  "urPmsIalHTo": {
+   "likes": 154,
+   "comments": 13,
+   "published": "2024-08-15T21:07:00+00:00",
+   "duration": 3994,
+   "live": false,
+   "at": "2026-12-15T18:48:29+00:00"
+  },
+  "PoKP4SGC-g8": {
+   "likes": 148,
+   "comments": 7,
+   "published": "2025-09-14T14:30:16+00:00",
+   "duration": 3046,
+   "live": false,
+   "at": "2026-12-15T18:48:33+00:00"
   }
  }
 }

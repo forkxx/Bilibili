@@ -6028,7 +6028,7 @@
     {
       "id": "mxqr4swi46qt",
       "url": "https://www.youtube.com/watch?v=jZI1UhVYiqo",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-16T23:18:41.490Z",
       "title": "【魔兽争霸3】Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS",
@@ -6051,9 +6051,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T23:20:03+00:00",
+      "updated_at": "2026-12-16T23:24:34+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "jZI1UhVYiqo",
         "title": "WARCRAFT 3 REFORGED: Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS; MUNDIAL WC3 J2",
@@ -6098,7 +6098,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20221020"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49930049555"
     }
   ]
 }

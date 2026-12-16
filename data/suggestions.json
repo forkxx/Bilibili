@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-15T18:48:41+00:00",
+ "checked_at": "2026-12-16T03:56:52+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "source": "yt-dlp",
- "catalog": 7182,
+ "catalog": 7183,
  "clean_max_pct": 5.0,
  "videos": [
   {
@@ -352,7 +352,7 @@
   },
   {
    "id": "eb_Ks_F9Gws",
-   "title": "WARCRAFT 3 REFORGED: GRUBBY TENTOU MAROTAR O PATO?! W3Champions WC3 remaster análise de replay PT-BR",
+   "title": "WARCRAFT 3 REFORGED: GRUBBY TRIED TO MESS WITH THE DUCK?! W3Champions WC3 remaster replay analysi...",
    "published": "2023-09-10T00:33:39+00:00",
    "duration": 980,
    "views": 1300,
@@ -435,7 +435,7 @@
    ],
    "parts": {
     "views": 0.989,
-    "momentum": 0.92,
+    "momentum": 0.927,
     "engagement": 0.989,
     "fit": 0.966,
     "duration": 0.7
@@ -1054,14 +1054,14 @@
    "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Starbuck (Aleatório) | ATR GG!! Orc'n'Roll Cup Q1 Final",
    "published": "2025-01-29T19:33:02+00:00",
    "duration": 2320,
-   "views": 854,
+   "views": 855,
    "likes": 68,
    "comments": 9,
    "score": 92,
    "game": "Warcraft 3",
    "reasons": [
     "8,0% de curtidas por view, acima da média do canal (6,5%)",
-    "854 views no YouTube (top 20% do canal)",
+    "855 views no YouTube (top 20% do canal)",
     "tem Happy, conhecido do público chinês"
    ],
    "parts": {
@@ -1827,6 +1827,41 @@
    }
   },
   {
+   "id": "ahv4fUTFY70",
+   "title": "WARCRAFT 3 REFORGED: HAPPY PODE SER DERROTADO?! COMO??? WC3 remaster análise de replay PT-BR",
+   "published": "2023-08-27T00:12:19+00:00",
+   "duration": 1344,
+   "views": 793,
+   "likes": 67,
+   "comments": 10,
+   "score": 89,
+   "game": "Warcraft 3",
+   "reasons": [
+    "8,4% de curtidas por view, acima da média do canal (6,5%)",
+    "793 views no YouTube (top 22% do canal)",
+    "tem Happy, conhecido do público chinês"
+   ],
+   "parts": {
+    "views": 0.778,
+    "momentum": 0.3,
+    "engagement": 0.997,
+    "fit": 1.0,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 31.4,
+    "chars": 33,
+    "words": [
+     "WARCRAFT",
+     "REFOTGED",
+     "COMO",
+     "VENCERHAPPY?!"
+    ],
+    "clean": false,
+    "at": "2026-12-14T04:26:08+00:00"
+   }
+  },
+  {
    "id": "5DoR7E-DwjY",
    "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. MadMilitia (Humanos) | Back2Warcraft Weekly #24",
    "published": "",
@@ -2237,7 +2272,7 @@
     "duração boa para a Bilibili (28 min)"
    ],
    "parts": {
-    "views": 0.725,
+    "views": 0.724,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 1.0,
@@ -2390,11 +2425,11 @@
    "title": "WARCRAFT 3 REFORGED: DICAS PARA INICIANTES! Como usar hotkeys, grupos, começar brigas e mais! WC3",
    "published": "",
    "duration": 1904,
-   "views": 28000,
+   "views": 29000,
    "score": 88,
    "game": "Warcraft 3",
    "reasons": [
-    "28 mil views no YouTube (top 1% do canal)",
+    "29 mil views no YouTube (top 1% do canal)",
     "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
     "duração boa para a Bilibili (32 min)"
    ],
@@ -2432,7 +2467,7 @@
     "duração boa para a Bilibili (36 min)"
    ],
    "parts": {
-    "views": 1.0,
+    "views": 0.999,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.8,
@@ -2617,7 +2652,7 @@
   },
   {
    "id": "9vzs5Ed3CkU",
-   "title": "WARCRAFT 3 REFORGED: CAMPANHA NOVA, HERÓI NOVO E MUITAS NOVIDADES NO PATCH 3.0!",
+   "title": "WARCRAFT 3 REFORGED: NEW CAMPAIGN, NEW HERO, AND TONS OF NEW FEATURES IN PATCH 3.0!",
    "published": "",
    "duration": 1627,
    "views": 12000,
@@ -4062,41 +4097,6 @@
    }
   },
   {
-   "id": "ahv4fUTFY70",
-   "title": "WARCRAFT 3 REFORGED: HAPPY PODE SER DERROTADO?! COMO??? WC3 remaster análise de replay PT-BR",
-   "published": "2023-08-27T00:12:19+00:00",
-   "duration": 1344,
-   "views": 793,
-   "likes": 67,
-   "comments": 10,
-   "score": 88,
-   "game": "Warcraft 3",
-   "reasons": [
-    "8,4% de curtidas por view, acima da média do canal (6,5%)",
-    "793 views no YouTube (top 22% do canal)",
-    "tem Happy, conhecido do público chinês"
-   ],
-   "parts": {
-    "views": 0.778,
-    "momentum": 0.3,
-    "engagement": 0.997,
-    "fit": 1.0,
-    "duration": 1.0
-   },
-   "thumb": {
-    "text_pct": 31.4,
-    "chars": 33,
-    "words": [
-     "WARCRAFT",
-     "REFOTGED",
-     "COMO",
-     "VENCERHAPPY?!"
-    ],
-    "clean": false,
-    "at": "2026-12-14T04:26:08+00:00"
-   }
-  },
-  {
    "id": "nbgnfcaYbsw",
    "title": "WARCRAFT 3 REFORGED: GRUBBY SOFREU CONTRA MYST NA W3CHAMPIONS?! WC3 remaster análise de replay PT-BR",
    "published": "2023-08-14T23:18:53+00:00",
@@ -4173,7 +4173,7 @@
     "duração boa para a Bilibili (11 min)"
    ],
    "parts": {
-    "views": 0.745,
+    "views": 0.746,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -4203,7 +4203,7 @@
     "duração boa para a Bilibili (22 min)"
    ],
    "parts": {
-    "views": 0.745,
+    "views": 0.746,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -4233,7 +4233,7 @@
     "duração boa para a Bilibili (16 min)"
    ],
    "parts": {
-    "views": 0.745,
+    "views": 0.746,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -4267,7 +4267,7 @@
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
-    "views": 0.743,
+    "views": 0.742,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -4575,7 +4575,7 @@
     "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)"
    ],
    "parts": {
-    "views": 0.734,
+    "views": 0.733,
     "momentum": 0.313,
     "engagement": 0.991,
     "fit": 1.0,
@@ -4883,7 +4883,7 @@
   },
   {
    "id": "idR7VgKhnoY",
-   "title": "ESTOU CRIANDO MEU JOGO! Conheça ARQEN: Tower Survivors RPG, inspirado no Warcraft 3!",
+   "title": "I'M CREATING MY OWN GAME! Meet ARQEN: Tower Survivors RPG, inspired by Warcraft 3!",
    "published": "",
    "duration": 1464,
    "views": 3700,
@@ -5222,7 +5222,7 @@
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
-    "views": 0.684,
+    "views": 0.685,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -5252,7 +5252,7 @@
     "duração boa para a Bilibili (15 min)"
    ],
    "parts": {
-    "views": 0.668,
+    "views": 0.669,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -5312,7 +5312,7 @@
     "duração boa para a Bilibili (17 min)"
    ],
    "parts": {
-    "views": 0.66,
+    "views": 0.659,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -5342,7 +5342,7 @@
     "duração boa para a Bilibili (24 min)"
    ],
    "parts": {
-    "views": 0.66,
+    "views": 0.659,
     "momentum": 0.5,
     "engagement": 0.988,
     "fit": 0.966,
@@ -6009,6 +6009,36 @@
     "clean": true,
     "at": "2026-12-14T09:55:41+00:00"
    }
+  },
+  {
+   "id": "hdeNS5Y6l1A",
+   "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Hitman (Orcs) | RCADIA WORLD SERIES; MUNDIAL WC3 J2",
+   "published": "",
+   "duration": 896,
+   "views": 510,
+   "score": 86,
+   "game": "Warcraft 3",
+   "reasons": [
+    "tem Happy, conhecido do público chinês",
+    "Warcraft 3 rende bem na sua Bilibili (média de 11 views nos 33 enviados)",
+    "duração boa para a Bilibili (15 min)"
+   ],
+   "parts": {
+    "views": 0.607,
+    "momentum": 0.5,
+    "engagement": 0.988,
+    "fit": 0.966,
+    "duration": 1.0
+   },
+   "thumb": {
+    "text_pct": 2.8,
+    "chars": 7,
+    "words": [
+     "MUNDIAL"
+    ],
+    "clean": true,
+    "at": "2026-12-16T03:56:52+00:00"
+   }
   }
  ],
  "thumbs": {
@@ -6121,11 +6151,6 @@
    "text_pct": 41.4,
    "chars": 13,
    "at": "2026-12-14T05:01:50+00:00"
-  },
-  "MDYvs5_GoIo": {
-   "text_pct": 67.9,
-   "chars": 18,
-   "at": "2026-12-14T05:01:51+00:00"
   },
   "m9mj1Eexqvg": {
    "text_pct": 38.1,
@@ -6641,11 +6666,6 @@
    "text_pct": 12.8,
    "chars": 2,
    "at": "2026-12-14T05:02:42+00:00"
-  },
-  "ksYM9U8twzg": {
-   "text_pct": 6.8,
-   "chars": 20,
-   "at": "2026-12-14T05:02:43+00:00"
   },
   "PeLiw2ldyZU": {
    "text_pct": 15.3,
@@ -7441,6 +7461,21 @@
    "text_pct": 12.8,
    "chars": 2,
    "at": "2026-12-15T05:40:17+00:00"
+  },
+  "dWd66N7Vtp4": {
+   "text_pct": 12.8,
+   "chars": 2,
+   "at": "2026-12-16T03:56:52+00:00"
+  },
+  "MDYvs5_GoIo": {
+   "text_pct": 67.9,
+   "chars": 18,
+   "at": "2026-12-14T05:01:51+00:00"
+  },
+  "ksYM9U8twzg": {
+   "text_pct": 6.8,
+   "chars": 20,
+   "at": "2026-12-14T05:02:43+00:00"
   },
   "d9D394TXObA": {
    "text_pct": 35.9,

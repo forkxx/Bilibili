@@ -23,6 +23,9 @@ BLOCK_SIGNS = (
     "confirm you’re not a bot", "confirm you're not a bot",
     "HTTP Error 429", "Too Many Requests",
     "This content isn’t available", "This content isn't available",
+    # O YouTube mandou o vídeo para um servidor só com IPv6 e o runner do GitHub não tem IPv6:
+    # outra execução (outra máquina/IP) costuma receber outro servidor
+    "Address family for hostname not supported", "Network is unreachable",
 )
 
 

@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-15T19:45:25+00:00",
+ "checked_at": "2026-12-16T01:23:04+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "A9cn5EZ4Cqw",
+   "title": "OS CARAS SÃO MALANDROS 🤣",
+   "published": "2026-12-16T00:45:03+00:00",
+   "short": true,
+   "live": false
+  },
   {
    "id": "feBbEDdrAbI",
    "title": "AGE OF EMPIRES 2: Gabi vs. Antagonist | AOE2 TTL 6: Gold Replacement Qualifier",
@@ -98,13 +105,6 @@
    "id": "yML_iJxcQSM",
    "title": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 West Open Qualifier 3",
    "published": "2026-12-11T14:31:15+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "l3MViyabO58",
-   "title": "WARCRAFT 3 REFORGED: KraV (Mortos-Vivos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Q3",
-   "published": "2026-12-10T14:31:06+00:00",
    "short": false,
    "live": false
   }

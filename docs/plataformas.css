@@ -117,3 +117,7 @@
   .pf-filter .seg { display: flex; }
   .pf-filter .seg button { flex: 1; justify-content: center; }
 }
+
+/* "Desde o início" é mais comprido que 1 h / 12 h / 24 h: não deixa cortar no celular */
+#trend .seg button[data-win="0"] { flex: 1 0 auto; white-space: nowrap; }
+@media (max-width: 560px) { #trend .seg { display: flex; width: 100%; } #trend .seg button { flex: 1 1 auto; } }

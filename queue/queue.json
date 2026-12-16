@@ -5458,7 +5458,7 @@
     {
       "id": "mxpqfmykpar2",
       "url": "https://www.youtube.com/watch?v=feBbEDdrAbI",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-16T06:11:21.212Z",
       "title": "【帝国时代2】Gabi vs. Antagonist | AOE2 TTL 6: Gold Replacement Qualifier",
@@ -5482,12 +5482,42 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T06:56:53+00:00",
+      "updated_at": "2026-12-16T06:58:54+00:00",
       "error": null,
       "step": null,
       "yt_blocks": 0,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49738640908",
-      "next_try_at": null
+      "next_try_at": null,
+      "yt": {
+        "id": "feBbEDdrAbI",
+        "title": "AGE OF EMPIRES 2: Gabi vs. Antagonist | AOE2 TTL 6: Gold Replacement Qualifier",
+        "description": "AGE OF EMPIRES 2: Gabi vs. Antagonist | AOE2 TTL 6: Gold Replacement Qualifier\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 gabi",
+          "aoe2 gabi"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/feBbEDdrAbI/maxresdefault.webp",
+        "duration": 4135,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20261215"
+      }
     },
     {
       "id": "mxpqg354iop8",

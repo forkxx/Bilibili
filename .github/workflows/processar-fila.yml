@@ -108,6 +108,7 @@ jobs:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           BILIBILI_DEFAULT_TAG: ${{ vars.BILIBILI_DEFAULT_TAG }}
           YTDLP_PROXY: ${{ secrets.YTDLP_PROXY }}
+          YTDL_STALL_MIN: ${{ vars.YTDL_STALL_MIN }}
           # Outras plataformas (opcional; veja o README)
           DAILYMOTION_API_KEY: ${{ secrets.DAILYMOTION_API_KEY }}
           DAILYMOTION_API_SECRET: ${{ secrets.DAILYMOTION_API_SECRET }}

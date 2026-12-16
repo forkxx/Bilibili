@@ -209,10 +209,12 @@ from ytdl import run_with_fallbacks  # noqa: E402
 def ydl_base_opts() -> dict:
     # VODs da Twitch vêm em milhares de pedaços HLS de 10 s: baixar vários ao mesmo tempo encurta muito o download
     opts: dict = {"noplaylist": True, "retries": 10, "fragment_retries": 10, "concurrent_fragment_downloads": 8}
+    from ytcookies import to_netscape
+
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if cookies:
         p = WORK / "yt-cookies.txt"
-        p.write_text(cookies + "\n", "utf-8")
+        p.write_text(to_netscape(cookies), "utf-8")
         opts["cookiefile"] = str(p)
     proxy = os.environ.get("YTDLP_PROXY", "").strip()
     if proxy:

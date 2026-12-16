@@ -300,10 +300,12 @@ def ydl_base_opts() -> dict:
         # Cada linha de log conta como sinal de vida para o watchdog (worker/watchdog.py)
         "logger": YdlLogger(),
     }
+    from ytcookies import to_netscape
+
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if cookies:
         p = WORK / "yt-cookies.txt"
-        p.write_text(cookies + "\n", "utf-8")
+        p.write_text(to_netscape(cookies), "utf-8")
         opts["cookiefile"] = str(p)
     proxy = os.environ.get("YTDLP_PROXY", "").strip()
     if proxy:

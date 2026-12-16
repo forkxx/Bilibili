@@ -431,10 +431,12 @@ def fetch_link(url: str, work: Path) -> Path:
     opts: dict = {"noplaylist": True, "retries": 10, "fragment_retries": 10, "concurrent_fragment_downloads": 4,
                   "format": "bv*+ba/b", "merge_output_format": "mkv", "outtmpl": str(work / "link.%(ext)s"),
                   "noprogress": True}
+    from ytcookies import to_netscape
+
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if cookies and re.search(r"youtu\.?be", url):
         p = work / "yt-cookies.txt"
-        p.write_text(cookies + "\n", "utf-8")
+        p.write_text(to_netscape(cookies), "utf-8")
         opts["cookiefile"] = str(p)
 
     def dl(o):

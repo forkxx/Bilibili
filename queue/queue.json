@@ -1022,7 +1022,7 @@
     {
       "id": "mxcx8tueth47",
       "url": "https://www.youtube.com/watch?v=zt9ypsf994w",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T07:01:00.566Z",
       "title": "【帝国时代2】Liereyy vs. Yo | AOE2 Brazilian Dynasty Semifinal",
@@ -1049,9 +1049,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T19:18:07+00:00",
+      "updated_at": "2026-12-16T19:18:08+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "zt9ypsf994w",
         "title": "AGE OF EMPIRES 2: Liereyy vs. Yo | AOE2 Brazilian Dynasty Grande Semifinal",
@@ -1081,7 +1081,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20260727"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49882099185"
     },
     {
       "id": "mxcx8tuev6yr",

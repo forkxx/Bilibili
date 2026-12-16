@@ -92,7 +92,8 @@ def has_work() -> bool:
         items = json.loads((ROOT / "queue" / "queue.json").read_text("utf-8")).get("items", [])
     except (OSError, ValueError):
         items = []
-    if any(i.get("status") == "new" or ready_due(i) or targets_pending(i) or review_due(i) for i in items):
+    # "uploading" aqui é sempre de uma execução que morreu no meio (só uma roda por vez): o worker destrava
+    if any(i.get("status") in ("new", "uploading") or ready_due(i) or targets_pending(i) or review_due(i) for i in items):
         return True
     return any(r.get("status") == "new" for r in catalog_requests())
 

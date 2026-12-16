@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import game_prefix
+from watchdog import Stalled, YdlLogger, beat, run_watched
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_REL = "queue/queue.json"
@@ -66,6 +67,9 @@ WORK = Path(os.environ.get("WORK_DIR") or tempfile.mkdtemp(prefix="yt2bili-"))
 VIDEO_CACHE = Path(os.path.expanduser(os.environ["VIDEO_CACHE_DIR"])) if os.environ.get("VIDEO_CACHE_DIR", "").strip() else None
 VIDEO_CACHE_DAYS = int(os.environ.get("VIDEO_CACHE_DAYS", "7"))
 RUN_URL = os.environ.get("RUN_URL", "")
+# Minutos sem nenhum sinal de vida do yt-dlp (log ou progresso) até considerar o download travado
+YTDL_STALL = 60 * float(os.environ.get("YTDL_STALL_MIN") or "15")
+YTDL_STALL_TRIES = 2
 
 
 def log(*a):
@@ -287,6 +291,8 @@ def ydl_base_opts() -> dict:
         "retries": 10,
         "fragment_retries": 10,
         "concurrent_fragment_downloads": 4,
+        # Cada linha de log conta como sinal de vida para o watchdog (worker/watchdog.py)
+        "logger": YdlLogger(),
     }
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if cookies:
@@ -319,7 +325,8 @@ def fetch_info(item: dict) -> None:
         with yt_dlp.YoutubeDL(o) as ydl:
             return ydl.extract_info(item["url"], download=False)
 
-    info = run_with_fallbacks(ydl_base_opts(), extract, log=log)
+    info = watched(lambda: run_with_fallbacks(ydl_base_opts(), extract, log=log),
+                   item["id"], "buscando os dados no YouTube")
     thumbs = sorted(
         (t for t in info.get("thumbnails") or [] if t.get("url")),
         key=lambda t: (t.get("preference") or 0, (t.get("width") or 0) * (t.get("height") or 0)),
@@ -440,6 +447,23 @@ def download_file(item: dict, dest: Path) -> tuple[Path, Path | None]:
     return video, thumb
 
 
+def watched(fn, item_id: str, what: str):
+    """Roda uma etapa do yt-dlp com watchdog: se travar, tenta de novo e depois dá um erro claro."""
+    for n in range(1, YTDL_STALL_TRIES + 1):
+        try:
+            return run_watched(fn, YTDL_STALL, log=log)
+        except Stalled as e:
+            log(f"[watchdog] {what} travou na tentativa {n}/{YTDL_STALL_TRIES}: {e}")
+            if n == YTDL_STALL_TRIES:
+                raise RuntimeError(
+                    f"O YouTube travou ({what}): {e}, em {YTDL_STALL_TRIES} tentativas, e o envio foi interrompido "
+                    "para não prender a fila. Clique em Tentar de novo; se repetir, o YouTube pode estar "
+                    "limitando os servidores do GitHub.") from None
+            cur = current(item_id) or {}
+            if cur.get("status") in ("new", "uploading"):
+                update_item(item_id, step=f"{what}: travou, tentando de novo ({n + 1}/{YTDL_STALL_TRIES})")
+
+
 def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
     if item.get("file_url"):
         return download_file(item, dest)
@@ -457,6 +481,7 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
             return [], info
 
     def hook(d: dict) -> None:
+        beat()
         name = d.get("filename") or ""
         if d.get("status") == "finished":
             state["done_files"][name] = int(d.get("total_bytes") or d.get("downloaded_bytes") or 0)
@@ -515,7 +540,7 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
         for p in dest.glob("video.*"):
             p.unlink(missing_ok=True)
 
-    run_with_fallbacks(opts, dl, log=log, before_retry=cleanup)
+    watched(lambda: run_with_fallbacks(opts, dl, log=log, before_retry=cleanup), item["id"], "baixando do YouTube")
     PROGRESS.publish({"id": item["id"], "phase": "download", "label": "Download concluído", "percent": 100}, force=True)
     videos = [
         Path(p)
@@ -899,6 +924,7 @@ def upload(item: dict, dtime: int | None) -> None:
             bvid=bvid,
             scheduled_dtime=dtime,
             force_reupload=False,
+            stale_retries=None,
             resumed=None,
             cached_bytes=None,
         )
@@ -1274,6 +1300,37 @@ def extra_only(item: dict) -> int:
 
 # ---------------------------------------------------------------- main
 
+STALE_RETRIES = 2  # quantas vezes um envio interrompido no download volta sozinho para a fila
+
+
+def recover_stale() -> None:
+    """Destrava vídeos que ficaram "Enviando" porque a execução anterior morreu no meio.
+
+    Só uma execução do "Processar fila" roda por vez (concurrency), então um item "uploading"
+    de outra execução quer dizer que ela foi cancelada ou passou do tempo limite. Se parou no
+    download, volta para a fila e tenta de novo; se parou no envio para a Bilibili, vira erro
+    (não reenvia sozinho para não arriscar vídeo duplicado).
+    """
+    for item in load_queue()["items"]:
+        if item.get("status") != "uploading" or (RUN_URL and item.get("run_url") == RUN_URL):
+            continue
+        step = str(item.get("step") or "")
+        n = int(item.get("stale_retries") or 0) + 1
+        log(f"[fila] {item['id']} ficou preso em 'Enviando' ({step}) por uma execução que não terminou")
+        if "baixando" in step or "download" in step:
+            if n <= STALE_RETRIES:
+                update_item(item["id"], expect=("uploading",), status="ready", error=None, stale_retries=n,
+                            step=f"a execução anterior parou durante o download; tentando de novo ({n}/{STALE_RETRIES})")
+                continue
+        update_item(item["id"], expect=("uploading",), status="error", failed_status="ready", step=None,
+                    stale_retries=None, run_url=item.get("run_url"),
+                    error=(f"A execução anterior parou no meio ({step or 'enviando'}) e não terminou "
+                           "(foi cancelada ou passou do tempo limite do GitHub). Veja o log e clique em "
+                           "Tentar de novo. Se ela parou durante o envio para a Bilibili, confira antes "
+                           "se o vídeo já não apareceu na sua conta."))
+
+
+
 def main() -> int:
     WORK.mkdir(parents=True, exist_ok=True)
     if os.environ.get("NO_PUSH") != "1":
@@ -1283,6 +1340,10 @@ def main() -> int:
     from ytdl import YouTubeBlocked
 
     sync_queue()
+    try:
+        recover_stale()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     try:
         prune_video_cache()
     except Exception:  # noqa: BLE001

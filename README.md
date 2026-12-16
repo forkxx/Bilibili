@@ -34,6 +34,12 @@ O progresso fica no arquivo `progress.json` da branch `status`, que o workflow s
 histórico (não precisa mexer nela). O % do upload é estimado pelo tráfego de saída da máquina, porque o
 biliup não informa o progresso; num runner self-hosted outros downloads/uploads do PC podem distorcer o número.
 
+**Download travado:** se o yt-dlp ficar 15 minutos sem nenhum sinal de vida (nem log, nem progresso), o worker
+interrompe e tenta de novo uma vez; se travar de novo, o vídeo vai para **Erro** com a mensagem, em vez de ficar
+horas em "baixando do YouTube" (variável `YTDL_STALL_MIN` para mudar os minutos). E se uma execução morrer no meio
+(cancelada ou no tempo limite do GitHub), a próxima destrava o vídeo: se parou no download, volta para a fila
+sozinho (até 2 vezes); se parou no envio para a Bilibili, vira **Erro** para você conferir antes de reenviar.
+
 **Lista de espera:** todo link colado (e cada vídeo escolhido de uma playlist ou canal) entra primeiro na
 **Lista de espera**, sem data marcada, e o workflow não mexe nele. Cada card tem **Subir para a Bilibili** e
 **Remover** (com Desfazer). **Subir** abre a tela de informações (título já preenchido com o do YouTube); ao clicar

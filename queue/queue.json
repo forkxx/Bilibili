@@ -4503,7 +4503,7 @@
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49191937606",
       "uploaded_at": "2026-12-14T01:33:49+00:00",
-      "bvid": "BV1GFyuzgEbA",
+      "bvid": "BV1g8CQzdEWu",
       "scheduled_dtime": null,
       "force_reupload": false,
       "resumed": null,
@@ -4792,7 +4792,7 @@
       "error": null,
       "step": null,
       "dup_bvid": null,
-      "bvid": "BV1uZUMzjEnY",
+      "bvid": null,
       "sent_outside": true,
       "updated_at": "2026-12-15T18:43:45.616Z"
     },
@@ -4826,7 +4826,7 @@
       "error": null,
       "step": null,
       "dup_bvid": null,
-      "bvid": "BV1uZUMzjEnY",
+      "bvid": null,
       "sent_outside": true,
       "updated_at": "2026-12-15T18:43:45.616Z"
     },

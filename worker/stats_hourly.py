@@ -91,6 +91,13 @@ def videos() -> dict[str, dict]:
         cur["title"] = cur.get("title") or (i.get("yt") or {}).get("title") or i.get("title")
         cur["yt_id"] = cur.get("yt_id") or (i.get("yt") or {}).get("id") or stats.run_youtube_id(i.get("url", ""))
         cur["bvid"] = cur.get("bvid") or i.get("bvid")
+    # Um BV conta para um vídeo só (partidas da mesma série podem ter caído no mesmo BV pelo título)
+    seen: set[str] = set()
+    for v in out.values():
+        if v.get("bvid") in seen:
+            v["bvid"] = None
+        elif v.get("bvid"):
+            seen.add(v["bvid"])
     return out
 
 

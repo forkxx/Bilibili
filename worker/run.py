@@ -780,10 +780,23 @@ def bilibili_cookie_file() -> str:
     )
 
 
-def find_bvid(cookie_file: str, title: str, max_age_hours: float | None = None) -> str | None:
+def used_bvids(except_id: str | None = None) -> set[str]:
+    """BVs que já pertencem a algum item da fila (menos `except_id`).
+
+    Partidas da mesma série (J1, J2, J3...) costumam ter o mesmo título na Bilibili, então achar o BV
+    só pelo título pode devolver o vídeo de outra partida. Quem já tem dono fica de fora.
+    """
+    try:
+        return {i["bvid"] for i in load_queue()["items"] if i.get("bvid") and i.get("id") != except_id}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def find_bvid(cookie_file: str, title: str, max_age_hours: float | None = None,
+              exclude: set[str] | frozenset[str] = frozenset()) -> str | None:
     """Procura na lista de envios da Bilibili um vídeo com esse título. Melhor esforço.
 
-    Com `max_age_hours`, só considera envios feitos nas últimas N horas.
+    Com `max_age_hours`, só considera envios feitos nas últimas N horas. BVs em `exclude` são ignorados.
     """
     try:
         import requests
@@ -799,7 +812,7 @@ def find_bvid(cookie_file: str, title: str, max_age_hours: float | None = None) 
         )
         for a in (r.json().get("data") or {}).get("arc_audits") or []:
             arc = a.get("Archive") or {}
-            if arc.get("title") != title:
+            if arc.get("title") != title or arc.get("bvid") in exclude:
                 continue
             if max_age_hours is not None:
                 ctime = int(arc.get("ctime") or arc.get("ptime") or 0)
@@ -926,7 +939,8 @@ def upload(item: dict, dtime: int | None) -> None:
         log(f"[upload] {title!r} tid={kwargs['tid']} dtime={dtime} copyright={copyright}")
         upload_with_retries(item_id, kwargs, video.stat().st_size, cookie_file, title)
 
-        bvid = find_bvid(cookie_file, title)
+        # Só o envio que acabou de subir, e nunca o BV de outra partida com o mesmo título
+        bvid = find_bvid(cookie_file, title, max_age_hours=6, exclude=used_bvids(item_id))
         update_item(
             item_id,
             status="done",

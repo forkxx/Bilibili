@@ -5482,12 +5482,12 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T06:13:13+00:00",
+      "updated_at": "2026-12-16T06:33:13+00:00",
       "error": null,
-      "step": "O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora (tentativa 1 de 6)",
+      "step": null,
       "yt_blocks": 1,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49732658189",
-      "next_try_at": "2026-12-16T06:53:13+00:00"
+      "next_try_at": null
     },
     {
       "id": "mxpqg354iop8",
@@ -5515,12 +5515,12 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T06:15:58+00:00",
+      "updated_at": "2026-12-16T06:33:13+00:00",
       "error": null,
-      "step": "O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora (tentativa 1 de 6)",
+      "step": null,
       "yt_blocks": 1,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49732759438",
-      "next_try_at": "2026-12-16T06:55:58+00:00"
+      "next_try_at": null
     }
   ]
 }

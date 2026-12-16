@@ -5056,7 +5056,7 @@
     {
       "id": "mxn7z5alfsf7",
       "url": "https://www.youtube.com/watch?v=OXGvdgZnWY0",
-      "status": "uploading",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-14T11:59:06.381Z",
       "title": "【魔兽争霸3】GRUBBY FEZ UM ESPETÁCULO NESSE JOGO! WC3 replay",
@@ -5079,9 +5079,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-15T20:48:18+00:00",
+      "updated_at": "2026-12-16T01:26:24+00:00",
       "error": null,
-      "step": "baixando do YouTube",
+      "step": "a execução anterior parou durante o download; tentando de novo (1/2)",
       "yt_blocks": 0,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49643113034",
       "next_try_at": null,
@@ -5120,7 +5120,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20240903"
-      }
+      },
+      "stale_retries": 1
     },
     {
       "id": "mxnzx5blu6yf",

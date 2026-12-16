@@ -5948,7 +5948,7 @@
     {
       "id": "mxqr3ni19edv",
       "url": "https://www.youtube.com/watch?v=2FitkgtYi2E",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-16T23:17:47.833Z",
       "title": "【魔兽争霸3】Lawliet (Elfos) vs. Soin (Orcs) | W3Champions Season 10",
@@ -5971,9 +5971,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T23:23:34+00:00",
+      "updated_at": "2026-12-16T23:24:28+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "2FitkgtYi2E",
         "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. Soin (Orcs) | W3Champions Season 10 J1",
@@ -6016,7 +6016,14 @@
         "channel": "Forkxx",
         "upload_date": "20220430"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49930049555"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49930049555",
+      "uploaded_at": "2026-12-16T23:24:28+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxqr4swi46qt",

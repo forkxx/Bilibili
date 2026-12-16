@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-16T14:38:42+00:00",
+ "checked_at": "2026-12-16T19:15:48+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "l03djl5lWTc",
+   "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 4",
+   "published": "2026-12-16T19:12:07+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "t3Pm2vxHq6k",
    "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 4",
@@ -100,13 +107,6 @@
    "published": "2026-12-12T08:46:10+00:00",
    "short": false,
    "live": true
-  },
-  {
-   "id": "__4HgUpQzOU",
-   "title": "WARCRAFT 3 REFORGED: Daron (Orcs) vs. MisterWinner (Humanos) | WC3 Raraland 2027 West Open Q4",
-   "published": "2026-12-11T19:33:33+00:00",
-   "short": false,
-   "live": false
   }
  ]
 }

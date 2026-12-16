@@ -5482,7 +5482,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T07:14:55+00:00",
+      "updated_at": "2026-12-16T14:41:10+00:00",
       "error": null,
       "step": null,
       "yt_blocks": 0,
@@ -5526,15 +5526,15 @@
       "resumed": null,
       "cached_bytes": null,
       "review": {
-        "kind": "review",
-        "label": "Em análise",
-        "code": -30,
+        "kind": "live",
+        "label": "No ar",
+        "code": 0,
         "reason": null,
-        "state_desc": "审核中",
+        "state_desc": "开放浏览",
         "aid": 117794746139662,
-        "checked_at": "2026-12-16T07:14:55+00:00",
+        "checked_at": "2026-12-16T14:41:10+00:00",
         "recheck": false,
-        "changed_at": "2026-12-16T07:14:55+00:00"
+        "changed_at": "2026-12-16T14:41:10+00:00"
       }
     },
     {

@@ -15,7 +15,7 @@ const $ = (s) => document.querySelector(s);
 const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
   data: null, sort: localStorage.getItem("vitrine.stats.sort") || "views",
-  hourly: null, win: Number(localStorage.getItem("vitrine.stats.win")) || 24,
+  hourly: null, win: [0, 1, 12, 24].includes(Number(localStorage.getItem("vitrine.stats.win") ?? 24)) ? Number(localStorage.getItem("vitrine.stats.win") ?? 24) : 24,
   pf: ["youtube", "bilibili"].includes(localStorage.getItem("vitrine.stats.pf")) ? localStorage.getItem("vitrine.stats.pf") : "all",
 };
 /** Filtro do topo: mostra só as views de uma plataforma, ou de todas. */
@@ -241,10 +241,60 @@ function trendGains(hourly, hours) {
   return { snaps, rows, base, last, partial };
 }
 
+/** Lista numerada de vídeos com barra colorida por plataforma (ganho recente ou total). */
+function trendList(top, meta, vids, sign) {
+  const max = top[0]?.total || 0;
+  return `<ol class="trend-list">${top.map((r, i) => {
+      const m = { ...meta[r.id], ...vids[r.id] };
+      const thumb = m.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(m.yt_id)}/mqdefault.jpg` : "";
+      const pct = max ? Math.max(2, Math.round((100 * r.total) / max)) : 0;
+      return `<li>
+        <span class="pos">${i + 1}</span>
+        <span class="tthumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</span>
+        <span class="tmain">
+          <span class="ttitle clamp">${esc(m.title || r.id)}</span>
+          <span class="tbar" aria-hidden="true">${pfIdx().map(([p]) => r.g[p] ? `<b style="width:${((pct * r.g[p]) / r.total).toFixed(1)}%;background:var(--pf-${p})"></b>` : "").join("")}</span>
+          <span class="tpf small">${pfIdx().filter(([p]) => r.g[p] > 0).map(([p]) => `<span><i style="background:var(--pf-${p})"></i>${PF[p]} ${sign}${num(r.g[p])}</span>`).join("")}</span>
+        </span>
+        <span class="tgain">${sign}${num(r.total)}</span>
+      </li>`;
+    }).join("")}</ol>`;
+}
+
+/** "Desde o início": os vídeos com mais views no total, pelos números da coleta diária. */
+function renderAllTime() {
+  const body = $("#trend-body");
+  const vids = state.data?.videos || {};
+  const rows = [];
+  for (const [id, v] of Object.entries(vids)) {
+    const g = {};
+    for (const [p] of pfIdx()) if (typeof v.now?.[p]?.views === "number") g[p] = v.now[p].views;
+    const total = Object.values(g).reduce((a, b) => a + b, 0);
+    if (total > 0) rows.push({ id, g, total });
+  }
+  rows.sort((a, b) => b.total - a.total);
+  const total = rows.reduce((a, r) => a + r.total, 0);
+  const top = rows.slice(0, 10);
+  const upd = state.data?.updated_at;
+  body.innerHTML = `
+    <p class="trend-sum"><b>${num(total)}</b> views${state.pf === "all" ? "" : ` ${esc(noPf())}`} desde o início</p>
+    ${state.pf === "all" ? `<p class="muted small trend-meta">${pfIdx().map(([p]) => `${PF[p]} ${num(rows.reduce((a, r) => a + (r.g[p] || 0), 0))}`).join(" · ")}</p>` : ""}
+    ${top.length ? trendList(top, state.hourly?.meta || {}, vids, "") : `<p class="muted">Nenhum vídeo tem views ainda${state.pf === "all" ? "" : ` ${esc(noPf())}`}.</p>`}
+    ${rows.length > top.length ? `<p class="muted small">Mostrando os 10 mais vistos de ${rows.length} vídeos.</p>` : ""}
+    <p class="muted small">Números da coleta diária · atualizado ${upd ? timeHtml(upd, fmtAgo(upd)) : "–"}.</p>`;
+}
+
 function renderTrend() {
   const box = $("#trend");
   const h = state.hourly;
   document.querySelectorAll("[data-win]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.win) === state.win)));
+  $("#trend-h").textContent = state.win ? "Ganhando views agora" : "Mais vistos desde o início";
+  if (!state.win) {
+    if (!state.data) { box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    renderAllTime();
+    return;
+  }
   if (!h) { box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
   const { snaps, rows, base, last, partial } = trendGains(h, state.win);
@@ -258,7 +308,6 @@ function renderTrend() {
   const byPf = Object.fromEntries(pfIdx().map(([p]) => [p, rows.reduce((a, r) => a + (r.g[p] || 0), 0)]));
   const meta = h.meta || {}, vids = state.data?.videos || {};
   const top = rows.slice(0, 10);
-  const max = top[0]?.total || 0;
   const note = partial
     ? `<p class="trend-note small">Ainda juntando dados: a coleta de hora em hora começou ${timeHtml(snaps[0].t, `${/^\d/.test(hhmm(snaps[0].t)) ? "às " : ""}${hhmm(snaps[0].t)}`)}, então por enquanto o número cobre só as últimas ${spanTxt(span)}. As ${state.win} h completas ficam prontas ${timeHtml(new Date(snaps[0].ms + state.win * 3600000).toISOString(), fmtAhead(new Date(snaps[0].ms + state.win * 3600000).toISOString()))}.</p>`
     : "";
@@ -266,21 +315,7 @@ function renderTrend() {
     <p class="trend-sum"><b>${total ? "+" : ""}${num(total)}</b> views${state.pf === "all" ? "" : ` ${esc(noPf())}`} ${partial ? `nas últimas ${spanTxt(span)}` : `nas últimas ${state.win} h`}</p>
     <p class="muted small trend-meta">${state.pf === "all" ? `${pfIdx().map(([p]) => `${PF[p]} +${num(byPf[p])}`).join(" · ")} · ` : ""}de ${timeHtml(base.t, hhmm(base.t))} a ${timeHtml(last.t, hhmm(last.t))}</p>
     ${note}
-    ${top.length ? `<ol class="trend-list">${top.map((r, i) => {
-      const m = { ...meta[r.id], ...vids[r.id] };
-      const thumb = m.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(m.yt_id)}/mqdefault.jpg` : "";
-      const pct = max ? Math.max(2, Math.round((100 * r.total) / max)) : 0;
-      return `<li>
-        <span class="pos">${i + 1}</span>
-        <span class="tthumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</span>
-        <span class="tmain">
-          <span class="ttitle clamp">${esc(m.title || r.id)}</span>
-          <span class="tbar" aria-hidden="true">${pfIdx().map(([p]) => r.g[p] ? `<b style="width:${((pct * r.g[p]) / r.total).toFixed(1)}%;background:var(--pf-${p})"></b>` : "").join("")}</span>
-          <span class="tpf small">${pfIdx().filter(([p]) => r.g[p] > 0).map(([p]) => `<span><i style="background:var(--pf-${p})"></i>${PF[p]} +${num(r.g[p])}</span>`).join("")}</span>
-        </span>
-        <span class="tgain">+${num(r.total)}</span>
-      </li>`;
-    }).join("")}</ol>` : `<p class="muted">Nenhum vídeo ganhou views nesse período.</p>`}
+    ${top.length ? trendList(top, meta, vids, "+") : `<p class="muted">Nenhum vídeo ganhou views nesse período.</p>`}
     ${rows.length > top.length ? `<p class="muted small">Mais ${rows.length - top.length} vídeo${rows.length - top.length === 1 ? "" : "s"} também ganharam views.</p>` : ""}
     <p class="muted small">Coleta automática de hora em hora · última ${timeHtml(last.t, fmtAgo(last.t))}. O GitHub às vezes atrasa ou pula uma coleta; o período mostrado acima é o real.</p>`;
 }

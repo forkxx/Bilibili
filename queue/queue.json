@@ -5625,7 +5625,7 @@
     {
       "id": "mxqa0zsw9ds6",
       "url": "https://www.youtube.com/watch?v=vbVaBpae-OM",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-16T15:19:50.337Z",
       "title": "【魔兽争霸3】Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10",
@@ -5648,9 +5648,51 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T15:20:09.762Z",
+      "updated_at": "2026-12-16T15:22:47+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "vbVaBpae-OM",
+        "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1",
+        "description": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1\n\n---\n\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nPadrim para ajudar o canal e a comunidade: https://www.padrim.com.br/Forkxx\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/K51uJvNzABJ7GmIiadQksj",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft",
+          "w3champions",
+          "w3champions rankings",
+          "w3champions ladder",
+          "back to warcraft",
+          "frozen throne",
+          "w3c",
+          "warcraft iii",
+          "warcraft w3champions",
+          "#w3champions",
+          "warcraft 3 w3champions",
+          "warcraft 3 reforged w3 champions",
+          "warcraft 3 reforged brasil",
+          "w3champions season 10",
+          "w3champions season 10 finals",
+          "foggy",
+          "hawk",
+          "warcraft 3 foggy",
+          "wc3 foggy",
+          "warcraft 3 hawk",
+          "wc3 hawk",
+          "warcraft 3 elfos",
+          "reforged efos",
+          "warcraft 3 humanos",
+          "reforged humanos"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/vbVaBpae-OM/maxresdefault.webp",
+        "duration": 1253,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20220420"
+      }
     }
   ]
 }

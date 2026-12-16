@@ -1,7 +1,23 @@
 {
- "checked_at": "2026-12-16T23:18:03+00:00",
- "count": 129,
+ "checked_at": "2026-12-16T23:31:52+00:00",
+ "count": 131,
  "videos": [
+  {
+   "bv": "BV1Z5m9zEEMd",
+   "title": "【魔兽争霸3】Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS",
+   "n": "soinorcsvsfoggyelfosrcadiaplayoffs",
+   "yt": [],
+   "ctime": 1797463885,
+   "duration": null
+  },
+  {
+   "bv": "BV1Z3m9znEzq",
+   "title": "【魔兽争霸3】Lawliet (Elfos) vs. Soin (Orcs) | W3Champions Season 10",
+   "n": "lawlietelfosvssoinorcsw3championsseas",
+   "yt": [],
+   "ctime": 1797463467,
+   "duration": 1404
+  },
   {
    "bv": "BV19Wm9zGE8p",
    "title": "【魔兽争霸3】PaTo (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027",

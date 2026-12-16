@@ -193,10 +193,12 @@ def catalog_api(key: str, cid: str) -> tuple[str, list[dict]]:
 
 def ydl_opts() -> dict:
     opts: dict = {"quiet": True, "no_warnings": True, "skip_download": True, "retries": 5}
+    from ytcookies import to_netscape
+
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if cookies:
         p = Path(tempfile.mkdtemp(prefix="suggest-")) / "yt-cookies.txt"
-        p.write_text(cookies + "\n", "utf-8")
+        p.write_text(to_netscape(cookies), "utf-8")
         opts["cookiefile"] = str(p)
     proxy = os.environ.get("YTDLP_PROXY", "").strip()
     if proxy:

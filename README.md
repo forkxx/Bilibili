@@ -34,7 +34,9 @@ O progresso fica no arquivo `progress.json` da branch `status`, que o workflow s
 histórico (não precisa mexer nela). O % do upload é estimado pelo tráfego de saída da máquina, porque o
 biliup não informa o progresso; num runner self-hosted outros downloads/uploads do PC podem distorcer o número.
 
-**Download travado:** se o yt-dlp ficar 15 minutos sem nenhum sinal de vida (nem log, nem progresso), o worker
+**Download travado:** o download usa só IPv4 e para com erro se um pedaço do vídeo não baixar (antes ele pulava
+pedaços para sempre quando o servidor de vídeo ficava inacessível). Se o yt-dlp ficar 15 minutos sem baixar nada
+(linhas de "Retrying"/"Skipping fragment" não contam), o worker
 interrompe e tenta de novo uma vez; se travar de novo, o vídeo vai para **Erro** com a mensagem, em vez de ficar
 horas em "baixando do YouTube" (variável `YTDL_STALL_MIN` para mudar os minutos). E se uma execução morrer no meio
 (cancelada ou no tempo limite do GitHub), a próxima destrava o vídeo: se parou no download, volta para a fila

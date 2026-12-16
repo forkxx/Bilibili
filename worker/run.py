@@ -291,6 +291,12 @@ def ydl_base_opts() -> dict:
         "retries": 10,
         "fragment_retries": 10,
         "concurrent_fragment_downloads": 4,
+        # Se um pedaço do vídeo não baixar nem depois das tentativas, para com erro em vez de pular
+        # (pular deixava o yt-dlp horas "baixando" e geraria um vídeo com buracos)
+        "skip_unavailable_fragments": False,
+        # Só IPv4: o runner do GitHub não tem rota IPv6 e o servidor de vídeo do YouTube às vezes
+        # responde por IPv6 ("[Errno 101] Network is unreachable" em todas as tentativas)
+        "source_address": "0.0.0.0",
         # Cada linha de log conta como sinal de vida para o watchdog (worker/watchdog.py)
         "logger": YdlLogger(),
     }
@@ -481,8 +487,12 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
             return [], info
 
     def hook(d: dict) -> None:
-        beat()
         name = d.get("filename") or ""
+        # Sinal de vida para o watchdog só quando chegam bytes novos
+        got_now = int(d.get("downloaded_bytes") or 0)
+        if d.get("status") == "finished" or got_now > state.setdefault("seen", {}).get(name, -1):
+            state["seen"][name] = got_now
+            beat()
         if d.get("status") == "finished":
             state["done_files"][name] = int(d.get("total_bytes") or d.get("downloaded_bytes") or 0)
             return
@@ -536,7 +546,7 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
             raise yt_dlp.utils.DownloadError("yt-dlp não conseguiu baixar o vídeo")
 
     def cleanup() -> None:
-        state.update({"expected": 0, "done_files": {}})
+        state.update({"expected": 0, "done_files": {}, "seen": {}})
         for p in dest.glob("video.*"):
             p.unlink(missing_ok=True)
 

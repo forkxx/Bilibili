@@ -6,9 +6,11 @@ horas em "baixando do YouTube" até o GitHub matar a execução no tempo limite,
 item fica preso como "Enviando".
 
 Aqui a etapa roda num processo filho (com os processos que ele abrir, como deno e
-ffmpeg, no mesmo grupo). O filho chama `beat()` a cada linha de log do yt-dlp e a
-cada atualização de progresso; se ficar `stall` segundos sem nenhum sinal de vida,
-o pai mata o grupo inteiro e levanta `Stalled`.
+ffmpeg, no mesmo grupo). O filho chama `beat()` quando há avanço de verdade: bytes
+novos baixados ou uma linha de log normal do yt-dlp. Linhas de erro/nova tentativa
+("Retrying", "Skipping fragment"...) não contam, porque o yt-dlp pode passar horas
+repetindo isso sem baixar nada. Se ficar `stall` segundos sem avanço, o pai mata o
+grupo inteiro e levanta `Stalled`.
 """
 
 from __future__ import annotations
@@ -35,21 +37,24 @@ def beat() -> None:
     _last.value = time.time()
 
 
+# Linhas que o yt-dlp repete enquanto não consegue baixar: não são sinal de vida
+NOT_PROGRESS = ("Got error", "Retrying", "Skipping fragment", "fragment not found", "Giving up", "ERROR")
+
+
 class YdlLogger:
-    """Logger do yt-dlp: imprime igual ao padrão e marca sinal de vida a cada linha."""
+    """Logger do yt-dlp: imprime igual ao padrão e marca sinal de vida nas linhas normais."""
 
     def debug(self, msg: str) -> None:
-        beat()
+        if not any(s in msg for s in NOT_PROGRESS):
+            beat()
         print(msg, flush=True)
 
     info = debug
 
     def warning(self, msg: str) -> None:
-        beat()
         print(f"WARNING: {msg}", flush=True)
 
     def error(self, msg: str) -> None:
-        beat()
         print(msg, flush=True)
 
 
@@ -85,7 +90,7 @@ def run_watched(fn: Callable[[], T], stall: float, log=print, poll: float = 5.0)
                 log(f"[watchdog] {idle / 60:.0f} min sem nenhum sinal de vida; interrompendo")
                 _kill(proc.pid)
                 proc.join(10)
-                raise Stalled(f"ficou {idle / 60:.0f} minutos parado sem baixar nada")
+                raise Stalled(f"ficou {idle / 60:.0f} minutos sem baixar nada")
         try:
             with open(out, "rb") as fh:
                 kind, value = pickle.loads(fh.read())

@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T04:21:20+00:00",
+ "updated_at": "2026-12-16T19:31:52+00:00",
  "videos": {
   "mxc3conxq5ua": {
    "title": "BATTLE FOR MIDDLE EARTH 2: FORG VS. GABRIEL B.R.! Brasileirão Valfenda Final Losers! BFME2",
@@ -7,19 +7,18 @@
    "bvid": "BV1SCCGzCExx",
    "uploaded_at": "2026-12-06T17:20:40+00:00",
    "now": {
+    "youtube": {
+     "views": 239,
+     "likes": 8,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=71UrPX7FjyU"
+    },
     "bilibili": {
      "views": 6,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1SCCGzCExx"
-    },
-    "youtube": {
-     "views": 236,
-     "likes": 8,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=71UrPX7FjyU",
-     "stale": true
     }
    },
    "history": {
@@ -55,6 +54,10 @@
      [
       "2026-12-15",
       236
+     ],
+     [
+      "2026-12-16",
+      239
      ]
     ],
     "bilibili": [
@@ -102,7 +105,7 @@
     "avg_watch": 149.0,
     "fan_plays": 0.0,
     "guest_plays": 6.0,
-    "at": "2026-12-16T04:20:36+00:00"
+    "at": "2026-12-16T19:31:01+00:00"
    }
   },
   "mxcd2yuqzo33": {
@@ -115,8 +118,7 @@
      "views": 1334,
      "likes": 45,
      "comments": 4,
-     "url": "https://www.youtube.com/watch?v=HkCZjaVUC-A",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=HkCZjaVUC-A"
     }
    },
    "history": {
@@ -152,6 +154,10 @@
      [
       "2026-12-15",
       1334
+     ],
+     [
+      "2026-12-16",
+      1334
      ]
     ]
    },
@@ -161,7 +167,7 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "at": "2026-12-16T04:20:37+00:00"
+    "at": "2026-12-16T19:31:02+00:00"
    }
   },
   "mxchc3gwh9x8": {
@@ -170,19 +176,18 @@
    "bvid": "BV14KkSzrECc",
    "uploaded_at": "2026-12-07T00:50:31+00:00",
    "now": {
+    "youtube": {
+     "views": 683,
+     "likes": 38,
+     "comments": 3,
+     "url": "https://www.youtube.com/watch?v=gWyFk7oBBu4"
+    },
     "bilibili": {
      "views": 9,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV14KkSzrECc"
-    },
-    "youtube": {
-     "views": 664,
-     "likes": 38,
-     "comments": 3,
-     "url": "https://www.youtube.com/watch?v=gWyFk7oBBu4",
-     "stale": true
     }
    },
    "history": {
@@ -214,6 +219,10 @@
      [
       "2026-12-14",
       664
+     ],
+     [
+      "2026-12-16",
+      683
      ]
     ],
     "bilibili": [
@@ -261,7 +270,7 @@
     "avg_watch": 27.0,
     "fan_plays": 0.0,
     "guest_plays": 9.0,
-    "at": "2026-12-16T04:20:38+00:00"
+    "at": "2026-12-16T19:31:02+00:00"
    }
   },
   "mxcntq1kgoyb": {
@@ -270,19 +279,18 @@
    "bvid": "BV1imkUzXEwY",
    "uploaded_at": "2026-12-07T02:47:01+00:00",
    "now": {
+    "youtube": {
+     "views": 1719,
+     "likes": 58,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=BTfBCwy6ZzA"
+    },
     "bilibili": {
      "views": 16,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1imkUzXEwY"
-    },
-    "youtube": {
-     "views": 1719,
-     "likes": 58,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=BTfBCwy6ZzA",
-     "stale": true
     }
    },
    "history": {
@@ -317,6 +325,10 @@
      ],
      [
       "2026-12-15",
+      1719
+     ],
+     [
+      "2026-12-16",
       1719
      ]
     ],
@@ -365,7 +377,7 @@
     "avg_watch": 180.0,
     "fan_plays": 0.0,
     "guest_plays": 16.0,
-    "at": "2026-12-16T04:20:38+00:00"
+    "at": "2026-12-16T19:31:03+00:00"
    }
   },
   "mxcveu7a1ely": {
@@ -374,19 +386,18 @@
    "bvid": "BV1n4CUzwEPy",
    "uploaded_at": "2026-12-13T17:01:29+00:00",
    "now": {
+    "youtube": {
+     "views": 196,
+     "likes": 18,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=MbfyTG0cWgM"
+    },
     "bilibili": {
      "views": 15,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1n4CUzwEPy"
-    },
-    "youtube": {
-     "views": 196,
-     "likes": 18,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=MbfyTG0cWgM",
-     "stale": true
     }
    },
    "history": {
@@ -397,6 +408,10 @@
      ],
      [
       "2026-12-15",
+      196
+     ],
+     [
+      "2026-12-16",
       196
      ]
     ],
@@ -421,9 +436,9 @@
     "avg_watch": 2860.0,
     "fan_plays": 0.0,
     "guest_plays": 15.0,
-    "exit_3s": 0.15,
+    "exit_3s": 1.5,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:39+00:00"
+    "at": "2026-12-16T19:31:04+00:00"
    }
   },
   "mxcveu7awxbf": {
@@ -432,19 +447,18 @@
    "bvid": "BV1BfyAzvEad",
    "uploaded_at": "2026-12-12T08:30:36+00:00",
    "now": {
+    "youtube": {
+     "views": 362,
+     "likes": 11,
+     "comments": 3,
+     "url": "https://www.youtube.com/watch?v=ZgKy_5dgE4A"
+    },
     "bilibili": {
      "views": 4,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1BfyAzvEad"
-    },
-    "youtube": {
-     "views": 362,
-     "likes": 11,
-     "comments": 3,
-     "url": "https://www.youtube.com/watch?v=ZgKy_5dgE4A",
-     "stale": true
     }
    },
    "history": {
@@ -459,6 +473,10 @@
      ],
      [
       "2026-12-15",
+      362
+     ],
+     [
+      "2026-12-16",
       362
      ]
     ],
@@ -487,9 +505,7 @@
     "avg_watch": 1.0,
     "fan_plays": 0.0,
     "guest_plays": 4.0,
-    "exit_3s": 0.0,
-    "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:40+00:00"
+    "at": "2026-12-16T19:31:05+00:00"
    }
   },
   "mxcveu7a1aeg": {
@@ -498,19 +514,18 @@
    "bvid": "BV1ytCnzdE9u",
    "uploaded_at": "2026-12-10T18:23:35+00:00",
    "now": {
+    "youtube": {
+     "views": 486,
+     "likes": 34,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=XxRVGIpyU2Y"
+    },
     "bilibili": {
      "views": 2,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1ytCnzdE9u"
-    },
-    "youtube": {
-     "views": 486,
-     "likes": 34,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=XxRVGIpyU2Y",
-     "stale": true
     }
    },
    "history": {
@@ -533,6 +548,10 @@
      ],
      [
       "2026-12-15",
+      486
+     ],
+     [
+      "2026-12-16",
       486
      ]
     ],
@@ -569,7 +588,7 @@
     "avg_watch": 24.0,
     "fan_plays": 0.0,
     "guest_plays": 2.0,
-    "at": "2026-12-16T04:20:41+00:00"
+    "at": "2026-12-16T19:31:06+00:00"
    }
   },
   "mxcveu7a8sgt": {
@@ -578,19 +597,18 @@
    "bvid": "BV189CEzcE4C",
    "uploaded_at": "2026-12-10T13:26:41+00:00",
    "now": {
+    "youtube": {
+     "views": 379,
+     "likes": 33,
+     "comments": 1,
+     "url": "https://www.youtube.com/watch?v=gGVZdLkosJU"
+    },
     "bilibili": {
      "views": 7,
      "likes": 0,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV189CEzcE4C"
-    },
-    "youtube": {
-     "views": 379,
-     "likes": 33,
-     "comments": 1,
-     "url": "https://www.youtube.com/watch?v=gGVZdLkosJU",
-     "stale": true
     }
    },
    "history": {
@@ -613,6 +631,10 @@
      ],
      [
       "2026-12-15",
+      379
+     ],
+     [
+      "2026-12-16",
       379
      ]
     ],
@@ -649,7 +671,7 @@
     "avg_watch": 1859.0,
     "fan_plays": 0.0,
     "guest_plays": 7.0,
-    "at": "2026-12-16T04:20:41+00:00"
+    "at": "2026-12-16T19:31:06+00:00"
    }
   },
   "mxcveu7aybgv": {
@@ -658,19 +680,18 @@
    "bvid": "BV1uuCzzQESQ",
    "uploaded_at": "2026-12-09T20:29:34+00:00",
    "now": {
+    "youtube": {
+     "views": 649,
+     "likes": 36,
+     "comments": 5,
+     "url": "https://www.youtube.com/watch?v=EgdQS4080KE"
+    },
     "bilibili": {
      "views": 13,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1uuCzzQESQ"
-    },
-    "youtube": {
-     "views": 649,
-     "likes": 36,
-     "comments": 5,
-     "url": "https://www.youtube.com/watch?v=EgdQS4080KE",
-     "stale": true
     }
    },
    "history": {
@@ -697,6 +718,10 @@
      ],
      [
       "2026-12-15",
+      649
+     ],
+     [
+      "2026-12-16",
       649
      ]
     ],
@@ -737,7 +762,7 @@
     "avg_watch": 1886.0,
     "fan_plays": 0.0,
     "guest_plays": 13.0,
-    "at": "2026-12-16T04:20:42+00:00"
+    "at": "2026-12-16T19:31:07+00:00"
    }
   },
   "mxcveu7al32i": {
@@ -746,8 +771,14 @@
    "bvid": "BV16NUAzjEkN",
    "uploaded_at": "2026-12-15T03:20:01+00:00",
    "now": {
+    "youtube": {
+     "views": 128,
+     "likes": 10,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=vQ-mlN-gC3U"
+    },
     "bilibili": {
-     "views": 14,
+     "views": 15,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
@@ -762,7 +793,13 @@
      ],
      [
       "2026-12-16",
-      14
+      15
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      128
      ]
     ]
    },
@@ -772,9 +809,9 @@
     "avg_watch": 13.0,
     "fan_plays": 0.0,
     "guest_plays": 9.0,
-    "exit_3s": 0.29,
+    "exit_3s": 2.48,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:43+00:00"
+    "at": "2026-12-16T19:31:08+00:00"
    }
   },
   "mxcx8tuev6yr": {
@@ -783,9 +820,15 @@
    "bvid": "BV1EzUMzbEBq",
    "uploaded_at": "2026-12-15T16:31:17+00:00",
    "now": {
+    "youtube": {
+     "views": 80,
+     "likes": 4,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=HvRp5PCP0cc"
+    },
     "bilibili": {
-     "views": 12,
-     "likes": 0,
+     "views": 18,
+     "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1EzUMzbEBq"
@@ -795,7 +838,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      12
+      18
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      80
      ]
     ]
    },
@@ -804,9 +853,9 @@
     "completion": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.31,
+    "exit_3s": 4.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:43+00:00"
+    "at": "2026-12-16T19:31:09+00:00"
    }
   },
   "mxcx8tuedewd": {
@@ -815,25 +864,28 @@
    "bvid": "BV1kfUwznEyZ",
    "uploaded_at": "2026-12-15T03:36:18+00:00",
    "now": {
+    "youtube": {
+     "views": 230,
+     "likes": 11,
+     "comments": 4,
+     "url": "https://www.youtube.com/watch?v=3xc89Op5nqI"
+    },
     "bilibili": {
      "views": 1,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1kfUwznEyZ"
-    },
-    "youtube": {
-     "views": 230,
-     "likes": 11,
-     "comments": 4,
-     "url": "https://www.youtube.com/watch?v=3xc89Op5nqI",
-     "stale": true
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-15",
+      230
+     ],
+     [
+      "2026-12-16",
       230
      ]
     ],
@@ -854,9 +906,9 @@
     "avg_watch": 1.0,
     "fan_plays": 0.0,
     "guest_plays": 1.0,
-    "exit_3s": 0.3,
+    "exit_3s": 2.13,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:44+00:00"
+    "at": "2026-12-16T19:31:10+00:00"
    }
   },
   "mxcx8tue94u5": {
@@ -865,25 +917,28 @@
    "bvid": "BV1KMUFzmEvj",
    "uploaded_at": "2026-12-14T17:18:15+00:00",
    "now": {
-    "bilibili": {
-     "views": 2,
-     "likes": 1,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1KMUFzmEvj"
-    },
     "youtube": {
      "views": 373,
      "likes": 21,
      "comments": 1,
-     "url": "https://www.youtube.com/watch?v=bpacXumSd1I",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=bpacXumSd1I"
+    },
+    "bilibili": {
+     "views": 3,
+     "likes": 1,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1KMUFzmEvj"
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-15",
+      373
+     ],
+     [
+      "2026-12-16",
       373
      ]
     ],
@@ -894,7 +949,7 @@
      ],
      [
       "2026-12-16",
-      2
+      3
      ]
     ]
    },
@@ -906,7 +961,7 @@
     "guest_plays": 2.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:45+00:00"
+    "at": "2026-12-16T19:31:11+00:00"
    }
   },
   "mxcx8tuelyls": {
@@ -915,19 +970,18 @@
    "bvid": "BV1cmCSziEHW",
    "uploaded_at": "2026-12-13T22:19:59+00:00",
    "now": {
+    "youtube": {
+     "views": 258,
+     "likes": 12,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=euoCZTolz54"
+    },
     "bilibili": {
      "views": 5,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1cmCSziEHW"
-    },
-    "youtube": {
-     "views": 258,
-     "likes": 12,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=euoCZTolz54",
-     "stale": true
     }
    },
    "history": {
@@ -938,6 +992,10 @@
      ],
      [
       "2026-12-15",
+      258
+     ],
+     [
+      "2026-12-16",
       258
      ]
     ],
@@ -962,9 +1020,9 @@
     "avg_watch": 36.0,
     "fan_plays": 0.0,
     "guest_plays": 5.0,
-    "exit_3s": 0.07,
+    "exit_3s": 0.76,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:46+00:00"
+    "at": "2026-12-16T19:31:11+00:00"
    }
   },
   "mxcx8tueh7m7": {
@@ -973,19 +1031,18 @@
    "bvid": "BV1j6yPzqE9t",
    "uploaded_at": "2026-12-12T16:51:53+00:00",
    "now": {
+    "youtube": {
+     "views": 189,
+     "likes": 12,
+     "comments": 4,
+     "url": "https://www.youtube.com/watch?v=oljpqBH9L6Q"
+    },
     "bilibili": {
      "views": 12,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1j6yPzqE9t"
-    },
-    "youtube": {
-     "views": 189,
-     "likes": 12,
-     "comments": 4,
-     "url": "https://www.youtube.com/watch?v=oljpqBH9L6Q",
-     "stale": true
     }
    },
    "history": {
@@ -1000,6 +1057,10 @@
      ],
      [
       "2026-12-15",
+      189
+     ],
+     [
+      "2026-12-16",
       189
      ]
     ],
@@ -1030,7 +1091,7 @@
     "guest_plays": 11.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:46+00:00"
+    "at": "2026-12-16T19:31:12+00:00"
    }
   },
   "mxcx8tuek5bl": {
@@ -1039,19 +1100,18 @@
    "bvid": "BV1jKCozmErp",
    "uploaded_at": "2026-12-11T15:13:18+00:00",
    "now": {
+    "youtube": {
+     "views": 379,
+     "likes": 15,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=_WbY8Zj5YtU"
+    },
     "bilibili": {
      "views": 15,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1jKCozmErp"
-    },
-    "youtube": {
-     "views": 379,
-     "likes": 15,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=_WbY8Zj5YtU",
-     "stale": true
     }
    },
    "history": {
@@ -1070,6 +1130,10 @@
      ],
      [
       "2026-12-15",
+      379
+     ],
+     [
+      "2026-12-16",
       379
      ]
     ],
@@ -1102,7 +1166,7 @@
     "avg_watch": 275.0,
     "fan_plays": 1.0,
     "guest_plays": 14.0,
-    "at": "2026-12-16T04:20:47+00:00"
+    "at": "2026-12-16T19:31:13+00:00"
    }
   },
   "mxcx8tuev3zk": {
@@ -1111,19 +1175,18 @@
    "bvid": "BV1sYCizBEsb",
    "uploaded_at": "2026-12-09T09:18:07+00:00",
    "now": {
+    "youtube": {
+     "views": 401,
+     "likes": 29,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=cthNqRai9CQ"
+    },
     "bilibili": {
      "views": 1,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1sYCizBEsb"
-    },
-    "youtube": {
-     "views": 401,
-     "likes": 29,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=cthNqRai9CQ",
-     "stale": true
     }
    },
    "history": {
@@ -1146,6 +1209,10 @@
      ],
      [
       "2026-12-14",
+      401
+     ],
+     [
+      "2026-12-16",
       401
      ]
     ],
@@ -1186,7 +1253,7 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 1.0,
-    "at": "2026-12-16T04:20:48+00:00"
+    "at": "2026-12-16T19:31:14+00:00"
    }
   },
   "mxcx8tue5gf6": {
@@ -1195,19 +1262,18 @@
    "bvid": "BV1bMk9zREXd",
    "uploaded_at": "2026-12-07T16:38:00+00:00",
    "now": {
+    "youtube": {
+     "views": 395,
+     "likes": 28,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=HJtnvklXC-U"
+    },
     "bilibili": {
      "views": 7,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1bMk9zREXd"
-    },
-    "youtube": {
-     "views": 395,
-     "likes": 28,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=HJtnvklXC-U",
-     "stale": true
     }
    },
    "history": {
@@ -1242,6 +1308,10 @@
      ],
      [
       "2026-12-15",
+      395
+     ],
+     [
+      "2026-12-16",
       395
      ]
     ],
@@ -1290,7 +1360,7 @@
     "avg_watch": 7.0,
     "fan_plays": 0.0,
     "guest_plays": 7.0,
-    "at": "2026-12-16T04:20:48+00:00"
+    "at": "2026-12-16T19:31:14+00:00"
    }
   },
   "mxcx8tues2lm": {
@@ -1299,19 +1369,18 @@
    "bvid": "BV1SpkDzmEvS",
    "uploaded_at": "2026-12-07T07:14:24+00:00",
    "now": {
+    "youtube": {
+     "views": 155,
+     "likes": 10,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=pijR4SI_FG0"
+    },
     "bilibili": {
      "views": 15,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1SpkDzmEvS"
-    },
-    "youtube": {
-     "views": 154,
-     "likes": 10,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=pijR4SI_FG0",
-     "stale": true
     }
    },
    "history": {
@@ -1343,6 +1412,10 @@
      [
       "2026-12-14",
       154
+     ],
+     [
+      "2026-12-16",
+      155
      ]
     ],
     "bilibili": [
@@ -1390,7 +1463,7 @@
     "avg_watch": 160.0,
     "fan_plays": 0.0,
     "guest_plays": 15.0,
-    "at": "2026-12-16T04:20:49+00:00"
+    "at": "2026-12-16T19:31:15+00:00"
    }
   },
   "mxcx8tuep0rc": {
@@ -1399,19 +1472,18 @@
    "bvid": "BV1TNCYzcEJz",
    "uploaded_at": "2026-12-08T23:37:24+00:00",
    "now": {
+    "youtube": {
+     "views": 152,
+     "likes": 9,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=k6OMXiRJT9E"
+    },
     "bilibili": {
      "views": 14,
      "likes": 3,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1TNCYzcEJz"
-    },
-    "youtube": {
-     "views": 152,
-     "likes": 9,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=k6OMXiRJT9E",
-     "stale": true
     }
    },
    "history": {
@@ -1438,6 +1510,10 @@
      ],
      [
       "2026-12-15",
+      152
+     ],
+     [
+      "2026-12-16",
       152
      ]
     ],
@@ -1478,7 +1554,7 @@
     "avg_watch": 12.0,
     "fan_plays": 1.0,
     "guest_plays": 13.0,
-    "at": "2026-12-16T04:20:50+00:00"
+    "at": "2026-12-16T19:31:16+00:00"
    }
   },
   "mxcx8tueqvkz": {
@@ -1487,19 +1563,18 @@
    "bvid": "BV1F3koznEzk",
    "uploaded_at": "2026-12-08T03:30:54+00:00",
    "now": {
+    "youtube": {
+     "views": 157,
+     "likes": 12,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=c0JwBto7Zi0"
+    },
     "bilibili": {
      "views": 5,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1F3koznEzk"
-    },
-    "youtube": {
-     "views": 157,
-     "likes": 12,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=c0JwBto7Zi0",
-     "stale": true
     }
    },
    "history": {
@@ -1530,6 +1605,10 @@
      ],
      [
       "2026-12-15",
+      157
+     ],
+     [
+      "2026-12-16",
       157
      ]
     ],
@@ -1574,7 +1653,7 @@
     "avg_watch": 7.0,
     "fan_plays": 0.0,
     "guest_plays": 5.0,
-    "at": "2026-12-16T04:20:51+00:00"
+    "at": "2026-12-16T19:31:16+00:00"
    }
   },
   "mxcx8tuegkfu": {
@@ -1587,8 +1666,7 @@
      "views": 254,
      "likes": 10,
      "comments": null,
-     "url": "https://www.youtube.com/watch?v=XfcQNeOuA2Y",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=XfcQNeOuA2Y"
     },
     "bilibili": {
      "views": 0,
@@ -1624,6 +1702,10 @@
      [
       "2026-12-15",
       254
+     ],
+     [
+      "2026-12-16",
+      254
      ]
     ],
     "bilibili": [
@@ -1639,7 +1721,7 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "at": "2026-12-16T04:20:51+00:00"
+    "at": "2026-12-16T19:31:17+00:00"
    }
   },
   "mxdgsdpkwq3s": {
@@ -1648,19 +1730,18 @@
    "bvid": "BV143k9zXEx4",
    "uploaded_at": "2026-12-07T16:42:56+00:00",
    "now": {
+    "youtube": {
+     "views": 300,
+     "likes": 9,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=w2yNINHVjAs"
+    },
     "bilibili": {
      "views": 1,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV143k9zXEx4"
-    },
-    "youtube": {
-     "views": 289,
-     "likes": 8,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=w2yNINHVjAs",
-     "stale": true
     }
    },
    "history": {
@@ -1692,6 +1773,10 @@
      [
       "2026-12-14",
       289
+     ],
+     [
+      "2026-12-16",
+      300
      ]
     ],
     "bilibili": [
@@ -1739,7 +1824,7 @@
     "avg_watch": 1.0,
     "fan_plays": 0.0,
     "guest_plays": 1.0,
-    "at": "2026-12-16T04:20:52+00:00"
+    "at": "2026-12-16T19:31:18+00:00"
    }
   },
   "mxdhojhsua87": {
@@ -1748,19 +1833,18 @@
    "bvid": "BV1EiyPzgEt1",
    "uploaded_at": "2026-12-12T17:02:02+00:00",
    "now": {
+    "youtube": {
+     "views": 315,
+     "likes": 9,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=Q21iRoNo0Pk"
+    },
     "bilibili": {
      "views": 6,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1EiyPzgEt1"
-    },
-    "youtube": {
-     "views": 315,
-     "likes": 9,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=Q21iRoNo0Pk",
-     "stale": true
     }
    },
    "history": {
@@ -1775,6 +1859,10 @@
      ],
      [
       "2026-12-15",
+      315
+     ],
+     [
+      "2026-12-16",
       315
      ]
     ],
@@ -1805,7 +1893,7 @@
     "guest_plays": 6.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:53+00:00"
+    "at": "2026-12-16T19:31:19+00:00"
    }
   },
   "mxdhojhslhcy": {
@@ -1814,19 +1902,18 @@
    "bvid": "BV1J5kozEEXM",
    "uploaded_at": "2026-12-08T03:36:44+00:00",
    "now": {
+    "youtube": {
+     "views": 1831,
+     "likes": 70,
+     "comments": 7,
+     "url": "https://www.youtube.com/watch?v=hD6hgyOuLOw"
+    },
     "bilibili": {
      "views": 20,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1J5kozEEXM"
-    },
-    "youtube": {
-     "views": 1830,
-     "likes": 70,
-     "comments": 7,
-     "url": "https://www.youtube.com/watch?v=hD6hgyOuLOw",
-     "stale": true
     }
    },
    "history": {
@@ -1854,6 +1941,10 @@
      [
       "2026-12-14",
       1830
+     ],
+     [
+      "2026-12-16",
+      1831
      ]
     ],
     "bilibili": [
@@ -1897,7 +1988,7 @@
     "avg_watch": 414.0,
     "fan_plays": 0.0,
     "guest_plays": 20.0,
-    "at": "2026-12-16T04:20:53+00:00"
+    "at": "2026-12-16T19:31:20+00:00"
    }
   },
   "mxdhojhss3cl": {
@@ -1906,19 +1997,18 @@
    "bvid": "BV1cbCjz6EAX",
    "uploaded_at": "2026-12-10T02:12:23+00:00",
    "now": {
+    "youtube": {
+     "views": 1423,
+     "likes": 37,
+     "comments": 6,
+     "url": "https://www.youtube.com/watch?v=d23ID0D8SKE"
+    },
     "bilibili": {
      "views": 11,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1cbCjz6EAX"
-    },
-    "youtube": {
-     "views": 1423,
-     "likes": 37,
-     "comments": 6,
-     "url": "https://www.youtube.com/watch?v=d23ID0D8SKE",
-     "stale": true
     }
    },
    "history": {
@@ -1941,6 +2031,10 @@
      ],
      [
       "2026-12-15",
+      1423
+     ],
+     [
+      "2026-12-16",
       1423
      ]
     ],
@@ -1977,7 +2071,7 @@
     "avg_watch": 18.0,
     "fan_plays": 1.0,
     "guest_plays": 10.0,
-    "at": "2026-12-16T04:20:54+00:00"
+    "at": "2026-12-16T19:31:20+00:00"
    }
   },
   "mxdhojhsl7n7": {
@@ -1986,19 +2080,18 @@
    "bvid": "BV1HRCyzxEzo",
    "uploaded_at": "2026-12-13T07:13:09+00:00",
    "now": {
+    "youtube": {
+     "views": 4337,
+     "likes": 203,
+     "comments": 74,
+     "url": "https://www.youtube.com/watch?v=otddDKYwbiU"
+    },
     "bilibili": {
      "views": 4,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1HRCyzxEzo"
-    },
-    "youtube": {
-     "views": 4336,
-     "likes": 203,
-     "comments": 74,
-     "url": "https://www.youtube.com/watch?v=otddDKYwbiU",
-     "stale": true
     }
    },
    "history": {
@@ -2010,6 +2103,10 @@
      [
       "2026-12-15",
       4336
+     ],
+     [
+      "2026-12-16",
+      4337
      ]
     ],
     "bilibili": [
@@ -2035,7 +2132,7 @@
     "guest_plays": 4.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:55+00:00"
+    "at": "2026-12-16T19:31:21+00:00"
    }
   },
   "mxdhojhszfb7": {
@@ -2044,19 +2141,18 @@
    "bvid": "BV1cPC4zqE23",
    "uploaded_at": "2026-12-11T05:02:18+00:00",
    "now": {
-    "bilibili": {
-     "views": 30,
-     "likes": 1,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1cPC4zqE23"
-    },
     "youtube": {
-     "views": 1586,
+     "views": 1587,
      "likes": 48,
      "comments": 6,
-     "url": "https://www.youtube.com/watch?v=HlMU7xbWYX0",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=HlMU7xbWYX0"
+    },
+    "bilibili": {
+     "views": 32,
+     "likes": 2,
+     "comments": 1,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1cPC4zqE23"
     }
    },
    "history": {
@@ -2076,6 +2172,10 @@
      [
       "2026-12-15",
       1586
+     ],
+     [
+      "2026-12-16",
+      1587
      ]
     ],
     "bilibili": [
@@ -2097,7 +2197,7 @@
      ],
      [
       "2026-12-16",
-      30
+      32
      ]
     ]
    },
@@ -2107,7 +2207,7 @@
     "avg_watch": 321.0,
     "fan_plays": 0.0,
     "guest_plays": 29.0,
-    "at": "2026-12-16T04:20:55+00:00"
+    "at": "2026-12-16T19:31:22+00:00"
    }
   },
   "mxdhojht60v9": {
@@ -2116,19 +2216,18 @@
    "bvid": "BV1nSCbzyEEN",
    "uploaded_at": "2026-12-08T14:43:07+00:00",
    "now": {
+    "youtube": {
+     "views": 357,
+     "likes": 26,
+     "comments": 21,
+     "url": "https://www.youtube.com/watch?v=bYdvfdO5KkQ"
+    },
     "bilibili": {
      "views": 2,
      "likes": 2,
      "comments": 1,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1nSCbzyEEN"
-    },
-    "youtube": {
-     "views": 357,
-     "likes": 26,
-     "comments": 21,
-     "url": "https://www.youtube.com/watch?v=bYdvfdO5KkQ",
-     "stale": true
     }
    },
    "history": {
@@ -2159,6 +2258,10 @@
      ],
      [
       "2026-12-15",
+      357
+     ],
+     [
+      "2026-12-16",
       357
      ]
     ],
@@ -2203,7 +2306,7 @@
     "avg_watch": 73.0,
     "fan_plays": 0.0,
     "guest_plays": 2.0,
-    "at": "2026-12-16T04:20:56+00:00"
+    "at": "2026-12-16T19:31:23+00:00"
    }
   },
   "mxdhojhtx4uc": {
@@ -2212,25 +2315,28 @@
    "bvid": "BV1P9yTzxESi",
    "uploaded_at": "2026-12-13T01:46:41+00:00",
    "now": {
+    "youtube": {
+     "views": 671,
+     "likes": 46,
+     "comments": 5,
+     "url": "https://www.youtube.com/watch?v=ZXb3BJg5DfQ"
+    },
     "bilibili": {
      "views": 11,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1P9yTzxESi"
-    },
-    "youtube": {
-     "views": 671,
-     "likes": 46,
-     "comments": 5,
-     "url": "https://www.youtube.com/watch?v=ZXb3BJg5DfQ",
-     "stale": true
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-14",
+      671
+     ],
+     [
+      "2026-12-16",
       671
      ]
     ],
@@ -2255,9 +2361,9 @@
     "avg_watch": 212.0,
     "fan_plays": 0.0,
     "guest_plays": 11.0,
-    "exit_3s": 0.24,
+    "exit_3s": 2.35,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:20:56+00:00"
+    "at": "2026-12-16T19:31:23+00:00"
    }
   },
   "mxdhojhtgg32": {
@@ -2266,19 +2372,18 @@
    "bvid": "BV13yyFzEEqv",
    "uploaded_at": "2026-12-11T23:05:49+00:00",
    "now": {
+    "youtube": {
+     "views": 405,
+     "likes": 31,
+     "comments": 3,
+     "url": "https://www.youtube.com/watch?v=6Yrdov2yfL8"
+    },
     "bilibili": {
      "views": 22,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV13yyFzEEqv"
-    },
-    "youtube": {
-     "views": 405,
-     "likes": 31,
-     "comments": 3,
-     "url": "https://www.youtube.com/watch?v=6Yrdov2yfL8",
-     "stale": true
     }
    },
    "history": {
@@ -2297,6 +2402,10 @@
      ],
      [
       "2026-12-15",
+      405
+     ],
+     [
+      "2026-12-16",
       405
      ]
     ],
@@ -2329,7 +2438,7 @@
     "avg_watch": 476.0,
     "fan_plays": 0.0,
     "guest_plays": 22.0,
-    "at": "2026-12-16T04:20:57+00:00"
+    "at": "2026-12-16T19:31:24+00:00"
    }
   },
   "mxdhojhtcp6z": {
@@ -2338,19 +2447,18 @@
    "bvid": "BV1wcCizhE62",
    "uploaded_at": "2026-12-09T09:38:58+00:00",
    "now": {
+    "youtube": {
+     "views": 611,
+     "likes": 47,
+     "comments": 5,
+     "url": "https://www.youtube.com/watch?v=Ky-1FgNQSB4"
+    },
     "bilibili": {
      "views": 0,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1wcCizhE62"
-    },
-    "youtube": {
-     "views": 611,
-     "likes": 47,
-     "comments": 5,
-     "url": "https://www.youtube.com/watch?v=Ky-1FgNQSB4",
-     "stale": true
     }
    },
    "history": {
@@ -2373,6 +2481,10 @@
      ],
      [
       "2026-12-14",
+      611
+     ],
+     [
+      "2026-12-16",
       611
      ]
     ],
@@ -2413,7 +2525,7 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "at": "2026-12-16T04:20:58+00:00"
+    "at": "2026-12-16T19:31:25+00:00"
    }
   },
   "mxdhojht0isf": {
@@ -2422,19 +2534,18 @@
    "bvid": "BV1hwk9zfEd8",
    "uploaded_at": "2026-12-07T16:53:25+00:00",
    "now": {
-    "bilibili": {
-     "views": 19,
-     "likes": 2,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1hwk9zfEd8"
-    },
     "youtube": {
      "views": 146,
      "likes": 12,
      "comments": null,
-     "url": "https://www.youtube.com/watch?v=0dIMPVse6UY",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=0dIMPVse6UY"
+    },
+    "bilibili": {
+     "views": 21,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1hwk9zfEd8"
     }
    },
    "history": {
@@ -2465,6 +2576,10 @@
      ],
      [
       "2026-12-14",
+      146
+     ],
+     [
+      "2026-12-16",
       146
      ]
     ],
@@ -2503,7 +2618,7 @@
      ],
      [
       "2026-12-16",
-      19
+      21
      ]
     ]
    },
@@ -2513,7 +2628,7 @@
     "avg_watch": 566.0,
     "fan_plays": 0.0,
     "guest_plays": 19.0,
-    "at": "2026-12-16T04:20:58+00:00"
+    "at": "2026-12-16T19:31:25+00:00"
    }
   },
   "mxdhojhtcpca": {
@@ -2522,19 +2637,18 @@
    "bvid": "BV1aUCEzeEbi",
    "uploaded_at": "2026-12-10T13:56:05+00:00",
    "now": {
+    "youtube": {
+     "views": 472,
+     "likes": 33,
+     "comments": 5,
+     "url": "https://www.youtube.com/watch?v=Fh-d4tI_9iw"
+    },
     "bilibili": {
      "views": 2,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1aUCEzeEbi"
-    },
-    "youtube": {
-     "views": 471,
-     "likes": 33,
-     "comments": 5,
-     "url": "https://www.youtube.com/watch?v=Fh-d4tI_9iw",
-     "stale": true
     }
    },
    "history": {
@@ -2558,6 +2672,10 @@
      [
       "2026-12-15",
       471
+     ],
+     [
+      "2026-12-16",
+      472
      ]
     ],
     "bilibili": [
@@ -2593,7 +2711,7 @@
     "avg_watch": 130.0,
     "fan_plays": 0.0,
     "guest_plays": 2.0,
-    "at": "2026-12-16T04:20:59+00:00"
+    "at": "2026-12-16T19:31:26+00:00"
    }
   },
   "mxdhojhtugdl": {
@@ -2602,19 +2720,18 @@
    "bvid": "BV1AwCbz2ERU",
    "uploaded_at": "2026-12-08T16:53:52+00:00",
    "now": {
+    "youtube": {
+     "views": 1083,
+     "likes": 91,
+     "comments": 14,
+     "url": "https://www.youtube.com/watch?v=VrPJ2n8BkmM"
+    },
     "bilibili": {
      "views": 12,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1AwCbz2ERU"
-    },
-    "youtube": {
-     "views": 1083,
-     "likes": 91,
-     "comments": 14,
-     "url": "https://www.youtube.com/watch?v=VrPJ2n8BkmM",
-     "stale": true
     }
    },
    "history": {
@@ -2645,6 +2762,10 @@
      ],
      [
       "2026-12-15",
+      1083
+     ],
+     [
+      "2026-12-16",
       1083
      ]
     ],
@@ -2689,7 +2810,7 @@
     "avg_watch": 15.0,
     "fan_plays": 0.0,
     "guest_plays": 12.0,
-    "at": "2026-12-16T04:21:00+00:00"
+    "at": "2026-12-16T19:31:27+00:00"
    }
   },
   "mxez81afho1l": {
@@ -2698,19 +2819,18 @@
    "bvid": "BV1owCazVErg",
    "uploaded_at": "2026-12-08T18:31:36+00:00",
    "now": {
+    "youtube": {
+     "views": 603,
+     "likes": 40,
+     "comments": 6,
+     "url": "https://www.youtube.com/watch?v=GwoKu9viSqc"
+    },
     "bilibili": {
      "views": 15,
      "likes": 3,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1owCazVErg"
-    },
-    "youtube": {
-     "views": 599,
-     "likes": 40,
-     "comments": 6,
-     "url": "https://www.youtube.com/watch?v=GwoKu9viSqc",
-     "stale": true
     }
    },
    "history": {
@@ -2742,6 +2862,10 @@
      [
       "2026-12-15",
       599
+     ],
+     [
+      "2026-12-16",
+      603
      ]
     ],
     "bilibili": [
@@ -2785,7 +2909,7 @@
     "avg_watch": 318.0,
     "fan_plays": 0.0,
     "guest_plays": 15.0,
-    "at": "2026-12-16T04:21:00+00:00"
+    "at": "2026-12-16T19:31:28+00:00"
    }
   },
   "mxez81af5pei": {
@@ -2794,19 +2918,18 @@
    "bvid": "BV1KaCizgE55",
    "uploaded_at": "2026-12-09T09:19:38+00:00",
    "now": {
+    "youtube": {
+     "views": 737,
+     "likes": 45,
+     "comments": 4,
+     "url": "https://www.youtube.com/watch?v=Q4gJY48zHms"
+    },
     "bilibili": {
      "views": 1,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1KaCizgE55"
-    },
-    "youtube": {
-     "views": 731,
-     "likes": 45,
-     "comments": 4,
-     "url": "https://www.youtube.com/watch?v=Q4gJY48zHms",
-     "stale": true
     }
    },
    "history": {
@@ -2830,6 +2953,10 @@
      [
       "2026-12-14",
       731
+     ],
+     [
+      "2026-12-16",
+      737
      ]
     ],
     "bilibili": [
@@ -2869,7 +2996,7 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "at": "2026-12-16T04:21:01+00:00"
+    "at": "2026-12-16T19:31:28+00:00"
    }
   },
   "mxf4b4067gec": {
@@ -2878,19 +3005,18 @@
    "bvid": "BV1TACYzaEdk",
    "uploaded_at": "2026-12-08T23:39:30+00:00",
    "now": {
+    "youtube": {
+     "views": 328,
+     "likes": 9,
+     "comments": 6,
+     "url": "https://www.youtube.com/watch?v=AELSfeh26H8"
+    },
     "bilibili": {
      "views": 2,
      "likes": 3,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1TACYzaEdk"
-    },
-    "youtube": {
-     "views": 327,
-     "likes": 9,
-     "comments": 6,
-     "url": "https://www.youtube.com/watch?v=AELSfeh26H8",
-     "stale": true
     }
    },
    "history": {
@@ -2918,6 +3044,10 @@
      [
       "2026-12-15",
       327
+     ],
+     [
+      "2026-12-16",
+      328
      ]
     ],
     "bilibili": [
@@ -2957,7 +3087,7 @@
     "avg_watch": 30.0,
     "fan_plays": 0.0,
     "guest_plays": 2.0,
-    "at": "2026-12-16T04:21:02+00:00"
+    "at": "2026-12-16T19:31:29+00:00"
    }
   },
   "mxfbunrmow71": {
@@ -2966,19 +3096,18 @@
    "bvid": "BV1KACYzaE7J",
    "uploaded_at": "2026-12-08T23:41:11+00:00",
    "now": {
+    "youtube": {
+     "views": 454,
+     "likes": 22,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=dlSLC2DVi14"
+    },
     "bilibili": {
-     "views": 13,
+     "views": 14,
      "likes": 4,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1KACYzaE7J"
-    },
-    "youtube": {
-     "views": 429,
-     "likes": 22,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=dlSLC2DVi14",
-     "stale": true
     }
    },
    "history": {
@@ -3002,6 +3131,10 @@
      [
       "2026-12-14",
       429
+     ],
+     [
+      "2026-12-16",
+      454
      ]
     ],
     "bilibili": [
@@ -3031,7 +3164,7 @@
      ],
      [
       "2026-12-16",
-      13
+      14
      ]
     ]
    },
@@ -3041,7 +3174,7 @@
     "avg_watch": 244.0,
     "fan_plays": 0.0,
     "guest_plays": 13.0,
-    "at": "2026-12-16T04:21:02+00:00"
+    "at": "2026-12-16T19:31:30+00:00"
    }
   },
   "mxgdgm0ykivj": {
@@ -3050,19 +3183,18 @@
    "bvid": "BV1vHC6zaEsa",
    "uploaded_at": "2026-12-09T17:10:29+00:00",
    "now": {
+    "youtube": {
+     "views": 574,
+     "likes": 35,
+     "comments": 1,
+     "url": "https://www.youtube.com/watch?v=Ql9MFBV10FE"
+    },
     "bilibili": {
      "views": 7,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1vHC6zaEsa"
-    },
-    "youtube": {
-     "views": 569,
-     "likes": 34,
-     "comments": 1,
-     "url": "https://www.youtube.com/watch?v=Ql9MFBV10FE",
-     "stale": true
     }
    },
    "history": {
@@ -3090,6 +3222,10 @@
      [
       "2026-12-15",
       569
+     ],
+     [
+      "2026-12-16",
+      574
      ]
     ],
     "bilibili": [
@@ -3129,7 +3265,7 @@
     "avg_watch": 80.0,
     "fan_plays": 0.0,
     "guest_plays": 7.0,
-    "at": "2026-12-16T04:21:03+00:00"
+    "at": "2026-12-16T19:31:31+00:00"
    }
   },
   "mxgkouzlnthx": {
@@ -3138,19 +3274,18 @@
    "bvid": "BV1uuCzzQEB5",
    "uploaded_at": "2026-12-09T20:31:12+00:00",
    "now": {
+    "youtube": {
+     "views": 414,
+     "likes": 22,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=winONYWNGqc"
+    },
     "bilibili": {
      "views": 9,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1uuCzzQEB5"
-    },
-    "youtube": {
-     "views": 386,
-     "likes": 21,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=winONYWNGqc",
-     "stale": true
     }
    },
    "history": {
@@ -3178,6 +3313,10 @@
      [
       "2026-12-15",
       386
+     ],
+     [
+      "2026-12-16",
+      414
      ]
     ],
     "bilibili": [
@@ -3217,7 +3356,7 @@
     "avg_watch": 333.0,
     "fan_plays": 0.0,
     "guest_plays": 9.0,
-    "at": "2026-12-16T04:21:04+00:00"
+    "at": "2026-12-16T19:31:31+00:00"
    }
   },
   "mxhz6muarw2i": {
@@ -3226,19 +3365,18 @@
    "bvid": "BV166CpzxEUc",
    "uploaded_at": "2026-12-10T19:58:24+00:00",
    "now": {
+    "youtube": {
+     "views": 560,
+     "likes": 27,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=l3MViyabO58"
+    },
     "bilibili": {
      "views": 18,
      "likes": 2,
      "comments": 2,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV166CpzxEUc"
-    },
-    "youtube": {
-     "views": 537,
-     "likes": 26,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=l3MViyabO58",
-     "stale": true
     }
    },
    "history": {
@@ -3258,6 +3396,10 @@
      [
       "2026-12-14",
       537
+     ],
+     [
+      "2026-12-16",
+      560
      ]
     ],
     "bilibili": [
@@ -3293,7 +3435,7 @@
     "avg_watch": 319.0,
     "fan_plays": 2.0,
     "guest_plays": 16.0,
-    "at": "2026-12-16T04:21:04+00:00"
+    "at": "2026-12-16T19:31:32+00:00"
    }
   },
   "mxj6sozlpj4w": {
@@ -3302,19 +3444,18 @@
    "bvid": "BV1MCCdzYELP",
    "uploaded_at": "2026-12-11T16:20:02+00:00",
    "now": {
+    "youtube": {
+     "views": 757,
+     "likes": 24,
+     "comments": 1,
+     "url": "https://www.youtube.com/watch?v=rQoYdD2Jg-Y"
+    },
     "bilibili": {
      "views": 19,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1MCCdzYELP"
-    },
-    "youtube": {
-     "views": 742,
-     "likes": 24,
-     "comments": 1,
-     "url": "https://www.youtube.com/watch?v=rQoYdD2Jg-Y",
-     "stale": true
     }
    },
    "history": {
@@ -3330,6 +3471,10 @@
      [
       "2026-12-14",
       742
+     ],
+     [
+      "2026-12-16",
+      757
      ]
     ],
     "bilibili": [
@@ -3361,7 +3506,7 @@
     "avg_watch": 463.0,
     "fan_plays": 0.0,
     "guest_plays": 19.0,
-    "at": "2026-12-16T04:21:05+00:00"
+    "at": "2026-12-16T19:31:33+00:00"
    }
   },
   "mxjbegu995md": {
@@ -3370,19 +3515,18 @@
    "bvid": "BV1fTCfz9Esj",
    "uploaded_at": "2026-12-11T18:29:03+00:00",
    "now": {
+    "youtube": {
+     "views": 470,
+     "likes": 27,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=yML_iJxcQSM"
+    },
     "bilibili": {
      "views": 21,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1fTCfz9Esj"
-    },
-    "youtube": {
-     "views": 463,
-     "likes": 27,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=yML_iJxcQSM",
-     "stale": true
     }
    },
    "history": {
@@ -3402,6 +3546,10 @@
      [
       "2026-12-15",
       463
+     ],
+     [
+      "2026-12-16",
+      470
      ]
     ],
     "bilibili": [
@@ -3433,7 +3581,7 @@
     "avg_watch": 391.0,
     "fan_plays": 0.0,
     "guest_plays": 21.0,
-    "at": "2026-12-16T04:21:06+00:00"
+    "at": "2026-12-16T19:31:33+00:00"
    }
   },
   "mxk50se50oky": {
@@ -3442,19 +3590,18 @@
    "bvid": "BV1qfyAzvE4o",
    "uploaded_at": "2026-12-12T08:31:44+00:00",
    "now": {
+    "youtube": {
+     "views": 2786,
+     "likes": 217,
+     "comments": 24,
+     "url": "https://www.youtube.com/watch?v=SMMm08RmutA"
+    },
     "bilibili": {
      "views": 26,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1qfyAzvE4o"
-    },
-    "youtube": {
-     "views": 2781,
-     "likes": 217,
-     "comments": 24,
-     "url": "https://www.youtube.com/watch?v=SMMm08RmutA",
-     "stale": true
     }
    },
    "history": {
@@ -3470,6 +3617,10 @@
      [
       "2026-12-15",
       2781
+     ],
+     [
+      "2026-12-16",
+      2786
      ]
     ],
     "bilibili": [
@@ -3497,9 +3648,7 @@
     "avg_watch": 294.0,
     "fan_plays": 1.0,
     "guest_plays": 23.0,
-    "exit_3s": 0.41,
-    "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:06+00:00"
+    "at": "2026-12-16T19:31:34+00:00"
    }
   },
   "mxk52e0iumyb": {
@@ -3508,19 +3657,18 @@
    "bvid": "BV1vNyPzhEFC",
    "uploaded_at": "2026-12-12T08:16:43+00:00",
    "now": {
+    "youtube": {
+     "views": 412,
+     "likes": 27,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=__4HgUpQzOU"
+    },
     "bilibili": {
      "views": 23,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1vNyPzhEFC"
-    },
-    "youtube": {
-     "views": 399,
-     "likes": 27,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=__4HgUpQzOU",
-     "stale": true
     }
    },
    "history": {
@@ -3536,6 +3684,10 @@
      [
       "2026-12-15",
       399
+     ],
+     [
+      "2026-12-16",
+      412
      ]
     ],
     "bilibili": [
@@ -3563,9 +3715,7 @@
     "avg_watch": 150.0,
     "fan_plays": 0.0,
     "guest_plays": 23.0,
-    "exit_3s": 0.58,
-    "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:07+00:00"
+    "at": "2026-12-16T19:31:35+00:00"
    }
   },
   "mxkj3i1psgdc": {
@@ -3574,19 +3724,18 @@
    "bvid": "BV1oWyNzTE7G",
    "uploaded_at": "2026-12-12T14:53:06+00:00",
    "now": {
+    "youtube": {
+     "views": 494,
+     "likes": 27,
+     "comments": 2,
+     "url": "https://www.youtube.com/watch?v=h3LgY4kA_OY"
+    },
     "bilibili": {
      "views": 4,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1oWyNzTE7G"
-    },
-    "youtube": {
-     "views": 484,
-     "likes": 27,
-     "comments": 2,
-     "url": "https://www.youtube.com/watch?v=h3LgY4kA_OY",
-     "stale": true
     }
    },
    "history": {
@@ -3602,6 +3751,10 @@
      [
       "2026-12-15",
       484
+     ],
+     [
+      "2026-12-16",
+      494
      ]
     ],
     "bilibili": [
@@ -3631,7 +3784,7 @@
     "guest_plays": 4.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:08+00:00"
+    "at": "2026-12-16T19:31:36+00:00"
    }
   },
   "mxkncvmyoq92": {
@@ -3640,19 +3793,18 @@
    "bvid": "BV1nYyPzGEjM",
    "uploaded_at": "2026-12-12T16:54:29+00:00",
    "now": {
+    "youtube": {
+     "views": 1040,
+     "likes": 81,
+     "comments": 8,
+     "url": "https://www.youtube.com/watch?v=Rq78huos3Z4"
+    },
     "bilibili": {
      "views": 13,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1nYyPzGEjM"
-    },
-    "youtube": {
-     "views": 1040,
-     "likes": 81,
-     "comments": 8,
-     "url": "https://www.youtube.com/watch?v=Rq78huos3Z4",
-     "stale": true
     }
    },
    "history": {
@@ -3667,6 +3819,10 @@
      ],
      [
       "2026-12-15",
+      1040
+     ],
+     [
+      "2026-12-16",
       1040
      ]
     ],
@@ -3695,9 +3851,9 @@
     "avg_watch": 30.0,
     "fan_plays": 0.0,
     "guest_plays": 13.0,
-    "exit_3s": 0.2,
+    "exit_3s": 2.02,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:08+00:00"
+    "at": "2026-12-16T19:31:36+00:00"
    }
   },
   "mxky42qfih04": {
@@ -3706,19 +3862,18 @@
    "bvid": "BV1GFyuzgEbA",
    "uploaded_at": "2026-12-12T21:52:33+00:00",
    "now": {
-    "bilibili": {
-     "views": 16,
-     "likes": 2,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1GFyuzgEbA"
-    },
     "youtube": {
      "views": 1910,
      "likes": 182,
      "comments": 16,
-     "url": "https://www.youtube.com/watch?v=AiZCe-_6ViY",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=AiZCe-_6ViY"
+    },
+    "bilibili": {
+     "views": 18,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1GFyuzgEbA"
     }
    },
    "history": {
@@ -3733,6 +3888,10 @@
      ],
      [
       "2026-12-15",
+      1910
+     ],
+     [
+      "2026-12-16",
       1910
      ]
     ],
@@ -3751,7 +3910,7 @@
      ],
      [
       "2026-12-16",
-      16
+      18
      ]
     ]
    },
@@ -3761,9 +3920,9 @@
     "avg_watch": 321.0,
     "fan_plays": 1.0,
     "guest_plays": 10.0,
-    "exit_3s": 0.31,
+    "exit_3s": 3.64,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:09+00:00"
+    "at": "2026-12-16T19:31:37+00:00"
    }
   },
   "mxm2x6a0huvc": {
@@ -3772,9 +3931,15 @@
    "bvid": "BV1zeCDzPEjv",
    "uploaded_at": "2026-12-14T05:01:38+00:00",
    "now": {
+    "youtube": {
+     "views": 1614,
+     "likes": 58,
+     "comments": 10,
+     "url": "https://www.youtube.com/watch?v=J2FNpeaxho8"
+    },
     "bilibili": {
      "views": 0,
-     "likes": 1,
+     "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1zeCDzPEjv"
@@ -3790,6 +3955,12 @@
       "2026-12-16",
       0
      ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      1614
+     ]
     ]
    },
    "duration": 1641,
@@ -3800,7 +3971,7 @@
     "guest_plays": 0.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:09+00:00"
+    "at": "2026-12-16T19:31:38+00:00"
    }
   },
   "mxm2xf2shbnl": {
@@ -3809,19 +3980,18 @@
    "bvid": "BV1rWCUzAEuS",
    "uploaded_at": "2026-12-13T16:53:14+00:00",
    "now": {
+    "youtube": {
+     "views": 2140,
+     "likes": 145,
+     "comments": 24,
+     "url": "https://www.youtube.com/watch?v=1vPeyl_Nm_8"
+    },
     "bilibili": {
      "views": 14,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1rWCUzAEuS"
-    },
-    "youtube": {
-     "views": 2140,
-     "likes": 145,
-     "comments": 24,
-     "url": "https://www.youtube.com/watch?v=1vPeyl_Nm_8",
-     "stale": true
     }
    },
    "history": {
@@ -3832,6 +4002,10 @@
      ],
      [
       "2026-12-15",
+      2140
+     ],
+     [
+      "2026-12-16",
       2140
      ]
     ],
@@ -3856,9 +4030,9 @@
     "avg_watch": 10.0,
     "fan_plays": 0.0,
     "guest_plays": 14.0,
-    "exit_3s": 0.24,
+    "exit_3s": 2.35,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:10+00:00"
+    "at": "2026-12-16T19:31:39+00:00"
    }
   },
   "mxm2zub74t8e": {
@@ -3867,19 +4041,18 @@
    "bvid": "BV1wmCSziENB",
    "uploaded_at": "2026-12-13T22:22:52+00:00",
    "now": {
+    "youtube": {
+     "views": 550,
+     "likes": 26,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=bGY9J8X3Q8M"
+    },
     "bilibili": {
      "views": 9,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1wmCSziENB"
-    },
-    "youtube": {
-     "views": 512,
-     "likes": 24,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=bGY9J8X3Q8M",
-     "stale": true
     }
    },
    "history": {
@@ -3891,6 +4064,10 @@
      [
       "2026-12-15",
       512
+     ],
+     [
+      "2026-12-16",
+      550
      ]
     ],
     "bilibili": [
@@ -3914,9 +4091,9 @@
     "avg_watch": 54.0,
     "fan_plays": 0.0,
     "guest_plays": 8.0,
-    "exit_3s": 0.07,
+    "exit_3s": 0.67,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:11+00:00"
+    "at": "2026-12-16T19:31:39+00:00"
    }
   },
   "mxmlg67zdwd5": {
@@ -3925,25 +4102,28 @@
    "bvid": "BV1GFyuzgEbA",
    "uploaded_at": "2026-12-14T01:33:49+00:00",
    "now": {
-    "bilibili": {
-     "views": 16,
-     "likes": 2,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1GFyuzgEbA"
-    },
     "youtube": {
      "views": 1561,
      "likes": 142,
      "comments": 10,
-     "url": "https://www.youtube.com/watch?v=2YvIO4w-7XA",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=2YvIO4w-7XA"
+    },
+    "bilibili": {
+     "views": 18,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1GFyuzgEbA"
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-15",
+      1561
+     ],
+     [
+      "2026-12-16",
       1561
      ]
     ],
@@ -3954,7 +4134,7 @@
      ],
      [
       "2026-12-16",
-      16
+      18
      ]
     ]
    },
@@ -3964,9 +4144,9 @@
     "avg_watch": 321.0,
     "fan_plays": 1.0,
     "guest_plays": 10.0,
-    "exit_3s": 0.31,
+    "exit_3s": 3.64,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:11+00:00"
+    "at": "2026-12-16T19:31:40+00:00"
    }
   },
   "mxmspuo6q1jr": {
@@ -3975,6 +4155,12 @@
    "bvid": "BV1zeCDzPEGB",
    "uploaded_at": "2026-12-14T05:04:31+00:00",
    "now": {
+    "youtube": {
+     "views": 795,
+     "likes": 50,
+     "comments": 3,
+     "url": "https://www.youtube.com/watch?v=N1DyUkmuNIA"
+    },
     "bilibili": {
      "views": 5,
      "likes": 2,
@@ -3993,6 +4179,12 @@
       "2026-12-16",
       5
      ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      795
+     ]
     ]
    },
    "duration": 1445,
@@ -4001,9 +4193,9 @@
     "avg_watch": 9.0,
     "fan_plays": 0.0,
     "guest_plays": 4.0,
-    "exit_3s": 0.5,
+    "exit_3s": 3.42,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:12+00:00"
+    "at": "2026-12-16T19:31:41+00:00"
    }
   },
   "mxmsqn120t27": {
@@ -4012,19 +4204,18 @@
    "bvid": "BV1X3ybzYEhp",
    "uploaded_at": null,
    "now": {
+    "youtube": {
+     "views": 824,
+     "likes": 34,
+     "comments": null,
+     "url": "https://www.youtube.com/watch?v=vFWhQPJl-dI"
+    },
     "bilibili": {
      "views": 3,
      "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1X3ybzYEhp"
-    },
-    "youtube": {
-     "views": 823,
-     "likes": 34,
-     "comments": null,
-     "url": "https://www.youtube.com/watch?v=vFWhQPJl-dI",
-     "stale": true
     }
    },
    "history": {
@@ -4032,6 +4223,10 @@
      [
       "2026-12-15",
       823
+     ],
+     [
+      "2026-12-16",
+      824
      ]
     ],
     "bilibili": [
@@ -4051,7 +4246,7 @@
     "avg_watch": 10.0,
     "fan_plays": 0.0,
     "guest_plays": 3.0,
-    "at": "2026-12-16T04:21:13+00:00"
+    "at": "2026-12-16T19:31:42+00:00"
    }
   },
   "mxmsryfj1cta": {
@@ -4060,25 +4255,28 @@
    "bvid": "BV1AwUAzJELX",
    "uploaded_at": "2026-12-15T03:43:35+00:00",
    "now": {
-    "bilibili": {
-     "views": 5,
-     "likes": 1,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1AwUAzJELX"
-    },
     "youtube": {
      "views": 1116,
      "likes": 90,
      "comments": 8,
-     "url": "https://www.youtube.com/watch?v=AR9lwjEV7p8",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=AR9lwjEV7p8"
+    },
+    "bilibili": {
+     "views": 10,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1AwUAzJELX"
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-15",
+      1116
+     ],
+     [
+      "2026-12-16",
       1116
      ]
     ],
@@ -4089,7 +4287,7 @@
      ],
      [
       "2026-12-16",
-      5
+      10
      ]
     ]
    },
@@ -4099,9 +4297,9 @@
     "avg_watch": 4.0,
     "fan_plays": 1.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.5,
+    "exit_3s": 4.15,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:13+00:00"
+    "at": "2026-12-16T19:31:42+00:00"
    }
   },
   "mxmssjo81s37": {
@@ -4110,9 +4308,15 @@
    "bvid": "BV1uZUMzjEnY",
    "uploaded_at": null,
    "now": {
+    "youtube": {
+     "views": 1936,
+     "likes": 144,
+     "comments": 14,
+     "url": "https://www.youtube.com/watch?v=SEauwDgmRl0"
+    },
     "bilibili": {
-     "views": 25,
-     "likes": 1,
+     "views": 45,
+     "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1uZUMzjEnY"
@@ -4122,7 +4326,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      25
+      45
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      1936
      ]
     ]
    },
@@ -4132,9 +4342,9 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.67,
+    "exit_3s": 6.55,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:14+00:00"
+    "at": "2026-12-16T19:31:43+00:00"
    }
   },
   "mxmst2z9ghw4": {
@@ -4143,9 +4353,15 @@
    "bvid": "BV1uZUMzjEnY",
    "uploaded_at": null,
    "now": {
+    "youtube": {
+     "views": 1469,
+     "likes": 121,
+     "comments": 6,
+     "url": "https://www.youtube.com/watch?v=Q-33pjquJKg"
+    },
     "bilibili": {
-     "views": 25,
-     "likes": 1,
+     "views": 45,
+     "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1uZUMzjEnY"
@@ -4155,7 +4371,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      25
+      45
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      1469
      ]
     ]
    },
@@ -4165,9 +4387,9 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.67,
+    "exit_3s": 6.55,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:15+00:00"
+    "at": "2026-12-16T19:31:44+00:00"
    }
   },
   "mxmstfcaa5sd": {
@@ -4176,25 +4398,28 @@
    "bvid": "BV1E1Ucz3EMA",
    "uploaded_at": "2026-12-14T21:55:54+00:00",
    "now": {
-    "bilibili": {
-     "views": 29,
-     "likes": 1,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1E1Ucz3EMA"
-    },
     "youtube": {
      "views": 1335,
      "likes": 116,
      "comments": 3,
-     "url": "https://www.youtube.com/watch?v=2fjhS9rEPyo",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=2fjhS9rEPyo"
+    },
+    "bilibili": {
+     "views": 36,
+     "likes": 1,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1E1Ucz3EMA"
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-15",
+      1335
+     ],
+     [
+      "2026-12-16",
       1335
      ]
     ],
@@ -4205,7 +4430,7 @@
      ],
      [
       "2026-12-16",
-      29
+      36
      ]
     ]
    },
@@ -4215,9 +4440,9 @@
     "avg_watch": 219.0,
     "fan_plays": 1.0,
     "guest_plays": 16.0,
-    "exit_3s": 0.93,
+    "exit_3s": 8.24,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:15+00:00"
+    "at": "2026-12-16T19:31:44+00:00"
    }
   },
   "mxmstmtozv9i": {
@@ -4226,25 +4451,28 @@
    "bvid": "BV1VvUFzFE4m",
    "uploaded_at": "2026-12-14T16:19:44+00:00",
    "now": {
-    "bilibili": {
-     "views": 11,
-     "likes": 2,
-     "comments": 0,
-     "danmaku": 0,
-     "url": "https://www.bilibili.com/video/BV1VvUFzFE4m"
-    },
     "youtube": {
      "views": 833,
      "likes": 81,
      "comments": 3,
-     "url": "https://www.youtube.com/watch?v=MCoGNbcMI6Q",
-     "stale": true
+     "url": "https://www.youtube.com/watch?v=MCoGNbcMI6Q"
+    },
+    "bilibili": {
+     "views": 15,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1VvUFzFE4m"
     }
    },
    "history": {
     "youtube": [
      [
       "2026-12-15",
+      833
+     ],
+     [
+      "2026-12-16",
       833
      ]
     ],
@@ -4255,7 +4483,7 @@
      ],
      [
       "2026-12-16",
-      11
+      15
      ]
     ]
    },
@@ -4265,9 +4493,9 @@
     "avg_watch": 168.0,
     "fan_plays": 1.0,
     "guest_plays": 10.0,
-    "exit_3s": 0.17,
+    "exit_3s": 2.78,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:16+00:00"
+    "at": "2026-12-16T19:31:45+00:00"
    }
   },
   "mxn7hdba414v": {
@@ -4276,19 +4504,18 @@
    "bvid": "BV16zCRzjEHf",
    "uploaded_at": "2026-12-14T11:51:09+00:00",
    "now": {
+    "youtube": {
+     "views": 11058,
+     "likes": 159,
+     "comments": 19,
+     "url": "https://www.youtube.com/watch?v=6JeA4mwKwWQ"
+    },
     "bilibili": {
-     "views": 4,
-     "likes": 1,
-     "comments": 0,
+     "views": 5,
+     "likes": 2,
+     "comments": 1,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV16zCRzjEHf"
-    },
-    "youtube": {
-     "views": 11041,
-     "likes": 157,
-     "comments": 19,
-     "url": "https://www.youtube.com/watch?v=6JeA4mwKwWQ",
-     "stale": true
     }
    },
    "history": {
@@ -4296,6 +4523,10 @@
      [
       "2026-12-15",
       11041
+     ],
+     [
+      "2026-12-16",
+      11058
      ]
     ],
     "bilibili": [
@@ -4305,7 +4536,7 @@
      ],
      [
       "2026-12-16",
-      4
+      5
      ]
     ]
    },
@@ -4317,7 +4548,7 @@
     "guest_plays": 4.0,
     "exit_3s": 0.0,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:17+00:00"
+    "at": "2026-12-16T19:31:46+00:00"
    }
   },
   "mxn7z5alfsf7": {
@@ -4326,9 +4557,15 @@
    "bvid": "BV11SU3zEEvt",
    "uploaded_at": "2026-12-16T01:56:05+00:00",
    "now": {
+    "youtube": {
+     "views": 4281,
+     "likes": 311,
+     "comments": 30,
+     "url": "https://www.youtube.com/watch?v=OXGvdgZnWY0"
+    },
     "bilibili": {
-     "views": 1,
-     "likes": 0,
+     "views": 23,
+     "likes": 3,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV11SU3zEEvt"
@@ -4338,7 +4575,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      1
+      23
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      4281
      ]
     ]
    },
@@ -4347,9 +4590,9 @@
     "completion": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.0,
+    "exit_3s": 6.02,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:17+00:00"
+    "at": "2026-12-16T19:31:47+00:00"
    }
   },
   "mxnzx5blu6yf": {
@@ -4358,19 +4601,18 @@
    "bvid": "BV15fUAzgEev",
    "uploaded_at": "2026-12-15T01:06:23+00:00",
    "now": {
+    "youtube": {
+     "views": 600,
+     "likes": 36,
+     "comments": 4,
+     "url": "https://www.youtube.com/watch?v=A54lafddNc0"
+    },
     "bilibili": {
-     "views": 13,
+     "views": 14,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV15fUAzgEev"
-    },
-    "youtube": {
-     "views": 304,
-     "likes": 25,
-     "comments": 1,
-     "url": "https://www.youtube.com/watch?v=A54lafddNc0",
-     "stale": true
     }
    },
    "history": {
@@ -4378,6 +4620,10 @@
      [
       "2026-12-15",
       304
+     ],
+     [
+      "2026-12-16",
+      600
      ]
     ],
     "bilibili": [
@@ -4387,7 +4633,7 @@
      ],
      [
       "2026-12-16",
-      13
+      14
      ]
     ]
    },
@@ -4397,9 +4643,9 @@
     "avg_watch": 109.0,
     "fan_plays": 1.0,
     "guest_plays": 9.0,
-    "exit_3s": 0.7,
+    "exit_3s": 7.03,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:18+00:00"
+    "at": "2026-12-16T19:31:47+00:00"
    }
   },
   "mxo3esf8iku1": {
@@ -4408,9 +4654,15 @@
    "bvid": "BV1uZUMzjEnY",
    "uploaded_at": "2026-12-15T15:40:41+00:00",
    "now": {
+    "youtube": {
+     "views": 1116,
+     "likes": 97,
+     "comments": 8,
+     "url": "https://www.youtube.com/watch?v=4qAai8NZP6Y"
+    },
     "bilibili": {
-     "views": 25,
-     "likes": 1,
+     "views": 45,
+     "likes": 2,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV1uZUMzjEnY"
@@ -4420,7 +4672,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      25
+      45
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      1116
      ]
     ]
    },
@@ -4430,9 +4688,9 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.67,
+    "exit_3s": 6.55,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:19+00:00"
+    "at": "2026-12-16T19:31:48+00:00"
    }
   },
   "mxo3hrhu67rk": {
@@ -4441,8 +4699,14 @@
    "bvid": "BV1SZUMzLEAR",
    "uploaded_at": "2026-12-15T15:42:24+00:00",
    "now": {
+    "youtube": {
+     "views": 652,
+     "likes": 38,
+     "comments": 4,
+     "url": "https://www.youtube.com/watch?v=4c0okAwZzTc"
+    },
     "bilibili": {
-     "views": 1,
+     "views": 2,
      "likes": 1,
      "comments": 0,
      "danmaku": 0,
@@ -4453,7 +4717,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      1
+      2
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      652
      ]
     ]
    },
@@ -4463,9 +4733,9 @@
     "avg_watch": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.36,
+    "exit_3s": 2.25,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:19+00:00"
+    "at": "2026-12-16T19:31:49+00:00"
    }
   },
   "mxp1vnq9f5iw": {
@@ -4474,9 +4744,15 @@
    "bvid": "BV12MU3zjEaK",
    "uploaded_at": "2026-12-15T18:45:48+00:00",
    "now": {
+    "youtube": {
+     "views": 407,
+     "likes": 6,
+     "comments": 3,
+     "url": "https://www.youtube.com/watch?v=htzF9hbIQoU"
+    },
     "bilibili": {
-     "views": 8,
-     "likes": 0,
+     "views": 17,
+     "likes": 1,
      "comments": 0,
      "danmaku": 0,
      "url": "https://www.bilibili.com/video/BV12MU3zjEaK"
@@ -4486,7 +4762,13 @@
     "bilibili": [
      [
       "2026-12-16",
-      8
+      17
+     ]
+    ],
+    "youtube": [
+     [
+      "2026-12-16",
+      407
      ]
     ]
    },
@@ -4495,9 +4777,141 @@
     "completion": 0.0,
     "fan_plays": 0.0,
     "guest_plays": 0.0,
-    "exit_3s": 0.84,
+    "exit_3s": 6.02,
     "exit_3s_peers": 0.0,
-    "at": "2026-12-16T04:21:20+00:00"
+    "at": "2026-12-16T19:31:50+00:00"
+   }
+  },
+  "mxpqfmykpar2": {
+   "title": "AGE OF EMPIRES 2: Gabi vs. Antagonist | AOE2 TTL 6: Gold Replacement Qualifier",
+   "yt_id": "feBbEDdrAbI",
+   "bvid": "BV14Fm2z1E8t",
+   "uploaded_at": "2026-12-16T07:13:19+00:00",
+   "now": {
+    "youtube": {
+     "views": 207,
+     "likes": 7,
+     "comments": 1,
+     "url": "https://www.youtube.com/watch?v=feBbEDdrAbI"
+    },
+    "bilibili": {
+     "views": 3,
+     "likes": 2,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV14Fm2z1E8t"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-16",
+      207
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-16",
+      3
+     ]
+    ]
+   },
+   "duration": 4135,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-16T19:31:50+00:00"
+   }
+  },
+  "mxpqg354iop8": {
+   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
+   "yt_id": "LQ8oW4se8oM",
+   "bvid": "BV1MFm2z2EMq",
+   "uploaded_at": "2026-12-16T07:14:48+00:00",
+   "now": {
+    "youtube": {
+     "views": 660,
+     "likes": 53,
+     "comments": 1,
+     "url": "https://www.youtube.com/watch?v=LQ8oW4se8oM"
+    },
+    "bilibili": {
+     "views": 12,
+     "likes": 1,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1MFm2z2EMq"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-16",
+      660
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-16",
+      12
+     ]
+    ]
+   },
+   "duration": 564,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 1.07,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-16T19:31:51+00:00"
+   }
+  },
+  "mxqa0zsw9ds6": {
+   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Hawk (Humanos) | W3Champions Season 10 J1",
+   "yt_id": "vbVaBpae-OM",
+   "bvid": "BV1N8mSzXEEw",
+   "uploaded_at": "2026-12-16T15:27:06+00:00",
+   "now": {
+    "youtube": {
+     "views": 1884,
+     "likes": 103,
+     "comments": 20,
+     "url": "https://www.youtube.com/watch?v=vbVaBpae-OM"
+    },
+    "bilibili": {
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "danmaku": 0,
+     "url": "https://www.bilibili.com/video/BV1N8mSzXEEw"
+    }
+   },
+   "history": {
+    "youtube": [
+     [
+      "2026-12-16",
+      1884
+     ]
+    ],
+    "bilibili": [
+     [
+      "2026-12-16",
+      0
+     ]
+    ]
+   },
+   "duration": 1253,
+   "bili_data": {
+    "completion": 0.0,
+    "fan_plays": 0.0,
+    "guest_plays": 0.0,
+    "exit_3s": 0.0,
+    "exit_3s_peers": 0.0,
+    "at": "2026-12-16T19:31:52+00:00"
    }
   }
  },

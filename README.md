@@ -223,6 +223,10 @@ O YouTube costuma bloquear downloads vindos de servidores (como os do GitHub) co
    e **feche a janela anônima** (isso evita que o YouTube troque os cookies e invalide a cópia).
 3. Crie o secret `YOUTUBE_COOKIES` com o conteúdo do arquivo.
 
+Quando o YouTube invalida os cookies (ele troca os cookies da conta de tempos em tempos), o yt-dlp avisa
+"cookies are no longer valid" e o card do vídeo bloqueado mostra "Os cookies do YouTube venceram". Aí é só
+repetir os passos acima e atualizar o secret.
+
 Mesmo com cookies o YouTube pode continuar bloqueando de vez em quando (erros como
 `HTTP Error 429`, `403 Forbidden` ou `Failed to extract any player response`). Isso é bloqueio do IP do
 servidor do GitHub, não problema do vídeo. O worker já tenta sem cookies e com outros clientes do YouTube e,

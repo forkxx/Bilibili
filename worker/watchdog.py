@@ -27,6 +27,8 @@ T = TypeVar("T")
 
 _ctx = mp.get_context("fork")
 _last = _ctx.Value("d", 0.0, lock=False)  # horário do último sinal de vida (compartilhado com o filho)
+# O yt-dlp avisou que os cookies do YouTube venceram (o filho marca, o pai lê)
+cookies_expired = _ctx.Value("b", 0, lock=False)
 
 
 class Stalled(RuntimeError):
@@ -52,6 +54,8 @@ class YdlLogger:
     info = debug
 
     def warning(self, msg: str) -> None:
+        if "cookies are no longer valid" in msg:
+            cookies_expired.value = 1
         print(f"WARNING: {msg}", flush=True)
 
     def error(self, msg: str) -> None:

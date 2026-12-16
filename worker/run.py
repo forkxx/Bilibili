@@ -1364,18 +1364,22 @@ def main() -> int:
     def handle_block(item: dict, status: str, err: Exception) -> None:
         """YouTube bloqueou o servidor: agenda nova tentativa (outra execução = outro IP)."""
         n = int((current(item["id"]) or item).get("yt_blocks") or 0) + 1
+        import watchdog
+        expired = (" Os cookies do YouTube venceram: renove o secret YOUTUBE_COOKIES (veja o README)."
+                   if watchdog.cookies_expired.value else "")
         if n > YT_BLOCK_RETRIES:
             update_item(item["id"], status="error", failed_status=status, step=None, next_try_at=None,
                         yt_blocks=0, run_url=RUN_URL,
                         error=(f"O YouTube bloqueou os servidores do GitHub em {n - 1} execuções seguidas. "
-                               "Tente de novo mais tarde ou rode no seu PC (runner self-hosted, veja o README).\n\n"
+                               "Tente de novo mais tarde ou rode no seu PC (runner self-hosted, veja o README)."
+                               + expired + "\n\n"
                                + str(err))[:1500])
             return
         retry_at = datetime.now(timezone.utc) + YT_BLOCK_WAIT
         update_item(item["id"], status=status, error=None, yt_blocks=n, run_url=RUN_URL,
                     next_try_at=retry_at.replace(microsecond=0).isoformat(),
                     step=(f"O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora "
-                          f"(tentativa {n} de {YT_BLOCK_RETRIES})"))
+                          f"(tentativa {n} de {YT_BLOCK_RETRIES}).{expired}"))
 
     # 0) Listar playlists/canais pedidos no "Catálogo antigo"
     try:

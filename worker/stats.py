@@ -215,6 +215,13 @@ def collect() -> dict:
     cookies = bili_cookies() if any(i.get("status") == "done" for i in done) else {}
     cookie_file = None
     videos: dict = {}
+    # Cada BV conta para um vídeo só. Partidas da mesma série têm o mesmo título na Bilibili e já
+    # acabaram com o mesmo BV em dois ou três itens, somando as views da Bilibili várias vezes.
+    # Fica com o BV quem subiu pela Vitrine (o mais antigo primeiro); "marcado como enviado" vem depois.
+    owner: dict[str, str] = {}
+    for i in sorted((i for i in done if i.get("bvid")),
+                    key=lambda i: (bool(i.get("sent_outside")), i.get("uploaded_at") or i.get("updated_at") or "")):
+        owner.setdefault(i["bvid"], i["id"])
     diag = creator_diagnose(cookies) if cookies else {}
     for item, yt_id in zip(done, yt_ids):
         prev = videos_old.get(item["id"]) or {}
@@ -223,10 +230,18 @@ def collect() -> dict:
             now["youtube"] = {**yt[yt_id], "url": f"https://www.youtube.com/watch?v={yt_id}"}
         if item.get("status") == "done":
             bvid = item.get("bvid") or prev.get("bvid")
+            if bvid and owner.setdefault(bvid, item["id"]) != item["id"]:
+                log(f"[bilibili] {item['id']}: {bvid} é de {owner[bvid]}, ignorando aqui")
+                bvid = None
+                prev = {k: v for k, v in prev.items() if k not in ("bvid", "bili_data")}
+                prev["now"] = {p: s for p, s in (prev.get("now") or {}).items() if p != "bilibili"}
+                prev["history"] = {p: h for p, h in (prev.get("history") or {}).items() if p != "bilibili"}
             if not bvid:
                 try:
                     cookie_file = cookie_file or run.bilibili_cookie_file()
-                    bvid = run.find_bvid(cookie_file, item.get("title") or "")
+                    bvid = run.find_bvid(cookie_file, item.get("title") or "", exclude=set(owner))
+                    if bvid:
+                        owner[bvid] = item["id"]
                     if bvid and PUSH:
                         run.update_item(item["id"], bvid=bvid)  # o card da fila passa a ter o link
                 except Exception as e:  # noqa: BLE001
@@ -258,7 +273,7 @@ def collect() -> dict:
             now.setdefault(p, {**s, "stale": True})
         videos[item["id"]] = {
             "title": (item.get("yt") or {}).get("title") or item.get("title") or item.get("url"),
-            "yt_id": yt_id, "bvid": prev.get("bvid") or item.get("bvid"),
+            "yt_id": yt_id, "bvid": bvid if item.get("status") == "done" else prev.get("bvid") or item.get("bvid"),
             "uploaded_at": item.get("uploaded_at"), "now": now, "history": history,
             "duration": (item.get("yt") or {}).get("duration") or prev.get("duration"),
             **({"bili_data": prev["bili_data"]} if prev.get("bili_data") else {}),

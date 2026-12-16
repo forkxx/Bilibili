@@ -5056,7 +5056,7 @@
     {
       "id": "mxn7z5alfsf7",
       "url": "https://www.youtube.com/watch?v=OXGvdgZnWY0",
-      "status": "uploading",
+      "status": "error",
       "auto_approve": true,
       "created_at": "2026-12-14T11:59:06.381Z",
       "title": "【魔兽争霸3】GRUBBY FEZ UM ESPETÁCULO NESSE JOGO! WC3 replay",
@@ -5079,9 +5079,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-16T01:26:25+00:00",
-      "error": null,
-      "step": "baixando do YouTube",
+      "updated_at": "2026-12-16T01:37:48+00:00",
+      "error": "padrão: ERROR: \r[download] Got error: HTTPSConnection(host='rr1---sn-uphho-hqal.googlevideo.com', port=443): Failed to resolve 'rr1---sn-uphho-hqal.googlevideo.com' ([Errno -9] Address family for hostname not supported). Giving up after 10 retries\n(+3 tentativa(s) alternativa(s) também falharam: sem cookies: ERROR: [youtube] OXGvdgZnWY0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies | com cookies, clientes web_safari/mweb: ERROR: \r[download] Got error: HTTPSConnection(host='rr1---sn-uphho-hqal.googlevideo.com', port=443): Failed to resolve 'rr1---sn-uphho-hqal.googlevideo.com' ([Errno -9] Address family for hostname not supported). Giving up after 10 retries | sem cookies, clientes web_safari/mweb: ERROR: [youtube] OXGvdgZnWY0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies)",
+      "step": null,
       "yt_blocks": 0,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/49692204554",
       "next_try_at": null,
@@ -5121,7 +5121,8 @@
         "channel": "Forkxx",
         "upload_date": "20240903"
       },
-      "stale_retries": 1
+      "stale_retries": 1,
+      "failed_status": "ready"
     },
     {
       "id": "mxnzx5blu6yf",

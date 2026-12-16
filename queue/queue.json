@@ -5978,16 +5978,32 @@
     {
       "id": "mxqr4swi46qt",
       "url": "https://www.youtube.com/watch?v=jZI1UhVYiqo",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-16T23:18:41.490Z",
-      "title": "WARCRAFT 3 REFORGED: Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS; MUNDIAL WC",
-      "desc": "WARCRAFT 3 REFORGED: Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS; MUNDIAL WC",
-      "tags": [],
+      "title": "【魔兽争霸3】Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS",
+      "desc": "【魔兽争霸3】Soin (Orcs) vs. Foggy (Elfos) | RCADIA PLAYOFFS",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-16T23:19:00.602Z",
+      "error": null,
+      "step": null
     }
   ]
 }

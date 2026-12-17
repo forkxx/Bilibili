@@ -6329,6 +6329,20 @@
         "recheck": false,
         "changed_at": "2026-12-17T05:46:14+00:00"
       }
+    },
+    {
+      "id": "mxr9rdj4ux0e",
+      "url": "https://www.youtube.com/watch?v=_Q6LSQYXCZA",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-17T08:00:07.744Z",
+      "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10 J1",
+      "desc": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10 J1",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null
     }
   ]
 }

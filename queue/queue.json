@@ -6650,6 +6650,20 @@
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50099578495",
       "failed_status": "ready"
+    },
+    {
+      "id": "mxrzcfyeex5x",
+      "url": "https://www.youtube.com/watch?v=LrIBj2SDXj4",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-17T19:56:21.062Z",
+      "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J1",
+      "desc": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J1",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null
     }
   ]
 }

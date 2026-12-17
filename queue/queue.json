@@ -6333,7 +6333,7 @@
     {
       "id": "mxr9rdj4ux0e",
       "url": "https://www.youtube.com/watch?v=_Q6LSQYXCZA",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-17T08:00:07.744Z",
       "title": "【魔兽争霸3】Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10",
@@ -6356,9 +6356,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-17T08:03:42+00:00",
+      "updated_at": "2026-12-17T08:04:06+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "_Q6LSQYXCZA",
         "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. 15sui (Elfos) | W3Champions Season 10 J1",
@@ -6401,7 +6401,14 @@
         "channel": "Forkxx",
         "upload_date": "20220505"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50005760626"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50005760626",
+      "uploaded_at": "2026-12-17T08:04:06+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

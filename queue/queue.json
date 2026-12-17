@@ -4779,7 +4779,7 @@
     {
       "id": "mxmssjo81s37",
       "url": "https://www.youtube.com/watch?v=SEauwDgmRl0",
-      "status": "draft",
+      "status": "ready",
       "auto_approve": false,
       "created_at": "2026-12-14T04:54:04.184Z",
       "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly #",
@@ -4789,7 +4789,7 @@
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "updated_at": "2026-12-17T03:09:31+00:00",
+      "updated_at": "2026-12-17T05:40:13.895Z",
       "force_reupload": true,
       "yt": {
         "id": "SEauwDgmRl0",
@@ -4833,7 +4833,8 @@
         "channel": "Forkxx",
         "upload_date": "20220728"
       },
-      "error": null
+      "error": null,
+      "step": null
     },
     {
       "id": "mxmssu8tk3ya",

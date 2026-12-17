@@ -5003,7 +5003,7 @@
     {
       "id": "mxmst2z9ghw4",
       "url": "https://www.youtube.com/watch?v=Q-33pjquJKg",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": false,
       "created_at": "2026-12-14T04:54:29.205Z",
       "title": "【魔兽争霸3】Happy (Aleatório) vs. PaTo (Elfos) | Back2Warcraft Weekly",
@@ -5020,7 +5020,7 @@
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "updated_at": "2026-12-17T23:06:19+00:00",
+      "updated_at": "2026-12-17T23:54:48+00:00",
       "force_reupload": true,
       "yt": {
         "id": "Q-33pjquJKg",
@@ -5070,8 +5070,8 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "step": "A Bilibili pediu para esperar (muitos envios seguidos); nada foi publicado. Vai tentar de novo sozinho em cerca de 30 min (tentativa 1 de 8).",
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50178978523",
+      "step": "baixando do YouTube",
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50187124935",
       "bili_rate_blocks": 1,
       "next_try_at": "2026-12-17T23:36:19+00:00"
     },

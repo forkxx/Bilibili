@@ -172,7 +172,7 @@ título; cada edição passa por uma nova análise da Bilibili) e atualiza `data
 
 1. No repositório: **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
 2. Branch `main`, pasta **`/docs`** → Save.
-3. Em alguns minutos o site fica em `https://forkxx.github.io/bilibili/`.
+3. Em alguns minutos o site fica em `https://forkxx.github.io/Bilibili/`.
 
 ### 2. Criar o token que o site usa (é a sua "senha")
 

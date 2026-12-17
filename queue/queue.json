@@ -6720,7 +6720,7 @@
     {
       "id": "mxrzcfyeex5x",
       "url": "https://www.youtube.com/watch?v=LrIBj2SDXj4",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-17T19:56:21.062Z",
       "title": "【魔兽争霸3】Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J1",
@@ -6743,9 +6743,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-17T22:47:26.338Z",
+      "updated_at": "2026-12-17T22:49:33+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "LrIBj2SDXj4",
         "title": "WARCRAFT 3 REFORGED: Lawliet (Elfos) vs. FoCuS (Orcs) | W3Champions Season 10 J1",
@@ -6788,7 +6788,7 @@
         "channel": "Forkxx",
         "upload_date": "20220423"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50163737306",
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50176509079",
       "failed_status": "ready"
     }
   ]

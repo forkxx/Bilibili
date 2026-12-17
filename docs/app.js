@@ -353,7 +353,9 @@ function onBili(i) {
   if (!BILI_CHECK.includes(i.status) || i.force_reupload) return null;
   if (i.dup_bvid) return i.dup_bvid;
   const vid = i.yt?.id || youtubeId(i.url);
-  return biliMatch(vid, i.title, i.yt?.title, vid && oembedTitles.get(vid));
+  const bv = biliMatch(vid, i.title, i.yt?.title, vid && oembedTitles.get(vid));
+  // Partidas da mesma série têm o mesmo título na Bilibili: um BV que já é de outro item não serve
+  return bv && state.queue.items.some((o) => o.id !== i.id && o.bvid === bv) ? null : bv;
 }
 
 const bvLink = (bv) => `<a href="https://www.bilibili.com/video/${esc(bv)}" target="_blank" rel="noopener">${esc(bv)}</a>`;

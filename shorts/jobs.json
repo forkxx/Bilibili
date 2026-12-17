@@ -3718,7 +3718,7 @@
       "max": 60
     },
     "error": null,
-    "checked_at": "2026-12-17T03:39:09+00:00",
+    "checked_at": "2026-12-17T10:38:35+00:00",
     "user_id": "19531901",
     "seen": [
       "2951228294",
@@ -3736,7 +3736,7 @@
     "since": "2026-12-05T18:34:29.876Z",
     "check_now": false,
     "display_name": "Forkxx",
-    "live": true,
+    "live": false,
     "waiting_live": false
   }
 }

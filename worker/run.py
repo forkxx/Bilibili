@@ -52,6 +52,17 @@ DTIME_MAX = timedelta(days=15) - timedelta(hours=1)
 YT_BLOCK_RETRIES = int(os.environ.get("YT_BLOCK_RETRIES", "6"))
 YT_BLOCK_WAIT = timedelta(minutes=int(os.environ.get("YT_BLOCK_WAIT_MIN", "40")))
 
+# Bilibili recusou o envio por excesso de envios seguidos (código 21566, "投稿过于频繁").
+# Na prática libera em poucos minutos; o vídeo volta para a fila e tenta de novo sozinho.
+BILI_RATE_RETRIES = int(os.environ.get("BILI_RATE_RETRIES", "8"))
+BILI_RATE_WAIT = timedelta(minutes=int(os.environ.get("BILI_RATE_WAIT_MIN", "30")))
+BILI_RATE_MARKERS = ("21566", "投稿过于频繁")
+
+
+class BiliRateLimited(RuntimeError):
+    """A Bilibili recusou o envio por excesso de envios num curto intervalo (21566)."""
+
+
 # Não envia de novo se já houver na Bilibili um vídeo com o mesmo título enviado nesse intervalo
 DUPLICATE_WINDOW_HOURS = float(os.environ.get("DUPLICATE_WINDOW_HOURS", "24"))
 # Quantas páginas (de 20) da lista de envios da Bilibili ler para achar vídeos repetidos
@@ -650,6 +661,8 @@ def upload_with_retries(item_id: str, kwargs: dict, size: int, cookie_file: str,
             msg = str(e)
             errors.append(f"{label}: {msg}")
             log(f"[upload] falhou ({label}): {msg}")
+            if any(k in msg for k in BILI_RATE_MARKERS):
+                raise BiliRateLimited(msg) from e
             if not any(k.lower() in msg.lower() for k in UPLOAD_NET_ERRORS):
                 raise  # erro que não é de rede (login, título, etc.): não adianta repetir
     raise RuntimeError("A conexão com a Bilibili caiu em todas as tentativas de envio. "
@@ -1397,6 +1410,23 @@ def main() -> int:
                     step=(f"O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora "
                           f"(tentativa {n} de {YT_BLOCK_RETRIES}).{expired}"))
 
+    def handle_rate_limit(item: dict, err: Exception) -> None:
+        """Bilibili recusou por excesso de envios: volta para a fila e tenta de novo mais tarde."""
+        n = int((current(item["id"]) or item).get("bili_rate_blocks") or 0) + 1
+        if n > BILI_RATE_RETRIES:
+            update_item(item["id"], status="error", failed_status="ready", step=None, next_try_at=None,
+                        bili_rate_blocks=0, run_url=RUN_URL,
+                        error=(f"A Bilibili recusou o envio por excesso de envios em {n - 1} tentativas seguidas "
+                               "(limite de envios da conta). Nada foi publicado; tente de novo mais tarde.\n\n"
+                               + str(err))[:1500])
+            return
+        retry_at = datetime.now(timezone.utc) + BILI_RATE_WAIT
+        mins = int(BILI_RATE_WAIT.total_seconds() // 60)
+        update_item(item["id"], status="ready", error=None, bili_rate_blocks=n, run_url=RUN_URL,
+                    next_try_at=retry_at.replace(microsecond=0).isoformat(),
+                    step=(f"A Bilibili pediu para esperar (muitos envios seguidos); nada foi publicado. "
+                          f"Vai tentar de novo sozinho em cerca de {mins} min (tentativa {n} de {BILI_RATE_RETRIES})."))
+
     # 0) Listar playlists/canais pedidos no "Catálogo antigo"
     try:
         process_catalog()
@@ -1422,7 +1452,8 @@ def main() -> int:
             update_item(item["id"], status="error", failed_status="new", error=str(e)[:1500], run_url=RUN_URL)
 
     # 2) Enviar os aprovados
-    while not yt_blocked and datetime.now(timezone.utc) - START < TIME_BUDGET:
+    bili_limited = False  # depois de um 21566, não envia mais nada nesta execução
+    while not yt_blocked and not bili_limited and datetime.now(timezone.utc) - START < TIME_BUDGET:
         sync_queue()
         candidates = []
         for item in load_queue()["items"]:
@@ -1439,12 +1470,16 @@ def main() -> int:
         item, dtime = candidates[0]
         try:
             upload(item, dtime)
-            if item.get("yt_blocks") or item.get("next_try_at"):
-                update_item(item["id"], yt_blocks=0, next_try_at=None, step=None)
+            if item.get("yt_blocks") or item.get("next_try_at") or item.get("bili_rate_blocks"):
+                update_item(item["id"], yt_blocks=0, bili_rate_blocks=0, next_try_at=None, step=None)
         except YouTubeBlocked as e:
             traceback.print_exc()
             yt_blocked = True
             handle_block(item, "ready", e)
+        except BiliRateLimited as e:
+            traceback.print_exc()
+            bili_limited = True
+            handle_rate_limit(item, e)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             failures += 1

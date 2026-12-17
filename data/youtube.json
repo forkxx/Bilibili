@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-16T19:15:48+00:00",
+ "checked_at": "2026-12-17T03:07:19+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "sDMyuA_ZWPI",
+   "title": "WARCRAFT 3 REFORGED: RANKED E GAMEPLAY AO VIVO! WC3 em português PT-BR",
+   "published": "2026-12-17T00:57:41+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "l03djl5lWTc",
    "title": "WARCRAFT 3 REFORGED: Sonik (Elfos) vs. Kevin (Elfos) | WC3 Raraland 2027 West Open Qualifier 4",
@@ -100,13 +107,6 @@
    "published": "2026-12-12T14:31:36+00:00",
    "short": false,
    "live": false
-  },
-  {
-   "id": "zN4PAj7R8DU",
-   "title": "AGE OF MYTHOLOGY RETOLD: RANKED E GAMEPLAY AO VIVO! TORNEIO DE VERÃO! AOM em português PT-BR",
-   "published": "2026-12-12T08:46:10+00:00",
-   "short": false,
-   "live": true
   }
  ]
 }

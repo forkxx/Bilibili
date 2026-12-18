@@ -410,7 +410,7 @@
     {
       "id": "mxcveu7anmjj",
       "url": "https://www.youtube.com/watch?v=GABzshMt1N0",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】Dogao vs. Monoz | AOE2 Brazilian Dynasty Regional Qualifier",
@@ -435,9 +435,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-18T22:08:41+00:00",
+      "updated_at": "2026-12-18T22:09:55+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "GABzshMt1N0",
         "title": "AGE OF EMPIRES 2: Dogao vs. Monoz | AOE2 Brazilian Dynasty Regional Qualifier",
@@ -468,7 +468,14 @@
         "channel": "Forkxx",
         "upload_date": "20260612"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50398035498"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50398035498",
+      "uploaded_at": "2026-12-18T22:09:55+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxcveu7abqqi",

@@ -5020,7 +5020,7 @@
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "updated_at": "2026-12-18T07:30:58+00:00",
+      "updated_at": "2026-12-18T07:32:00+00:00",
       "force_reupload": true,
       "yt": {
         "id": "Q-33pjquJKg",
@@ -5070,7 +5070,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "step": "baixando do YouTube",
+      "step": "enviando para a Bilibili",
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50248432281",
       "bili_rate_blocks": 2,
       "next_try_at": "2026-12-18T00:26:10+00:00"

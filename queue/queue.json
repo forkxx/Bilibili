@@ -425,7 +425,7 @@
     {
       "id": "mxcveu7abqqi",
       "url": "https://www.youtube.com/watch?v=c9CrvyifPkc",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】Dogao vs. TaToH | AOE2 Brazilian Dynasty Qualifier",
@@ -450,9 +450,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-18T15:02:32+00:00",
+      "updated_at": "2026-12-18T15:02:39+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "c9CrvyifPkc",
         "title": "AGE OF EMPIRES 2: Dogao vs. TaToH | AOE2 Brazilian Dynasty International Qualifier 2",
@@ -482,7 +482,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20260604"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50321252270"
     },
     {
       "id": "mxcveu7aso3l",

@@ -7090,7 +7090,7 @@
     {
       "id": "mxtiz35f7flw",
       "url": "https://www.youtube.com/watch?v=BOa2s0ynANM",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-18T21:53:36.435Z",
       "title": "【魔兽争霸3】Starbuck (Orcs) vs. Inspired (Humanos) | WC3 Raraland 2027",
@@ -7113,9 +7113,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-18T21:59:28+00:00",
+      "updated_at": "2026-12-18T22:01:05+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "BOa2s0ynANM",
         "title": "WARCRAFT 3 REFORGED: Starbuck (Orcs) vs. Inspired (Humanos) | WC3 Raraland 2027 Closed Qualifier",
@@ -7150,7 +7150,14 @@
         "channel": "Forkxx",
         "upload_date": "20261218"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50396221125"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50396221125",
+      "uploaded_at": "2026-12-18T22:01:05+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

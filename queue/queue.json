@@ -5020,7 +5020,7 @@
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "updated_at": "2026-12-18T07:34:07+00:00",
+      "updated_at": "2026-12-18T08:36:32+00:00",
       "force_reupload": false,
       "yt": {
         "id": "Q-33pjquJKg",
@@ -5082,15 +5082,15 @@
       "cached_bytes": null,
       "yt_blocks": 0,
       "review": {
-        "kind": "review",
-        "label": "Em análise",
-        "code": -1,
+        "kind": "live",
+        "label": "No ar",
+        "code": 0,
         "reason": null,
-        "state_desc": "审核中",
+        "state_desc": "开放浏览",
         "aid": 117806137940105,
-        "checked_at": "2026-12-18T07:34:07+00:00",
+        "checked_at": "2026-12-18T08:36:32+00:00",
         "recheck": false,
-        "changed_at": "2026-12-18T07:34:07+00:00"
+        "changed_at": "2026-12-18T08:36:32+00:00"
       }
     },
     {

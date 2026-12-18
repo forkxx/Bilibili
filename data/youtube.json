@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-18T14:59:34+00:00",
+ "checked_at": "2026-12-18T20:39:11+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "5cKXTWQOOz8",
+   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
+   "published": "2026-12-18T18:22:20+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "BOa2s0ynANM",
    "title": "WARCRAFT 3 REFORGED: Starbuck (Orcs) vs. Inspired (Humanos) | WC3 Raraland 2027 Closed Qualifier",
@@ -98,13 +105,6 @@
    "id": "Ha1jHtk1M5g",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, A CHANCE FINAL NA SELETIVA! WC3 português PT-BR",
    "published": "2026-12-14T03:43:27+00:00",
-   "short": false,
-   "live": true
-  },
-  {
-   "id": "gOP4zPxVVV4",
-   "title": "AGE OF EMPIRES 2: BRASIL EM CAMPO NA TTL 6!! AOE2 ao vivo em português PT-BR",
-   "published": "2026-12-14T01:34:36+00:00",
    "short": false,
    "live": true
   }

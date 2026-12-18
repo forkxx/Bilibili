@@ -1,22 +1,22 @@
 {
- "checked_at": "2026-12-18T15:17:36+00:00",
+ "checked_at": "2026-12-18T15:47:13+00:00",
  "count": 142,
  "videos": [
-  {
-   "bv": "BV1deUizvESg",
-   "title": "【魔兽争霸3】Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
-   "n": "jenselfosvschaemikohumanoswc3b2wweek",
-   "yt": [],
-   "ctime": 1797607001,
-   "duration": null
-  },
   {
    "bv": "BV1f8UizMEAT",
    "title": "【帝国时代2】Dogao vs. TaToH | AOE2 Brazilian Dynasty Qualifier",
    "n": "dogaovstatohaoe2braziliandynastyqualifier",
    "yt": [],
    "ctime": 1797606834,
-   "duration": null
+   "duration": 7366
+  },
+  {
+   "bv": "BV1deUizvESg",
+   "title": "【魔兽争霸3】Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
+   "n": "jenselfosvschaemikohumanoswc3b2wweek",
+   "yt": [],
+   "ctime": 1797607001,
+   "duration": 1768
   },
   {
    "bv": "BV1fEUazFEfN",

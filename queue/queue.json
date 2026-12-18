@@ -6996,7 +6996,7 @@
     {
       "id": "mxt45snz18k7",
       "url": "https://www.youtube.com/watch?v=tyOxu76J-ds",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-18T14:58:55.199Z",
       "title": "【魔兽争霸3】Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
@@ -7019,9 +7019,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-18T15:02:37+00:00",
+      "updated_at": "2026-12-18T15:14:01+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "tyOxu76J-ds",
         "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup #163 Semifinal",
@@ -7055,7 +7055,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20250927"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50321252270"
     }
   ]
 }

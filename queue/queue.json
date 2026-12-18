@@ -6801,7 +6801,7 @@
     {
       "id": "mxs8m9utvs7k",
       "url": "https://www.youtube.com/watch?v=p5gDdGgoYgM",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-18T00:15:56.261Z",
       "title": "【魔兽争霸3】Daron (Orcs) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raralan",
@@ -6824,9 +6824,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-18T01:30:24+00:00",
+      "updated_at": "2026-12-18T02:03:26+00:00",
       "error": null,
-      "step": "A Bilibili pediu para esperar (muitos envios seguidos); nada foi publicado. Vai tentar de novo sozinho em cerca de 30 min (tentativa 3 de 8).",
+      "step": "baixando do YouTube",
       "yt": {
         "id": "p5gDdGgoYgM",
         "title": "WARCRAFT 3 REFORGED: Daron (Orcs) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
@@ -6861,7 +6861,7 @@
         "channel": "Forkxx",
         "upload_date": "20261217"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50201167511",
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50205965353",
       "bili_rate_blocks": 3,
       "next_try_at": "2026-12-18T02:00:24+00:00"
     }

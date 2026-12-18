@@ -5020,7 +5020,7 @@
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "updated_at": "2026-12-18T07:32:32+00:00",
+      "updated_at": "2026-12-18T07:34:07+00:00",
       "force_reupload": false,
       "yt": {
         "id": "Q-33pjquJKg",
@@ -5075,12 +5075,23 @@
       "bili_rate_blocks": 0,
       "next_try_at": null,
       "uploaded_at": "2026-12-18T07:32:27+00:00",
-      "bvid": null,
+      "bvid": "BV1nEUazcEVr",
       "scheduled_dtime": null,
       "stale_retries": null,
       "resumed": null,
       "cached_bytes": null,
-      "yt_blocks": 0
+      "yt_blocks": 0,
+      "review": {
+        "kind": "review",
+        "label": "Em análise",
+        "code": -1,
+        "reason": null,
+        "state_desc": "审核中",
+        "aid": 117806137940105,
+        "checked_at": "2026-12-18T07:34:07+00:00",
+        "recheck": false,
+        "changed_at": "2026-12-18T07:34:07+00:00"
+      }
     },
     {
       "id": "mxmstfcaa5sd",

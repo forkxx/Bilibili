@@ -6941,16 +6941,32 @@
     {
       "id": "mxt45snz18k7",
       "url": "https://www.youtube.com/watch?v=tyOxu76J-ds",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-18T14:58:55.199Z",
-      "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup #1",
-      "desc": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup #1",
-      "tags": [],
+      "title": "【魔兽争霸3】Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
+      "desc": "【魔兽争霸3】Jens (Elfos) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-18T14:59:16.594Z",
+      "error": null,
+      "step": null
     }
   ]
 }

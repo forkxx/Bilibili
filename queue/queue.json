@@ -6718,7 +6718,8 @@
         "upload_date": "20220427"
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50099578495",
-      "failed_status": "ready"
+      "failed_status": "ready",
+      "attn_dismissed": "e:ready:Unknown Error: ResponseData { code: 21566, data: None, message: \"投稿过于频繁，建议将APP升级至最新版本后再试\", ttl: Some(1) }"
     },
     {
       "id": "mxrzcfyeex5x",

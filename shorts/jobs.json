@@ -3706,6 +3706,28 @@
         "audio",
         "transcricao_parcial"
       ]
+    },
+    {
+      "id": "mxsab6x3id3w",
+      "url": "https://www.twitch.tv/videos/2961390754",
+      "status": "new",
+      "options": {
+        "count": 8,
+        "min": 20,
+        "max": 60
+      },
+      "created_at": "2026-12-18T01:03:18+00:00",
+      "clips": [],
+      "auto": "twitch",
+      "vod_created_at": "2026-12-17T18:00:12+00:00",
+      "yt": {
+        "source": "twitch",
+        "id": "2961390754",
+        "title": "BRASIL NA TTL6 - GOKU VS NERVKEKS - by @t90official | Se inscreva no !youtube",
+        "duration": 5973,
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/08d1eaf5c1621560f342_forkxx_319796502646_1797530404//thumb/thumb0-320x180.jpg",
+        "channel": "Forkxx"
+      }
     }
   ],
   "twitch_watch": {
@@ -3718,7 +3740,7 @@
       "max": 60
     },
     "error": null,
-    "checked_at": "2026-12-17T21:33:53+00:00",
+    "checked_at": "2026-12-18T01:03:18+00:00",
     "user_id": "19531901",
     "seen": [
       "2951228294",
@@ -3727,11 +3749,12 @@
       "2956673366",
       "2956804449",
       "2957836049",
-      "2958090073"
+      "2958090073",
+      "2961390754"
     ],
     "last_found": {
-      "count": 6,
-      "at": "2026-12-14T15:28:53+00:00"
+      "count": 1,
+      "at": "2026-12-18T01:03:18+00:00"
     },
     "since": "2026-12-05T18:34:29.876Z",
     "check_now": false,

@@ -5020,7 +5020,7 @@
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "updated_at": "2026-12-18T07:32:27+00:00",
+      "updated_at": "2026-12-18T07:32:32+00:00",
       "force_reupload": false,
       "yt": {
         "id": "Q-33pjquJKg",
@@ -5072,14 +5072,15 @@
       "source": "",
       "step": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50248432281",
-      "bili_rate_blocks": 2,
-      "next_try_at": "2026-12-18T00:26:10+00:00",
+      "bili_rate_blocks": 0,
+      "next_try_at": null,
       "uploaded_at": "2026-12-18T07:32:27+00:00",
       "bvid": null,
       "scheduled_dtime": null,
       "stale_retries": null,
       "resumed": null,
-      "cached_bytes": null
+      "cached_bytes": null,
+      "yt_blocks": 0
     },
     {
       "id": "mxmstfcaa5sd",

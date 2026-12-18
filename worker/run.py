@@ -630,6 +630,47 @@ UPLOAD_NET_ERRORS = ("error sending request", "connection closed", "connection r
                      "timeout", "broken pipe", "Connection refused", "dns error", "operation timed out")
 
 
+def submit_channels() -> list[str | None]:
+    """Interfaces de envio (submit) a tentar, em ordem.
+
+    O 21566 ("投稿过于频繁") costuma barrar só a interface app (o padrão do biliup); a web
+    aceita na hora o mesmo vídeo com o mesmo login. Por isso a web vem primeiro.
+    BILIBILI_SUBMIT escolhe outra para começar."""
+    first = (os.environ.get("BILIBILI_SUBMIT") or "").strip().lower() or "web"
+    order: list[str | None] = [first]
+    for ch in ("web", "bcutandroid", "app"):
+        if ch not in order:
+            order.append(ch)
+    return order
+
+
+def run_upload_any_channel(item_id: str, kwargs: dict, size: int) -> None:
+    """Envia; se a Bilibili recusar com 21566, tenta as outras interfaces de envio.
+
+    Com o 21566 nada é criado na Bilibili, então reenviar por outra interface não duplica."""
+    rate_errors: list[str] = []
+    for ch in submit_channels():
+        kw = dict(kwargs)
+        if ch:
+            kw["submit"] = ch
+        name = ch or "app"
+        if rate_errors:
+            log(f"[upload] tentando pela interface de envio {name}")
+            update_item(item_id, step=f"a Bilibili recusou por excesso de envios; tentando pela interface {name}")
+        try:
+            run_upload(item_id, kw, size)
+            if rate_errors:
+                log(f"[upload] interface {name} aceitou o envio")
+            return
+        except RuntimeError as e:
+            msg = str(e)
+            if not any(k in msg for k in BILI_RATE_MARKERS):
+                raise
+            log(f"[upload] interface {name} recusou (21566)")
+            rate_errors.append(f"{name}: {msg}")
+    raise BiliRateLimited("A Bilibili recusou por excesso de envios em todas as interfaces:\n" + "\n".join(rate_errors))
+
+
 def upload_with_retries(item_id: str, kwargs: dict, size: int, cookie_file: str, title: str) -> None:
     """Envia, e se a conexão com a Bilibili cair tenta de novo por outras linhas (CDNs).
 
@@ -655,14 +696,14 @@ def upload_with_retries(item_id: str, kwargs: dict, size: int, cookie_file: str,
         PROGRESS.publish({"id": item_id, "phase": "upload",
                           "label": "Enviando para a Bilibili" + (f" ({label})" if n > 1 else ""), "percent": 0}, force=True)
         try:
-            run_upload(item_id, kw, size)
+            run_upload_any_channel(item_id, kw, size)
             return
         except RuntimeError as e:
             msg = str(e)
             errors.append(f"{label}: {msg}")
             log(f"[upload] falhou ({label}): {msg}")
-            if any(k in msg for k in BILI_RATE_MARKERS):
-                raise BiliRateLimited(msg) from e
+            if isinstance(e, BiliRateLimited):
+                raise
             if not any(k.lower() in msg.lower() for k in UPLOAD_NET_ERRORS):
                 raise  # erro que não é de rede (login, título, etc.): não adianta repetir
     raise RuntimeError("A conexão com a Bilibili caiu em todas as tentativas de envio. "
@@ -947,8 +988,6 @@ def upload(item: dict, dtime: int | None) -> None:
         )
         if item.get("tid_v2"):
             kwargs["tid_v2"] = int(item["tid_v2"])
-        if os.environ.get("BILIBILI_SUBMIT"):
-            kwargs["submit"] = os.environ["BILIBILI_SUBMIT"]
         log(f"[upload] {title!r} tid={kwargs['tid']} dtime={dtime} copyright={copyright}")
         upload_with_retries(item_id, kwargs, video.stat().st_size, cookie_file, title)
 

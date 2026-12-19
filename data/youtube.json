@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-18T20:39:11+00:00",
+ "checked_at": "2026-12-19T00:43:56+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "LB450dXk8P8",
+   "title": "AGE OF MYTHOLOGY RETOLD: QUASE MORRO NESSA RANKED!! 1v1 AOM remake gameplay em português PT-BR",
+   "published": "2026-12-18T23:01:37+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "5cKXTWQOOz8",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
@@ -100,13 +107,6 @@
    "published": "2026-12-14T13:27:28+00:00",
    "short": true,
    "live": false
-  },
-  {
-   "id": "Ha1jHtk1M5g",
-   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, A CHANCE FINAL NA SELETIVA! WC3 português PT-BR",
-   "published": "2026-12-14T03:43:27+00:00",
-   "short": false,
-   "live": true
   }
  ]
 }

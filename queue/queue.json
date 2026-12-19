@@ -7240,7 +7240,7 @@
     {
       "id": "mxtsbspap3dg",
       "url": "https://www.youtube.com/watch?v=CoAIVpoB8L4",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-19T02:15:25.966Z",
       "title": "【魔兽争霸3】Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS",
@@ -7263,9 +7263,51 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-19T02:15:56.805Z",
+      "updated_at": "2026-12-19T02:17:44+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "CoAIVpoB8L4",
+        "title": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS LEAGUE J1",
+        "description": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS LEAGUE J1\n\n---\n\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nPadrim para ajudar o canal e a comunidade: https://www.padrim.com.br/Forkxx\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/K51uJvNzABJ7GmIiadQksj",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft iii",
+          "back to warcraft",
+          "warcraft",
+          "wc3 esports",
+          "warcraft 3 nations",
+          "warcraft 3 nations league",
+          "warcraft 3 league",
+          "warcraft nations league",
+          "nations league",
+          "wc3",
+          "wc3 nations",
+          "wc3 league",
+          "wc3 nations league",
+          "warcraft 3 brasil",
+          "wc3 brasil",
+          "chaemiko",
+          "spiral",
+          "warcraft 3 chaemiko",
+          "wc3 chaemiko",
+          "warcraft 3 spiral",
+          "wc3 spiral",
+          "warcraft 3 humanos",
+          "reforged humanos",
+          "warcraft 3 elfos",
+          "reforged elfos"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/CoAIVpoB8L4/maxresdefault.webp",
+        "duration": 773,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20220627"
+      }
     }
   ]
 }

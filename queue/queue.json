@@ -395,7 +395,7 @@
     {
       "id": "mxcveu7a3dq0",
       "url": "https://www.youtube.com/watch?v=pZ4eIsyFZY0",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】Dogao vs. Kingstone | AOE2 Brazilian Dynasty Regional",
@@ -420,9 +420,39 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-19T17:33:26.764Z",
+      "updated_at": "2026-12-19T17:35:37+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "pZ4eIsyFZY0",
+        "title": "AGE OF EMPIRES 2: Dogao vs. Kingstone | AOE2 Brazilian Dynasty Regional Qualifier",
+        "description": "AGE OF EMPIRES 2: Dogao vs. Kingstone | AOE2 Brazilian Dynasty Regional Qualifier\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 gabi",
+          "aoe2 gabi"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/pZ4eIsyFZY0/maxresdefault.webp",
+        "duration": 7699,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20260613"
+      }
     },
     {
       "id": "mxcveu7anmjj",

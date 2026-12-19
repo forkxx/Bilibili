@@ -4842,7 +4842,7 @@
     {
       "id": "mxmsr5gl9chc",
       "url": "https://www.youtube.com/watch?v=_X_4bfGbU4I",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-14T04:52:59.109Z",
       "title": "【魔兽争霸3】Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft",
@@ -4865,9 +4865,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-19T05:22:09+00:00",
+      "updated_at": "2026-12-19T05:22:11+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "_X_4bfGbU4I",
         "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft Weekly #63",
@@ -4908,7 +4908,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20230331"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50448109038"
     },
     {
       "id": "mxmsra12udv7",

@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-19T02:21:37+00:00",
- "count": 146,
+ "checked_at": "2026-12-19T11:06:39+00:00",
+ "count": 147,
  "videos": [
   {
-   "bv": "BV1rTUzzDEXM",
-   "title": "【魔兽争霸3】Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS",
-   "n": "chaemikohumanosvsspiralelfosfinalnati",
+   "bv": "BV1YBUVzeEWJ",
+   "title": "【魔兽争霸3】Happy (Mortos-Vivos) vs. AmoresBR (Humanos) | Back2Warcraft",
+   "n": "happymortosvivosvsamoresbrhumanosback",
    "yt": [],
-   "ctime": 1797646869,
-   "duration": null
+   "ctime": 1797657850,
+   "duration": 1011
   },
   {
    "bv": "BV1PAUzzsEcy",
@@ -16,7 +16,15 @@
    "n": "quasemorronessaranked1v1aom",
    "yt": [],
    "ctime": 1797646782,
-   "duration": null
+   "duration": 1136
+  },
+  {
+   "bv": "BV1rTUzzDEXM",
+   "title": "【魔兽争霸3】Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS",
+   "n": "chaemikohumanosvsspiralelfosfinalnati",
+   "yt": [],
+   "ctime": 1797646869,
+   "duration": 773
   },
   {
    "bv": "BV1eHUqzYETY",

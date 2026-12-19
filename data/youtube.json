@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-19T11:06:41+00:00",
+ "checked_at": "2026-12-19T17:33:43+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "-yoA4RzPty8",
+   "title": "WARCRAFT 3 REFORGED: PATO SURPREENDE?! PaTo (Elfos) vs. Foggy (Elfos) | WC3 Raraland 2027 Qualifier",
+   "published": "2026-12-19T14:31:23+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "5cKXTWQOOz8",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
@@ -99,13 +106,6 @@
    "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. d3r_schosch (Orcs) | WC3 Raraland 2027 West Open Qualifier 4",
    "published": "2026-12-14T14:31:20+00:00",
    "short": false,
-   "live": false
-  },
-  {
-   "id": "BosleQqMDu4",
-   "title": "WORLD TOP 15 OF THE WEEK #AOE2",
-   "published": "2026-12-14T13:27:28+00:00",
-   "short": true,
    "live": false
   }
  ]

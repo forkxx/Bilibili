@@ -7179,7 +7179,7 @@
     {
       "id": "mxtsawq99l24",
       "url": "https://www.youtube.com/watch?v=LB450dXk8P8",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-19T02:14:44.529Z",
       "title": "【神话时代】QUASE MORRO NESSA RANKED!! 1v1 AOM",
@@ -7203,9 +7203,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-19T02:17:39+00:00",
+      "updated_at": "2026-12-19T02:17:45+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "LB450dXk8P8",
         "title": "AGE OF MYTHOLOGY RETOLD: QUASE MORRO NESSA RANKED!! 1v1 AOM remake gameplay em português PT-BR",
@@ -7235,7 +7235,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20261218"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50430431160"
     },
     {
       "id": "mxtsbspap3dg",

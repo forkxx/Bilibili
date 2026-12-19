@@ -7671,16 +7671,32 @@
     {
       "id": "mxuu62kk8k7e",
       "url": "https://www.youtube.com/watch?v=eDq5Y1nPkvQ",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-19T19:54:44.228Z",
-      "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
-      "desc": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
-      "tags": [],
+      "title": "【魔兽争霸3】PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
+      "desc": "【魔兽争霸3】PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-19T19:54:55.074Z",
+      "error": null,
+      "step": null
     }
   ]
 }

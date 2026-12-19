@@ -7711,7 +7711,7 @@
     {
       "id": "mxuu62kk8k7e",
       "url": "https://www.youtube.com/watch?v=eDq5Y1nPkvQ",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-19T19:54:44.228Z",
       "title": "【魔兽争霸3】PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
@@ -7734,9 +7734,47 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-19T19:54:55.074Z",
+      "updated_at": "2026-12-19T19:57:03+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "eDq5Y1nPkvQ",
+        "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
+        "description": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/Jt4uUgXFdPqCw69pzJYhEK",
+        "tags": [
+          "warcraft 3 reforged",
+          "warcraft 3",
+          "warcraft 3 remastered",
+          "warcraft 3 reforged brasil",
+          "warcraft 3 brasil",
+          "warcraft 3 reforged gameplay",
+          "warcraft 3 reforged gameplay português",
+          "warcraft 3 reforged gameplay pt-br",
+          "reforged gameplay pt-br",
+          "reforged gameplay português",
+          "reforged gameplay",
+          "warcraft reforged gameplay",
+          "forkxx",
+          "ranked",
+          "1v1",
+          "warcraft 3 1v1",
+          "wc3 1v1",
+          "reforged 1v1",
+          "warcraft 3 ranked",
+          "wc3 ranked",
+          "reforged ranked",
+          "pato",
+          "warcraft 3 pato",
+          "wc3 pato",
+          "reforged pato"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/eDq5Y1nPkvQ/maxresdefault.webp",
+        "duration": 2985,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20250616"
+      }
     }
   ]
 }

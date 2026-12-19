@@ -7426,16 +7426,32 @@
     {
       "id": "mxubahtefbxv",
       "url": "https://www.youtube.com/watch?v=5XTpTCdAqG8",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-19T11:06:17.906Z",
-      "title": "WARCRAFT 3 REFORGED: Starbuck (Orcs) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
-      "desc": "WARCRAFT 3 REFORGED: Starbuck (Orcs) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
-      "tags": [],
+      "title": "【魔兽争霸3】Starbuck (Orcs) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
+      "desc": "【魔兽争霸3】Starbuck (Orcs) vs. Chaemiko (Humanos) | WC3 B2W Weekly Cup",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-19T11:06:32.251Z",
+      "error": null,
+      "step": null
     }
   ]
 }

@@ -7206,6 +7206,20 @@
       "updated_at": "2026-12-19T02:15:14.576Z",
       "error": null,
       "step": null
+    },
+    {
+      "id": "mxtsbspap3dg",
+      "url": "https://www.youtube.com/watch?v=CoAIVpoB8L4",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-19T02:15:25.966Z",
+      "title": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS LEAGU",
+      "desc": "WARCRAFT 3 REFORGED: Chaemiko (Humanos) vs. Spiral (Elfos) | FINAL NATIONS LEAGU",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null
     }
   ]
 }

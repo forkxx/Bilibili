@@ -7817,7 +7817,7 @@
     {
       "id": "mxve1jz14csn",
       "url": "https://www.youtube.com/watch?v=w87MkahguiA",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-20T05:11:05.821Z",
       "title": "【魔兽争霸3】Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
@@ -7840,9 +7840,41 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-20T05:12:01.476Z",
+      "updated_at": "2026-12-20T05:14:19+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "w87MkahguiA",
+        "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
+        "description": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/Jt4uUgXFdPqCw69pzJYhEK",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft",
+          "w3champions",
+          "w3champions rankings",
+          "w3champions ladder",
+          "back to warcraft",
+          "frozen throne",
+          "w3c",
+          "warcraft iii",
+          "warcraft w3champions",
+          "#w3champions",
+          "warcraft 3 w3champions",
+          "warcraft 3 reforged w3 champions",
+          "warcraft 3 reforged brasil",
+          "w3champions season 21",
+          "w3champions season 21 finals"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/w87MkahguiA/maxresdefault.webp",
+        "duration": 1828,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20250725"
+      }
     }
   ]
 }

@@ -8007,16 +8007,32 @@
     {
       "id": "mxvyykyq6cy1",
       "url": "https://www.youtube.com/watch?v=pCdzHN9QZFw",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-20T14:56:39.074Z",
-      "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | WC3 B2W Weekly Cup #168 F",
-      "desc": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | WC3 B2W Weekly Cup #168 F",
-      "tags": [],
+      "title": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | WC3 B2W Weekly Cup #168",
+      "desc": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | WC3 B2W Weekly Cup #168 ",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-20T14:56:54.362Z",
+      "error": null,
+      "step": null
     }
   ]
 }

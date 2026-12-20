@@ -8207,7 +8207,7 @@
     {
       "id": "mxw1rk7tohzx",
       "url": "https://www.youtube.com/watch?v=3fNPudvWoZU",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-20T16:15:10.361Z",
       "title": "【魔兽争霸3】LATE GAME DOS ORCS É INSANO! Ranked 1v1 WC3 gameplay",
@@ -8230,9 +8230,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-20T16:15:52+00:00",
+      "updated_at": "2026-12-20T16:21:26+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "3fNPudvWoZU",
         "title": "WARCRAFT 3 REFORGED: LATE GAME DOS ORCS É INSANO! Ranked 1v1 WC3 gameplay em português PT-BR",
@@ -8266,7 +8266,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20260906"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50648722064"
     }
   ]
 }

@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-20T14:56:20+00:00",
+ "checked_at": "2026-12-20T15:08:20+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "30D6p79toEU",
+   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
+   "published": "2026-12-20T15:01:58+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "D0YKNRy8Jps",
    "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -14,13 +21,6 @@
    "id": "X4R51U6heuM",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, FINAL DA SELETIVA NA ÁSIA! WC3 português PT-BR",
    "published": "2026-12-20T05:11:36+00:00",
-   "short": false,
-   "live": true
-  },
-  {
-   "id": "30D6p79toEU",
-   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
-   "published": "2026-12-19T20:25:33+00:00",
    "short": false,
    "live": true
   },

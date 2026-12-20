@@ -7817,16 +7817,32 @@
     {
       "id": "mxve1jz14csn",
       "url": "https://www.youtube.com/watch?v=w87MkahguiA",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-20T05:11:05.821Z",
-      "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
-      "desc": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
-      "tags": [],
+      "title": "【魔兽争霸3】Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
+      "desc": "【魔兽争霸3】Jens (Elfos) vs. Cash (Orcs) | WC3 W3Champions Season 21",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-20T05:12:01.476Z",
+      "error": null,
+      "step": null
     }
   ]
 }

@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-20T08:45:01+00:00",
+ "checked_at": "2026-12-20T14:56:20+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "D0YKNRy8Jps",
+   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Inspired (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
+   "published": "2026-12-20T14:31:10+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "X4R51U6heuM",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, FINAL DA SELETIVA NA ÁSIA! WC3 português PT-BR",
@@ -98,13 +105,6 @@
    "id": "feBbEDdrAbI",
    "title": "AGE OF EMPIRES 2: Gabi vs. Antagonist | AOE2 TTL 6: Gold Replacement Qualifier",
    "published": "2026-12-15T19:13:00+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "LQ8oW4se8oM",
-   "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
-   "published": "2026-12-15T14:31:14+00:00",
    "short": false,
    "live": false
   }

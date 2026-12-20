@@ -7921,7 +7921,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-20T09:42:51+00:00",
+      "updated_at": "2026-12-20T09:42:54+00:00",
       "error": null,
       "step": null,
       "yt": {
@@ -7968,13 +7968,24 @@
       "yt_blocks": 0,
       "next_try_at": null,
       "uploaded_at": "2026-12-20T09:42:45+00:00",
-      "bvid": null,
+      "bvid": "BV1dgUWzYEBH",
       "scheduled_dtime": null,
       "force_reupload": false,
       "stale_retries": null,
       "resumed": null,
       "cached_bytes": null,
-      "bili_rate_blocks": 0
+      "bili_rate_blocks": 0,
+      "review": {
+        "kind": "review",
+        "label": "Em análise",
+        "code": -30,
+        "reason": null,
+        "state_desc": "审核中",
+        "aid": 117817982583060,
+        "checked_at": "2026-12-20T09:42:54+00:00",
+        "recheck": false,
+        "changed_at": "2026-12-20T09:42:54+00:00"
+      }
     }
   ]
 }

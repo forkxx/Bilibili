@@ -8045,7 +8045,7 @@
     {
       "id": "mxvyykyq6cy1",
       "url": "https://www.youtube.com/watch?v=pCdzHN9QZFw",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-20T14:56:39.074Z",
       "title": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | WC3 B2W Weekly Cup #168",
@@ -8068,9 +8068,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-20T15:06:34+00:00",
+      "updated_at": "2026-12-20T15:07:31+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "pCdzHN9QZFw",
         "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | WC3 B2W Weekly Cup #168 Final",
@@ -8105,7 +8105,14 @@
         "channel": "Forkxx",
         "upload_date": "20251216"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50640422700"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50640422700",
+      "uploaded_at": "2026-12-20T15:07:31+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

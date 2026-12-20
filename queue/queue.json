@@ -380,7 +380,7 @@
     {
       "id": "mxcveu7av31e",
       "url": "https://www.youtube.com/watch?v=4oyCD0TOxOA",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】Dogao vs. Nicov | AOE2 Brazilian Dynasty Regional Qualifier",
@@ -405,9 +405,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-20T15:03:33+00:00",
+      "updated_at": "2026-12-20T15:05:27+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "4oyCD0TOxOA",
         "title": "AGE OF EMPIRES 2: Dogao vs. Nicov | AOE2 Brazilian Dynasty Regional Qualifier",
@@ -438,7 +438,14 @@
         "channel": "Forkxx",
         "upload_date": "20260615"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50640422700"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50640422700",
+      "uploaded_at": "2026-12-20T15:05:27+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxcveu7a3dq0",

@@ -8079,7 +8079,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-20T15:07:40+00:00",
+      "updated_at": "2026-12-20T15:24:01+00:00",
       "error": null,
       "step": null,
       "yt": {
@@ -8118,7 +8118,7 @@
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50640422700",
       "uploaded_at": "2026-12-20T15:07:31+00:00",
-      "bvid": null,
+      "bvid": "BV1KRUszpEKR",
       "scheduled_dtime": null,
       "force_reupload": false,
       "stale_retries": null,

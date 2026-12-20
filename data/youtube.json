@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-20T05:11:34+00:00",
+ "checked_at": "2026-12-20T08:45:01+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "X4R51U6heuM",
+   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, FINAL DA SELETIVA NA ÁSIA! WC3 português PT-BR",
+   "published": "2026-12-20T05:11:36+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "30D6p79toEU",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
@@ -98,13 +105,6 @@
    "id": "LQ8oW4se8oM",
    "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
    "published": "2026-12-15T14:31:14+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "A54lafddNc0",
-   "title": "WARCRAFT 3 REFORGED: Verdi (Elfos) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
-   "published": "2026-12-14T20:42:17+00:00",
    "short": false,
    "live": false
   }

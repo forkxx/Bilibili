@@ -1,7 +1,23 @@
 {
- "checked_at": "2026-12-19T19:54:45+00:00",
- "count": 150,
+ "checked_at": "2026-12-20T05:11:27+00:00",
+ "count": 152,
  "videos": [
+  {
+   "bv": "BV177UEzWEdo",
+   "title": "【魔兽争霸3】Starbuck (Humanos) vs. Foggy (Elfos) | WC3 Dolphin Cup West",
+   "n": "starbuckhumanosvsfoggyelfoswc3dolphin",
+   "yt": [],
+   "ctime": 1797710500,
+   "duration": 3395
+  },
+  {
+   "bv": "BV1ELUEzREsn",
+   "title": "【魔兽争霸3】PaTo (Elfos) vs. Cash (Orcs) | WC3 Pro League",
+   "n": "patoelfosvscashorcswc3proleague",
+   "yt": [],
+   "ctime": 1797710751,
+   "duration": 2986
+  },
   {
    "bv": "BV19KUJzSE37",
    "title": "【帝国时代2】Dogao vs. Kingstone | AOE2 Brazilian Dynasty Regional",

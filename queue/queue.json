@@ -8165,16 +8165,32 @@
     {
       "id": "mxw1rk7tohzx",
       "url": "https://www.youtube.com/watch?v=3fNPudvWoZU",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-20T16:15:10.361Z",
-      "title": "WARCRAFT 3 REFORGED: LATE GAME DOS ORCS É INSANO! Ranked 1v1 WC3 gameplay em por",
-      "desc": "WARCRAFT 3 REFORGED: LATE GAME DOS ORCS É INSANO! Ranked 1v1 WC3 gameplay em por",
-      "tags": [],
-      "tid": 171,
+      "title": "【魔兽争霸3】LATE GAME DOS ORCS É INSANO! Ranked 1v1 WC3 gameplay",
+      "desc": "【魔兽争霸3】LATE GAME DOS ORCS É INSANO! Ranked 1v1 WC3 gameplay",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
+      "tid": 65,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-20T16:15:32.048Z",
+      "error": null,
+      "step": null
     }
   ]
 }

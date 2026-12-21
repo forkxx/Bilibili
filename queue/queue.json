@@ -390,7 +390,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T05:27:10+00:00",
+      "updated_at": "2026-12-21T05:35:14+00:00",
       "error": null,
       "step": null,
       "yt": {
@@ -425,12 +425,23 @@
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50734574229",
       "uploaded_at": "2026-12-21T05:27:10+00:00",
-      "bvid": null,
+      "bvid": "BV1azUozXEmd",
       "scheduled_dtime": null,
       "force_reupload": false,
       "stale_retries": null,
       "resumed": null,
-      "cached_bytes": null
+      "cached_bytes": null,
+      "review": {
+        "kind": "review",
+        "label": "Em análise",
+        "code": -60,
+        "reason": null,
+        "state_desc": "转码中",
+        "aid": 117822629943469,
+        "checked_at": "2026-12-21T05:35:14+00:00",
+        "recheck": false,
+        "changed_at": "2026-12-21T05:35:14+00:00"
+      }
     },
     {
       "id": "mxcveu7av31e",

@@ -1922,8 +1922,16 @@ function fillCategorySelect() {
   ).join("") + `<option value="custom">Outro (digite o número ao lado)</option>`;
 }
 
+/** Marca o botão do jogo que já está no começo do título. */
+function syncGameTags() {
+  const t = $("#ed-title").value.trimStart();
+  document.querySelectorAll("#ed-game-tags [data-gtag]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(t.startsWith(GAME_TAG_BUTTONS[Number(b.dataset.gtag)][1]))));
+}
+
 /** Contador com barra: fica âmbar a partir de 90% do limite e vermelho no limite. */
 function updateCounters() {
+  syncGameTags();
   document.querySelectorAll(".counter[data-for]").forEach((c) => {
     const len = $("#" + c.dataset.for).value.length, max = Number(c.dataset.max);
     const left = max - len, ratio = len / max;
@@ -2683,6 +2691,18 @@ function init() {
     updateCounters();
   });
   $("#ed-title").addEventListener("input", updatePreview);
+  // Botões de jogo: põem (ou trocam, ou tiram) o 【jogo】 no começo do título
+  $("#ed-game-tags").innerHTML = GAME_TAG_BUTTONS.map(([name, p], i) =>
+    `<button type="button" class="ghost small game-tag" data-gtag="${i}" aria-pressed="false" title="Pôr ${p} no começo do título">`
+    + `<b>${name}</b> <span lang="zh">${p.slice(1, -1)}</span></button>`).join("");
+  $("#ed-game-tags").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-gtag]");
+    if (!b) return;
+    const el = $("#ed-title");
+    state.titleBefore = el.value;
+    el.value = Array.from(toggleGamePrefix(el.value, GAME_TAG_BUTTONS[Number(b.dataset.gtag)][1])).slice(0, 80).join("");
+    el.dispatchEvent(new Event("input", { bubbles: true })); // descrição acompanha, contador, prévia
+  });
   $("#ed-publish").addEventListener("input", updatePreview);
   // Abas do editor: clique e setas do teclado
   TABS.forEach((t, i) => {

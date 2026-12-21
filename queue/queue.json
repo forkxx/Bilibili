@@ -8629,7 +8629,7 @@
     {
       "id": "mxxg1eotuc5c",
       "url": "https://www.youtube.com/watch?v=qH3DE6bhExY",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-21T15:42:30.557Z",
       "title": "【魔兽争霸3】Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J1",
@@ -8652,9 +8652,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T15:45:28+00:00",
+      "updated_at": "2026-12-21T15:45:29+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "qH3DE6bhExY",
         "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J1",
@@ -8696,7 +8696,8 @@
         "width": 640,
         "channel": "Forkxx",
         "upload_date": "20220729"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50837067110"
     }
   ]
 }

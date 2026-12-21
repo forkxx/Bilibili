@@ -57,6 +57,7 @@ BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 
 KEEP = int(os.environ.get("SUGGEST_KEEP", "150"))  # candidatos gravados (o site mostra os 50 melhores)
+GAME_KEEP = int(os.environ.get("SUGGEST_GAME_KEEP", "50"))  # melhores de cada jogo gravados (filtro por jogo do site)
 CLEAN_MIN = int(os.environ.get("SUGGEST_CLEAN_MIN", "60"))  # thumbs limpas que o filtro do site deve ter
 CLEAN_SCAN = int(os.environ.get("SUGGEST_CLEAN_SCAN", "800"))  # thumbs a mais lidas para achar as limpas
 DETAIL_MAX = int(os.environ.get("SUGGEST_DETAIL_MAX", "150"))  # sem API: páginas de vídeo lidas no yt-dlp
@@ -661,6 +662,23 @@ def main() -> int:
         if k not in thumbs and (parse_dt(t.get("at")) or limit) > limit:
             thumbs[k] = t
     top = top + extra
+
+    # Filtro por jogo do site: garante os GAME_KEEP melhores de cada jogo, mesmo os que ficaram fora dos KEEP
+    # gerais (quase todos os mais bem avaliados são de Warcraft 3). Entram no fim da lista, já com a thumb lida.
+    have = {v["id"] for v in top}
+    per_game: dict[str, int] = {}
+    for v in top:
+        per_game[v["game"]] = per_game.get(v["game"], 0) + 1
+    more = []
+    for v in free:
+        if v["id"] in have or per_game.get(v["game"], 0) >= GAME_KEEP:
+            continue
+        per_game[v["game"]] = per_game.get(v["game"], 0) + 1
+        more.append(v)
+    add_thumbs(more, old)
+    top = top + more
+    log(f"[sugestões] {len(more)} a mais para o filtro por jogo; por jogo: " +
+        ", ".join(f"{g} {n}" for g, n in sorted(per_game.items(), key=lambda x: -x[1])))
 
     keep = ("id", "title", "published", "duration", "views", "likes", "comments", "score", "game", "reasons",
             "parts", "thumb", "detail_at")

@@ -8629,7 +8629,7 @@
     {
       "id": "mxxg1eotuc5c",
       "url": "https://www.youtube.com/watch?v=qH3DE6bhExY",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-21T15:42:30.557Z",
       "title": "【魔兽争霸3】Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J1",
@@ -8652,9 +8652,51 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T15:42:40.660Z",
+      "updated_at": "2026-12-21T15:45:28+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "qH3DE6bhExY",
+        "title": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J1",
+        "description": "WARCRAFT 3 REFORGED: Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J1\n\n---\n\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/K51uJvNzABJ7GmIiadQksj",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft",
+          "w3champions",
+          "w3champions rankings",
+          "w3champions ladder",
+          "back to warcraft",
+          "frozen throne",
+          "w3c",
+          "warcraft iii",
+          "warcraft w3champions",
+          "#w3champions",
+          "warcraft 3 w3champions",
+          "warcraft 3 reforged w3 champions",
+          "warcraft 3 reforged brasil",
+          "w3champions season 11",
+          "w3champions season 11 finals",
+          "hawk",
+          "sonik",
+          "warcraft 3 hawk",
+          "wc3 hawk",
+          "warcraft 3 sonik",
+          "wc3 sonik",
+          "warcraft 3 humanos",
+          "reforged humanos",
+          "warcraft 3 elfos",
+          "reforged elfos"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/qH3DE6bhExY/maxresdefault.webp",
+        "duration": 870,
+        "height": 360,
+        "width": 640,
+        "channel": "Forkxx",
+        "upload_date": "20220729"
+      }
     }
   ]
 }

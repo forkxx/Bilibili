@@ -8328,9 +8328,12 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T02:12:38.347Z",
+      "updated_at": "2026-12-21T02:15:18+00:00",
       "error": null,
-      "step": null
+      "step": "O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora (tentativa 1 de 6).",
+      "yt_blocks": 1,
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50712659800",
+      "next_try_at": "2026-12-21T02:55:18+00:00"
     }
   ]
 }

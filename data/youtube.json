@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-21T15:43:08+00:00",
+ "checked_at": "2026-12-21T16:57:09+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "Z-b0Yn9KVUc",
+   "title": "WORLD TOP 15 OF THE WEEK #AOE2",
+   "published": "2026-12-21T16:52:13+00:00",
+   "short": true,
+   "live": false
+  },
   {
    "id": "zv1FE4-ze-o",
    "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Commander (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -99,13 +106,6 @@
    "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. TiesioG (Orcs) | WC3 Raraland 2027 West Open Qualifier 4",
    "published": "2026-12-16T14:31:23+00:00",
    "short": false,
-   "live": false
-  },
-  {
-   "id": "A9cn5EZ4Cqw",
-   "title": "OS CARAS SÃO MALANDROS 🤣",
-   "published": "2026-12-16T00:45:03+00:00",
-   "short": true,
    "live": false
   }
  ]

@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-20T22:36:11+00:00",
+ "checked_at": "2026-12-21T02:56:47+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "X4R51U6heuM",
+   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, FINAL DA SELETIVA NA ÁSIA! WC3 português PT-BR",
+   "published": "2026-12-21T02:45:21+00:00",
+   "short": false,
+   "live": true
+  },
   {
    "id": "30D6p79toEU",
    "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
@@ -16,13 +23,6 @@
    "published": "2026-12-20T14:31:10+00:00",
    "short": false,
    "live": false
-  },
-  {
-   "id": "X4R51U6heuM",
-   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, FINAL DA SELETIVA NA ÁSIA! WC3 português PT-BR",
-   "published": "2026-12-20T05:11:36+00:00",
-   "short": false,
-   "live": true
   },
   {
    "id": "-yoA4RzPty8",

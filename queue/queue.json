@@ -8414,16 +8414,32 @@
     {
       "id": "mxwtv9jlmqra",
       "url": "https://www.youtube.com/watch?v=2PkdtknSYLM",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-21T05:21:52.401Z",
-      "title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga Chines",
-      "desc": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga Chines",
-      "tags": [],
+      "title": "【魔兽争霸3】Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga",
+      "desc": "【魔兽争霸3】Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-21T05:22:14.195Z",
+      "error": null,
+      "step": null
     }
   ]
 }

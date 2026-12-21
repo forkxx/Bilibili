@@ -365,7 +365,7 @@
     {
       "id": "mxcveu7a4hnw",
       "url": "https://www.youtube.com/watch?v=yQmRsXU2f04",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】Dogao vs. Daniel | AOE2 Warlords V by MembTV Qualifier 1",
@@ -390,9 +390,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T05:23:20+00:00",
+      "updated_at": "2026-12-21T05:23:33+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "yQmRsXU2f04",
         "title": "AGE OF EMPIRES 2: Dogao vs. Daniel | AOE2 Warlords V by MembTV Qualifier 1",
@@ -422,7 +422,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20260618"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50734574229"
     },
     {
       "id": "mxcveu7av31e",

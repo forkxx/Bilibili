@@ -45,6 +45,14 @@ jobs:
           BILIBILI_BILI_JCT: ${{ secrets.BILIBILI_BILI_JCT }}
         run: python3 worker/bili_list.py
 
+      # Tira das Sugestões o que entrou na fila ou apareceu na Bilibili desde a última análise
+      # (inclusive enviado por fora com o título reescrito). Só biblioteca padrão.
+      - name: Tirar das sugestões os já enviados
+        continue-on-error: true
+        env:
+          BRANCH: main
+        run: python3 worker/yt_suggest.py --prune
+
       # Últimos vídeos publicados no canal do YouTube (data/youtube.json), para a lista da tela
       # inicial. Lê o feed RSS público do canal; só biblioteca padrão.
       - name: Atualizar últimos vídeos do canal

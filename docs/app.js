@@ -304,7 +304,7 @@ async function loadShorts() {
 // inclusive os feitos por fora da Vitrine. Reconhece pelo link do YouTube (fonte/descrição) ou pelo título.
 const BILI_LIST_PATH = "data/bilibili.json";
 const BILI_LIST_EVERY = 5 * 60 * 1000;
-const bili = { byVid: new Map(), byTitle: new Map(), checkedAt: null, count: 0, loadedAt: 0 };
+const bili = { byVid: new Map(), byTitle: new Map(), titleDurs: new Map(), checkedAt: null, count: 0, loadedAt: 0 };
 
 // Prefixo do jogo (gamePrefix, stripGamePrefix): em prefixos.js, carregado antes deste arquivo.
 
@@ -327,10 +327,12 @@ async function loadBiliList(force = false) {
 function setBiliList(data) {
   bili.byVid.clear();
   bili.byTitle.clear();
+  bili.titleDurs.clear();
   for (const v of data?.videos || []) {
     for (const id of v.yt || []) if (!bili.byVid.has(id)) bili.byVid.set(id, v.bv);
     const n = normTitle(v.title); // não usa v.n: pode ter sido gravado com a regra antiga
     if (n && !bili.byTitle.has(n)) bili.byTitle.set(n, v.bv);
+    if (n) bili.titleDurs.set(n, [...(bili.titleDurs.get(n) || []), { bv: v.bv, dur: v.duration || 0 }]);
   }
   bili.checkedAt = data?.checked_at || null;
   bili.count = data?.count ?? (data?.videos || []).length;
@@ -345,6 +347,16 @@ function biliMatch(vid, ...titles) {
     if (n && bili.byTitle.has(n)) return bili.byTitle.get(n);
   }
   return null;
+}
+
+/** Como biliMatch, mas com a duração do vídeo do YouTube (em segundos): partidas da mesma série (J1, J2...)
+ * ficam com o mesmo título encurtado na Bilibili e só a duração diz qual delas foi enviada. */
+const BILI_DUR_TOL = 15;
+function biliMatchDur(vid, title, dur) {
+  if (vid && bili.byVid.has(vid)) return bili.byVid.get(vid);
+  const n = normTitle(title);
+  const hit = n && (bili.titleDurs.get(n) || []).find((b) => !b.dur || !dur || Math.abs(b.dur - dur) <= BILI_DUR_TOL);
+  return hit ? hit.bv : null;
 }
 
 /** Item ainda não enviado pela Vitrine, mas que já está na conta da Bilibili: devolve o BV. */

@@ -4,6 +4,7 @@
 // data/suggestions.json é gravado pelo workflow sugestoes.yml (worker/yt_suggest.py): nota de 0 a 100
 // pelos números do YouTube + encaixe na Bilibili, motivos e quanto texto tem na thumb (OCR).
 // Mostra vídeos com e sem thumb limpa (selo em cada um); o filtro Todas / Thumb limpa / Com texto escolhe quais.
+// O filtro por jogo (Warcraft 3, AoE2, AoM, Outros...) usa o campo "game" de cada vídeo; os dois se combinam.
 // Usa as funções e o estado de app.js e recent.js (carregados antes/depois deste arquivo).
 
 const SUG_PATH = "data/suggestions.json";
@@ -12,9 +13,24 @@ const SUG_WORKFLOW = "sugestoes.yml";
 const SUG_WAIT = 25 * 60 * 1000;
 const SUG_SHOW = 50;
 const SUG_FILTER_KEY = "vitrine.sugFilter"; // "all" | "clean" | "text"
+const SUG_GAME_KEY = "vitrine.sugGame"; // "all" ou o nome do jogo (campo "game" do suggestions.json)
+// Jogos na ordem dos botões: [nome no suggestions.json, rótulo, padrão no título (para dados antigos sem "game")].
+// Mesmos nomes de GAMES em worker/yt_suggest.py. Warcraft 3, AoE2, AoM e Outros sempre aparecem; os outros só se houver vídeo.
+const SUG_GAMES = [
+  ["Warcraft 3", "Warcraft 3", /warcraft\s*(3|iii)|\bwc3\b|reforged|魔兽争霸/i],
+  ["Age of Empires 2", "AoE2", /age of empires\s*(2|ii)|\baoe\s*2\b|帝国时代2/i],
+  ["Age of Mythology", "AoM", /age of mythology|\baom\b|神话时代/i],
+  ["Age of Empires 4", "AoE4", /age of empires\s*(4|iv)|\baoe\s*4\b|帝国时代4/i],
+  ["Age of Empires 3", "AoE3", /age of empires\s*(3|iii)|\baoe\s*3\b|帝国时代3/i],
+  ["StarCraft", "StarCraft", /starcraft|\bsc2\b|\bscbw\b|星际争霸/i],
+  ["Battle for Middle-earth", "BFME", /middle[\s-]*earth|\bbfme|中土之战/i],
+];
+const SUG_GAME_ALWAYS = new Set(["Warcraft 3", "Age of Empires 2", "Age of Mythology", "Outros"]);
+const sugGame = (v) => v.game || (SUG_GAMES.find(([, , rx]) => rx.test(v.title || "")) || ["Outros"])[0];
 const SUG_HIDDEN_PATH = "data/suggestions-hidden.json"; // vídeos que você tirou da lista (nunca voltam)
 const sugHidden = { list: [], sha: null };
-const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, filter: ["clean", "text"].includes(localStorage.getItem(SUG_FILTER_KEY)) ? localStorage.getItem(SUG_FILTER_KEY) : "all" };
+const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, filter: ["clean", "text"].includes(localStorage.getItem(SUG_FILTER_KEY)) ? localStorage.getItem(SUG_FILTER_KEY) : "all",
+  game: localStorage.getItem(SUG_GAME_KEY) || "all" };
 
 async function loadSuggest(force = false) {
   if (!force && Date.now() - sug.loadedAt < SUG_EVERY) return;
@@ -134,14 +150,23 @@ function renderSuggest(force = false) {
   const box = $("#suggest");
   if (!box) return;
   const d = sug.data;
-  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.filter}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.filter}|${sug.game}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
   if (!force && sig === sug.sig) return;
   sug.sig = sig;
   box.classList.toggle("hidden", !state.token || !state.loadedOnce);
   const all = d?.videos || [];
-  const free = all.filter(sugFree);
-  // "Todas": os 50 melhores, com e sem thumb limpa. Os filtros pegam os 50 melhores de cada tipo.
+  const freeAll = all.filter(sugFree);
+  // Botões de jogo: os fixos + os que têm candidatos, na ordem de SUG_GAMES, com "Outros" no fim
+  const gameN = {};
+  for (const v of freeAll) gameN[sugGame(v)] = (gameN[sugGame(v)] || 0) + 1;
+  const games = [...SUG_GAMES.map(([g, label]) => [g, label]), ["Outros", "Outros"]]
+    .filter(([g]) => SUG_GAME_ALWAYS.has(g) || gameN[g]);
+  for (const g of Object.keys(gameN)) if (!games.some(([x]) => x === g)) games.splice(games.length - 1, 0, [g, g]);
+  if (sug.game !== "all" && !games.some(([g]) => g === sug.game)) sug.game = "all";
+  const gameLabel = (games.find(([g]) => g === sug.game) || [, ""])[1];
+  const free = sug.game === "all" ? freeAll : freeAll.filter((v) => sugGame(v) === sug.game);
+  // "Todas": os 50 melhores, com e sem thumb limpa. Os filtros pegam os 50 melhores de cada tipo (dentro do jogo escolhido).
   const pools = Object.fromEntries(Object.entries(SUG_FILTERS).map(([k, fn]) => [k, free.filter(fn)]));
   const pool = pools[sug.filter] || pools.all;
   const show = pool.slice(0, SUG_SHOW);
@@ -153,6 +178,10 @@ function renderSuggest(force = false) {
         <p class="muted small">${sub || "Os 50 vídeos do canal com mais chance de ir bem na Bilibili"}</p>
       </div>
       <div class="row wrap recent-tools">
+        <div class="seg sug-game" role="group" aria-label="Filtrar pelo jogo">
+          ${[["all", "Todos"], ...games]
+            .map(([g, label]) => `<button type="button" data-sact="game" data-g="${esc(g)}" aria-pressed="${sug.game === g}" title="${esc(g === "all" ? "Vídeos de todos os jogos" : g === "Outros" ? "Vídeos de outros jogos" : `Só vídeos de ${g}`)}">${esc(label)} <b>${Math.min(SUG_SHOW, g === "all" ? freeAll.length : gameN[g] || 0)}</b></button>`).join("")}
+        </div>
         <div class="seg sug-filter" role="group" aria-label="Filtrar pela thumb">
           ${[["all", "Todas", "Vídeos com e sem thumb limpa"], ["clean", "Thumb limpa", "Só vídeos com pouco ou nenhum texto na thumb"],
             ["text", "Com texto", "Só vídeos com texto na thumb (ou ainda não analisada)"]]
@@ -168,15 +197,19 @@ function renderSuggest(force = false) {
     return;
   }
   const mine = all.filter((v) => sugIsHidden(v.id)).length;
-  const skipped = all.length - free.length - mine;
+  const skipped = all.length - freeAll.length - mine;
   const notes = [];
   if (skipped) notes.push(`${skipped === 1 ? "1 sugestão já está" : `${skipped} sugestões já estão`} na fila ou na Bilibili e ${skipped === 1 ? "foi pulada" : "foram puladas"}.`);
   if (sugHidden.list.length) notes.push(`${sugHidden.list.length === 1 ? "1 vídeo tirado" : `${sugHidden.list.length} vídeos tirados`} por você não ${sugHidden.list.length === 1 ? "aparece" : "aparecem"} mais.`);
   if (sug.filter !== "all" && pool.length && pool.length < SUG_SHOW)
     notes.push(`Só ${pool.length} dos ${free.length} candidatos ${sug.filter === "clean" ? "têm thumb limpa" : "têm texto na thumb"}.`);
+  if (sug.game !== "all" && free.length && free.length < SUG_SHOW)
+    notes.push(`Só ${free.length === 1 ? "1 candidato é" : `${free.length} candidatos são`} de ${gameLabel === "Outros" ? "outros jogos" : gameLabel}.`);
   notes.push(`A nota junta views, curtidas e comentários no YouTube, o quanto o jogo e o formato rendem na sua Bilibili, jogadores conhecidos na China e a duração.`);
   let body;
   if (show.length) body = `<div class="recent-row sug-row">${show.map((v, i) => sugTile(v, i + 1)).join("")}</div>`;
+  else if (sug.game !== "all" && !free.length && freeAll.length)
+    body = `<p class="muted small recent-empty">Nenhum candidato ${gameLabel === "Outros" ? "de outros jogos" : `de ${esc(gameLabel)}`} agora. Escolha <b>Todos</b> para ver os outros jogos.</p>`;
   else if (sug.filter !== "all" && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos ${sug.filter === "clean" ? "tem thumb limpa" : "tem texto na thumb"}. Escolha <b>Todas</b> para ver todos.</p>`;
   else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Nada a sugerir agora.</b><br><span class="muted small">Os vídeos mais promissores do canal já estão na fila ou na Bilibili. Clique em Atualizar para buscar mais.</span></div></div>`;
   box.innerHTML = head + body + `<p class="muted small recent-note">${notes.join(" ")}</p>`;
@@ -220,6 +253,12 @@ function initSuggest() {
     if (act === "filter") {
       sug.filter = SUG_FILTERS[btn.dataset.f] ? btn.dataset.f : "all";
       localStorage.setItem(SUG_FILTER_KEY, sug.filter);
+      renderSuggest(true);
+      return;
+    }
+    if (act === "game") {
+      sug.game = btn.dataset.g || "all";
+      localStorage.setItem(SUG_GAME_KEY, sug.game);
       renderSuggest(true);
       return;
     }

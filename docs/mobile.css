@@ -30,11 +30,11 @@ input.sr-only:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 
    a caixa ocupa a largura toda e os botões dividem o espaço; se ainda não couber, rola para o lado
    dentro da própria caixa em vez de vazar do card. */
 @media (max-width: 640px) {
-  .sug-filter, #id-filter { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .sug-filter::-webkit-scrollbar, #id-filter::-webkit-scrollbar { display: none; }
-  .sug-filter { flex: 1 1 100%; }
-  .sug-filter button { flex: 1 0 auto; padding: 4px 6px; gap: 4px; font-size: 13px; }
-  .sug-filter button b { min-width: 0; padding: 0 5px; font-size: 11px; }
+  .sug-filter, .sug-game, #id-filter { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .sug-filter::-webkit-scrollbar, .sug-game::-webkit-scrollbar, #id-filter::-webkit-scrollbar { display: none; }
+  .sug-filter, .sug-game { flex: 1 1 100%; }
+  .sug-filter button, .sug-game button { flex: 1 0 auto; padding: 4px 6px; gap: 4px; font-size: 13px; }
+  .sug-filter button b, .sug-game button b { min-width: 0; padding: 0 5px; font-size: 11px; }
   #id-filter button { flex: 0 0 auto; }
 }
 

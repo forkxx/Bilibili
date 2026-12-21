@@ -130,6 +130,7 @@ function zhPoll() {
 async function zhStart(extra = {}) {
   const it = state.editing;
   if (!it) return;
+  if (state.coverReading) { toast("A imagem da thumb ainda está abrindo. Espere um instante e tente de novo.", true); return; }
   zh.sending = true; zhRender();
   try {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

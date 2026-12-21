@@ -49,7 +49,7 @@ const STEP_OF = { new: 0, draft: 1, ready: 2, uploading: 3, done: 4 };
 
 const $ = (s) => document.querySelector(s);
 const state = {
-  repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, progress: null, shorts: [],
+  repo: "", token: "", queue: { items: [] }, sha: null, editing: null, coverFile: null, coverReading: null, progress: null, shorts: [],
   loaded: false, filter: localStorage.getItem("yt2bili.filter") || "active",
   view: localStorage.getItem("vitrine.view") || "list",
   raw: { items: [] },      // fila como está no GitHub
@@ -2006,6 +2006,7 @@ function openEditor(id) {
   if (!it) return;
   state.editing = it;
   state.coverFile = null;
+  state.coverReading = null;
   $("#ed-heading").textContent = it.status === "new" ? "Editar (ainda buscando dados do YouTube)"
     : it.status === "waiting" ? "Revisar e subir para a Bilibili" : "Editar";
   const bvAlready = onBili(it);
@@ -2151,6 +2152,40 @@ function editorError(msg, tab, field) {
   }
 }
 
+/**
+ * Lê a thumb para a memória assim que ela é escolhida. No Android o acesso ao arquivo pode acabar
+ * antes de aprovar (NotReadableError), então o arquivo original não pode ser guardado para depois.
+ */
+async function pickCover() {
+  const input = $("#ed-cover-file");
+  const file = input.files[0];
+  const reading = file ? {} : null; // identifica esta escolha: outra imagem ou outro vídeo a cancela
+  state.coverFile = null;
+  state.coverReading = reading;
+  $("#ed-error").classList.add("hidden");
+  $("#tb-thumb").classList.remove("has-error");
+  syncEditorVisibility();
+  if (!file) return;
+  let error = null;
+  if (file.size > 20 * 1024 * 1024) error = "Imagem muito grande (máx. 20 MB).";
+  else {
+    try {
+      const copy = new File([await file.arrayBuffer()], file.name, { type: file.type });
+      if (state.coverReading !== reading) return;
+      state.coverFile = copy;
+    } catch (_) {
+      if (state.coverReading !== reading) return;
+      error = "O aparelho não deixou abrir essa imagem. Escolha de novo; se ela estiver na nuvem (Google Fotos, Drive), baixe a imagem antes.";
+    }
+  }
+  state.coverReading = null;
+  if (error) {
+    input.value = ""; // permite escolher o mesmo arquivo outra vez
+    editorError(error, "thumb", "#ed-cover-file");
+  }
+  syncEditorVisibility();
+}
+
 async function saveEditor(approve, goNext = false) {
   const it = state.editing;
   const nextId = goNext ? edNeighbor(1) : null;
@@ -2170,6 +2205,7 @@ async function saveEditor(approve, goNext = false) {
     if (!tid) return editorError("Escolha a categoria.", "texto", "#cat-search");
   }
   const coverMode = radio("ed-cover");
+  if (coverMode === "custom" && state.coverReading) return editorError("A imagem da thumb ainda está abrindo. Espere um instante e tente de novo.");
   if (coverMode === "custom" && !state.coverFile && (!it.cover || it.cover === "youtube")) {
     return editorError("Escolha a imagem da thumb ou marque a original do YouTube.", "thumb", "#ed-cover-file");
   }
@@ -2184,7 +2220,6 @@ async function saveEditor(approve, goNext = false) {
   try {
     let cover = coverMode === "youtube" ? "youtube" : coverMode === "zh" ? zhPath : it.cover;
     if (coverMode === "custom" && state.coverFile) {
-      if (state.coverFile.size > 20 * 1024 * 1024) throw new Error("Imagem muito grande (máx. 20 MB).");
       toast("Enviando a thumb...");
       cover = await uploadCover(it.id, state.coverFile);
     }
@@ -2724,7 +2759,7 @@ function init() {
   document.querySelectorAll('input[name="ed-copyright"], input[name="ed-cover"], input[name="ed-when"]')
     .forEach((r) => r.addEventListener("change", syncEditorVisibility));
   $("#ed-cover-download").onclick = downloadCover;
-  $("#ed-cover-file").onchange = () => { state.coverFile = $("#ed-cover-file").files[0] || null; syncEditorVisibility(); };
+  $("#ed-cover-file").onchange = pickCover;
   $("#ed-save").onclick = () => saveEditor(false);
   $("#ed-approve").onclick = () => saveEditor(true);
   $("#ed-approve-next").onclick = () => saveEditor(true, true);

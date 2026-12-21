@@ -8569,7 +8569,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T05:35:06+00:00",
+      "updated_at": "2026-12-21T05:35:20+00:00",
       "error": null,
       "step": null,
       "yt": {
@@ -8613,7 +8613,14 @@
       "force_reupload": false,
       "stale_retries": null,
       "resumed": null,
-      "cached_bytes": null
+      "cached_bytes": null,
+      "review": {
+        "recheck": false,
+        "checked_at": "2026-12-21T05:35:20+00:00",
+        "kind": "review",
+        "label": "Em análise",
+        "reason": null
+      }
     }
   ]
 }

@@ -8826,6 +8826,20 @@
       "updated_at": "2026-12-21T21:50:16.521Z",
       "error": null,
       "step": null
+    },
+    {
+      "id": "mxxt7skltro5",
+      "url": "https://www.youtube.com/watch?v=-yoA4RzPty8",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-21T21:51:23.494Z",
+      "title": "WARCRAFT 3 REFORGED: PATO SURPREENDE?! PaTo (Elfos) vs. Foggy (Elfos) | WC3 Rara",
+      "desc": "WARCRAFT 3 REFORGED: PATO SURPREENDE?! PaTo (Elfos) vs. Foggy (Elfos) | WC3 Rara",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null
     }
   ]
 }

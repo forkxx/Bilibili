@@ -39,3 +39,22 @@ function stripGamePrefix(title) {
   }
   return t;
 }
+
+// Botões do editor para pôr o jogo no começo do título (para vídeos que não têm "AGE OF EMPIRES 2:" etc. no título).
+// [nome curto no botão, prefixo]; os prefixos são os mesmos de GAME_PREFIX_RULES.
+const GAME_TAG_BUTTONS = [
+  ["WC3", "【魔兽争霸3】"],
+  ["AoE2", "【帝国时代2】"],
+  ["AoM", "【神话时代】"],
+  ["AoE3", "【帝国时代3】"],
+  ["AoE4", "【帝国时代4】"],
+  ["SC2", "【星际争霸2】"],
+  ["BFME2", "【中土之战2】"],
+];
+
+/** Título com o prefixo do jogo trocado por `prefix` (tira o prefixo que já houver). Se já for esse, tira. */
+function toggleGamePrefix(title, prefix) {
+  const rest = stripGamePrefix(String(title || "")).trimStart();
+  if (String(title || "").trimStart().startsWith(prefix)) return rest;
+  return prefix + rest;
+}

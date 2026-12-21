@@ -8524,7 +8524,7 @@
     {
       "id": "mxwtw62tyitb",
       "url": "https://www.youtube.com/watch?v=Ml4qdjjqrHw",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-21T05:22:34.565Z",
       "title": "【魔兽争霸3】QUE RANKED RIDÍCULA FOI ESSA?! WC3 1v1",
@@ -8547,9 +8547,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T05:34:11+00:00",
+      "updated_at": "2026-12-21T05:35:06+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "Ml4qdjjqrHw",
         "title": "WARCRAFT 3 REFORGED: QUE RANKED RIDÍCULA FOI ESSA?! WC3 1v1 gameplay em português PT-BR",
@@ -8584,7 +8584,14 @@
         "channel": "Forkxx",
         "upload_date": "20261019"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50734574229"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50734574229",
+      "uploaded_at": "2026-12-21T05:35:06+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

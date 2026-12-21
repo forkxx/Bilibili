@@ -315,11 +315,11 @@ def same_video(title: str, dur: int, bili: list) -> bool:
 DUR_TOL = 15  # segundos de diferença aceitos entre a duração no YouTube e na Bilibili
 
 
-def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
+def known_on_bilibili() -> tuple[set[str], dict[str, list], dict[str, list]]:
     """IDs do YouTube, títulos normalizados e chaves de título (com a duração na Bilibili, se conhecida)
     que já estão na fila ou na conta da Bilibili."""
     ids: set[str] = set()
-    titles: set[str] = set()
+    titles: dict[str, list] = {}  # título normalizado -> durações na Bilibili (None se desconhecida)
     cores: dict[str, list] = {}
     by_dur: list = []
     for it in read_json(QUEUE_PATH).get("items") or []:
@@ -330,8 +330,8 @@ def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
         ids.update(b.get("yt") or [])
         t = norm_title(b.get("title") or "")  # não usa "n": pode ter sido gravado com a regra antiga
         if t:
-            titles.add(t)
-            titles.add(t.replace("reforged", ""))
+            for key in {t, t.replace("reforged", "")}:
+                titles.setdefault(key, []).append(b.get("duration"))
         k = core_key(b.get("title") or "")
         if len(k) >= 12:  # chave curta demais ("WARCRAFT 3:") reconheceria vídeos que não são o mesmo
             cores.setdefault(k, []).append((b.get("duration"), suffix_key(b.get("title") or "")))
@@ -341,11 +341,17 @@ def known_on_bilibili() -> tuple[set[str], set[str], dict[str, list]]:
     return ids, titles, cores
 
 
-def is_known(v: dict, ids: set[str], titles: set[str], cores: dict[str, list] | None = None) -> bool:
+def dur_ok(bili_dur, yt_dur) -> bool:
+    """Mesma duração (ou alguma delas desconhecida). Partidas da mesma série (J1, J2...) têm o mesmo
+    título encurtado na Bilibili e só se distinguem pela duração."""
+    return not bili_dur or not yt_dur or abs(int(bili_dur) - int(yt_dur)) <= DUR_TOL
+
+
+def is_known(v: dict, ids: set[str], titles: dict[str, list], cores: dict[str, list] | None = None) -> bool:
     if v["id"] in ids or v["id"] in HIDDEN:
         return True
     t = norm_title(v["title"])
-    if t and (t in titles or t.replace("reforged", "") in titles):
+    if t and any(dur_ok(d, v.get("duration")) for d in titles.get(t, []) + titles.get(t.replace("reforged", ""), [])):
         return True
     if same_video(v["title"], v.get("duration") or 0, (cores or {}).get("") or []):
         return True
@@ -590,7 +596,42 @@ def save(data: dict) -> None:
     raise RuntimeError(f"Não consegui gravar {DATA_REL} no repositório")
 
 
+def prune() -> int:
+    """Tira da lista já gravada os vídeos que entraram na fila ou apareceram na conta da Bilibili desde a
+    última análise (roda de hora em hora no workflow da fila, depois de atualizar data/bilibili.json).
+    Assim o site não depende só da comparação simples de título dele para esconder o que já foi enviado."""
+    for attempt in range(6):
+        if PUSH:
+            git("fetch", "--quiet", "origin")
+            git("reset", "--quiet", "--hard", "origin/" + BRANCH)
+        data = read_json(DATA_PATH)
+        if not data.get("videos"):
+            return 0
+        ids, titles, cores = known_on_bilibili()
+        keep = [v for v in data["videos"] if not is_known(v, ids, titles, cores)]
+        gone = len(data["videos"]) - len(keep)
+        if not gone:
+            log("[sugestões] nenhuma sugestão nova na fila ou na Bilibili")
+            return 0
+        data["videos"] = keep
+        DATA_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+        log(f"[sugestões] {gone} sugestão(ões) já na fila ou na Bilibili saíram da lista")
+        if not PUSH:
+            return 0
+        git("config", "user.name", "github-actions[bot]")
+        git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
+        git("add", DATA_REL)
+        git("commit", "--quiet", "-m", f"sugestões: {gone} já na fila ou na Bilibili saíram da lista")
+        if git("push", "--quiet", "origin", "HEAD:" + BRANCH, check=False).returncode == 0:
+            return 0
+        time.sleep(2 + attempt * 3)
+    log("[sugestões] não consegui gravar a lista sem os já enviados")
+    return 0
+
+
 def main() -> int:
+    if "--prune" in sys.argv[1:]:
+        return prune()
     old = read_json(DATA_PATH)
     cid = channel_id()
     if not cid:

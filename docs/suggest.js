@@ -80,7 +80,7 @@ async function sugSetHidden(v, hide) {
 }
 
 /** Ainda pode ir para a Bilibili? (não está na fila em nenhum status nem na conta) */
-const sugFree = (v) => !sugIsHidden(v.id) && !queuedByVid(v.id) && !biliMatch(v.id, v.title);
+const sugFree = (v) => !sugIsHidden(v.id) && !queuedByVid(v.id) && !biliMatchDur(v.id, v.title, v.duration);
 const sugClean = (v) => !!v.thumb?.clean;
 const SUG_FILTERS = { all: () => true, clean: sugClean, text: (v) => !sugClean(v) };
 

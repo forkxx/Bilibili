@@ -8722,16 +8722,33 @@
     {
       "id": "mxxq0qt2bg9r",
       "url": "https://www.youtube.com/watch?v=AxlDHESOtIw",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-21T20:21:55.766Z",
-      "title": "AGE OF EMPIRES 2: Goku vs. Gengar | AOE2 TTL 6: Bronze League",
-      "desc": "AGE OF EMPIRES 2: Goku vs. Gengar | AOE2 TTL 6: Bronze League",
-      "tags": [],
+      "title": "【帝国时代2】Goku vs. Gengar | AOE2 TTL 6: Bronze League",
+      "desc": "【帝国时代2】Goku vs. Gengar | AOE2 TTL 6: Bronze League",
+      "tags": [
+        "Age of Empires 2",
+        "AOE2",
+        "RTS",
+        "AOE",
+        "Age of Empires",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-21T20:22:18.484Z",
+      "error": null,
+      "step": null
     }
   ]
 }

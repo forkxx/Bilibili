@@ -1,22 +1,22 @@
 {
- "checked_at": "2026-12-21T05:35:45+00:00",
+ "checked_at": "2026-12-21T15:43:05+00:00",
  "count": 162,
  "videos": [
-  {
-   "bv": "BV1QkUozDE45",
-   "title": "【魔兽争霸3】QUE RANKED RIDÍCULA FOI ESSA?! WC3 1v1",
-   "n": "querankedridículafoiessawc31v1",
-   "yt": [],
-   "ctime": 1797831305,
-   "duration": null
-  },
   {
    "bv": "BV1hkUozDEdV",
    "title": "【魔兽争霸3】Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga",
    "n": "fortitudehumanosvslifeelfoswc3superli",
    "yt": [],
    "ctime": 1797831170,
-   "duration": null
+   "duration": 4888
+  },
+  {
+   "bv": "BV1QkUozDE45",
+   "title": "【魔兽争霸3】QUE RANKED RIDÍCULA FOI ESSA?! WC3 1v1",
+   "n": "querankedridículafoiessawc31v1",
+   "yt": [],
+   "ctime": 1797831305,
+   "duration": 1276
   },
   {
    "bv": "BV1azUozXEmd",
@@ -24,7 +24,7 @@
    "n": "dogaovsdanielaoe2warlordsvbymembtvquali",
    "yt": [],
    "ctime": 1797830829,
-   "duration": 2569
+   "duration": 2570
   },
   {
    "bv": "BV1RVUZzbERM",

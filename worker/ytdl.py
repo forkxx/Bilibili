@@ -26,6 +26,9 @@ BLOCK_SIGNS = (
     # O YouTube mandou o vídeo para um servidor só com IPv6 e o runner do GitHub não tem IPv6:
     # outra execução (outra máquina/IP) costuma receber outro servidor
     "Address family for hostname not supported", "Network is unreachable",
+    # Mesmo bloqueio de IP, com outra cara: 403 no vídeo/na API e "só imagens disponíveis"
+    # (o YouTube não entrega nenhum formato de vídeo para o IP bloqueado)
+    "HTTP Error 403", "Requested format is not available",
 )
 
 

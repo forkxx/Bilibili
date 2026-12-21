@@ -8629,7 +8629,7 @@
     {
       "id": "mxxg1eotuc5c",
       "url": "https://www.youtube.com/watch?v=qH3DE6bhExY",
-      "status": "error",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-21T15:42:30.557Z",
       "title": "【魔兽争霸3】Hawk (Humanos) vs. Sonik (Elfos) | W3Champions Season 11 J1",
@@ -8652,8 +8652,8 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T15:46:43+00:00",
-      "error": "padrão: ERROR: unable to download video data: HTTP Error 403: Forbidden\n(+3 tentativa(s) alternativa(s) também falharam: sem cookies: ERROR: [youtube] qH3DE6bhExY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U | com cookies, clientes web_safari/mweb: ERROR: [youtube] qH3DE6bhExY: Requested format is not available. Use --list-formats for a list of available formats | sem cookies, clientes web_safari/mweb: ERROR: [youtube] qH3DE6bhExY: Failed to extract any player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U)",
+      "updated_at": "2026-12-21T16:56:49+00:00",
+      "error": null,
       "step": null,
       "yt": {
         "id": "qH3DE6bhExY",
@@ -8698,7 +8698,8 @@
         "upload_date": "20220729"
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50837067110",
-      "failed_status": "ready"
+      "next_try_at": null,
+      "yt_blocks": 0
     }
   ]
 }

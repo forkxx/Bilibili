@@ -8452,7 +8452,7 @@
     {
       "id": "mxwtv9jlmqra",
       "url": "https://www.youtube.com/watch?v=2PkdtknSYLM",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-21T05:21:52.401Z",
       "title": "【魔兽争霸3】Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga",
@@ -8475,9 +8475,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-21T05:30:27+00:00",
+      "updated_at": "2026-12-21T05:32:51+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "2PkdtknSYLM",
         "title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Life (Elfos)! WC3 Super Liga Chinesa S2 Quartas",
@@ -8512,7 +8512,14 @@
         "channel": "Forkxx",
         "upload_date": "20260214"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50734574229"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50734574229",
+      "uploaded_at": "2026-12-21T05:32:51+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxwtw62tyitb",

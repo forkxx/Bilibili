@@ -251,6 +251,7 @@ async function loadJobs() {
     state.data.items ||= [];
     state.sha = f.sha;
     cachePut("cortes", state.data);
+    state.data = outbox.apply(state.data);
     return changed;
   } catch (e) {
     if (e.status !== 404) throw e;
@@ -261,8 +262,35 @@ async function loadJobs() {
   }
 }
 
-/** Lê a versão mais nova, aplica `fn` e grava. Repete em caso de conflito. */
+const outbox = makeOutbox("cortes"); // mudanças feitas sem internet
+
+/** Grava uma mudança. Sem internet, guarda neste aparelho e manda quando a conexão voltar. */
 async function mutate(fn, message) {
+  const before = structuredClone(state.data);
+  try {
+    await mutateNow(fn, message);
+  } catch (e) {
+    if (!isOffline(e) || !before.items.length) throw e;
+    const after = structuredClone(before);
+    fn(after);
+    outbox.add(before, after, message);
+    state.data = after;
+    render();
+    setTimeout(() => toast(OUTBOX_MSG), 30); // por cima do aviso de quem chamou
+  }
+}
+
+async function flushOutbox() {
+  if (!outbox.size() || state.flushing) return;
+  state.flushing = true;
+  try {
+    const r = await outbox.flush(mutateNow);
+    if (r) toast(`${r.sent === 1 ? "A mudança feita" : `As ${r.sent} mudanças feitas`} sem internet já ${r.sent === 1 ? "foi enviada" : "foram enviadas"}.`);
+  } finally { state.flushing = false; }
+}
+
+/** Lê a versão mais nova, aplica `fn` e grava. Repete em caso de conflito. */
+async function mutateNow(fn, message) {
   for (let attempt = 0; attempt < 5; attempt++) {
     await loadJobs();
     fn(state.data);
@@ -528,6 +556,13 @@ function setClipTimes(key, start, end) {
   render();
 }
 
+/** O vídeo pronto foi gerado com outras opções (dá para gerar de novo com as mudanças). */
+function clipStale(job, clip, c = view(job, clip)) {
+  const r = clip.rendered;
+  return !!(c.status === "done" && r && (RENDER_KEYS.some((k) => String(renderVal(r, k)) !== String(renderVal(c, k))) ||
+    (c.layout === "cam" && !sameCam(r.cam, camOf(job)))));
+}
+
 function clipCard(job, clip) {
   const c = view(job, clip);
   const key = clipKey(job.id, clip.id);
@@ -535,9 +570,7 @@ function clipCard(job, clip) {
   const [label, cls, ic] = CLIP_STATUS[c.status] || [c.status, "draft", "dot"];
   const dur = (c.end - c.start);
   const busy = ["approved", "rendering"].includes(c.status);
-  const r = clip.rendered;
-  const outdated = c.status === "done" && r && (RENDER_KEYS.some((k) => String(renderVal(r, k)) !== String(renderVal(c, k))) ||
-    (c.layout === "cam" && !sameCam(r.cam, camOf(job))));
+  const outdated = clipStale(job, clip, c);
   const files = clipFiles(c);
   const main = files.find(([f]) => f === "9:16") || files[0];
   const showVideo = c.status === "done" && main && state.playing !== key;
@@ -683,6 +716,7 @@ function clipTile(job, clip, open) {
 /** Cortes em grade; o editor completo abre só para o corte escolhido. */
 function clipsHtml(job, clips) {
   if (!clips.length) return job.status === "ready" ? `<p class="muted">Nenhum corte para mostrar.</p>` : "";
+  if (M.on()) return `<div class="clip-grid">${clips.map((c) => clipTile(job, c, false)).join("")}</div>`; // a edição abre em tela cheia
   let openId = state.open[job.id];
   if (openId === undefined || (openId && !clips.some((c) => c.id === openId))) openId = clips[0].id;
   // O mesmo corte não abre duas vezes: se está aberto no "Top 10", fica fechado aqui
@@ -768,13 +802,15 @@ function stagesHtml(job) {
     </div>`;
 }
 
+const CLIP_ORDER = { rendering: 0, approved: 1, done: 2, error: 3, suggested: 4, rejected: 5 };
+const sortClips = (list) => list.sort((a, b) => (CLIP_ORDER[a.status] ?? 9) - (CLIP_ORDER[b.status] ?? 9) || (b.score ?? -1) - (a.score ?? -1));
+
 function jobCard(job) {
   const [label, cls, ic] = JOB_STATUS[job.status] || [job.status, "draft", "dot"];
   const thumb = thumbOf(job, "mqdefault");
   const showRejected = $("#show-rejected").checked;
   const clips = (job.clips || []).filter((c) => showRejected || c.status !== "rejected");
-  const order = { rendering: 0, approved: 1, done: 2, error: 3, suggested: 4, rejected: 5 };
-  clips.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || (b.score ?? -1) - (a.score ?? -1));
+  sortClips(clips);
   const signals = { heatmap: "mais assistidos", audio: "áudio", transcricao: "transcrição", transcricao_parcial: "transcrição dos melhores trechos",
     chat: "chat da live", clips: "clipes da Twitch" };
   const info = [];
@@ -842,7 +878,8 @@ function renderTwitch() {
   else status = "A primeira verificação acontece em até 1 hora, ou agora se clicar em Verificar agora.";
   if (on && t.last_found?.at) status += ` Último VOD novo encontrado ${timeHtml(t.last_found.at, fmtAgo(t.last_found.at))}.`;
   if (on && t.check_now) status += " Verificação pedida, começa em instantes…";
-  el.innerHTML = `<div class="row space wrap"><h2 id="tw-h">VODs da Twitch automáticos</h2>${on ? badgeHtml("Ligado", "done", "check") : badgeHtml("Desligado", "info", "dot")}</div>
+  el.innerHTML = `<button type="button" id="tw-sum" class="m-sum"><span class="ms-l"><b>VODs da Twitch automáticos</b><small>${on ? "Ligado" : "Desligado"}</small></span>${icon("right")}</button>
+    <div class="row space wrap"><h2 id="tw-h">VODs da Twitch automáticos</h2>${on ? badgeHtml("Ligado", "done", "check") : badgeHtml("Desligado", "info", "dot")}</div>
     <p class="muted small">Quando uma live sua termina, o VOD entra na lista abaixo e é analisado sozinho, com as opções de
       "Analisar um vídeo", antes de a Twitch apagar. Confere a cada hora.</p>
     <div class="grid3">
@@ -933,6 +970,8 @@ function renderTop() {
 
 function render() {
   renderTwitch();
+  M.setCuts(state.data.items.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "suggested").length, 0));
+  if (M.on()) { renderPhone(); return; }
   renderTop();
   const items = [...state.data.items].reverse();
   $("#jobs").setAttribute("aria-busy", "false");
@@ -955,11 +994,15 @@ function render() {
 // ------------------------------------------------------------------ actions
 async function refresh(force = true) {
   try {
+    await flushOutbox();
     const changed = await loadJobs();
+    state.offline = false;
     if (force || changed) render();
     loadRuns();
   } catch (e) {
     const f = friendlyError(e.message);
+    if (isOffline(e) && state.offline) return; // já avisou que está sem internet
+    state.offline = isOffline(e);
     toast(e.status ? `${f.title}. ${f.hint}` : e.message, true);
   }
 }
@@ -1274,6 +1317,8 @@ function init() {
   if (!ok) return;
 
   $("#add-btn").onclick = addJob;
+  const optSum = () => { $("#add-opts-sum").textContent = `Opções: ${$("#add-count").value || 8} cortes de ${$("#add-min").value || 20} a ${$("#add-max").value || 60} s`; };
+  ["#add-count", "#add-min", "#add-max"].forEach((id) => $(id).addEventListener("input", optSum));
   const twDirty = () => { state.twitchEdit = true; $("#tw-save").classList.remove("hidden"); };
   $("#twitch").addEventListener("input", (ev) => { if (ev.target.matches("input, select")) twDirty(); });
   $("#twitch").addEventListener("change", (ev) => { if (ev.target.matches("input, select")) twDirty(); });
@@ -1297,6 +1342,7 @@ function init() {
   };
   const area = $("#main"); // a lista de vídeos e o Top 10 usam os mesmos controles
   area.addEventListener("click", (ev) => {
+    if (phoneClick(ev)) return;
     const go = ev.target.closest("[data-goto]");
     if (go) {
       ev.preventDefault();
@@ -1501,15 +1547,16 @@ function init() {
     try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
   }
   refresh(true);
+  addEventListener("online", () => refresh(true));
   loadQueueVideos();
   // Relógio das etapas da análise corre a cada segundo, sem redesenhar a página
   setInterval(() => {
-    document.querySelectorAll("#jobs [data-since]").forEach((el) => { el.textContent = fmtDur((Date.now() - Date.parse(el.dataset.since)) / 1000); });
+    document.querySelectorAll("#jobs [data-since], #scr-view [data-since]").forEach((el) => { el.textContent = fmtDur((Date.now() - Date.parse(el.dataset.since)) / 1000); });
   }, 1000);
   // Atualiza sozinho enquanto algo estiver em andamento, sem atrapalhar edição ou prévia tocando
   setInterval(() => {
     if (document.visibilityState !== "visible" || state.playing || rdrag || cdrag || state.twitchEdit) return;
-    if (document.activeElement?.matches?.("#jobs input, #jobs select, #top10 input, #top10 select")) return;
+    if (document.activeElement?.matches?.("#jobs input, #jobs select, #top10 input, #top10 select, #scr-clip input, #scr-clip select")) return;
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||
       (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||

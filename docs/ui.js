@@ -31,6 +31,7 @@ const ICONS = {
   key: '<circle cx="5.5" cy="10.5" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.7 8.3L13.5 2.5M11 5l1.8 1.8M9.5 6.5l1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   image: '<rect x="2" y="2.5" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.8" cy="6.2" r="1.3" fill="currentColor"/><path d="M2.5 12l3.8-3.6 2.5 2.3 2-1.8 3 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
   translate: '<path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.5 2.5 2 4.3 4.5 5.5M7.5 3.5c-.5 2.5-2 4.3-4.5 5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8.5 14l3-7.5 3 7.5M9.6 11.5h3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  bell: '<path d="M4 11V7.2a4 4 0 0 1 8 0V11l1 1.2H3zM6.7 13.8a1.4 1.4 0 0 0 2.6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>',
   bulb: '<path d="M5.5 11.5h5M6.3 13.8h3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 1.8a4.4 4.4 0 0 0-2.6 8c.4.3.6.8.6 1.2v.5h4v-.5c0-.4.2-.9.6-1.2A4.4 4.4 0 0 0 8 1.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
   film: '<rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 2.5v11M11 2.5v11M2 6h3M2 10h3M11 6h3M11 10h3" stroke="currentColor" stroke-width="1.3"/>',
   up2: '<path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -62,6 +63,8 @@ function toast(msg, opts = {}) {
   if (typeof opts === "boolean") opts = { error: opts };
   const box = document.getElementById("toast");
   if (!box) return;
+  if (isOffline(msg)) { msg = OFFLINE_MSG; opts = { ...opts, error: true }; }
+  if (typeof M !== "undefined") M.toastHost();
   const ms = opts.ms || (opts.action ? 8000 : 0) || Math.min(12000, Math.max(opts.error ? 7000 : 4000, String(msg).length * 70));
   box.innerHTML = `<div class="toast-card${opts.error ? " error" : ""}">
       ${icon(opts.error ? "alert" : "check")}<span class="toast-msg"></span>
@@ -130,7 +133,12 @@ function fmtDuration(sec) {
 }
 
 // ------------------------------------------------------------------ erros explicados
+/** Falha de rede do próprio navegador ("Failed to fetch"): sem internet, e não um erro do GitHub. */
+const isOffline = (e) => !e?.status && /Failed to fetch|NetworkError|Load failed|network error/i.test(e?.message ?? e ?? "");
+const OFFLINE_MSG = "Sem internet agora. Você está vendo os dados salvos neste aparelho.";
+
 const ERROR_RULES = [
+  [/Failed to fetch|NetworkError|Load failed/i, "Sem internet", "Confira a conexão. Os dados salvos neste aparelho continuam na tela."],
   [/Login da Bilibili não configurado/i, "Falta configurar o login da Bilibili",
     "Crie o secret BILIBILI_COOKIES_JSON (ou BILIBILI_SESSDATA + BILIBILI_BILI_JCT) no GitHub. O passo a passo está no README."],
   [/-101|账号未登录|未登录|not ?logged|SESSDATA|cookie.{0,40}(expir|inv[aá]lid)/i, "O login da Bilibili expirou",
@@ -178,14 +186,88 @@ function hydrateIcons(root = document) {
   root.querySelectorAll("i[data-icon]").forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 }
 
-// ------------------------------------------------------------------ dados da última visita (só nesta aba)
-/** Guarda a última versão dos dados de cada página para mostrar na hora ao voltar, antes de atualizar. */
+// ------------------------------------------------------------------ dados da última visita (neste aparelho)
+/** Guarda a última versão dos dados de cada página: o site abre com ela na hora, até sem internet, e atualiza em seguida. */
 function cacheGet(key) {
-  try { return JSON.parse(sessionStorage.getItem(`vitrine.c.${key}`) || "null"); } catch (_) { return null; }
+  try { return JSON.parse(localStorage.getItem(`vitrine.c.${key}`) || "null"); } catch (_) { return null; }
 }
 function cachePut(key, value) {
-  try { sessionStorage.setItem(`vitrine.c.${key}`, JSON.stringify(value)); } catch (_) { /* cheio ou bloqueado */ }
+  try { localStorage.setItem(`vitrine.c.${key}`, JSON.stringify(value)); }
+  catch (_) { try { localStorage.removeItem(`vitrine.c.${key}`); } catch (e) { /* bloqueado */ } } // cheio: melhor nada do que dado velho
 }
+/** Apaga os dados guardados (ao tirar o token deste navegador). */
+function cacheClear() {
+  try { Object.keys(localStorage).filter((k) => k.startsWith("vitrine.c.")).forEach((k) => localStorage.removeItem(k)); } catch (_) { /* bloqueado */ }
+}
+
+// ------------------------------------------------------------------ mudanças feitas sem internet
+// O que muda na fila ou nos cortes sem conexão fica guardado como "remendo" (só os campos que mudaram) e é
+// aplicado na versão mais nova do GitHub quando a internet volta, sem passar por cima do que mudou por lá.
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const isIdList = (v) => Array.isArray(v) && v.every((x) => isObj(x) && x.id);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function diffPatch(a, b) {
+  if (same(a, b)) return null;
+  if (isObj(a) && isObj(b)) {
+    const set = {};
+    for (const k of Object.keys(b)) { const d = diffPatch(a[k], b[k]); if (d) set[k] = d; }
+    return { o: set, del: Object.keys(a).filter((k) => !(k in b)) };
+  }
+  if (isIdList(a) && isIdList(b) && (a.length || b.length)) {
+    const old = new Map(a.map((x) => [x.id, x])), ids = new Set(b.map((x) => x.id)), l = {};
+    for (const x of b) if (old.has(x.id)) { const d = diffPatch(old.get(x.id), x); if (d) l[x.id] = d; }
+    return { l, rm: a.filter((x) => !ids.has(x.id)).map((x) => x.id), add: b.filter((x) => !old.has(x.id)) };
+  }
+  return { s: b, w: a ?? null };
+}
+/** Devolve o valor com o remendo. Item que mudou de status no GitHub nesse meio-tempo fica como está lá (conta em `skip`). */
+function applyPatch(a, p, skip = { n: 0 }) {
+  if ("o" in p) {
+    const out = isObj(a) ? { ...a } : {};
+    for (const [k, d] of Object.entries(p.o)) out[k] = applyPatch(out[k], d, skip);
+    for (const k of p.del) delete out[k];
+    return out;
+  }
+  if ("l" in p) {
+    const list = Array.isArray(a) ? a : [];
+    const out = [];
+    for (const x of list) {
+      const st = p.l[x.id]?.o?.status;
+      const moved = st && (x.status ?? null) !== st.w && x.status !== st.s;
+      if (p.rm.includes(x.id)) { if (x.status === "uploading") { skip.n++; out.push(x); } }
+      else if (p.l[x.id] && !moved) out.push(applyPatch(x, p.l[x.id], skip));
+      else { if (moved) skip.n++; out.push(x); }
+    }
+    for (const x of p.add) if (!out.some((y) => y.id === x.id)) out.push(x);
+    return out;
+  }
+  return p.s;
+}
+
+/** Caixa de saída de um arquivo do repositório (fila ou cortes). */
+function makeOutbox(key) {
+  const K = `vitrine.saida.${key}`;
+  const read = () => { try { return JSON.parse(localStorage.getItem(K) || "[]"); } catch (_) { return []; } };
+  const write = (list) => { if (list.length) localStorage.setItem(K, JSON.stringify(list)); else localStorage.removeItem(K); };
+  return {
+    size: () => read().length,
+    /** Guarda a diferença entre `before` e `after`. */
+    add(before, after, message) { const p = diffPatch(before, after); if (p) write([...read(), { p, message }]); },
+    apply(data) { return read().reduce((d, x) => applyPatch(d, x.p), data); },
+    /** Manda tudo com `mutate(fn, mensagem)`; só esvazia depois de gravar. Devolve quantas foram e quantas não couberam mais. */
+    async flush(mutate) {
+      const list = read();
+      if (!list.length) return null;
+      const skip = { n: 0 };
+      await mutate((d) => { skip.n = 0; for (const x of list) Object.assign(d, applyPatch(d, x.p, skip)); },
+        [...new Set(list.map((x) => x.message))].join(" + ").slice(0, 200));
+      write(read().slice(list.length));
+      return { sent: list.length, skipped: skip.n };
+    },
+  };
+}
+const OUTBOX_MSG = "Sem internet. Guardei a mudança neste aparelho e mando sozinho quando a conexão voltar.";
 
 // ------------------------------------------------------------------ ponto na engrenagem quando uma conexão pede atenção
 /** level: "ok" | "warn" | "bad". Guardado no navegador para as outras páginas mostrarem o ponto também. */

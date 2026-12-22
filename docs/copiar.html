@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="celular.css">
   <link rel="stylesheet" href="copiar.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
@@ -60,13 +61,13 @@
 
     <section class="card" aria-labelledby="pre-h">
       <h2 id="pre-h">Prefixos de jogo</h2>
-      <p class="muted small">Vão no começo do título, sem espaço depois do 】. É assim que o público chinês busca cada jogo na Bilibili.</p>
+      <p class="muted small" data-help="Prefixos de jogo">Vão no começo do título, sem espaço depois do 】. É assim que o público chinês busca cada jogo na Bilibili.</p>
       <ul id="prefix-list" class="copy-list"></ul>
     </section>
 
     <section id="notes" class="card" aria-labelledby="notes-h">
       <h2 id="notes-h">Notas (PC ↔ celular)</h2>
-      <p class="muted small">Cole um texto aqui no PC, salve, e abra esta aba no celular para copiar. As notas ficam no repositório <b>criptografadas com a sua senha</b>: o repositório é público, mas sem a senha ninguém consegue ler. Use a mesma senha nos dois aparelhos (ela fica guardada só neste navegador).</p>
+      <p class="muted small" data-help="Notas">Cole um texto aqui no PC, salve, e abra esta aba no celular para copiar. As notas ficam no repositório <b>criptografadas com a sua senha</b>: o repositório é público, mas sem a senha ninguém consegue ler. Use a mesma senha nos dois aparelhos (ela fica guardada só neste navegador).</p>
       <form id="notes-lock" class="notes-lock hidden">
         <label for="notes-pass">Senha das notas</label>
         <div class="row wrap">
@@ -97,7 +98,7 @@
         <h2 id="todo-h">Títulos para trocar à mão</h2>
         <a class="btn ghost small" href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener"><i data-icon="external"></i>Abrir 稿件管理</a>
       </div>
-      <p class="muted small">Vídeos da sua conta que ainda estão com o prefixo antigo. A Bilibili não deixa trocar esses pela automação (foram enviados pela ferramenta antiga). Copie o título novo, procure o BV no 稿件管理 e cole em 编辑. A lista se atualiza sozinha quando a lista de vídeos da conta é lida de novo (a cada 6 horas).</p>
+      <p class="muted small" data-help="Títulos para trocar à mão">Vídeos da sua conta que ainda estão com o prefixo antigo. A Bilibili não deixa trocar esses pela automação (foram enviados pela ferramenta antiga). Copie o título novo, procure o BV no 稿件管理 e cole em 编辑. A lista se atualiza sozinha quando a lista de vídeos da conta é lida de novo (a cada 6 horas).</p>
       <div id="todo-list" aria-live="polite"><p class="muted small">Carregando…</p></div>
     </section>
   </main>
@@ -110,6 +111,7 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
+  <script src="mobile.js"></script>
   <script src="prefixos.js"></script>
   <script src="copiar.js"></script>
   <script src="pwa.js"></script>

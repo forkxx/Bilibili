@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="celular.css">
   <link rel="stylesheet" href="shorts.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
@@ -70,13 +71,15 @@
 
     <section id="add" class="card hidden" aria-labelledby="add-h">
       <h2 id="add-h">Analisar um vídeo</h2>
-      <p class="muted small">Funciona com vídeos do YouTube e VODs da Twitch. O GitHub Actions baixa o áudio, lê o gráfico de
+      <p class="muted small" data-help="Analisar um vídeo">Funciona com vídeos do YouTube e VODs da Twitch. O GitHub Actions baixa o áudio, lê o gráfico de
         "mais assistidos" do YouTube (ou os clipes que o público fez na Twitch), mede os picos de áudio e transcreve a narração.
         Depois sugere os melhores trechos. Um vídeo de 1 hora leva uns 15 a 25 minutos; num VOD longo (mais de 1h30) só os
         trechos mais animados são transcritos, então um VOD de 6 horas leva mais ou menos 1 hora.</p>
       <label for="add-url" class="sr-only">Link do YouTube ou da Twitch</label>
-      <input id="add-url" list="queue-videos" placeholder="Link do YouTube, VOD da Twitch (twitch.tv/videos/…) ou um vídeo da fila">
+      <input id="add-url" list="queue-videos" data-ph-m="Link do YouTube ou da Twitch" placeholder="Link do YouTube, VOD da Twitch (twitch.tv/videos/…) ou um vídeo da fila">
       <datalist id="queue-videos"></datalist>
+      <details class="m-opts" open>
+      <summary id="add-opts-sum">Opções: 8 cortes de 20 a 60 s</summary>
       <div class="grid3">
         <label>Quantos cortes sugerir
           <input id="add-count" type="number" min="1" max="30" value="8">
@@ -88,6 +91,7 @@
           <input id="add-max" type="number" min="5" max="180" value="60">
         </label>
       </div>
+      </details>
       <div class="row end">
         <button id="add-btn" class="primary"><i data-icon="cut"></i>Analisar</button>
       </div>
@@ -107,6 +111,10 @@
         <div class="card job skeleton" aria-hidden="true"><div class="job-head"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div></div>
       </div>
     </section>
+
+    <!-- Celular: cortes de um vídeo e edição do corte em tela cheia (cortes-celular.js) -->
+    <section id="scr-view" class="m-screen hidden" aria-label="Cortes do vídeo"></section>
+    <section id="scr-clip" class="m-screen hidden" aria-label="Editar o corte"></section>
   </main>
 
   <footer class="site-footer">
@@ -119,6 +127,8 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
+  <script src="mobile.js"></script>
+  <script src="cortes-celular.js"></script>
   <script src="shorts.js"></script>
   <script src="pwa.js"></script>
 </body>

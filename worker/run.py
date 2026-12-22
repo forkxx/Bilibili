@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import game_prefix
+import notify
 from watchdog import Stalled, YdlLogger, beat, run_watched
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,6 +142,7 @@ def update_item(item_id: str, expect: tuple[str, ...] | None = None, **fields) -
         if expect and item.get("status") not in expect:
             log(f"Item {item_id} está '{item.get('status')}' (esperado {'/'.join(expect)}); não mexi.")
             return None
+        old = dict(item)
         item.update(fields)
         write_queue(data)
         if not push:
@@ -151,6 +153,7 @@ def update_item(item_id: str, expect: tuple[str, ...] | None = None, **fields) -
         git("commit", "--quiet", "-m", f"fila: {item_id} -> {item.get('status')}")
         r = git("push", "--quiet", "origin", "HEAD:" + os.environ.get("BRANCH", "main"), check=False)
         if r.returncode == 0:
+            notify.item_changed(old, item)  # aviso no celular, se estiver configurado
             return item
         log(f"push falhou (tentativa {attempt + 1}): {r.stderr.strip()}")
         time.sleep(2 + attempt * 3)

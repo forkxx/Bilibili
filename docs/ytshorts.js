@@ -116,11 +116,11 @@ function renderYtShorts(force = false) {
   const box = $("#ytshorts");
   if (!box) return;
   const d = yts.data;
-  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${ytsHidden.list.length}|${yts.sort}|${yts.show}|${yts.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${ytsHidden.list.length}|${yts.sort}|${yts.show}|${yts.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|${!!state.cached}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
   if (!force && sig === yts.sig) return;
   yts.sig = sig;
-  box.classList.toggle("hidden", !state.token || !state.loadedOnce);
+  box.classList.toggle("hidden", !state.token || !(state.loadedOnce || state.cached));
   const all = d?.videos || [];
   const free = ytsSorted(all.filter(ytsFree));
   const show = free.slice(0, yts.show);

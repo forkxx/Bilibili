@@ -75,11 +75,11 @@ function renderRecent(force = false) {
   const d = recent.data;
   const all = d?.videos || [];
   const vids = all.filter(isRegular);
-  const sig = JSON.stringify(d) + `|${recent.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d) + `|${recent.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|${!!state.cached}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}:${i.bvid || ""}`).join(",");
   if (!force && sig === recent.sig) return;
   recent.sig = sig;
-  box.classList.toggle("hidden", !state.token || !state.loadedOnce);
+  box.classList.toggle("hidden", !state.token || !(state.loadedOnce || state.cached));
   // Só mostra o que ainda falta: some o que já está na fila (qualquer status) ou na conta da Bilibili
   const free = vids.filter((v) => recentState(v).free);
   const done = vids.length - free.length;

@@ -3,6 +3,7 @@
   "short_name": "Vitrine",
   "description": "Suporte para criadores: repost em várias plataformas e cortes para Shorts",
   "lang": "pt-BR",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -14,6 +15,11 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "share_title", "text": "share_text", "url": "share_url" }
+  },
   "shortcuts": [
     { "name": "Fila da Bilibili", "url": "./" },
     { "name": "Cortes para Shorts", "url": "shorts.html" }

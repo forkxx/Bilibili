@@ -58,3 +58,63 @@ function toggleGamePrefix(title, prefix) {
   if (String(title || "").trimStart().startsWith(prefix)) return rest;
   return prefix + rest;
 }
+
+// ------------------------------------------------------------------ partidas da mesma série (J1, J2, J3)
+const BILI_DUR_TOL = 15; // segundos de diferença aceitos entre a duração no YouTube e na Bilibili
+const MATCH_NO = /(?<![\p{L}\p{N}_])(?:J|JOGO|GAME|PARTIDA)\s?(\d{1,2})(?![\p{L}\p{N}_])/iu;
+
+/** Número da partida na série ("... J2 | ..." -> 2). Igual ao match_no de worker/game_prefix.py. */
+function matchNo(title) {
+  const m = String(title || "").match(MATCH_NO);
+  return m ? Number(m[1]) : null;
+}
+
+/** É outra partida, apesar do título parecido? (duração diferente ou outro número J1/J2/J3) */
+function otherMatch(titleA, durA, titleB, durB) {
+  if (durA && durB && Math.abs(durA - durB) > BILI_DUR_TOL) return true;
+  const a = matchNo(titleA), b = matchNo(titleB);
+  return a !== null && b !== null && a !== b;
+}
+
+// ------------------------------------------------------------------ título em até 80 letras
+const TITLE_MAX = 80;
+const TITLE_DANGLING = /(?:\s+(?:de|da|do|das|dos|na|no|nas|nos|e|em|com|por|pra|para|contra|a|o|vs\.?)|[\s|｜,;:–-]+)$/iu;
+const dropDangling = (t) => { let last; do { last = t; t = t.replace(TITLE_DANGLING, ""); } while (t !== last); return t; };
+
+/** Encurta pelo fim (torneio, "replay PT-BR"...), palavra por palavra, sem perder o J1/J2/J3.
+ * Devolve { title, cut } com o que saiu ("" se já cabia). Igual ao fit_title de worker/game_prefix.py. */
+function fitTitle(title, max = TITLE_MAX) {
+  const full = String(title || "").trim();
+  if (full.length <= max) return { title: full, cut: "" };
+  const m = full.match(MATCH_NO);
+  const no = m ? m[0] : "";
+  let body = full;
+  if (m) body = (full.slice(0, m.index) + full.slice(m.index + no.length)).replace(/\s{2,}/g, " ").trim();
+  const room = max - (no ? no.length + 1 : 0);
+  const words = body.split(" ");
+  let kept = body;
+  while (words.length > 1 && kept.length > room) {
+    const w = words.pop();
+    if (/^#?\d{1,3}$/.test(w) && words.length > 1) words.pop(); // "Season 10", "Qualifier 3": o número sai com a palavra dele
+    kept = dropDangling(words.join(" "));
+  }
+  kept = kept.slice(0, room);
+  return { title: no ? `${kept} ${no}` : kept, cut: body.slice(kept.length).replace(/^[\s|｜,;:–-]+/, "").trim() };
+}
+
+/** Outras formas de fazer caber: sem o torneio, sem as raças ou o original cortado nas 80 letras. */
+function titleOptions(title) {
+  const full = String(title || "").trim();
+  if (full.length <= TITLE_MAX) return [];
+  const out = [["auto", "Encurtado", fitTitle(full).title]];
+  const bar = full.search(/\s[|｜]\s/);
+  const no = full.match(MATCH_NO)?.[0] || "";
+  if (bar > 0) {
+    const head = full.slice(0, bar).trim();
+    out.push(["event", "Sem o torneio", fitTitle(no && !MATCH_NO.test(head) ? `${head} ${no}` : head).title]);
+  }
+  const noRace = full.replace(/\s*\([^()]{2,24}\)/g, "");
+  if (noRace !== full) out.push(["race", "Sem as raças", fitTitle(noRace).title]);
+  out.push(["raw", "Original cortado", full.slice(0, TITLE_MAX).trim()]);
+  return out;
+}

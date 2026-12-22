@@ -1,6 +1,6 @@
 "use strict";
 // Página Stories: monta a imagem "Estamos ao vivo" ou "Novo vídeo no canal" a partir do modelo shorts.psd.
-// O modelo (stories/modelo.png) é a camada de moldura do PSD, com buracos transparentes onde entram
+// O modelo (stories/modelo.webp) é a camada de moldura do PSD, com buracos transparentes onde entram
 // a thumb do vídeo e o ícone do hexágono. Tudo é desenhado num <canvas> no próprio navegador.
 // Coordenadas abaixo estão no espaço do PSD (1024×1536).
 
@@ -346,10 +346,10 @@ async function readFile(input, fn) {
   try { fn(await blobImg(f), f.name.replace(/\.[^.]+$/, "")); } catch (_) { toast("Não consegui abrir essa imagem.", true); }
 }
 
-const TEMPLATES = { vivo: "stories/modelo.png", novo: "stories/modelo-novo.png" };
-async function setTpl(tpl) {
+const TEMPLATES = { vivo: "stories/modelo.webp", novo: "stories/modelo-novo.webp" };
+async function setTpl(tpl, keep = true) {
   state.tpl = TEMPLATES[tpl] ? tpl : "vivo";
-  store.set("tpl", state.tpl);
+  if (keep) store.set("tpl", state.tpl);
   document.querySelectorAll("[data-tpl]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tpl === state.tpl)));
   try { state.modelos[state.tpl] ||= await loadImg(TEMPLATES[state.tpl]); } catch (_) { toast("Não consegui carregar o modelo.", true); }
   draw();
@@ -400,13 +400,16 @@ async function init() {
     }
   } catch (_) { /* sem compartilhar */ }
 
-  await setTpl(state.tpl);
+  // Vindo da Fila ("Fazer story"): modelo certo sem mudar o que você deixou escolhido
+  const params = new URLSearchParams(location.search);
+  if (TEMPLATES[params.get("modelo")]) await setTpl(params.get("modelo"), false);
+  else await setTpl(state.tpl);
   await selectIcon(state.iconId === "custom" ? "warcraft" : state.iconId);
   if (document.fonts?.load) document.fonts.load("800 36px Inter").then(draw).catch(() => {});
   draw();
 
   // stories.html?url=<link do YouTube> já abre com a thumb do vídeo
-  const pre = new URLSearchParams(location.search).get("url");
+  const pre = params.get("url");
   if (pre) { $("#st-video").value = pre; useVideo(); }
   loadQueue();
 }

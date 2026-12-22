@@ -209,3 +209,44 @@ input[type=range] { width: 100%; }
 .tw-err { color: var(--red); }
 .tw-err .ic, .tw-status .ic { margin-right: 4px; }
 .vod-left.soon, .vod-gone { color: var(--red); font-weight: 600; }
+
+/* Computador: vídeos analisados de um lado, os cortes de um vídeo do outro */
+@media (min-width: 761px) {
+  html[data-page="shorts"] main { max-width: 1280px; }
+  .cuts { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .cuts-list { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
+  .cuts-list .job-row { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; padding: 8px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font-weight: 400; flex: none; }
+  .cuts-list .job-row:hover { border-color: var(--brand); }
+  .cuts-list .job-row[aria-current="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+  .cuts-list .thumb { width: 84px; flex: none; }
+  .cuts-list .job-row > .ic { display: none; }
+  .cuts-list .ms-l { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .cuts-list .ms-l > b { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+  .cuts-list .jr-m { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--muted); font-size: 12.5px; }
+  .cuts-list .jr-n { color: var(--link); }
+  .cuts-pane { min-width: 0; }
+  .cuts-pane .card { margin: 0; scroll-margin-top: 76px; }
+}
+@media (min-width: 761px) and (max-width: 900px) { .cuts { grid-template-columns: 200px minmax(0, 1fr); } .cuts-list .thumb { display: none; } }
+
+/* Marcar vários cortes */
+.tile-w { position: relative; min-width: 0; display: grid; }
+.cpick { position: absolute; right: 4px; bottom: 4px; z-index: 2; width: 34px; height: 34px; margin: 0; display: grid; place-items: center; border-radius: 8px; background: rgba(0, 0, 0, .62); cursor: pointer; }
+.cpick input { width: 19px; height: 19px; margin: 0; cursor: pointer; }
+.tile-w:has(.cpick) .t-info { right: 42px; }
+.tile-w:has(.cpick :checked) .clip-tile { outline: 3px solid var(--brand); outline-offset: 1px; }
+.cpick-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cpick-tools label { margin: 0; font-size: 13.5px; }
+.cpick-tools input[type=number] { width: 66px; margin: 0; padding: 5px 8px; min-height: 36px; }
+body.has-cpick main { padding-bottom: 110px; }
+body.has-cpick #toast { bottom: 96px; }
+body.has-cpick .updock { display: none; }
+@media (max-width: 760px) {
+  body.has-cpick .m-tabs { visibility: hidden; }
+  body.has-cpick .m-screen .scr-body { padding-bottom: 130px; }
+  body.has-cpick:has(#scr-clip:not(.hidden)) #cpickbar { display: none; }
+  body.has-cpick #toast { bottom: 140px; }
+}
+.cuts-list .ms-l > b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cpick-tools label { width: auto; white-space: nowrap; flex: none; }
+.cpick-tools label.inline input[type=number][data-cpt-min] { flex: none; width: 70px; max-width: 70px; }

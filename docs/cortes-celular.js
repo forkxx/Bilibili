@@ -32,7 +32,7 @@ function phoneViewHtml() {
   if (pv.view === "top") {
     const top = topClips();
     return `${screenHead("Top 10 cortes")}<div class="scr-body"><p class="muted small">As notas mais altas entre os cortes que faltam revisar.</p>
-      ${top.length ? `<div class="clip-grid">${top.map(([job, clip]) => `<div class="top-item" data-job="${esc(job.id)}">${clipTile(job, clip, false)}<span class="top-src clamp">${esc(job.yt?.title || job.url)}</span></div>`).join("")}</div>`
+      ${pickTools(top)}${top.length ? `<div class="clip-grid">${top.map(([job, clip]) => `<div class="top-item" data-job="${esc(job.id)}">${clipTile(job, clip, false)}<span class="top-src clamp">${esc(job.yt?.title || job.url)}</span></div>`).join("")}</div>`
         : `<p class="muted">Nenhum corte esperando revisão.</p>`}</div>`;
   }
   const job = state.data.items.find((j) => j.id === pv.view);

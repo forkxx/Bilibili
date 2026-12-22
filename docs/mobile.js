@@ -217,7 +217,7 @@ const M = (() => {
     setCuts();
     // Textos longos de ajuda viram um "?" ao lado do título
     document.querySelectorAll("[data-help]").forEach((p) => {
-      const h = p.dataset.helpAt ? document.querySelector(p.dataset.helpAt) : p.closest("section, .card, fieldset, details, .cat-picker, [role=tabpanel]")?.querySelector("h2, h3, legend, label") || p.previousElementSibling;
+      const h = p.dataset.helpAt ? document.querySelector(p.dataset.helpAt) : p.closest("section, .card, fieldset, details, .cat-picker, .ed-panel")?.querySelector("h2, h3, legend, label") || p.previousElementSibling;
       if (!h || h.querySelector(".m-q")) return;
       h.insertAdjacentHTML("beforeend", ` <button type="button" class="m-q" aria-label="Ajuda: ${uiEsc(p.dataset.help)}">?</button>`);
       h.querySelector(".m-q").onclick = (e) => { e.preventDefault(); e.stopPropagation(); sheet({ title: p.dataset.help, html: `<div class="ms-text">${p.innerHTML}</div>` }); };

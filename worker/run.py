@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -79,6 +80,8 @@ WORK = Path(os.environ.get("WORK_DIR") or tempfile.mkdtemp(prefix="yt2bili-"))
 VIDEO_CACHE = Path(os.path.expanduser(os.environ["VIDEO_CACHE_DIR"])) if os.environ.get("VIDEO_CACHE_DIR", "").strip() else None
 VIDEO_CACHE_DAYS = int(os.environ.get("VIDEO_CACHE_DAYS", "7"))
 RUN_URL = os.environ.get("RUN_URL", "")
+# Este processo só adianta o download do próximo vídeo (veja a classe Prefetch): não mexe na fila nem no git
+PREFETCHING = "--prefetch" in sys.argv
 # Minutos sem nenhum sinal de vida do yt-dlp (log ou progresso) até considerar o download travado
 YTDL_STALL = 60 * float(os.environ.get("YTDL_STALL_MIN") or "15")
 YTDL_STALL_TRIES = 2
@@ -214,6 +217,7 @@ class Progress:
         self.enabled = bool(self.repo and self.token) and os.environ.get("NO_PUSH") != "1"
         self.last = 0.0
         self.failures = 0
+        self.file: Path | None = None  # no processo que adianta o download, o progresso vai para este arquivo
 
     def _api(self, method: str, path: str, body: dict | None = None):
         import requests
@@ -228,6 +232,11 @@ class Progress:
         return r
 
     def publish(self, data: dict, force: bool = False) -> None:
+        if self.file:
+            tmp = self.file.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data), "utf-8")
+            tmp.replace(self.file)
+            return
         if not self.enabled or self.failures >= 5:
             return
         now = time.monotonic()
@@ -235,6 +244,9 @@ class Progress:
             return
         self.last = now
         data = {**data, "updated_at": now_iso()}
+        ahead = NEXT.progress()
+        if ahead and data.get("id") and ahead["id"] != data["id"]:
+            data["next"] = ahead  # o próximo vídeo, que já está baixando enquanto este sobe
         try:
             tree = self._api("POST", "/git/trees", {"tree": [{
                 "path": "progress.json", "mode": "100644", "type": "blob",
@@ -260,6 +272,133 @@ class Progress:
 
 
 PROGRESS = Progress()
+
+
+# ---------------------------------------------------------------- espaço em disco e download adiantado
+
+# Folga além do vídeo; sem saber o tamanho, garante espaço para um vídeo grande
+DISK_MARGIN = 5_000_000_000
+DISK_UNKNOWN = 25_000_000_000
+DISK_JUNK = ["/usr/share/dotnet", "/usr/local/lib/android", "/opt/ghc", "/opt/hostedtoolcache/CodeQL"]
+
+
+def ensure_space(dest: Path, video_bytes: int = 0) -> None:
+    """Só apaga os programas que vêm no servidor do GitHub se o vídeo não couber (apagar leva mais de 1 minuto)."""
+    if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+        return
+    # vídeo e áudio separados + o arquivo final juntado
+    need = int(video_bytes * 2.2) + DISK_MARGIN if video_bytes else DISK_UNKNOWN
+    free = shutil.disk_usage(dest).free
+    if free >= need:
+        return
+    log(f"[disco] {fmt_gb(free)} livres e o vídeo precisa de {fmt_gb(need)}; liberando espaço")
+    for d in DISK_JUNK:
+        if Path(d).exists():
+            subprocess.run(["sudo", "rm", "-rf", d], check=False)
+            beat()
+        if shutil.disk_usage(dest).free >= need:
+            break
+    log(f"[disco] agora há {fmt_gb(shutil.disk_usage(dest).free)} livres")
+
+
+class Prefetch:
+    """Baixa o próximo aprovado enquanto o atual sobe para a Bilibili (o envio continua um por vez).
+
+    Roda como outro processo (`run.py --prefetch`), que só baixa: não toca na fila, no git nem no progress.json.
+    Se der errado, nada se perde: o vídeo é baixado de novo, do jeito normal, quando chegar a vez dele.
+    """
+
+    def __init__(self) -> None:
+        self.proc: subprocess.Popen | None = None
+        self.item_id: str | None = None
+        self.tried: set[str] = set()
+
+    @property
+    def dir(self) -> Path:
+        return WORK / "adiantado"
+
+    def start(self, current_id: str) -> None:
+        if PREFETCHING or os.environ.get("PREFETCH") == "0":
+            return
+        if self.proc and self.proc.poll() is not None:
+            self.item_id = self.proc = None  # já terminou, mas a vez dele não chegou (ex.: voltou a rascunho)
+        if self.item_id:
+            return
+        try:
+            # A cópia local da fila acabou de ser atualizada pelo update_item do envio atual
+            item = next((i for i in load_queue()["items"] if i.get("status") == "ready" and i.get("id") != current_id
+                         and i["id"] not in self.tried and schedule_decision(i)[0]), None)
+            if not item:
+                return
+            dest = video_dir(item["id"])
+            if cached_video(dest):
+                return
+            self.tried.add(item["id"])
+            shutil.rmtree(self.dir, ignore_errors=True)
+            self.dir.mkdir(parents=True)
+            (self.dir / "item.json").write_text(json.dumps(item, ensure_ascii=False), "utf-8")
+            env = {**os.environ, "WORK_DIR": str(self.dir), "PREFETCH_DEST": str(dest), "NO_PUSH": "1"}
+            self.proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--prefetch"], env=env,
+                                         start_new_session=True)
+            self.item_id = item["id"]
+            log(f"[adiantar] baixando {item['id']} enquanto {current_id} sobe")
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+
+    def progress(self) -> dict | None:
+        if not self.item_id:
+            return None
+        try:
+            d = json.loads((self.dir / "progress.json").read_text("utf-8"))
+        except (OSError, ValueError):
+            d = {}
+        return {**d, "id": self.item_id, "phase": "download"}
+
+    def wait(self, item_id: str) -> None:
+        """Chegou a vez de `item_id`: se ele está sendo adiantado, espera terminar mostrando o progresso dele."""
+        if self.item_id != item_id or not self.proc:
+            return
+        while self.proc.poll() is None:
+            time.sleep(1)
+            data = self.progress()
+            if data and data.get("percent") is not None:
+                PROGRESS.publish(data)
+        log(f"[adiantar] download de {item_id} terminou (código {self.proc.returncode})")
+        self.item_id = self.proc = None
+
+    def stop(self) -> None:
+        """Encerra o que estiver baixando (fim da execução)."""
+        if self.proc and self.proc.poll() is None:
+            log(f"[adiantar] parando o download de {self.item_id}")
+            self._signal(signal.SIGTERM)
+            try:
+                self.proc.wait(10)
+            except subprocess.TimeoutExpired:
+                self._signal(signal.SIGKILL)
+        self.item_id = self.proc = None
+
+    def _signal(self, sig: int) -> None:
+        try:
+            os.killpg(self.proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
+NEXT = Prefetch()
+
+
+def prefetch_main() -> int:
+    """Processo filho do Prefetch: baixa o vídeo do item.json e marca como completo."""
+    # O download em si roda em outro grupo de processos (watchdog); ao ser encerrado, sai pelo finally e o derruba
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    item = json.loads((WORK / "item.json").read_text("utf-8"))
+    dest = Path(os.environ["PREFETCH_DEST"])
+    dest.mkdir(parents=True, exist_ok=True)
+    PROGRESS.file = WORK / "progress.json"
+    t0 = time.monotonic()
+    video, thumb = download(item, dest)
+    mark_complete(item, dest, video, thumb, time.monotonic() - t0)
+    return 0
 
 
 def net_tx_bytes() -> int:
@@ -375,7 +514,7 @@ def fetch_info(item: dict) -> None:
     # Já está na conta da Bilibili (enviado antes, pela Vitrine ou não)? Então não sobe sozinho
     if not cur.get("force_reupload"):
         try:
-            dup = bili_match(yt["id"], yt["title"])
+            dup = bili_match(yt["id"], yt["title"], yt["duration"])
         except Exception as e:  # noqa: BLE001
             dup = None
             log(f"[bilibili] não consegui conferir repetidos: {e}")
@@ -385,7 +524,7 @@ def fetch_info(item: dict) -> None:
     # Só preenche o que você ainda não editou
     # Padrão: título do YouTube, descrição igual ao título e tags vazias
     yt_title = clean_short_title(yt["title"]) if cur.get("kind") == "short" else yt["title"]
-    title = cur.get("title") or game_prefix.apply(yt_title)[:TITLE_MAX]
+    title = cur.get("title") or game_prefix.fit_title(game_prefix.apply(yt_title), TITLE_MAX)
     if not cur.get("title"):
         fields["title"] = title
     if not cur.get("desc"):
@@ -441,6 +580,7 @@ def download_file(item: dict, dest: Path) -> tuple[Path, Path | None]:
     started = time.time()
     with urllib.request.urlopen(req, timeout=120) as r, open(video, "wb") as fh:
         total = int(r.headers.get("Content-Length") or 0)
+        ensure_space(dest, total)
         got = 0
         while True:
             b = r.read(1 << 20)
@@ -482,7 +622,7 @@ def watched(fn, item_id: str, what: str):
                     "para não prender a fila. Clique em Tentar de novo; se repetir, o YouTube pode estar "
                     "limitando os servidores do GitHub.") from None
             cur = current(item_id) or {}
-            if cur.get("status") in ("new", "uploading"):
+            if not PREFETCHING and cur.get("status") in ("new", "uploading"):
                 update_item(item_id, step=f"{what}: travou, tentando de novo ({n + 1}/{YTDL_STALL_TRIES})")
 
 
@@ -500,6 +640,7 @@ def download(item: dict, dest: Path) -> tuple[Path, Path | None]:
             fmts = info.get("requested_formats") or [info]
             state["expected"] = sum(int(f.get("filesize") or f.get("filesize_approx") or 0) for f in fmts)
             state["parts"] = len(fmts)
+            ensure_space(dest, state["expected"])
             return [], info
 
     def hook(d: dict) -> None:
@@ -689,7 +830,7 @@ def upload_with_retries(item_id: str, kwargs: dict, size: int, cookie_file: str,
             kw["line"] = line
             kw["limit"] = 2  # menos conexões simultâneas nas novas tentativas
         if n > 1:
-            existing = find_bvid(cookie_file, title, max_age_hours=2)
+            existing = find_bvid(cookie_file, title, max_age_hours=2, exclude=used_bvids(item_id))
             if existing:
                 log(f"[upload] o vídeo já apareceu na Bilibili ({existing}); não vou reenviar")
                 return
@@ -849,6 +990,19 @@ def used_bvids(except_id: str | None = None) -> set[str]:
         return set()
 
 
+def full_title(item: dict) -> str:
+    """Título do YouTube (inteiro, com o J1/J2 que o corte em 80 letras às vezes tira) ou o seu."""
+    return (item.get("yt") or {}).get("title") or item.get("title") or ""
+
+
+def other_match_bvids(item: dict) -> set[str]:
+    """BVs dos itens da fila que são comprovadamente outra partida (outra duração ou outro J1/J2/J3)."""
+    dur = (item.get("yt") or {}).get("duration")
+    return {i["bvid"] for i in load_queue()["items"]
+            if i.get("bvid") and i.get("id") != item.get("id")
+            and game_prefix.other_match(full_title(item), dur, full_title(i), (i.get("yt") or {}).get("duration"))}
+
+
 def find_bvid(cookie_file: str, title: str, max_age_hours: float | None = None,
               exclude: set[str] | frozenset[str] = frozenset()) -> str | None:
     """Procura na lista de envios da Bilibili um vídeo com esse título. Melhor esforço.
@@ -885,7 +1039,17 @@ def fmt_gb(n: int) -> str:
     return f"{n / 1e9:.1f}".replace(".", ",") + " GB"
 
 
-def cached_video(dest: Path) -> tuple[Path, Path | None] | None:
+def video_dir(item_id: str) -> Path:
+    return (VIDEO_CACHE or WORK) / item_id
+
+
+def mark_complete(item: dict, dest: Path, video: Path, thumb: Path | None, seconds: float | None = None) -> None:
+    (dest / "complete.json").write_text(json.dumps({
+        "video": video.name, "size": video.stat().st_size, "thumb": thumb.name if thumb else None,
+        "url": item.get("file_url") or item.get("url"), "seconds": seconds and round(seconds), "at": now_iso()}), "utf-8")
+
+
+def cached_video(dest: Path, url: str | None = None) -> tuple[Path, Path | None] | None:
     """Vídeo completo de uma tentativa anterior (marcado por complete.json depois do download)."""
     mark = dest / "complete.json"
     if not mark.exists():
@@ -893,6 +1057,8 @@ def cached_video(dest: Path) -> tuple[Path, Path | None] | None:
     try:
         info = json.loads(mark.read_text("utf-8"))
         video = dest / info["video"]
+        if url and info.get("url") and info["url"] != url:
+            return None  # o link do item mudou depois do download
         if not video.exists() or video.stat().st_size != info.get("size"):
             return None
         thumb = dest / info["thumb"] if info.get("thumb") and (dest / info["thumb"]).exists() else None
@@ -920,7 +1086,7 @@ def prune_video_cache() -> None:
 
 def upload(item: dict, dtime: int | None) -> None:
     item_id = item["id"]
-    dest = (VIDEO_CACHE or WORK) / item_id
+    dest = video_dir(item_id)
     dest.mkdir(parents=True, exist_ok=True)
     ok = False
     try:
@@ -934,7 +1100,9 @@ def upload(item: dict, dtime: int | None) -> None:
         item = claimed
         # Segurança extra: se já existe na Bilibili um envio recente com o mesmo título, não envia de novo
         title_check = game_prefix.apply(item.get("title") or item.get("yt", {}).get("title") or "")[:TITLE_MAX]
-        existing = find_bvid(cookie_file, title_check, max_age_hours=DUPLICATE_WINDOW_HOURS) if title_check else None
+        # (partidas da mesma série podem ter o mesmo título: a duração e o J1/J2/J3 mostram que é outra)
+        existing = find_bvid(cookie_file, title_check, max_age_hours=DUPLICATE_WINDOW_HOURS,
+                             exclude=other_match_bvids(item)) if title_check else None
         if existing and not item.get("force_reupload"):
             log(f"[duplicado] já existe {existing} com o mesmo título enviado nas últimas "
                 f"{DUPLICATE_WINDOW_HOURS}h; não vou enviar de novo")
@@ -942,8 +1110,16 @@ def upload(item: dict, dtime: int | None) -> None:
                         uploaded_at=item.get("uploaded_at") or now_iso(),
                         note=f"Já havia um envio recente com este título ({existing}); não foi enviado de novo.")
             return
-        cached = cached_video(dest) if VIDEO_CACHE else None
-        if cached:
+        took: dict = {}  # segundos de cada etapa: o site usa para dizer a que horas os próximos ficam prontos
+        ahead = NEXT.item_id == item_id
+        NEXT.wait(item_id)
+        cached = cached_video(dest, item.get("file_url") or item.get("url"))
+        if cached and (ahead or item_id in NEXT.tried):
+            video, yt_thumb = cached
+            took["download"] = json.loads((dest / "complete.json").read_text("utf-8")).get("seconds")
+            log(f"[adiantar] {item_id} já estava baixado ({fmt_gb(video.stat().st_size)})")
+            PROGRESS.publish({"id": item_id, "phase": "download", "label": "Vídeo já baixado", "percent": 100}, force=True)
+        elif cached:
             video, yt_thumb = cached
             size = video.stat().st_size
             log(f"[cache] reaproveitando o download da tentativa anterior ({fmt_gb(size)})")
@@ -951,16 +1127,19 @@ def upload(item: dict, dtime: int | None) -> None:
                         step=f"download reaproveitado da tentativa anterior ({fmt_gb(size)})")
             PROGRESS.publish({"id": item_id, "phase": "download", "label": "Download reaproveitado", "percent": 100}, force=True)
         else:
+            if not VIDEO_CACHE and dest.exists():
+                shutil.rmtree(dest, ignore_errors=True)  # sobra de um download adiantado que falhou
+                dest.mkdir(parents=True, exist_ok=True)
             got = partial_bytes(dest) if VIDEO_CACHE else 0
             if got > 50_000_000:
                 log(f"[cache] continuando o download de onde parou ({fmt_gb(got)} já baixados)")
                 update_item(item_id, resumed={"kind": "partial", "bytes": got, "at": now_iso()},
                             step=f"continuando o download de onde parou ({fmt_gb(got)} já baixados)")
+            t0 = time.monotonic()
             video, yt_thumb = download(item, dest)
+            took["download"] = round(time.monotonic() - t0)
             if VIDEO_CACHE:
-                (dest / "complete.json").write_text(json.dumps({
-                    "video": video.name, "size": video.stat().st_size, "thumb": yt_thumb.name if yt_thumb else None,
-                    "url": item.get("url"), "at": now_iso()}), "utf-8")
+                mark_complete(item, dest, video, yt_thumb)
         log(f"Vídeo: {video} ({video.stat().st_size / 1e9:.2f} GB)")
 
         item = current(item_id) or item  # pega edições feitas enquanto baixava
@@ -992,7 +1171,10 @@ def upload(item: dict, dtime: int | None) -> None:
         if item.get("tid_v2"):
             kwargs["tid_v2"] = int(item["tid_v2"])
         log(f"[upload] {title!r} tid={kwargs['tid']} dtime={dtime} copyright={copyright}")
+        NEXT.start(item_id)  # enquanto este sobe, o próximo já baixa
+        t0 = time.monotonic()
         upload_with_retries(item_id, kwargs, video.stat().st_size, cookie_file, title)
+        took["upload"] = round(time.monotonic() - t0)
 
         # Só o envio que acabou de subir, e nunca o BV de outra partida com o mesmo título
         bvid = find_bvid(cookie_file, title, max_age_hours=6, exclude=used_bvids(item_id))
@@ -1008,6 +1190,7 @@ def upload(item: dict, dtime: int | None) -> None:
             stale_retries=None,
             resumed=None,
             cached_bytes=None,
+            took=took,
         )
         log(f"[ok] {item_id} enviado" + (f" ({bvid})" if bvid else ""))
         ok = True
@@ -1105,7 +1288,7 @@ def norm_title(t: str) -> str:
 
 
 def bili_index(cookie_file: str | None = None) -> dict:
-    """Vídeos que já estão na conta da Bilibili: {"ids": {youtube_id: bv}, "titles": {titulo: bv}}.
+    """Vídeos que já estão na conta da Bilibili: {"ids": {youtube_id: bv}, "titles": {titulo: [(bv, duração, título)]}}.
 
     Lê a lista de envios uma vez por execução. Os IDs do YouTube vêm do campo "fonte" (repost) e da descrição.
     """
@@ -1125,7 +1308,7 @@ def bili_index(cookie_file: str | None = None) -> dict:
                 ids.setdefault(vid, bv)
             t = norm_title(arc.get("title") or "")
             if t:
-                titles.setdefault(t, bv)
+                titles.setdefault(t, []).append((bv, arc.get("duration"), arc.get("title") or ""))
     except Exception as e:  # noqa: BLE001
         _BILI_INDEX_ERROR = e
         raise
@@ -1134,14 +1317,18 @@ def bili_index(cookie_file: str | None = None) -> dict:
     return _BILI_INDEX
 
 
-def bili_match(yt_id: str | None, title: str | None) -> str | None:
-    """BV de um vídeo da conta que corresponde a esse vídeo do YouTube (pelo ID ou pelo título)."""
+def bili_match(yt_id: str | None, title: str | None, duration: int | None = None) -> str | None:
+    """BV de um vídeo da conta que corresponde a esse vídeo do YouTube (pelo ID ou pelo título).
+
+    Com o mesmo título, a duração e o número da partida (J1, J2, J3) separam os vídeos da mesma série.
+    """
     idx = bili_index()
     if yt_id and yt_id in idx["ids"]:
         return idx["ids"][yt_id] or "?"
     t = norm_title(title or "")
-    if t and t in idx["titles"]:
-        return idx["titles"][t] or "?"
+    for bv, dur, btitle in idx["titles"].get(t, []) if t else []:
+        if not game_prefix.other_match(title or "", duration, btitle, dur):
+            return bv or "?"
     return None
 
 
@@ -1284,7 +1471,7 @@ def process_catalog() -> None:
                 hits = 0
                 for g in result["groups"]:
                     for e in g["entries"]:
-                        bv = bili_match(e["id"], e.get("t"))
+                        bv = bili_match(e["id"], e.get("t"), e.get("d"))
                         if bv:
                             e["bili"] = bv
                             hits += 1
@@ -1551,4 +1738,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if PREFETCHING:
+        sys.exit(prefetch_main())
+    try:
+        sys.exit(main())
+    finally:
+        NEXT.stop()

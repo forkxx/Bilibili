@@ -106,6 +106,9 @@
     <!-- Situação agora: tudo em dia, execução rodando, falha ou vídeos pedindo atenção -->
     <section id="strip" class="strip hidden" aria-label="Situação agora"></section>
 
+    <!-- No computador são duas colunas: a fila à esquerda e o que dá para subir à direita. No celular, uma só (celular.css) -->
+    <div class="cols">
+    <div class="col-l">
     <!-- Adicionar -->
     <section id="add" class="card hidden" aria-labelledby="add-h">
       <h2 id="add-h" class="add-h">Adicionar vídeos</h2>
@@ -125,15 +128,6 @@
 
     <!-- Números -->
     <section id="stats" class="stats hidden" aria-label="Resumo"></section>
-
-    <!-- Últimos vídeos publicados no canal do YouTube -->
-    <section id="recent" class="card hidden" aria-labelledby="recent-h"></section>
-
-    <!-- Sugestões: vídeos do catálogo do canal com mais chance de ir bem na Bilibili -->
-    <section id="suggest" class="card hidden" aria-labelledby="suggest-h"></section>
-
-    <!-- Shorts do YouTube: os Shorts do canal que ainda não estão na Bilibili (seção separada dos vídeos longos) -->
-    <section id="ytshorts" class="card hidden" aria-labelledby="ytshorts-h"></section>
 
     <!-- Fila -->
     <section id="queue-wrap" class="hidden" aria-labelledby="queue-h">
@@ -159,6 +153,18 @@
         <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
       </div>
     </section>
+    </div>
+    <div class="col-r">
+    <!-- Últimos vídeos publicados no canal do YouTube -->
+    <section id="recent" class="card hidden" aria-labelledby="recent-h"></section>
+
+    <!-- Sugestões: vídeos do catálogo do canal com mais chance de ir bem na Bilibili -->
+    <section id="suggest" class="card hidden" aria-labelledby="suggest-h"></section>
+
+    <!-- Shorts do YouTube: os Shorts do canal que ainda não estão na Bilibili (seção separada dos vídeos longos) -->
+    <section id="ytshorts" class="card hidden" aria-labelledby="ytshorts-h"></section>
+    </div>
+    </div>
   </main>
   <div id="updock" class="updock hidden" role="region" aria-label="Envio em andamento"></div>
 
@@ -197,24 +203,46 @@
           </div>
         </div>
 
+        <div id="ed-twin"></div>
         <div id="ed-check" class="ed-check m-only"></div>
 
-        <div class="tabs" role="tablist" aria-label="Seções do editor">
-          <button type="button" role="tab" id="tb-texto" aria-controls="tab-texto" aria-selected="true">Texto</button>
-          <button type="button" role="tab" id="tb-thumb" aria-controls="tab-thumb" aria-selected="false" tabindex="-1">Thumb</button>
-          <button type="button" role="tab" id="tb-pub" aria-controls="tab-pub" aria-selected="false" tabindex="-1">Publicação</button>
-          <button type="button" role="tab" id="tb-adv" aria-controls="tab-adv" aria-selected="false" tabindex="-1">Avançado</button>
-        </div>
-
-        <div id="tab-texto" role="tabpanel" aria-labelledby="tb-texto">
+        <div id="tab-texto" class="ed-panel">
           <div class="ed-sec" data-sec="titulo">
           <label>Título <span class="counter" data-for="ed-title" data-max="80"></span>
             <textarea id="ed-title" rows="1" maxlength="80" enterkeyhint="done"></textarea>
           </label>
           <div class="meter" data-for="ed-title" aria-hidden="true"><i></i></div>
           <p id="ed-cut" class="small ed-cut m-only" aria-live="polite"></p>
+          <div id="ed-fit" class="ed-fit hidden" aria-live="polite"></div>
           <div id="ed-game-tags" class="game-tags" role="group" aria-label="Inserir o jogo no começo do título"></div>
 
+          </div>
+          <div class="ed-sec" data-sec="tags">
+          <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
+          <div class="tagbox" id="ed-tagbox">
+            <span id="ed-tag-pills" class="row wrap" style="gap:6px"></span>
+            <input id="ed-tag-new" placeholder="digite e aperte Enter" maxlength="20" autocomplete="off" aria-describedby="ed-tags-help">
+          </div>
+          <input type="hidden" id="ed-tags">
+          <p id="ed-autotags" class="small ed-autotags hidden"></p>
+          <p id="ed-tags-help" data-help="Tags" data-help-at="label[for=ed-tag-new]" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
+          <div class="tag-profiles-wrap">
+            <div class="row space wrap">
+              <span class="small" style="font-weight:600">Perfis de tags</span>
+              <button type="button" id="prof-save-open" class="ghost small"><i data-icon="plus"></i>Salvar tags atuais como perfil</button>
+            </div>
+            <div id="prof-save" class="row wrap hidden" style="margin-top:6px">
+              <input id="prof-name" maxlength="40" placeholder="Nome do perfil, ex.: Warcraft 3" aria-label="Nome do perfil" style="flex:1 1 200px;width:auto;margin:0">
+              <button type="button" id="prof-save-btn" class="primary small">Salvar perfil</button>
+              <button type="button" id="prof-cancel" class="ghost small">Cancelar</button>
+            </div>
+            <div id="tag-profiles" class="tag-profiles" aria-label="Perfis salvos"></div>
+          </div>
+
+          </div>
+          <h3 class="ed-more-h d-only">Mais opções</h3>
+          <button type="button" class="ed-row d-only" data-row="desc" aria-expanded="false" aria-controls="box-desc"><b>Descrição</b><span class="muted small" id="row-desc"></span><i data-icon="down"></i></button>
+          <div class="ed-sec" data-sec="titulo" id="box-desc" data-box>
           <label>Descrição <span class="counter" data-for="ed-desc" data-max="2000"></span>
             <textarea id="ed-desc" rows="6" maxlength="2000"></textarea>
           </label>
@@ -244,29 +272,8 @@
           </details>
 
           </div>
-          <div class="ed-sec" data-sec="tags">
-          <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
-          <div class="tagbox" id="ed-tagbox">
-            <span id="ed-tag-pills" class="row wrap" style="gap:6px"></span>
-            <input id="ed-tag-new" placeholder="digite e aperte Enter" maxlength="20" autocomplete="off" aria-describedby="ed-tags-help">
-          </div>
-          <input type="hidden" id="ed-tags">
-          <p id="ed-tags-help" data-help="Tags" data-help-at="label[for=ed-tag-new]" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
-          <div class="tag-profiles-wrap">
-            <div class="row space wrap">
-              <span class="small" style="font-weight:600">Perfis de tags</span>
-              <button type="button" id="prof-save-open" class="ghost small"><i data-icon="plus"></i>Salvar tags atuais como perfil</button>
-            </div>
-            <div id="prof-save" class="row wrap hidden" style="margin-top:6px">
-              <input id="prof-name" maxlength="40" placeholder="Nome do perfil, ex.: Warcraft 3" aria-label="Nome do perfil" style="flex:1 1 200px;width:auto;margin:0">
-              <button type="button" id="prof-save-btn" class="primary small">Salvar perfil</button>
-              <button type="button" id="prof-cancel" class="ghost small">Cancelar</button>
-            </div>
-            <div id="tag-profiles" class="tag-profiles" aria-label="Perfis salvos"></div>
-          </div>
-
-          </div>
-          <div class="ed-sec" data-sec="cat">
+          <button type="button" class="ed-row d-only" data-row="cat" aria-expanded="false" aria-controls="box-cat"><b>Categoria</b><span class="muted small" id="row-cat"></span><i data-icon="down"></i></button>
+          <div class="ed-sec" data-sec="cat" id="box-cat" data-box>
           <div class="cat-picker">
             <label for="cat-search" style="margin-bottom:0">Categoria (分区)</label>
             <p class="cat-current" id="cat-current"></p>
@@ -281,7 +288,8 @@
           </div>
         </div>
 
-        <div id="tab-thumb" data-sec="thumb" role="tabpanel" aria-labelledby="tb-thumb" hidden>
+        <button type="button" class="ed-row d-only" data-row="thumb" aria-expanded="false" aria-controls="tab-thumb"><b>Thumb</b><span class="muted small" id="row-thumb"></span><i data-icon="down"></i></button>
+        <div id="tab-thumb" class="ed-panel" data-sec="thumb" data-box>
           <fieldset>
             <legend>Thumb (封面)</legend>
             <label class="inline"><input type="radio" name="ed-cover" value="youtube"> Original do YouTube (qualidade máxima)</label>
@@ -318,7 +326,8 @@
           </fieldset>
         </div>
 
-        <div id="tab-pub" data-sec="pub" role="tabpanel" aria-labelledby="tb-pub" hidden>
+        <button type="button" class="ed-row d-only" data-row="pub" aria-expanded="false" aria-controls="tab-pub"><b>Publicação</b><span class="muted small" id="row-pub"></span><i data-icon="down"></i></button>
+        <div id="tab-pub" class="ed-panel" data-sec="pub" data-box>
           <fieldset>
             <legend>Tipo</legend>
             <label class="inline"><input type="radio" name="ed-copyright" value="1"> Original (自制)</label>
@@ -345,7 +354,8 @@
 
         </div>
 
-        <div id="tab-adv" data-sec="adv" role="tabpanel" aria-labelledby="tb-adv" hidden>
+        <button type="button" class="ed-row d-only" data-row="adv" aria-expanded="false" aria-controls="tab-adv"><b>Avançado</b><span class="muted small" id="row-adv"></span><i data-icon="down"></i></button>
+        <div id="tab-adv" class="ed-panel" data-sec="adv" data-box>
           <label>tid_v2 (novo sistema de 分区, opcional)
             <input id="ed-tid2" type="number" min="1" placeholder="deixe vazio para usar só o tid">
           </label>

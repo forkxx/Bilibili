@@ -214,15 +214,16 @@ async function scheduleCatalog(r, btn) {
       // A lista mostra o mais recente no topo: entra de trás para frente para ficar na ordem escolhida
       [...ids].reverse().forEach((vid) => {
         if (have.has(vid)) return;
-        const title = titles.get(vid).slice(0, 80);
+        const full = titles.get(vid);
+        const title = fitTitle(gamePrefix(full)).title;
         q.items.push({
           id: newId(), url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: false,
           created_at: new Date().toISOString(), title, desc: title, tags, tid: 171, copyright: 1, cover: "youtube",
-          publish_at: null, catalog: r.id,
+          publish_at: null, full_title: full, catalog: r.id,
           ...(r.title ? { catalog_title: r.title } : {}), catalog_url: r.url,
         });
       });
-    }, `fila: catálogo, ${ids.length} vídeo(s) na lista de espera`);
+    }, `fila: catálogo, ${ids.length} vídeo(s) na lista de espera`, { run: false });
     await mutateCatalog((list) => { const i = list.findIndex((x) => x.id === r.id); if (i >= 0) list.splice(i, 1); },
       `catálogo: ${r.id} na lista de espera`);
     delete catalog.sel[r.id];

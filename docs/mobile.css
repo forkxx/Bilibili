@@ -72,13 +72,6 @@ input.sr-only:not([type=checkbox]):not([type=radio]):not([type=range]) { width: 
   .st-group .seg button { flex: 1 1 auto; min-width: max-content; }
 }
 
-/* Revisar e subir: as 4 abas (Texto / Thumb / Publicação / Avançado) passavam da tela em 360px
-   e "Avançado" ficava cortado. As abas dividem a largura com menos folga lateral. */
-@media (max-width: 480px) {
-  #editor .tabs { gap: 0; }
-  #editor .tabs [role=tab] { flex: 1 1 auto; padding: 8px 4px; }
-}
-
 /* Desempenho, "Por vídeo": a escolha Mais vistos / Mais recentes encostava na primeira thumb,
    e a linha "assistem em média" deixava o quadradinho azul sozinho numa linha quando quebrava. */
 #videos > .row { margin-bottom: 12px; }

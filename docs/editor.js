@@ -76,7 +76,7 @@ const fmtLen = (sec) => fmtDuration(sec) || "0:00";
 
 // ------------------------------------------------------------------ GitHub API
 async function gh(path, opts = {}) {
-  const res = await fetch(path.startsWith("http") ? path : `https://api.github.com/repos/${state.repo}${path}`, {
+  const res = await ghFetch(path.startsWith("http") ? path : `https://api.github.com/repos/${state.repo}${path}`, {
     cache: "no-store",
     ...opts,
     headers: {
@@ -1079,7 +1079,7 @@ async function sendToQueue(key) {
         });
       }
       try {
-        const body = { message: `fila: vídeo do Editor na lista de espera (${title})`, branch: BRANCH, content: b64encodeUtf8(JSON.stringify(q, null, 2) + "\n") };
+        const body = { message: `fila: vídeo do Editor na lista de espera (${title}) [skip ci]`, branch: BRANCH, content: b64encodeUtf8(JSON.stringify(q, null, 2) + "\n") };
         if (sha) body.sha = sha;
         await gh(`/contents/${QUEUE_PATH}`, { method: "PUT", body: JSON.stringify(body) });
         break;

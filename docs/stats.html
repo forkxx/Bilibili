@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-page="stats">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -94,12 +94,14 @@
     <section id="videos" class="card hidden" aria-labelledby="vid-h">
       <div class="row space wrap">
         <h2 id="vid-h">Por vídeo</h2>
-        <div class="seg" role="group" aria-label="Ordenar">
+        <button type="button" id="vid-csv" class="ghost small d-only"><i data-icon="download"></i>Baixar planilha</button>
+        <div class="seg m-only" role="group" aria-label="Ordenar">
           <button type="button" data-sort="views" aria-pressed="true">Mais vistos</button>
           <button type="button" data-sort="recent" aria-pressed="false"><span class="d-only">Mais recentes</span><span class="m-only">Recentes</span></button>
           <button type="button" class="m-only" data-sort="growing" aria-pressed="false">Crescendo</button>
         </div>
       </div>
+      <div class="queue-search"><i data-icon="search"></i><input id="vid-q" type="search" placeholder="Buscar pelo nome" aria-label="Buscar vídeo pelo nome" autocomplete="off"></div>
       <div id="video-list" aria-live="polite"></div>
     </section>
 
@@ -121,6 +123,7 @@
   <script src="ui.js"></script>
   <script src="mobile.js"></script>
   <script src="stats.js"></script>
+  <script src="envio.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

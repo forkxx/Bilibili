@@ -9130,7 +9130,7 @@
     {
       "id": "mxyalhmwbc8t",
       "url": "https://www.youtube.com/watch?v=UXNkwu20tSg",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-22T05:57:55.976Z",
       "title": "【魔兽争霸3】Happy (Aleatório) vs. Dise (Elfos) | Back2Warcraft Weekly",
@@ -9153,9 +9153,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-22T06:00:14+00:00",
+      "updated_at": "2026-12-22T06:05:08+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "UXNkwu20tSg",
         "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Dise (Elfos) | Back2Warcraft Weekly #26 Finals J5",
@@ -9197,7 +9197,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20220803"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50985583856"
     }
   ]
 }

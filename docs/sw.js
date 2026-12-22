@@ -1,45 +1,74 @@
-// Service worker: permite instalar o site como aplicativo e abrir sem internet.
-// Arquivos do site: busca na rede primeiro (para pegar atualizações) e usa o cache se estiver offline.
-// Chamadas à API do GitHub e imagens externas nunca passam pelo cache.
-const CACHE = "vitrine-v46";
+// Service worker: permite instalar o site como aplicativo, abre as páginas na hora e funciona sem internet.
+// Arquivos do site: saem da cópia guardada, sem esperar a rede. Depois de abrir uma página, confere no servidor se
+// algum arquivo mudou; se mudou, troca todos juntos e avisa a página ("Versão nova do site", em pwa.js).
+// Chamadas à API do GitHub e imagens externas nunca passam por aqui (os dados têm cópia própria: ghFetch, em ui.js).
+const CACHE = "vitrine-v47";
+const KEEP = [CACHE, "vitrine-dados"]; // "vitrine-dados": respostas do GitHub guardadas por ghFetch
+const CHECK_MS = 60000; // no máximo uma conferência por minuto
 const SHELL = [
   "./", "index.html", "app.js", "catalog.js", "recent.js", "suggest.js", "ytshorts.js", "style.css",
   "shorts.html", "shorts.js", "shorts.css",
   "stats.html", "stats.js", "plataformas.css",
   "copiar.html", "copiar.js", "copiar.css", "prefixos.js",
-  "stories.html", "stories.js", "stories.css", "stories/modelo.png", "stories/modelo-novo.png",
+  "stories.html", "stories.js", "stories.css", "stories/modelo.webp", "stories/modelo-novo.webp",
   "thumbs.html", "thumbs.js", "thumbs.css", "thumbzh.js", "textzh.js",
   "ideias.html", "ideias.js", "ideias.css",
   "editor.html", "editor.js", "editor.css",
-  "mobile.css", "celular.css", "ui.js", "mobile.js", "fila-celular.js", "cortes-celular.js", "avisos.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+  "mobile.css", "celular.css", "ui.js", "mobile.js", "fila-celular.js", "cortes-celular.js", "avisos.js", "envio.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg",
+  "stories/icons/warcraft.png", "stories/icons/zeus.png", "stories/icons/mao.png", "stories/icons/elmo.png", "stories/icons/torre.png",
 ];
 
+/** Baixa todos os arquivos passando pelo servidor; se um falhar, falha tudo, para nunca misturar duas versões. */
+const fetchShell = () => Promise.all(SHELL.map(async (u) => {
+  const res = await fetch(u, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`${u}: ${res.status}`);
+  return [u, res];
+}));
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const files = await fetchShell();
+    const c = await caches.open(CACHE);
+    await Promise.all(files.map(([u, res]) => c.put(u, res)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !KEEP.includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+let checkedAt = 0;
+/** Procura arquivos novos. O servidor responde "não mudou" para quase todos, então custa pouco. */
+async function checkUpdate() {
+  if (Date.now() - checkedAt < CHECK_MS) return;
+  checkedAt = Date.now();
+  const files = await fetchShell();
+  const c = await caches.open(CACHE);
+  const mark = (r) => r?.headers.get("ETag") || r?.headers.get("Last-Modified");
+  const changed = [];
+  for (const [u, res] of files) if (mark(res) !== mark(await c.match(u))) changed.push([u, res]);
+  if (!changed.length) return;
+  await Promise.all(changed.map(([u, res]) => c.put(u, res)));
+  (await self.clients.matchAll({ type: "window" })).forEach((w) => w.postMessage("vitrine:versao-nova"));
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok && !new URL(req.url).search) { // com ?share_text=… (Compartilhar do Android) não guarda cópia
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("./")))
-  );
+  const nav = req.mode === "navigate";
+  // ?share_text=…, ?url=… (dados para a página) não mudam o arquivo
+  const kept = caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }));
+  event.respondWith(kept.then((r) => r || fetch(req).catch(async (e) => {
+    const home = nav && await (await caches.open(CACHE)).match("./");
+    if (home) return home;
+    throw e;
+  })));
+  if (nav) event.waitUntil(kept.then(() => checkUpdate()).catch(() => { /* sem internet: confere na próxima */ }));
 });
 
 // Avisos no celular (worker/notify.py): mostra a notificação e, ao tocar, abre a fila

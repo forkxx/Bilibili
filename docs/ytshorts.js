@@ -14,7 +14,7 @@ const YTS_WAIT = 20 * 60 * 1000;
 const YTS_PAGE = 30;
 const YTS_SORT_KEY = "vitrine.ytsSort"; // "new" | "views"
 const ytsHidden = { list: [], sha: null };
-const yts = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, show: YTS_PAGE,
+const yts = { data: null, loadedAt: 0, sig: "", refreshing: 0, show: YTS_PAGE,
   sort: localStorage.getItem(YTS_SORT_KEY) === "views" ? "views" : "new" };
 
 /** Título para a Bilibili: sem as hashtags #shorts/#short do YouTube. */
@@ -63,27 +63,33 @@ async function mutateYtsHidden(fn, message) {
 
 const ytsIsHidden = (id) => ytsHidden.list.some((h) => h.id === id);
 
-async function ytsSetHidden(v, hide) {
+async function ytsSetHidden(list, hide) {
   const prev = ytsHidden.list.slice();
-  const entry = { id: v.id, title: v.title, at: new Date().toISOString() };
-  ytsHidden.list = hide ? [...ytsHidden.list.filter((h) => h.id !== v.id), entry] : ytsHidden.list.filter((h) => h.id !== v.id);
+  const ids = new Set(list.map((v) => v.id));
+  const at = new Date().toISOString();
+  const apply = (l) => [...l.filter((h) => !ids.has(h.id)), ...(hide ? list.map((v) => ({ id: v.id, title: v.title, at })) : [])];
+  ytsHidden.list = apply(ytsHidden.list);
   renderYtShorts(true);
-  try {
-    await mutateYtsHidden((list) => {
-      const i = list.findIndex((h) => h.id === v.id);
-      if (hide && i < 0) list.push(entry);
-      if (!hide && i >= 0) list.splice(i, 1);
-    }, hide ? `shorts: tirar ${v.id} da seção` : `shorts: devolver ${v.id} à seção`);
+  yts.saving = (yts.saving || Promise.resolve()).then(async () => { // uma gravação por vez, na ordem dos cliques
+    try {
+      await mutateYtsHidden((l) => { l.splice(0, l.length, ...apply(l)); },
+        `shorts: ${hide ? "tirar" : "devolver"} ${list.length === 1 ? list[0].id : `${list.length} Shorts`}`);
+    } catch (err) {
+      ytsHidden.list = prev;
+      toast(err.message, true);
+    }
     renderYtShorts(true);
-  } catch (err) {
-    ytsHidden.list = prev;
-    renderYtShorts(true);
-    toast(err.message, true);
-  }
+  });
 }
+function ytsHide(list) {
+  ytsSetHidden(list, true);
+  toast(list.length === 1 ? "Tirado da seção de Shorts. Ele não volta mais." : `${list.length} Shorts tirados da seção. Eles não voltam mais.`,
+    { action: { label: "Desfazer", fn: () => ytsSetHidden(list, false) } });
+}
+const ytsWait = (list, open = false) => waitVideos(list, { open, extra: { kind: "short" }, titleOf: (v) => ytsTitle(v.title) || v.title });
 
 /** Ainda falta mandar? (não foi enviado, não está na fila em nenhum status e você não tirou) */
-const ytsFree = (v) => !v.sent && !ytsIsHidden(v.id) && !queuedByVid(v.id) && !biliMatch(v.id, v.title);
+const ytsFree = (v) => !v.sent && !ytsIsHidden(v.id) && !queuedByVid(v.id) && !biliMatchDur(v.id, v.title, v.duration);
 
 function ytsSorted(list) {
   const out = list.slice();
@@ -101,7 +107,7 @@ function ytsTile(v) {
         <img src="https://i.ytimg.com/vi/${esc(id)}/oardefault.jpg" alt="" loading="lazy"
           onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg'}else{this.parentNode.classList.add('noimg')}">
       </a>
-      ${v.duration ? `<span class="sug-dur">${fmtDur(v.duration)}</span>` : ""}
+      ${pickBox("ytshorts", v)}${v.duration ? `<span class="sug-dur">${fmtDur(v.duration)}</span>` : ""}
       <div class="tile-acts">
         <button class="primary bili small" data-yact="start">${icon("up")}Subir</button>
         <button class="ghost small" data-yact="wait" aria-label="Pôr na lista de espera" title="Pôr na lista de espera">${icon("plus")}<span class="tile-lbl">Espera</span></button>
@@ -159,6 +165,7 @@ function renderYtShorts(force = false) {
   } else if (!all.length) body = `<p class="muted small recent-empty">Nenhum Short encontrado no canal.</p>`;
   else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Tudo em dia.</b><br><span class="muted small">Os Shorts do canal já estão na fila ou na Bilibili.</span></div></div>`;
   box.innerHTML = head + body + `<p class="muted small recent-note">${notes.join(" ")}</p>`;
+  renderPickBar();
   ytsScrollToHash();
 }
 
@@ -204,9 +211,10 @@ async function refreshYtShorts() {
 function initYtShorts() {
   const box = $("#ytshorts");
   if (!box) return;
-  box.addEventListener("click", async (e) => {
+  initPicks(box);
+  box.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-yact]");
-    if (!btn || yts.busy) return;
+    if (!btn) return;
     const act = btn.dataset.yact;
     if (act === "refresh") { refreshYtShorts(); return; }
     if (act === "sort") {
@@ -220,28 +228,8 @@ function initYtShorts() {
     const all = yts.data?.videos || [];
     const vid = btn.closest("[data-vid]")?.dataset.vid;
     const v = all.find((x) => x.id === vid);
-    if (act === "hide") {
-      if (!v) return;
-      ytsSetHidden(v, true);
-      toast("Tirado da seção de Shorts. Ele não volta mais.", { action: { label: "Desfazer", fn: () => ytsSetHidden(v, false) } });
-      return;
-    }
+    if (act === "hide") { if (v) ytsHide([v]); return; }
     const list = act === "wait-all" ? ytsSorted(all.filter(ytsFree)).slice(0, yts.show) : v ? [v] : [];
-    if (!list.length) return;
-    yts.busy = true;
-    btn.disabled = true;
-    try {
-      const titles = new Map(list.map((x) => [x.id, ytsTitle(x.title) || x.title]));
-      const id = await recentWait(list.map((x) => x.id), titles, { kind: "short" });
-      renderYtShorts(true);
-      renderRecent(true);
-      if (act === "start" && id) openEditor(id); // revisa as informações e aprova; só então começa
-      else toast(`${list.length === 1 ? "1 Short" : `${list.length} Shorts`} na lista de espera. Clique em Subir para revisar e começar.`);
-    } catch (err) {
-      toast(err.message, true);
-      btn.disabled = false;
-    } finally {
-      yts.busy = false;
-    }
+    if (list.length) ytsWait(list, act === "start");
   });
 }

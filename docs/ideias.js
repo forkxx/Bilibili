@@ -74,7 +74,7 @@ function cleanUrl(raw) {
 
 // ------------------------------------------------------------------ GitHub API
 async function gh(path, opts = {}) {
-  const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+  const res = await ghFetch(`https://api.github.com/repos/${state.repo}${path}`, {
     cache: "no-store",
     ...opts,
     headers: {

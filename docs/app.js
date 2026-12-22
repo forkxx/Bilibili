@@ -53,6 +53,7 @@ const state = {
   loaded: false, filter: localStorage.getItem("yt2bili.filter") || "active",
   view: localStorage.getItem("vitrine.view") || "list",
   raw: { items: [] },      // fila como está no GitHub
+  saving: [],              // ações sendo gravadas agora (continuam valendo na tela)
   pending: [],             // ações com "Desfazer" que ainda não foram gravadas
   selected: new Set(),     // vídeos marcados para ações em lote
 };
@@ -204,7 +205,7 @@ function newId() {
 
 // ------------------------------------------------------------------ GitHub API
 async function gh(path, opts = {}) {
-  const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+  const res = await ghFetch(`https://api.github.com/repos/${state.repo}${path}`, {
     cache: "no-store",
     ...opts,
     headers: {
@@ -236,7 +237,7 @@ const outbox = makeOutbox("fila"); // mudanças feitas sem internet
 /** Cópia da fila com as ações ainda não gravadas (as que têm "Desfazer") já aplicadas. */
 function withPending(raw) {
   const q = outbox.apply(structuredClone(raw));
-  for (const p of state.pending) { try { p.fn(q); } catch (_) { /* vale na hora de gravar */ } }
+  for (const p of [...state.saving, ...state.pending]) { try { p.fn(q); } catch (_) { /* vale na hora de gravar */ } }
   return q;
 }
 
@@ -248,16 +249,22 @@ async function loadQueue() {
   return state.queue;
 }
 
-/** Grava uma mudança na fila. Sem internet, guarda neste aparelho e manda quando a conexão voltar. */
-async function mutateQueue(fn, message) {
+/** Mudança que não dá trabalho ao servidor (pôr na espera, tirar, dispensar aviso): só grava a lista, sem ligar nada. */
+const NO_RUN = " [skip ci]";
+
+/** Grava uma mudança na fila. Sem internet, guarda neste aparelho e manda quando a conexão voltar.
+ * `run: false` = o servidor não precisa começar por causa dela. `onSaved` roda assim que gravou, antes de redesenhar. */
+async function mutateQueue(fn, message, { run = true, onSaved } = {}) {
+  if (!run) message += NO_RUN;
   try {
-    await mutateQueueNow(fn, message);
+    await mutateQueueNow(fn, message, onSaved);
   } catch (e) {
     if (!isOffline(e) || !state.raw.items?.length) throw e;
     const before = outbox.apply(structuredClone(state.raw));
     const after = structuredClone(before);
     fn(after);
     outbox.add(before, after, message);
+    onSaved?.();
     state.queue = withPending(state.raw);
     render();
     setTimeout(() => toast(OUTBOX_MSG), 30); // por cima do aviso de quem chamou
@@ -276,7 +283,7 @@ async function flushOutbox() {
 }
 
 /** Lê a fila mais recente, aplica `fn` e grava. Repete em caso de conflito. */
-async function mutateQueueNow(fn, message) {
+async function mutateQueueNow(fn, message, onSaved) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const { q, sha } = await fetchQueue();
     fn(q);
@@ -292,6 +299,7 @@ async function mutateQueueNow(fn, message) {
       });
       state.raw = q;
       state.sha = res.content.sha;
+      onSaved?.();
       state.queue = withPending(q);
       render();
       renderCatalog(); // a lista de vídeos das playlists marca o que acabou de entrar
@@ -333,7 +341,7 @@ async function loadShorts() {
 // inclusive os feitos por fora da Vitrine. Reconhece pelo link do YouTube (fonte/descrição) ou pelo título.
 const BILI_LIST_PATH = "data/bilibili.json";
 const BILI_LIST_EVERY = 5 * 60 * 1000;
-const bili = { byVid: new Map(), byTitle: new Map(), titleDurs: new Map(), checkedAt: null, count: 0, loadedAt: 0 };
+const bili = { byVid: new Map(), byBv: new Map(), byTitle: new Map(), checkedAt: null, count: 0, loadedAt: 0 };
 
 // Prefixo do jogo (gamePrefix, stripGamePrefix): em prefixos.js, carregado antes deste arquivo.
 
@@ -355,48 +363,84 @@ async function loadBiliList(force = false) {
 
 function setBiliList(data) {
   bili.byVid.clear();
+  bili.byBv.clear();
   bili.byTitle.clear();
-  bili.titleDurs.clear();
   for (const v of data?.videos || []) {
     for (const id of v.yt || []) if (!bili.byVid.has(id)) bili.byVid.set(id, v.bv);
     const n = normTitle(v.title); // não usa v.n: pode ter sido gravado com a regra antiga
-    if (n && !bili.byTitle.has(n)) bili.byTitle.set(n, v.bv);
-    if (n) bili.titleDurs.set(n, [...(bili.titleDurs.get(n) || []), { bv: v.bv, dur: v.duration || 0 }]);
+    const entry = { bv: v.bv, dur: v.duration || 0, title: v.title || "" };
+    bili.byBv.set(v.bv, entry);
+    if (n) bili.byTitle.set(n, [...(bili.byTitle.get(n) || []), entry]);
   }
   bili.checkedAt = data?.checked_at || null;
   bili.count = data?.count ?? (data?.videos || []).length;
   bili.raw = data;
 }
 
-/** BV do vídeo da conta que corresponde a esse vídeo do YouTube (pelo ID ou por algum dos títulos). */
-function biliMatch(vid, ...titles) {
-  if (vid && bili.byVid.has(vid)) return bili.byVid.get(vid);
+/** Procura o vídeo na conta da Bilibili, pelo ID do YouTube ou pelo título. Partidas da mesma série (J1, J2...) têm
+ * títulos quase iguais: a duração e o número da partida dizem se é o mesmo vídeo (`bv`) ou só um parecido (`near`). */
+function biliLook(vid, titles, dur) {
+  if (vid && bili.byVid.has(vid)) return { bv: bili.byVid.get(vid), near: null };
+  let near = null;
+  const numbered = titles.find((t) => matchNo(t) !== null); // o título cortado pode ter perdido o J1/J2/J3
   for (const t of titles) {
     const n = normTitle(t);
-    if (n && bili.byTitle.has(n)) return bili.byTitle.get(n);
+    for (const b of (n && bili.byTitle.get(n)) || []) {
+      if (!otherMatch(numbered || t, dur, b.title, b.dur)) return { bv: b.bv, near: null };
+      near ||= b;
+    }
   }
-  return null;
+  return { bv: null, near };
 }
+const biliMatch = (vid, ...titles) => biliLook(vid, titles).bv;
+const biliMatchDur = (vid, title, dur) => biliLook(vid, [title], dur).bv;
 
-/** Como biliMatch, mas com a duração do vídeo do YouTube (em segundos): partidas da mesma série (J1, J2...)
- * ficam com o mesmo título encurtado na Bilibili e só a duração diz qual delas foi enviada. */
-const BILI_DUR_TOL = 15;
-function biliMatchDur(vid, title, dur) {
-  if (vid && bili.byVid.has(vid)) return bili.byVid.get(vid);
-  const n = normTitle(title);
-  const hit = n && (bili.titleDurs.get(n) || []).find((b) => !b.dur || !dur || Math.abs(b.dur - dur) <= BILI_DUR_TOL);
-  return hit ? hit.bv : null;
+const itemDur = (i) => i.yt?.duration || i.dur || 0;
+const itemTitles = (i) => {
+  const vid = i.yt?.id || youtubeId(i.url);
+  return [i.yt?.title, i.full_title, vid && oembedTitles.get(vid), i.title].filter(Boolean); // o inteiro antes do cortado
+};
+
+/** BV que o servidor marcou como repetido, a não ser que a duração ou o J1/J2/J3 mostrem que é outra partida. */
+function dupOf(i) {
+  if (!i.dup_bvid || i.force_reupload) return i.dup_bvid || null;
+  const b = bili.byBv.get(i.dup_bvid);
+  return b && otherMatch(itemTitles(i)[0], itemDur(i), b.title, b.dur) ? null : i.dup_bvid;
 }
 
 /** Item ainda não enviado pela Vitrine, mas que já está na conta da Bilibili: devolve o BV. */
 const BILI_CHECK = ["waiting", "new", "draft", "ready", "error"];
 function onBili(i) {
   if (!BILI_CHECK.includes(i.status) || i.force_reupload) return null;
-  if (i.dup_bvid) return i.dup_bvid;
-  const vid = i.yt?.id || youtubeId(i.url);
-  const bv = biliMatch(vid, i.title, i.yt?.title, vid && oembedTitles.get(vid));
+  if (dupOf(i)) return i.dup_bvid;
+  const bv = biliLook(i.yt?.id || youtubeId(i.url), itemTitles(i), itemDur(i)).bv;
   // Partidas da mesma série têm o mesmo título na Bilibili: um BV que já é de outro item não serve
   return bv && state.queue.items.some((o) => o.id !== i.id && o.bvid === bv) ? null : bv;
+}
+
+/** Vídeo da conta que se parece com este, para comparar lado a lado: { bv, dur, title, same }. */
+function biliTwin(i) {
+  if (!BILI_CHECK.includes(i.status) || i.force_reupload) return null;
+  const bv = onBili(i);
+  if (bv) { const b = bili.byBv.get(bv); return b ? { ...b, same: true } : null; }
+  const b = (i.dup_bvid && bili.byBv.get(i.dup_bvid)) || biliLook(null, itemTitles(i), itemDur(i)).near;
+  return b ? { ...b, same: false } : null;
+}
+
+/** "Este vídeo 20:23 | Na Bilibili 23:24" e o que isso quer dizer. */
+function twinHtml(i) {
+  const b = biliTwin(i);
+  if (!b) return "";
+  const mine = itemDur(i), a = matchNo(itemTitles(i)[0]), z = matchNo(b.title);
+  const why = b.same ? (mine && b.dur ? "Mesmo título e mesma duração: parece o mesmo vídeo." : "Mesmo título. Confira antes de subir.")
+    : mine && b.dur && Math.abs(mine - b.dur) > BILI_DUR_TOL ? "Durações diferentes: é outra partida, pode subir."
+      : `Este é o J${a} e o da Bilibili é o J${z}: pode subir.`;
+  const thumb = ytThumb(i);
+  return `<div class="twin${b.same ? " same" : ""}">
+      <div><span class="muted small">Este vídeo</span>${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ""}<b>${mine ? fmtDuration(mine) : "duração ainda não lida"}</b><span class="small">${esc(gamePrefix(itemTitles(i)[0] || ""))}</span></div>
+      <div><span class="muted small">Na Bilibili (${bvLink(b.bv)})</span><b>${b.dur ? fmtDuration(b.dur) : "duração não informada"}</b><span class="small">${esc(b.title)}</span></div>
+      <p class="small">${icon(b.same ? "alert" : "check")}${why}</p>
+    </div>`;
 }
 
 const bvLink = (bv) => `<a href="https://www.bilibili.com/video/${esc(bv)}" target="_blank" rel="noopener">${esc(bv)}</a>`;
@@ -413,7 +457,7 @@ function markSent(ids) {
         bvid: bv && bv !== "?" ? bv : it.bvid || null, sent_outside: true, updated_at: new Date().toISOString() });
     }
   }, `fila: ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`} já estão na Bilibili -> done`,
-  ids.length === 1 ? "Marcado como enviado. Está em Enviados." : `${ids.length} vídeos marcados como enviados. Estão em Enviados.`);
+  ids.length === 1 ? "Marcado como enviado. Está em Enviados." : `${ids.length} vídeos marcados como enviados. Estão em Enviados.`, { run: false });
 }
 
 function shortsJobFor(item) {
@@ -561,12 +605,12 @@ function fmtUntil(iso) {
 }
 
 /** O vídeo tem um problema (erro, repetido ou recusado), dispensado ou não. */
-const hasProblem = (i) => i.status === "error" || (i.status === "draft" && !!i.dup_bvid) || ["rejected", "blocked", "failed"].includes(i.review?.kind);
+const hasProblem = (i) => i.status === "error" || (i.status === "draft" && !!dupOf(i)) || ["rejected", "blocked", "failed"].includes(i.review?.kind);
 /** Assinatura do problema atual: dispensar guarda ela, e um problema novo (outra assinatura) volta a avisar. */
 function problemSig(i) {
   if (!hasProblem(i)) return "";
   if (i.status === "error") return `e:${i.failed_status || ""}:${String(i.error || "").slice(0, 200)}`;
-  if (i.status === "draft" && i.dup_bvid) return `d:${i.dup_bvid}`;
+  if (i.status === "draft" && dupOf(i)) return `d:${i.dup_bvid}`;
   return `r:${i.review.kind}:${String(i.review.reason || "").slice(0, 200)}`;
 }
 const isDismissed = (i) => !!i.attn_dismissed && i.attn_dismissed === problemSig(i);
@@ -577,7 +621,7 @@ function dismissAttention(ids, msg) {
   ids = [].concat(ids);
   later((q) => {
     for (const it of q.items) if (ids.includes(it.id) && hasProblem(it)) it.attn_dismissed = problemSig(it);
-  }, `fila: dispensar aviso de ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`}`, msg);
+  }, `fila: dispensar aviso de ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`}`, msg, { run: false });
 }
 
 const FAIL_SEEN_KEY = "vitrine.failDismissed";
@@ -718,13 +762,16 @@ async function dispatchRun() {
 const UNDO_MS = 6000;
 let commitChain = Promise.resolve();
 
-/** Aplica `fn` na tela agora e grava no GitHub depois de UNDO_MS, se ninguém clicar em Desfazer. */
-function later(fn, message, msg) {
-  const p = { fn, message };
+/** Aplica `fn` na tela agora e grava no GitHub depois de UNDO_MS, se ninguém clicar em Desfazer.
+ * `run: false` = não liga o servidor. `batch` junta cliques seguidos (ex.: vários em Espera) numa gravação só. */
+function later(fn, message, msg, { run = true, batch = "" } = {}) {
+  const p = { fn, message, run, batch };
   state.pending.push(p);
   state.queue = withPending(state.raw);
   render();
-  p.timer = setTimeout(() => commitPending([p]), UNDO_MS);
+  const group = () => (batch ? state.pending.filter((x) => x.batch === batch) : [p]);
+  group().forEach((x) => clearTimeout(x.timer));
+  p.timer = setTimeout(() => commitPending(group()), UNDO_MS);
   toast(msg, {
     ms: UNDO_MS,
     action: {
@@ -733,6 +780,8 @@ function later(fn, message, msg) {
         if (!state.pending.includes(p)) { toast("Já foi salvo; não dá mais para desfazer.", true); return; }
         clearTimeout(p.timer);
         state.pending = state.pending.filter((x) => x !== p);
+        const rest = batch ? group() : []; // o relógio do grupo estava no último clique
+        if (rest.length) rest.at(-1).timer = setTimeout(() => commitPending(group()), UNDO_MS);
         state.queue = withPending(state.raw);
         render();
         toast("Desfeito.");
@@ -746,15 +795,35 @@ function commitPending(list) {
   if (!list.length) return commitChain;
   list.forEach((p) => clearTimeout(p.timer));
   state.pending = state.pending.filter((p) => !list.includes(p));
+  state.saving.push(...list); // continua valendo na tela enquanto grava
+  const done = () => { state.saving = state.saving.filter((p) => !list.includes(p)); };
   const errors = [];
   commitChain = commitChain
+    .then(async () => { for (const p of list) if (p.prepare) { await p.prepare(); p.prepare = null; } }) // ex.: mandar a thumb antes
     .then(() => mutateQueue((q) => {
       errors.length = 0;
       for (const p of list) { try { p.fn(q); } catch (e) { errors.push(e.message); } }
-    }, list.map((p) => p.message).join(" + ")))
+    }, list.length > 4 ? `${list[0].message} + ${list.length - 1} mudanças` : list.map((p) => p.message).join(" + "),
+    { run: list.some((p) => p.run), onSaved: done }))
     .then(() => { if (errors.length) toast(errors[0], true); })
-    .catch((e) => { toast(e.message, true); state.queue = withPending(state.raw); render(); });
+    .catch((e) => {
+      done();
+      state.queue = withPending(state.raw);
+      render();
+      // Nada se perde: o que não gravou pode ser mandado de novo com um toque
+      toast(`Não consegui salvar${list[0].name ? ` "${list[0].name}"` : ""}, e voltou como estava. ${friendlyError(e.message).hint}`, { error: true, ms: 20000,
+        action: { label: "Tentar de novo", fn: () => { state.pending.push(...list); state.queue = withPending(state.raw); render(); commitPending(list); } } });
+    });
   return commitChain;
+}
+
+/** Vale na tela agora e já vai sendo gravada por trás, sem esperar e sem "Desfazer" (aprovar, subir). */
+function saveNow(fn, message, { run = true, name = "", prepare = null } = {}) {
+  const p = { fn, message, run, name, prepare };
+  state.pending.push(p);
+  state.queue = withPending(state.raw);
+  render();
+  return commitPending([...state.pending]); // o que esperava "Desfazer" vai junto, na ordem
 }
 
 const flushPending = () => commitPending([...state.pending]);
@@ -766,7 +835,7 @@ function setStatusLater(ids, status, extra, msg) {
     for (const it of q.items) {
       if (ids.includes(it.id) && it.status !== "uploading") Object.assign(it, { status, error: null, step: null, updated_at: new Date().toISOString() }, extra);
     }
-  }, `fila: ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`} -> ${status}`, msg);
+  }, `fila: ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`} -> ${status}`, msg, { run: ["ready", "new"].includes(status) });
 }
 
 /** Tira vídeos da fila com "Desfazer" (nunca o que está subindo agora). */
@@ -775,7 +844,7 @@ function removeLater(ids, msg) {
     const busy = q.items.find((x) => ids.includes(x.id) && x.status === "uploading");
     q.items = q.items.filter((x) => !ids.includes(x.id) || x.status === "uploading");
     if (busy && ids.length === 1) throw new Error("Esse vídeo está sendo enviado agora; espere terminar para excluir.");
-  }, `fila: excluir ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`}`, msg);
+  }, `fila: excluir ${ids.length === 1 ? ids[0] : `${ids.length} vídeos`}`, msg, { run: false });
 }
 
 // ------------------------------------------------------------------ seleção e ações em lote
@@ -801,7 +870,7 @@ function renderBulk() {
   document.body.classList.toggle("has-bulk", sel.length > 0);
   if (!sel.length) { bar.classList.add("hidden"); bar.innerHTML = ""; return; }
   const n = (f) => sel.filter(f).length;
-  const drafts = n((i) => i.status === "draft" && !i.dup_bvid);
+  const drafts = n((i) => i.status === "draft" && !dupOf(i));
   const ready = n((i) => i.status === "ready");
   const del = n((i) => i.status !== "uploading");
   const attnN = n(needsAttention);
@@ -830,8 +899,8 @@ function bulkAction(act) {
     case "more": phoneBulkMore(sel); return;
     case "review": openEditorList(ids((i) => i.status !== "uploading")); return;
     case "approve": {
-      const ok = ids((i) => i.status === "draft" && !i.dup_bvid && i.title);
-      const noTitle = sel.filter((i) => i.status === "draft" && !i.dup_bvid && !i.title).length;
+      const ok = ids((i) => i.status === "draft" && !dupOf(i) && i.title);
+      const noTitle = sel.filter((i) => i.status === "draft" && !dupOf(i) && !i.title).length;
       if (!ok.length) { toast("Preencha o título antes de upar: nenhum dos selecionados tem título.", true); return; }
       setStatusLater(ok, "ready", {}, plural(ok.length, "1 vídeo aprovado.", "# vídeos aprovados.") + " Sobem para a Bilibili em instantes." +
         (noTitle ? ` ${plural(noTitle, "1 ficou de fora por não ter título.", "# ficaram de fora por não terem título.")}` : ""));
@@ -866,11 +935,11 @@ function bulkAction(act) {
 const STEP_LABELS = {
   "Set up job": "ligando o servidor do GitHub",
   "Verificar se há algo a fazer": "verificando a fila",
-  "Liberar espaço em disco (runner do GitHub)": "preparando o servidor",
   "Run actions/checkout@v5": "preparando o servidor",
   "Run actions/setup-python@v6": "instalando ferramentas",
   "Run denoland/setup-deno@v2": "instalando ferramentas",
-  "Instalar ffmpeg": "instalando ferramentas",
+  "Buscar ffmpeg guardado": "preparando o servidor",
+  "Preparar ffmpeg": "preparando o servidor",
   "Instalar dependências": "instalando ferramentas",
   "Processar": "processando",
 };
@@ -1064,7 +1133,7 @@ function autoInfo(i) {
     detail = "costuma levar menos de 1 minuto";
     badge = "Na fila do GitHub"; cover = "Sobe em instantes";
   } else {
-    phase = "idle"; since = i.created_at;
+    phase = "idle"; since = i.updated_at > i.created_at ? i.updated_at : i.created_at; // desde a aprovação, não desde que entrou na espera
     title = "Vai subir para a Bilibili assim que os dados chegarem";
     detail = `próxima execução por volta das ${hhmm(nextCron())}`;
     badge = "Vai subir sozinho"; cover = "Sobe na próxima execução";
@@ -1093,6 +1162,69 @@ function autoBoxHtml(a) {
     </div>`;
 }
 
+// ------------------------------------------------------------------ a que horas fica pronto
+/** Segundos de download e de envio de um vídeo, pelos últimos envios (ou pela média do canal, se ainda não há medidas). */
+function sendTimes() {
+  const med = (l) => l.sort((a, b) => a - b)[l.length >> 1];
+  const done = state.queue.items.filter((i) => i.took?.upload && i.yt?.duration).slice(-20);
+  const rate = (k, base, per) => {
+    const l = done.filter((i) => i.took[k]).map((i) => Math.max(0, i.took[k] - base) / i.yt.duration);
+    return l.length >= 4 ? med(l) : per;
+  };
+  const dl = rate("download", 25, 0.045), up = rate("upload", 20, 0.022);
+  return (i) => { const d = itemDur(i) || 1500; return { dl: 25 + dl * d, up: 20 + up * d }; };
+}
+
+let fcKey = "", fcMap = new Map();
+/** Map id -> { at: Date, pos } de tudo que vai subir, na ordem do servidor (um envio por vez, o próximo já baixando). */
+function forecast() {
+  const key = `${Math.floor(Date.now() / 15000)}|${state.progress?.updated_at}|${state.activeRun?.id}|` + state.queue.items.map((i) => (["ready", "new", "uploading"].includes(i.status) ? i.id + i.status + i.auto_approve + i.next_try_at : "")).join("");
+  if (key === fcKey) return fcMap;
+  fcKey = key;
+  fcMap = new Map();
+  const now = Date.now(), t = sendTimes();
+  const wait = (i) => i.next_try_at || (i.publish_at && new Date(i.publish_at).getTime() - now > 14.9 * DAY);
+  const all = state.queue.items;
+  const up = all.find((i) => i.status === "uploading");
+  const next = [...all.filter((i) => i.status === "ready" && !wait(i)), ...all.filter((i) => i.status === "new" && i.auto_approve && !i.next_try_at)];
+  // Servidor parado: cerca de 1 minuto e meio para ligar e se preparar
+  let free = now + (up || (state.activeRun?.status === "in_progress") ? 20000 : 90000); // quando o envio anterior termina
+  let canLoad = free; // quando o download deste pode começar
+  let pos = 0;
+  if (up) {
+    const p = state.progress?.id === up.id ? state.progress : null, x = t(up);
+    const age = (now - new Date(up.updated_at || now).getTime()) / 1000;
+    const toUp = p?.phase === "upload" || /enviando/.test(up.step || "") ? 0 : Math.max(5, p?.eta != null ? p.eta + 10 : x.dl - age);
+    const left = toUp ? x.up : Math.max(5, p?.phase === "upload" && p.eta != null ? p.eta + 10 : x.up - age);
+    canLoad = now + toUp * 1000;
+    free = canLoad + left * 1000;
+    fcMap.set(up.id, { at: new Date(free), pos: ++pos });
+  }
+  for (const i of next) {
+    const x = t(i);
+    const start = Math.max(free, canLoad + x.dl * 1000);
+    canLoad = start;
+    free = start + x.up * 1000;
+    fcMap.set(i.id, { at: new Date(free), pos: ++pos });
+  }
+  return fcMap;
+}
+
+/** "Pronto por volta das 17:42 · 2º da fila" ("" se não dá para prever). */
+function etaHtml(i) {
+  const f = forecast().get(i.id);
+  if (!f || (i.publish_at && i.status !== "uploading")) return "";
+  const day = f.at.toDateString() === new Date().toDateString() ? "" : "amanhã, ";
+  return `<span class="eta" title="Estimativa pela duração do vídeo e pelos últimos envios">${icon("clock")} Pronto por volta das ${day}${hhmm(f.at)}${f.pos > 1 ? ` · ${f.pos}º da fila` : ""}</span>`;
+}
+
+/** O próximo da fila já está sendo baixado enquanto outro sobe. */
+function aheadHtml(i) {
+  const n = state.progress?.next;
+  if (n?.id !== i.id || i.status !== "ready") return "";
+  return n.percent >= 100 ? "Vídeo já baixado, esperando a vez de subir" : `Já baixando enquanto o outro sobe${typeof n.percent === "number" ? ` (${Math.round(n.percent)}%)` : ""}`;
+}
+
 /** Barra fixa no rodapé da tela enquanto há vídeo subindo ou prestes a subir. */
 function renderDock() {
   const el = $("#updock");
@@ -1109,7 +1241,7 @@ function renderDock() {
   if (i.status === "uploading") {
     const p = state.progress?.id === i.id ? state.progress : null;
     const pct = typeof p?.percent === "number" ? ` · ${Math.round(p.percent)}%` : "";
-    line = `${esc(p?.label || i.step || "Enviando")}${pct}`;
+    line = `${esc(p?.label || i.step || "Enviando")}${pct}${forecast().get(i.id) ? ` · pronto por volta das ${hhmm(forecast().get(i.id).at)}` : ""}`;
   } else {
     const a = autoInfo(i);
     line = `${esc(a.badge)}${a.since ? ` · <span data-elapsed="${esc(a.since)}">${fmtClock((Date.now() - new Date(a.since)) / 1000)}</span>` : ""}`;
@@ -1147,6 +1279,8 @@ function itemHtml(i) {
   else if (!i.title && !i.yt?.title) meta.push(esc(i.url.replace(/^https?:\/\/(www\.)?/, "")));
   const when = whenHtml(i);
   if (when) meta.push(when);
+  const eta = etaHtml(i);
+  if (eta) meta.push(eta);
   const hasProgress = (i.status === "uploading" || busyTarget(i)) && state.progress?.id === i.id;
   const notes = [];
   if (i.step && !hasProgress && i.status !== "error") notes.push(esc(i.step));
@@ -1158,13 +1292,15 @@ function itemHtml(i) {
   if (["error", "ready"].includes(i.status) && i.cached_bytes) {
     notes.push(`${(i.cached_bytes / 1e9).toFixed(1).replace(".", ",")} GB já baixados ficaram guardados no seu PC: a próxima tentativa continua de onde parou.`);
   }
+  if (aheadHtml(i)) notes.push(aheadHtml(i));
   const auto = autoInfo(i);
   const bv = onBili(i);
-  if (i.status === "draft" && i.dup_bvid) {
+  if (i.status === "draft" && dupOf(i)) {
     notes.push(`⚠ Este vídeo já está na sua conta da Bilibili (${bvLink(i.dup_bvid)}); não vai subir sozinho`);
   } else if (bv) {
     notes.push(`⚠ Já está na sua conta da Bilibili: ${bv === "?" ? "BV desconhecido" : bvLink(bv)}`);
   }
+  const twin = i.status === "draft" && i.dup_bvid ? twinHtml(i) : ""; // o servidor achou parecido: mostra os dois lado a lado
   if (i.status === "waiting") {
     const b = waitBadges(i);
     if (b) meta.push(b);
@@ -1195,6 +1331,7 @@ function itemHtml(i) {
         ${meta.length ? `<p class="meta">${meta.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
         ${auto ? autoBoxHtml(auto) : stepsHtml(i)}
         ${notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : ""}
+        ${twin}
         ${reviewHtml(i)}
         ${targetsHtml(i)}
         ${i.status === "uploading" || busyTarget(i) ? progressHtml(i) : ""}
@@ -1207,13 +1344,14 @@ function itemHtml(i) {
             ${i.status === "ready" ? `<button class="ghost small" data-act="unapprove">Voltar a rascunho</button>` : ""}
             ${i.status === "new" && i.auto_approve ? `<button class="ghost small" data-act="noautoup">Cancelar envio</button>` : ""}
             ${i.status === "done" && !i.targets?.facebook ? `<button class="ghost small" data-act="facebook">${icon("up")}Postar no Facebook</button>` : ""}
+            ${i.status === "done" ? `<a class="btn ghost small" href="${esc(storyUrl(i))}">${icon("image")}Fazer story</a>` : ""}
             ${i.status === "done" ? `<button class="ghost small" data-act="reupload">Enviar de novo</button>` : ""}
-            ${i.status === "draft" && i.dup_bvid ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
+            ${i.status === "draft" && dupOf(i) ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
               <button class="ghost small" data-act="approve">${icon("up")}Enviar mesmo assim</button>` : ""}
-            ${i.status === "draft" && !i.dup_bvid ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
+            ${i.status === "draft" && !dupOf(i) ? `<button class="primary bili small" data-act="approve">${icon("up")}Upar para a Bilibili</button>` : ""}
             ${i.status === "error" ? `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>` : ""}
             ${needsAttention(i) ? `<button class="ghost small" data-act="dismiss" title="Some dos avisos; volta se aparecer outro problema">${icon("x")}Dispensar aviso</button>` : ""}
-            ${!["uploading", "waiting"].includes(i.status) && !(i.status === "draft" && i.dup_bvid) ? `<button class="ghost small danger" data-act="remove" title="Tira só da lista do site; nada é apagado na Bilibili">${icon("trash")}Remover</button>` : ""}
+            ${!["uploading", "waiting"].includes(i.status) && !(i.status === "draft" && dupOf(i)) ? `<button class="ghost small danger" data-act="remove" title="Tira só da lista do site; nada é apagado na Bilibili">${icon("trash")}Remover</button>` : ""}
             ${bv ? `<button class="ghost small" data-act="mark-sent">${icon("check")}Marcar como enviado</button>` : ""}
             ${i.status === "waiting" ? `<button class="ghost small" data-act="unwait">${icon("trash")}Remover</button>
               <button class="${bv ? "ghost" : "primary bili"} small" data-act="start">${icon("up")}${bv ? "Subir mesmo assim" : "Subir para a Bilibili"}</button>` : ""}
@@ -1493,6 +1631,57 @@ function updateTabStatus() {
   }
 }
 
+/** Desenha só o que mudou: quem ficou igual continua o mesmo elemento (não pisca, não perde o foco nem a imagem). */
+const painted = new WeakMap(); // elemento -> o HTML de que ele veio
+function paintInto(box, html) {
+  const f = document.activeElement;
+  const focus = box.contains(f) && f !== box ? { id: f.closest(".item")?.dataset.id, act: f.dataset.act || f.dataset.mact, pick: f.matches("[data-pick]") } : null;
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  const old = new Map();
+  for (const el of box.children) { const h = painted.get(el); if (h) old.set(h, [...(old.get(h) || []), el]); }
+  let cur = box.firstChild;
+  for (const el of [...tpl.content.children]) {
+    const h = el.outerHTML;
+    const same = old.get(h)?.shift();
+    const use = same || el;
+    if (!same) painted.set(el, h);
+    if (use === cur) cur = cur.nextSibling;
+    else box.insertBefore(use, cur);
+  }
+  while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }
+  if (focus?.id && !box.contains(document.activeElement)) {
+    const el = box.querySelector(`.item[data-id="${CSS.escape(focus.id)}"]`);
+    (focus.pick ? el?.querySelector("[data-pick]") : focus.act && el?.querySelector(`[data-act="${focus.act}"], [data-mact="${focus.act}"]`))?.focus({ preventScroll: true });
+  }
+}
+
+const storyUrl = (i) => `stories.html?url=${encodeURIComponent(i.url)}&modelo=novo`;
+
+/** Vídeo enviado, no computador: uma linha. "Detalhes" abre o cartão completo no lugar. */
+function doneRowHtml(i) {
+  const bad = ["rejected", "blocked", "failed"].includes(i.review?.kind) || busyTarget(i) || Object.values(i.targets || {}).some((t) => t?.status === "error");
+  if (i.status !== "done" || bad || state.openRow === i.id) {
+    return state.openRow === i.id ? itemHtml(i).replace('<div class="btns">', `<div class="btns"><button type="button" class="ghost small" data-act="row">${icon("up2")}Fechar detalhes</button>`) : itemHtml(i);
+  }
+  const title = i.title || i.yt?.title || i.url;
+  const thumb = i.cover && !["youtube", "none"].includes(i.cover) ? repoFileUrl(i.cover) : ytThumb(i);
+  const [rl, rc, ri] = REVIEW_KIND[i.review?.kind] || ["Enviado", "done", "check"];
+  const day = i.uploaded_at ? timeHtml(i.uploaded_at, new Date(i.uploaded_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })) : "";
+  return `<article class="item drow${state.selected.has(i.id) ? " sel" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}">
+      <label class="pick" title="Selecionar (Shift+clique marca um intervalo)"><input type="checkbox" data-pick${state.selected.has(i.id) ? " checked" : ""}><span class="sr-only">Selecionar ${esc(title)}</span></label>
+      <div class="thumb${thumb ? "" : " noimg"}">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}</div>
+      <h3 id="t-${esc(i.id)}" title="${esc(title)}">${i.kind === "short" ? `<span class="wbadge kind-short">Short</span> ` : ""}${i.origin === "editor" ? `<span class="wbadge kind-editor">Editor</span> ` : ""}${esc(title)}</h3>
+      <span class="muted small drow-day">${day}</span>
+      ${badgeHtml(rl.replace(" na Bilibili", ""), rc, ri)}
+      <div class="btns">
+        ${i.bvid ? `<a class="btn ghost small icon-only" href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener" aria-label="Ver na Bilibili" title="Ver na Bilibili (${esc(i.bvid)})">${icon("external")}</a>` : ""}
+        <a class="btn ghost small icon-only" href="${esc(storyUrl(i))}" aria-label="Fazer story" title="Fazer story com a capa deste vídeo">${icon("image")}</a>
+        <button type="button" class="ghost small icon-only" data-act="row" aria-label="Detalhes e mais ações" title="Detalhes e mais ações">${icon("dots")}</button>
+      </div>
+    </article>`;
+}
+
 function render() {
   const all = state.queue.items;
   seedSeen();
@@ -1515,7 +1704,7 @@ function render() {
   let items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
   const phone = M.on();
   phoneQueueTools(all);
-  if (phone) items = phoneFilter(items);
+  items = phoneFilter(items);
   const box = $("#queue");
   box.setAttribute("aria-busy", "false");
   box.classList.toggle("grid", state.view === "grid" && !phone);
@@ -1528,7 +1717,7 @@ function render() {
   const animate = changed && !reduceMotion() && !document.hidden;
   state.vtNames = animate && !!document.startViewTransition && items.length <= 60;
   const paint = (html) => {
-    box.innerHTML = html;
+    paintInto(box, html);
     if (animate && prevIds) box.querySelectorAll(".item").forEach((el) => { if (!prevIds.has(el.dataset.id)) el.classList.add("enter"); });
     syncPicks();
     watchSeen(box);
@@ -1546,10 +1735,11 @@ function render() {
     try { document.startViewTransition(() => paint(html)); } catch (_) { paint(html); }
   };
   if (!items.length) {
-    show(phone && state.q ? `<p class="muted m-none">Nenhum vídeo com "${esc(state.q)}" no nome.</p>` : emptyHtml());
+    show(state.q ? `<p class="muted m-none">Nenhum vídeo com "${esc(state.q)}" no nome.</p>` : emptyHtml());
     return;
   }
-  if (phone && state.filter === "done") { show(phoneDoneHtml(items)); return; }
+  const rows = phone ? phoneItemHtml : state.view === "grid" ? itemHtml : doneRowHtml; // Enviados: uma linha por vídeo
+  if (state.filter === "done") { show(phoneDoneHtml(items, rows)); return; }
   // Agrupa por situação; um vídeo entra só no primeiro grupo que combina
   const left = new Set(items);
   const html = [];
@@ -1564,7 +1754,7 @@ function render() {
     if (!g.length) continue;
     g.forEach((i) => left.delete(i));
     if (key === "waiting") { html.push(waitingHtml(g, name)); continue; }
-    if (key === "done" && phone) { html.push(`<h3 class="grp" data-grp="done">${name} <b>${g.length}</b></h3>${phoneDoneHtml(g)}`); continue; }
+    if (key === "done") { html.push(`<h3 class="grp" data-grp="done">${name} <b>${g.length}</b></h3>${phoneDoneHtml(g, rows)}`); continue; }
     if (state.filter !== "done" && state.view !== "grid") html.push(`<h3 class="grp" data-grp="${key}">${name} <b>${g.length}</b></h3>`);
     html.push(g.map(itemHtml).join(""));
   }
@@ -1660,7 +1850,7 @@ async function addUrls() {
           title: "", desc: "", tags: [], tid: 171, copyright: 1, cover: "youtube", publish_at: null,
         });
       }
-    }, `fila: ${valid.length} vídeo(s) na lista de espera`);
+    }, `fila: ${valid.length} vídeo(s) na lista de espera`, { run: false });
     $("#add-urls").value = invalid.join("\n");
     renderLinkPreviews();
     if (!invalid.length) setAddSheet(false);
@@ -2024,7 +2214,7 @@ function updatePreview() {
   const pt = $("#pv-title");
   pt.textContent = title || "Sem título ainda";
   pt.classList.toggle("placeholder", !title);
-  const dur = fmtDuration(it.yt?.duration);
+  const dur = fmtDuration(itemDur(it));
   $("#pv-dur").textContent = dur;
   $("#pv-dur").classList.toggle("hidden", !dur);
   let when = "publica assim que o envio terminar";
@@ -2036,15 +2226,97 @@ function updatePreview() {
 }
 
 const TABS = ["texto", "thumb", "pub", "adv"];
-function selectTab(name, focus = false) {
-  for (const t of TABS) {
-    const on = t === name;
-    const tab = $(`#tb-${t}`);
-    tab.setAttribute("aria-selected", String(on));
-    tab.tabIndex = on ? 0 : -1;
-    $(`#tab-${t}`).hidden = !on;
-    if (on && focus) tab.focus();
-  }
+/** No celular a revisão mostra uma parte por vez; no computador fica tudo numa tela só, com o resto em "Mais opções". */
+function selectTab(name) {
+  for (const t of TABS) $(`#tab-${t}`).hidden = M.on() && t !== name;
+}
+
+const rowBox = (k) => $(`#${$(`[data-row="${k}"]`).getAttribute("aria-controls")}`);
+/** Abre ou fecha uma linha de "Mais opções" (Descrição, Categoria, Thumb, Publicação, Avançado). */
+function toggleRow(k, open) {
+  const b = $(`[data-row="${k}"]`), box = rowBox(k);
+  open ??= !box.classList.contains("open");
+  box.classList.toggle("open", open);
+  b.setAttribute("aria-expanded", String(open));
+}
+
+/** Resumo de cada linha fechada: dá para conferir sem abrir. */
+function renderRows() {
+  const it = state.editing;
+  if (!it || M.on()) return;
+  const desc = $("#ed-desc").value.trim(), tid = Number($("#ed-tid-num").value), cat = CAT_LIST.find((c) => c.v === tid);
+  const cover = radio("ed-cover"), when = radio("ed-when") === "schedule", at = $("#ed-publish").value;
+  const adv = [$("#ed-tid2").value && `tid_v2 ${$("#ed-tid2").value}`, $("#ed-dynamic").value.trim() && "com dynamic", $("#ed-noreprint").checked && "sem repost",
+    $("#ed-closereply").checked && "sem comentários", $("#ed-closedanmu").checked && "sem danmaku"].filter(Boolean);
+  const vals = {
+    desc: !desc ? "Vazia" : desc === $("#ed-title").value.trim() ? "Igual ao título" : desc.replace(/\s+/g, " "),
+    cat: cat ? cat.name : tid ? `Número ${tid}` : "Falta escolher",
+    thumb: cover === "zh" ? "Traduzida para chinês" : cover === "custom" ? (state.coverFile || String(it.cover || "").startsWith("queue/") ? "Outra imagem" : "Falta escolher a imagem") : "Original do YouTube",
+    pub: `${radio("ed-copyright") === "2" ? "Repost" : "Original"} · ${when ? (at ? fmtAhead(new Date(at).toISOString()) : "falta a data") : "assim que enviar"}${$("#ed-pf-facebook").checked ? " · Facebook" : ""}`,
+    adv: adv.join(" · ") || "Nada marcado",
+  };
+  for (const [k, v] of Object.entries(vals)) $(`#row-${k}`).textContent = v;
+}
+
+// ------------------------------------------------------------------ título encurtado e tags do jogo
+/** Título inteiro do vídeo (do YouTube), com o prefixo do jogo no formato chinês. */
+const fullTitle = (it) => gamePrefix(it.yt?.title || it.full_title || oembedTitles.get(youtubeId(it.url)) || "");
+
+/** O título guardado é só o original cortado nas 80 letras? Então troca pelo encurtado, que não perde o J1/J2/J3. */
+function betterTitle(it, title) {
+  const full = fullTitle(it);
+  if (it.status === "done" || full.length <= TITLE_MAX) return title;
+  const raw = it.yt?.title || it.full_title || oembedTitles.get(youtubeId(it.url));
+  const cuts = [full.slice(0, 80), gamePrefix(raw.slice(0, 80))].map((t) => t.trim());
+  return !title || cuts.includes(title.trim()) ? fitTitle(full).title : title;
+}
+
+/** "Tirei “…” para caber" e as outras formas de encurtar. */
+function renderFit() {
+  const it = state.editing, box = $("#ed-fit");
+  const full = it && it.status !== "done" ? fullTitle(it) : "";
+  const opts = titleOptions(full);
+  box.classList.toggle("hidden", !opts.length);
+  if (!opts.length) { box.innerHTML = ""; return; }
+  const cur = $("#ed-title").value.trim();
+  const auto = fitTitle(full), no = full.match(MATCH_NO)?.[0];
+  const lost = no && matchNo(cur) === null;
+  const msg = lost ? `O ${no} ficou de fora.` : cur === auto.title ? `Tirei “${auto.cut}” para caber em 80 letras.${no ? ` O ${no} ficou.` : ""}` : `O título original tem ${full.length} letras; o limite é 80.`;
+  box.innerHTML = `<p class="small${lost ? " warn" : ""}">${icon(lost ? "alert" : "check")}${esc(msg)}</p><div class="row wrap">${opts.map(([k, label, t]) =>
+    `<button type="button" class="ghost small game-tag" data-fit="${k}" aria-pressed="${t === cur}" title="${esc(t)}">${label}</button>`).join("")}</div>`;
+}
+
+/** Troca o título como se tivesse sido digitado (a descrição igual acompanha). */
+function putTitle(t) {
+  const el = $("#ed-title");
+  state.titleBefore = el.value;
+  el.value = t;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** Preenche as tags com o perfil do jogo do título, se você ainda não mexeu nelas. */
+function autoTags() {
+  const it = state.editing;
+  if (!it || it.status === "done" || !profiles.loaded || state.tagsMine) return;
+  const p = profiles.list[profileForTitle()];
+  const cur = editorTags().join(",").toLowerCase();
+  if (cur && !(state.autoProf && cur === parseTags(state.autoProf.tags.join(",")).join(",").toLowerCase())) return;
+  if (!p || p === state.autoProf) return;
+  const clean = !editorDirty();
+  state.autoProf = p;
+  setEditorTags(parseTags(p.tags.join(",")));
+  if (clean && state.edSnap != null) state.edSnap = editorSnapshot(); // preenchimento automático não conta como alteração
+  renderAutoTags();
+}
+function renderAutoTags() {
+  const p = state.autoProf, el = $("#ed-autotags");
+  const on = !!p && editorTags().join(",").toLowerCase() === parseTags(p.tags.join(",")).join(",").toLowerCase();
+  el.classList.toggle("hidden", !on);
+  el.innerHTML = on ? `${icon("check")}Perfil <b>${esc(p.name)}</b>, pelo jogo do título. <button type="button" class="link-btn small" id="ed-tags-clear">Limpar</button>` : "";
+}
+
+function renderTwin() {
+  if (state.editing) $("#ed-twin").innerHTML = twinHtml(state.editing);
 }
 
 function openEditor(id, fresh = false) {
@@ -2056,21 +2328,26 @@ function openEditor(id, fresh = false) {
   $("#ed-heading").textContent = it.status === "new" ? "Editar (ainda buscando dados do YouTube)"
     : it.status === "waiting" ? "Revisar e subir para a Bilibili" : "Editar";
   const bvAlready = onBili(it);
-  if (bvAlready) toast(`Atenção: este vídeo já está na sua conta da Bilibili (${bvAlready}). Se aprovar, sobe de novo.`, true);
+  if (bvAlready && !bili.byBv.has(bvAlready)) toast(`Atenção: este vídeo já está na sua conta da Bilibili (${bvAlready}). Se aprovar, sobe de novo.`, true);
+  renderTwin();
   $("#ed-url").textContent = it.url;
   $("#ed-url").href = it.url;
   // Antes de subir, o prefixo do jogo já vem no formato chinês (【魔兽争霸3】...); dá para mudar à mão
   const autoTitle = (t) => (it.status === "done" ? t : gamePrefix(t));
-  $("#ed-title").value = autoTitle(it.title || "");
-  $("#ed-desc").value = autoTitle(it.desc || ""); // a descrição começa igual ao título: mesmo prefixo
+  $("#ed-title").value = betterTitle(it, autoTitle(it.title || ""));
+  $("#ed-desc").value = it.desc && it.desc !== it.title ? autoTitle(it.desc) : it.desc ? $("#ed-title").value : ""; // a descrição começa igual ao título
   // Na lista de espera ainda não há dados do YouTube: preenche título e descrição com o título do vídeo (o padrão)
   const vid = youtubeId(it.url);
-  if (it.status === "waiting" && !it.title && vid) {
+  // Título guardado já cortado (vídeos de antes): busca o inteiro para encurtar sem perder o J1/J2/J3
+  if (it.status === "waiting" && !it.yt?.title && !it.full_title && (!it.title || it.title.length >= 78) && vid) {
     fetchYtTitle(vid).then((info) => {
       if (!info || state.editing !== it) return;
-      const t = Array.from(autoTitle(info.title)).slice(0, 80).join("");
-      if (!$("#ed-title").value) $("#ed-title").value = t;
-      if (!$("#ed-desc").value) $("#ed-desc").value = t;
+      const before = $("#ed-title").value, t = betterTitle(it, before) || fitTitle(autoTitle(info.title)).title;
+      $("#ed-title").value = t;
+      if (!$("#ed-desc").value || $("#ed-desc").value === before) $("#ed-desc").value = t;
+      renderFit();
+      renderTwin();
+      autoTags();
       updateCounters();
       updatePreview();
       state.edSnap = editorSnapshot(); // preenchimento automático não conta como alteração
@@ -2084,7 +2361,9 @@ function openEditor(id, fresh = false) {
   renderTagPills();
   openProfileSave(false);
   renderProfiles();
-  if (!profiles.loaded) loadProfiles().then(renderProfiles).catch(() => { profiles.loaded = true; renderProfiles(); });
+  state.autoProf = null;
+  state.tagsMine = false;
+  if (!profiles.loaded) loadProfiles().then(() => { renderProfiles(); if (state.editing === it) autoTags(); }).catch(() => { profiles.loaded = true; renderProfiles(); });
   const tid = Number(it.tid || 171);
   const known = CATEGORIES.some(([, opts]) => opts.some(([v]) => v === tid));
   $("#ed-tid").value = known ? String(tid) : "custom";
@@ -2115,7 +2394,7 @@ function openEditor(id, fresh = false) {
     $("#ed-pf-facebook-st").textContent = t?.status === "done" ? "(já publicado)" : t?.status === "uploading" ? "(enviando agora)" : "";
   }
   $("#ed-error").classList.add("hidden");
-  document.querySelectorAll(".tabs [role=tab]").forEach((t) => t.classList.remove("has-error"));
+  document.querySelectorAll("#editor [data-row]").forEach((b) => { b.classList.remove("has-error"); toggleRow(b.dataset.row, false); });
   selectTab("texto");
   $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)"
     : it.status === "done" ? "Salvar" : it.status === "waiting" ? "Aprovar e começar" : "Salvar e aprovar envio";
@@ -2130,6 +2409,10 @@ function openEditor(id, fresh = false) {
     $("#editor").showModal();
   }
   renderEditorNav();
+  autoTags();
+  renderAutoTags();
+  renderFit();
+  renderRows();
   state.edSnap = editorSnapshot();
   if (M.on()) {
     if (!fresh) restoreDraft(it);
@@ -2207,8 +2490,9 @@ function editorError(msg, tab, field) {
     el.scrollIntoView({ block: "center" });
   }
   if (tab) {
-    selectTab(tab);
-    $(`#tb-${tab}`).classList.add("has-error");
+    const box = !M.on() && field && $(field)?.closest("[data-box]");
+    const row = box && $(`[aria-controls="${box.id}"]`);
+    if (row) { row.classList.add("has-error"); toggleRow(row.dataset.row, true); }
     if (field) $(field)?.focus();
   }
 }
@@ -2224,7 +2508,7 @@ async function pickCover() {
   state.coverFile = null;
   state.coverReading = reading;
   $("#ed-error").classList.add("hidden");
-  $("#tb-thumb").classList.remove("has-error");
+  $('[data-row="thumb"]').classList.remove("has-error");
   syncEditorVisibility();
   if (!file) return;
   let error = null;
@@ -2276,62 +2560,58 @@ async function saveEditor(approve, goNext = false) {
     return editorError("A thumb em chinês ainda não está pronta. Clique em Traduzir para chinês e espere, ou escolha outra opção.", "thumb", "#ed-zh-go");
   }
 
-  const buttons = document.querySelectorAll("#ed-form button");
-  buttons.forEach((b) => { b.disabled = true; });
-  try {
-    let cover = coverMode === "youtube" ? "youtube" : coverMode === "zh" ? zhPath : it.cover;
-    if (coverMode === "custom" && state.coverFile) {
-      toast("Enviando a thumb...");
-      cover = await uploadCover(it.id, state.coverFile);
+  const file = coverMode === "custom" ? state.coverFile : null;
+  const fields = {
+    title, desc: $("#ed-desc").value, tags, tid,
+    tid_v2: Number($("#ed-tid2").value) || null,
+    dynamic: $("#ed-dynamic").value.trim(),
+    no_reprint: $("#ed-noreprint").checked,
+    close_reply: $("#ed-closereply").checked,
+    close_danmu: $("#ed-closedanmu").checked,
+    copyright: Number(radio("ed-copyright") || 1),
+    source: $("#ed-source").value.trim(),
+    cover: coverMode === "youtube" ? "youtube" : coverMode === "zh" ? zhPath : it.cover, // a imagem nova entra depois de enviada
+    publish_at: publishAt, updated_at: new Date().toISOString(),
+  };
+  const wantFb = $("#ed-pf-facebook").checked;
+  const newFb = wantFb && (!it.targets?.facebook || it.targets.facebook.status === "error");
+  if (it.status !== "done") localStorage.setItem("vitrine.facebook", wantFb ? "1" : "0");
+  const onBiliNow = approve && !!onBili(it);
+  const was = it.status;
+  // Vale na tela agora e a gravação vai por trás: o próximo vídeo abre no clique
+  saveNow((q) => {
+    const cur = q.items.find((x) => x.id === it.id);
+    if (!cur) throw new Error("Esse item foi removido.");
+    if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
+    Object.assign(cur, fields);
+    // Página do Facebook: marca como pendente, ou tira se ainda não foi
+    const tg = { ...(cur.targets || {}) };
+    const fb = tg.facebook;
+    if (wantFb && (!fb || fb.status === "error")) tg.facebook = { status: "pending" };
+    else if (!wantFb && fb && !["done", "uploading"].includes(fb.status)) delete tg.facebook;
+    if (Object.keys(tg).length) cur.targets = tg; else delete cur.targets;
+    if (approve) {
+      if (onBiliNow) cur.force_reupload = true; // você viu o aviso de que já está na Bilibili e aprovou mesmo assim
+      else if (cur.dup_bvid) cur.dup_bvid = null; // era outra partida da mesma série
+      if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
+      // Da lista de espera: começa agora (busca os dados, baixa e sobe sozinho)
+      else if (cur.status === "waiting") Object.assign(cur, { status: "new", auto_approve: true, error: null, step: null });
+      else if (["draft", "error"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
     }
-    const fields = {
-      title, desc: $("#ed-desc").value, tags, tid,
-      tid_v2: Number($("#ed-tid2").value) || null,
-      dynamic: $("#ed-dynamic").value.trim(),
-      no_reprint: $("#ed-noreprint").checked,
-      close_reply: $("#ed-closereply").checked,
-      close_danmu: $("#ed-closedanmu").checked,
-      copyright: Number(radio("ed-copyright") || 1),
-      source: $("#ed-source").value.trim(),
-      cover, publish_at: publishAt, updated_at: new Date().toISOString(),
-    };
-    const wantFb = $("#ed-pf-facebook").checked;
-    const newFb = wantFb && (!it.targets?.facebook || it.targets.facebook.status === "error");
-    if (it.status !== "done") localStorage.setItem("vitrine.facebook", wantFb ? "1" : "0");
-    const onBiliNow = approve && !!onBili(it);
-    await mutateQueue((q) => {
-      const cur = q.items.find((x) => x.id === it.id);
-      if (!cur) throw new Error("Esse item foi removido.");
-      if (cur.status === "uploading") throw new Error("Esse vídeo já está sendo enviado; não dá mais para editar.");
-      Object.assign(cur, fields);
-      // Página do Facebook: marca como pendente, ou tira se ainda não foi
-      const tg = { ...(cur.targets || {}) };
-      const fb = tg.facebook;
-      if (wantFb && (!fb || fb.status === "error")) tg.facebook = { status: "pending" };
-      else if (!wantFb && fb && !["done", "uploading"].includes(fb.status)) delete tg.facebook;
-      if (Object.keys(tg).length) cur.targets = tg; else delete cur.targets;
-      if (approve) {
-        if (onBiliNow) cur.force_reupload = true; // você viu o aviso de que já está na Bilibili e aprovou mesmo assim
-        if (cur.status === "new") cur.auto_approve = true; // aprova assim que os dados chegarem
-        // Da lista de espera: começa agora (busca os dados, baixa e sobe sozinho)
-        else if (cur.status === "waiting") Object.assign(cur, { status: "new", auto_approve: true, error: null, step: null });
-        else if (["draft", "error"].includes(cur.status)) Object.assign(cur, { status: "ready", error: null, step: null });
-      }
-    }, `fila: editar ${it.id}`);
-    rememberCat(tid);
-    dropDraft(it.id);
-    state.edDone = true; // salvo: fechar agora não é abandonar mudanças
-    if (nextId && state.queue.items.some((x) => x.id === nextId)) openEditor(nextId);
-    else $("#editor").close();
-    toast(it.status === "done"
-      ? (newFb ? "Salvo. O vídeo vai para a Página do Facebook em instantes." : "Salvo.")
-      : approve ? (it.status === "waiting" ? "Aprovado. Vai baixar do YouTube e subir para a Bilibili em instantes."
-        : "Aprovado. O envio começa em instantes (ou no horário agendado).") : "Salvo.");
-  } catch (e) {
-    editorError(e.message);
-  } finally {
-    buttons.forEach((b) => { b.disabled = false; });
-  }
+  }, `fila: editar ${it.id}`, {
+    name: title || it.url,
+    run: approve || newFb || !["waiting", "draft"].includes(was),
+    prepare: file && (async () => { fields.cover = await uploadCover(it.id, file); }),
+  });
+  rememberCat(tid);
+  dropDraft(it.id);
+  state.edDone = true; // salvo: fechar agora não é abandonar mudanças
+  if (nextId && state.queue.items.some((x) => x.id === nextId)) openEditor(nextId);
+  else $("#editor").close();
+  const f = approve && !publishAt && forecast().get(it.id);
+  toast(was === "done"
+    ? (newFb ? "Salvo. O vídeo vai para a Página do Facebook em instantes." : "Salvo.")
+    : approve ? `Aprovado. ${f ? `Pronto na Bilibili por volta das ${hhmm(f.at)}${f.pos > 1 ? ` (${f.pos}º da fila)` : ""}.` : "O envio começa em instantes (ou no horário agendado)."}` : "Salvo.");
 }
 
 /** Some da tela na hora e só é gravado depois de alguns segundos, com "Desfazer". */
@@ -2527,9 +2807,10 @@ function itemAction(id, act, btn) {
   if (!it) return;
   switch (act) {
     case "edit": openEditor(id); break;
+    case "row": state.openRow = state.openRow === id ? null : id; render(); break;
     case "approve":
       if (!it.title) { openEditor(id); toast("Preencha o título antes de upar."); break; }
-      setStatusLater(id, "ready", it.dup_bvid ? { force_reupload: true } : {}, "Aprovado. Sobe para a Bilibili em instantes (ou no horário agendado)."); break;
+      setStatusLater(id, "ready", dupOf(it) ? { force_reupload: true } : { dup_bvid: null }, "Aprovado. Sobe para a Bilibili em instantes (ou no horário agendado)."); break;
     case "unapprove": setStatusLater(id, "draft", {}, "Voltou para rascunho."); break;
     case "start": openEditor(id); break; // revisa as informações e aprova; só então começa
     case "unwait": removeWaiting(id); break;
@@ -2546,7 +2827,7 @@ function itemAction(id, act, btn) {
       const on = act === "autoup";
       if (!on) {
         later((q) => { const cur = q.items.find((x) => x.id === id); if (cur) cur.auto_approve = false; },
-          `fila: ${id} envio automático off`, "Envio automático cancelado. Fica como rascunho quando os dados chegarem.");
+          `fila: ${id} envio automático off`, "Envio automático cancelado. Fica como rascunho quando os dados chegarem.", { run: false });
         break;
       }
       mutateQueue((q) => {
@@ -2681,7 +2962,7 @@ function init() {
   // Ações com "Desfazer" ainda não gravadas: grava antes de sair da página
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushPending(); });
   addEventListener("pagehide", flushPending);
-  addEventListener("beforeunload", (e) => { if (state.pending.length) { flushPending(); e.preventDefault(); } });
+  addEventListener("beforeunload", (e) => { if (state.pending.length || state.saving.length) { flushPending(); e.preventDefault(); } });
   // Painel de números, visão lista/grade, caixa de adicionar e prévia dos links
   $("#stats").addEventListener("click", (e) => {
     const b = e.target.closest("[data-goto]");
@@ -2811,20 +3092,22 @@ function init() {
     if (!b) return;
     const el = $("#ed-title");
     state.titleBefore = el.value;
-    el.value = Array.from(toggleGamePrefix(el.value, GAME_TAG_BUTTONS[Number(b.dataset.gtag)][1])).slice(0, 80).join("");
+    el.value = fitTitle(toggleGamePrefix(el.value, GAME_TAG_BUTTONS[Number(b.dataset.gtag)][1])).title;
     el.dispatchEvent(new Event("input", { bubbles: true })); // descrição acompanha, contador, prévia
   });
   $("#ed-publish").addEventListener("input", updatePreview);
-  // Abas do editor: clique e setas do teclado
-  TABS.forEach((t, i) => {
-    $(`#tb-${t}`).onclick = () => selectTab(t);
-    $(`#tb-${t}`).onkeydown = (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        e.preventDefault();
-        selectTab(TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true);
-      }
-    };
+  // "Mais opções": cada linha abre a parte dela; o resumo acompanha o que mudar
+  $("#ed-form").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-row]");
+    if (b) toggleRow(b.dataset.row);
+    const f = e.target.closest("[data-fit]");
+    if (f) putTitle(titleOptions(fullTitle(state.editing)).find(([k]) => k === f.dataset.fit)[2]);
+    if (e.target.closest("#ed-tags-clear")) { state.tagsMine = true; setEditorTags([]); renderAutoTags(); }
+    if (e.target.closest("[data-tag-rm], [data-prof]")) { state.tagsMine = true; renderAutoTags(); }
+    if (e.target.closest("[data-tid], [data-gtag], #ed-desc-yt, [data-prof]")) setTimeout(renderRows);
   });
+  ["input", "change"].forEach((t) => $("#ed-form").addEventListener(t, renderRows));
+  $("#ed-title").addEventListener("input", () => { renderFit(); autoTags(); });
   $("#ed-tid").onchange = () => { if ($("#ed-tid").value !== "custom") $("#ed-tid-num").value = $("#ed-tid").value; };
   $("#ed-tid-num").oninput = () => {
     const v = $("#ed-tid-num").value;
@@ -2872,18 +3155,18 @@ function init() {
   // A cada 8 s enquanto houver execução ou vídeo em andamento; a cada 30 s no resto do tempo
   let lastPoll = Date.now();
   setInterval(() => {
-    if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;
+    if (document.visibilityState !== "visible" || !state.token) return; // com a revisão aberta a fila continua se atualizando
     const every = isBusy() ? 8000 : 30000;
     if (Date.now() - lastPoll >= every) { lastPoll = Date.now(); refresh(); }
     tick();
   }, 1000);
   // Ao voltar para a aba, atualiza na hora
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && state.token && !$("#editor").open) { lastPoll = Date.now(); refresh(); }
+    if (document.visibilityState === "visible" && state.token) { lastPoll = Date.now(); refresh(); }
   });
   // Enquanto algum vídeo estiver sendo enviado, atualiza a barra de progresso a cada 5 s
   setInterval(async () => {
-    if (document.visibilityState !== "visible" || !state.token || $("#editor").open) return;
+    if (document.visibilityState !== "visible" || !state.token) return;
     if (!state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) return;
     const before = state.progress?.id;
     await loadProgress();

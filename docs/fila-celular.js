@@ -34,7 +34,7 @@ function phoneStats(v, pct) {
 // ------------------------------------------------------------------ busca, meses e "mostrar mais"
 function phoneQueueTools(all) {
   const box = $("#queue-search");
-  const show = M.on() && ["done", "all"].includes(state.filter) && all.filter(FILTERS[state.filter]).length > 10;
+  const show = ["done", "all"].includes(state.filter) && all.filter(FILTERS[state.filter]).length > 10;
   box.classList.toggle("hidden", !show);
   if (!show && state.q) { state.q = ""; $("#queue-q").value = ""; }
   if (state.shownFor !== state.filter) { state.shownFor = state.filter; state.shown = PAGE_SIZE; }
@@ -46,7 +46,8 @@ function phoneFilter(items) {
   return items.filter((i) => { const t = norm(`${i.title || ""} ${i.yt?.title || ""}`); return words.every((w) => t.includes(w)); });
 }
 
-function phoneDoneHtml(list) {
+/** Enviados por mês, 30 por vez. No celular e no computador; cada um com a sua linha (`row`). */
+function phoneDoneHtml(list, row = phoneItemHtml) {
   const items = [...list].sort((a, b) => String(b.uploaded_at || "").localeCompare(String(a.uploaded_at || "")));
   const month = (i) => {
     if (!i.uploaded_at) return "Sem data";
@@ -60,7 +61,7 @@ function phoneDoneHtml(list) {
   for (const i of items.slice(0, state.shown)) {
     const m = month(i);
     if (m !== last) { html += `<h4 class="grp m-month">${m} <b>${total[m]}</b></h4>`; last = m; }
-    html += phoneItemHtml(i);
+    html += row(i);
   }
   const left = items.length - state.shown;
   return html + (left > 0 ? `<button type="button" class="ghost m-more" data-mact="more">Mostrar mais ${Math.min(PAGE_SIZE, left)} <span class="muted">(faltam ${left})</span></button>` : "");
@@ -89,15 +90,18 @@ function phoneItemHtml(i) {
     meta.push(auto ? `<span class="badge up-badge"><span class="up-dot" aria-hidden="true"></span>${esc(auto.badge)}</span>` : badgeHtml(label, cls, ic));
     if (i.publish_at && i.status === "ready") meta.push(timeHtml(i.publish_at, fmtAhead(i.publish_at)));
   }
+  const eta = etaHtml(i);
   const notes = [];
+  if (eta) notes.push(eta);
+  if (aheadHtml(i)) notes.push(aheadHtml(i));
   const busy = i.status === "uploading" || busyTarget(i);
   if (i.step && !busy && i.status !== "error") notes.push(esc(i.step));
-  if (i.status === "draft" && i.dup_bvid) notes.push(`Já está na sua conta da Bilibili (${bvLink(i.dup_bvid)}); não vai subir sozinho.`);
+  if (i.status === "draft" && dupOf(i)) notes.push(`Já está na sua conta da Bilibili (${bvLink(i.dup_bvid)}); não vai subir sozinho.`);
   else if (bv && i.status !== "done") notes.push(`Já está na Bilibili: ${bv === "?" ? "BV desconhecido" : bvLink(bv)}`);
   if (i.status === "ready" && i.next_try_at) notes.push(`Nova tentativa ${esc(fmtAhead(i.next_try_at))}`);
   let main = "";
   if (i.status === "waiting") main = `<button class="${bv ? "ghost" : "primary bili"} small" data-act="start">${icon("up")}Subir</button>`;
-  else if (i.status === "draft" && !i.dup_bvid) main = `<button class="primary bili small" data-act="approve">${icon("up")}Subir</button>`;
+  else if (i.status === "draft" && !dupOf(i)) main = `<button class="primary bili small" data-act="approve">${icon("up")}Subir</button>`;
   else if (i.status === "draft") main = `<button class="ghost small" data-act="unwait">Remover</button>`;
   else if (i.status === "error") main = `<button class="primary small" data-act="retry">${icon("refresh")}Tentar de novo</button>`;
   else if (i.status === "done" && i.bvid) main = `<a class="btn ghost small" href="https://www.bilibili.com/video/${esc(i.bvid)}" target="_blank" rel="noopener">Ver na Bilibili</a>`;
@@ -105,6 +109,7 @@ function phoneItemHtml(i) {
     auto ? autoBoxHtml(auto) : "",
     busy ? progressHtml(i) : "",
     notes.length ? `<p class="meta notes">${notes.join('<span class="sep" aria-hidden="true"></span>')}</p>` : "",
+    i.status === "draft" && i.dup_bvid ? twinHtml(i) : "",
     badRev ? reviewHtml(i) : "",
     targetsHtml(i),
     i.status === "error" ? errorHtml(i.error, i.run_url) : "",
@@ -130,7 +135,7 @@ function phoneItemMenu(id) {
   if (!i) return;
   const bv = onBili(i), job = shortsJobFor(i);
   const cuts = (job?.clips || []).filter((c) => c.status !== "rejected").length;
-  const done = i.status === "done", dup = i.status === "draft" && i.dup_bvid;
+  const done = i.status === "done", dup = i.status === "draft" && dupOf(i);
   M.sheet({ title: i.title || i.yt?.title || i.url, items: [
     i.status === "waiting" && { v: "start", label: bv ? "Subir mesmo assim" : "Revisar e subir", icon: "up" },
     dup && { v: "approve", label: "Enviar mesmo assim", sub: "Já existe na sua conta da Bilibili", icon: "up" },
@@ -139,6 +144,7 @@ function phoneItemMenu(id) {
     i.status === "ready" && { v: "unapprove", label: "Voltar a rascunho", icon: "left" },
     i.status === "new" && i.auto_approve && { v: "noautoup", label: "Cancelar o envio", icon: "x" },
     done && i.review && { v: "recheck-review", label: "Conferir a análise da Bilibili", icon: "refresh" },
+    done && { label: "Fazer story", sub: "Com a capa e o modelo Novo vídeo no canal", icon: "image", href: storyUrl(i) },
     done && !i.targets?.facebook && { v: "facebook", label: "Postar no Facebook", icon: "up" },
     done && { v: "reupload", label: "Enviar de novo", sub: "Volta para rascunho para você revisar", icon: "refresh" },
     { label: "Abrir no YouTube", icon: "yt", href: i.url, blank: true },
@@ -163,7 +169,7 @@ function phoneBulk(bar, sel) {
 }
 function phoneBulkMore(sel) {
   const n = (f) => sel.filter(f).length;
-  const drafts = n((i) => i.status === "draft" && !i.dup_bvid), ready = n((i) => i.status === "ready"), attn = n(needsAttention);
+  const drafts = n((i) => i.status === "draft" && !dupOf(i)), ready = n((i) => i.status === "ready"), attn = n(needsAttention);
   const items = [
     drafts && { v: "approve", label: `Aprovar e subir (${drafts})`, sub: "Sem abrir a revisão", icon: "up" },
     ready && { v: "unapprove", label: `Voltar a rascunho (${ready})`, icon: "left" },
@@ -206,10 +212,10 @@ function initPhoneQueue() {
   box.addEventListener("contextmenu", (e) => { if (M.on() && e.target.closest(".m-item") && !e.target.closest("a")) e.preventDefault(); });
   // Antes do clique normal da lista: com algo selecionado, tocar marca ou desmarca
   box.addEventListener("click", (e) => {
-    if (!M.on()) return;
-    const el = e.target.closest(".m-item");
     const act = e.target.closest("[data-mact]")?.dataset.mact;
     if (act === "more") { state.shown += PAGE_SIZE; render(); return; }
+    if (!M.on()) return;
+    const el = e.target.closest(".m-item");
     if (!el) return;
     if (Date.now() - held < 600) { e.stopPropagation(); e.preventDefault(); return; }
     if (state.selected.size) { e.stopPropagation(); e.preventDefault(); toggle(el.dataset.id); return; }

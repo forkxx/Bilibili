@@ -48,6 +48,10 @@ import game_prefix
 ROOT = Path(__file__).resolve().parent.parent
 DATA_REL = "data/suggestions.json"
 DATA_PATH = ROOT / DATA_REL
+# Dados que só a análise usa (partes da nota, leituras guardadas): num arquivo separado, para o site baixar menos
+EXTRA_REL = "data/suggestions-analysis.json"
+EXTRA_PATH = ROOT / EXTRA_REL
+EXTRA_KEYS = ("thumbs", "cache")
 QUEUE_PATH = ROOT / "queue" / "queue.json"
 BILI_PATH = ROOT / "data" / "bilibili.json"
 RECENT_PATH = ROOT / "data" / "youtube.json"
@@ -572,20 +576,37 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=ROOT, check=check, text=True, capture_output=True)
 
 
+def read_all() -> dict:
+    """A lista do site junto com os dados que só a análise usa (que antes ficavam no mesmo arquivo)."""
+    extra = {k: v for k, v in read_json(EXTRA_PATH).items() if k in EXTRA_KEYS}
+    return {**extra, **read_json(DATA_PATH)}
+
+
+def write_all(data: dict) -> None:
+    """Separa o que o site mostra do que só a análise usa e grava os dois arquivos."""
+    old = read_json(EXTRA_PATH)
+    parts = {**(old.get("parts") or {}), **{v["id"]: v["parts"] for v in data["videos"] if v.get("parts")}}
+    ids = {v["id"] for v in data["videos"]}
+    extra = {"parts": {k: p for k, p in parts.items() if k in ids},
+             **{k: data[k] for k in EXTRA_KEYS if data.get(k)}}
+    site = {k: v for k, v in data.items() if k not in EXTRA_KEYS}
+    site["videos"] = [{k: x for k, x in v.items() if k not in ("parts", "detail_at")} for v in data["videos"]]
+    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+    DATA_PATH.write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+    EXTRA_PATH.write_text(json.dumps(extra, ensure_ascii=False, indent=1) + "\n", "utf-8")
+
+
 def save(data: dict) -> None:
-    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     if not PUSH:
-        DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-        DATA_PATH.write_text(text, "utf-8")
+        write_all(data)
         return
     git("config", "user.name", "github-actions[bot]")
     git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
     for attempt in range(6):
         git("fetch", "--quiet", "origin")
         git("reset", "--quiet", "--hard", "origin/" + BRANCH)
-        DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-        DATA_PATH.write_text(text, "utf-8")
-        git("add", DATA_REL)
+        write_all(data)
+        git("add", DATA_REL, EXTRA_REL)
         if git("diff", "--cached", "--quiet", check=False).returncode == 0:
             return
         git("commit", "--quiet", "-m", f"sugestões: {len(data['videos'])} vídeo(s) do canal para a Bilibili")
@@ -605,23 +626,24 @@ def prune() -> int:
         if PUSH:
             git("fetch", "--quiet", "origin")
             git("reset", "--quiet", "--hard", "origin/" + BRANCH)
-        data = read_json(DATA_PATH)
+        mixed = any(k in read_json(DATA_PATH) for k in EXTRA_KEYS)  # arquivo de antes da separação
+        data = read_all()
         if not data.get("videos"):
             return 0
         ids, titles, cores = known_on_bilibili()
         keep = [v for v in data["videos"] if not is_known(v, ids, titles, cores)]
         gone = len(data["videos"]) - len(keep)
-        if not gone:
+        if not gone and not mixed:
             log("[sugestões] nenhuma sugestão nova na fila ou na Bilibili")
             return 0
         data["videos"] = keep
-        DATA_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+        write_all(data)
         log(f"[sugestões] {gone} sugestão(ões) já na fila ou na Bilibili saíram da lista")
         if not PUSH:
             return 0
         git("config", "user.name", "github-actions[bot]")
         git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
-        git("add", DATA_REL)
+        git("add", DATA_REL, EXTRA_REL)
         git("commit", "--quiet", "-m", f"sugestões: {gone} já na fila ou na Bilibili saíram da lista")
         if git("push", "--quiet", "origin", "HEAD:" + BRANCH, check=False).returncode == 0:
             return 0
@@ -633,7 +655,7 @@ def prune() -> int:
 def main() -> int:
     if "--prune" in sys.argv[1:]:
         return prune()
-    old = read_json(DATA_PATH)
+    old = read_all()
     cid = channel_id()
     if not cid:
         log("[sugestões] não sei qual é o seu canal: crie a variável YOUTUBE_CHANNEL_ID (UC...)")

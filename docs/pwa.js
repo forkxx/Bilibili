@@ -2,7 +2,15 @@
 // Rodapé com o botão "Instalar como aplicativo" (PWA).
 (function () {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW:", e));
+    const sw = navigator.serviceWorker;
+    const notice = () => toast("Tem uma versão nova do site.", { ms: 30000, action: { label: "Atualizar", fn: () => location.reload() } });
+    const first = !sw.controller; // primeira visita: não há versão antiga na tela
+    sw.addEventListener("controllerchange", () => { if (!first) notice(); });
+    sw.addEventListener("message", (e) => { if (e.data === "vitrine:versao-nova") notice(); });
+    sw.register("sw.js").then((reg) => {
+      // Aplicativo que fica aberto por dias: procura versão nova quando a pessoa volta para ele
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch((e) => console.warn("SW:", e));
   }
 
   const btn = document.getElementById("btn-install");

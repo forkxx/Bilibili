@@ -325,6 +325,11 @@ entram VODs dos últimos 3 dias. Uma live que ainda está no ar espera terminar.
 ou só para inscritos ficam de fora. Cada vídeo da Twitch mostra em quantos dias o VOD some, porque depois
 disso não dá mais para gerar cortes novos dele (os que já estão prontos continuam).
 
+### Aprovar vários cortes de uma vez
+
+No computador os vídeos ficam numa coluna e os cortes do vídeo escolhido ao lado. Marque os cortes pelas caixinhas, ou
+escolha uma nota e clique em **Marcar nota**, e use **Gerar os N** ou **Descartar**: tudo vai numa gravação só.
+
 ## Editor de vídeos
 
 A página **Editor** (`docs/editor.html`, link no topo do site) recebe as gravações brutas, sugere a edição e gera
@@ -423,7 +428,7 @@ A página **Stories** (`docs/stories.html`) monta a arte "Estamos ao vivo" ou "N
 - **Baixar PNG** (ou **Compartilhar**, no celular). `stories.html?url=<link do YouTube>` já abre com a thumb do vídeo.
 
 O "Estamos ao vivo" e a moldura são fixos: vêm da camada `Estamos ao vivo gaming overlay` do PSD, exportada em
-`docs/stories/modelo.png` com os buracos transparentes. A versão "Novo vídeo no canal" (`modelo-novo.png`) troca só o título,
+`docs/stories/modelo.webp` com os buracos transparentes. A versão "Novo vídeo no canal" (`modelo-novo.webp`) troca só o título,
 reconstruído de uma captura em metade da resolução, então o título fica um pouco menos nítido que o resto. As posições da thumb (levemente girada) e do ícone são as do PSD.
 
 ## Thumbs em chinês
@@ -521,6 +526,9 @@ Os Reels dos cortes aparecem numa lista à parte.
 O workflow **Estatísticas** (`.github/workflows/estatisticas.yml`) coleta os números todo dia às 06:17
 (horário de Brasília) e grava em `stats/stats.json`; o botão **Atualizar números** roda na hora.
 
+No computador, **Por vídeo** é uma tabela: clique no título de uma coluna para ordenar, no vídeo para ver todos os
+números, e em **Baixar planilha** para um CSV que abre no Excel (respeita a busca e a ordem da tela).
+
 **Ganhando views agora (1 h / 12 h / 24 h):** no topo da página, um ranking dos vídeos que mais ganharam views
 no YouTube e na Bilibili no período escolhido. Vem do workflow **Views de hora em hora**
 (`.github/workflows/views-hora.yml` + `worker/stats_hourly.py`), que coleta só as views uma vez por hora e grava
@@ -579,6 +587,19 @@ execução, então não há o que reaproveitar.
   O site já corta nesses limites.
 - **biliup 1.2.9:** é a última versão com instalação rápida (as mais novas precisam compilar Rust). Se um
   dia o envio parar de funcionar, atualizar o biliup em `worker/requirements.txt` é o primeiro passo.
+
+## Velocidade do site e dos envios
+
+- **Cliques valem na hora.** Pôr na espera, aprovar, tirar e excluir mudam a tela no clique; a gravação vai por trás e
+  vários cliques seguidos viram um commit só. Se a gravação falhar, a tela volta como estava e aparece "Tentar de novo".
+- **Lista de espera, exclusões e avisos dispensados não ligam o servidor:** o commit leva `[skip ci]`.
+- **Dados:** `ghFetch` (`docs/ui.js`) guarda cada arquivo do repositório e só baixa de novo o que mudou (ETag). As
+  análises de títulos e thumbs das sugestões ficam em `data/suggestions-analysis.json`, que o site não precisa baixar.
+- **Páginas:** `docs/sw.js` abre tudo da cópia guardada e depois confere se há arquivo novo. Quando há, troca todos
+  juntos e a página mostra "Tem uma versão nova do site". Arquivo novo em `docs/` precisa entrar na lista `SHELL`.
+- **Envios:** enquanto um vídeo sobe, o próximo já é baixado (`Prefetch`, em `worker/run.py`). O tempo de cada etapa
+  fica em `took` na fila e alimenta a hora prevista mostrada no site. O ffmpeg fica no cache do Actions.
+- **Barra do envio:** `docs/envio.js` mostra o que está subindo em todas as páginas fora da Fila.
 
 ## No celular
 

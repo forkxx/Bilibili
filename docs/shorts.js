@@ -45,7 +45,8 @@ const SAFE_ZONES = {
 
 const $ = (s, el = document) => el.querySelector(s);
 const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {}, camEdits: {}, kt: {},
-  safe: localStorage.getItem("yt2bili.safe") || "", twitchEdit: null, topOpen: null, topIdx: null };
+  safe: localStorage.getItem("yt2bili.safe") || "", twitchEdit: null, topOpen: null, topIdx: null,
+  sel: null, picked: new Set(), minScore: Number(localStorage.getItem("vitrine.cortesNota")) || 82 }; // sel: vídeo aberto ao lado da lista ("top" = Top 10)
 
 // ------------------------------------------------------------------ formatos, legenda e enquadramento
 const clipFormats = (c) => FORMAT_ORDER.filter((f) => (c.formats || []).includes(f)).length
@@ -223,7 +224,7 @@ function view(job, clip) {
 
 // ------------------------------------------------------------------ GitHub API
 async function gh(path, opts = {}) {
-  const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+  const res = await ghFetch(`https://api.github.com/repos/${state.repo}${path}`, {
     cache: "no-store",
     ...opts,
     headers: {
@@ -704,25 +705,130 @@ function clipTile(job, clip, open) {
   const [label, cls, ic] = CLIP_STATUS[c.status] || [c.status, "draft", "dot"];
   const pos = Math.round((c.crop_x ?? 0.5) * 100);
   const desc = c.title && !/^Corte manual/.test(c.title) ? c.title : (c.reasons || [])[0] || "";
-  return `<button type="button" class="clip-tile ${c.status === "rejected" ? "rejected" : ""}" data-open="${esc(clip.id)}" aria-expanded="${open}"
+  const pickable = ["suggested", "error"].includes(clip.status);
+  const key = clipKey(job.id, clip.id);
+  return `<div class="tile-w">${pickable ? `<label class="cpick" title="Marcar para aprovar ou descartar junto"><input type="checkbox" data-cpick="${esc(key)}"${state.picked.has(key) ? " checked" : ""}><span class="sr-only">Marcar o corte de ${fmtT(c.start)}</span></label>` : ""}<button type="button" class="clip-tile ${c.status === "rejected" ? "rejected" : ""}" data-open="${esc(clip.id)}" aria-expanded="${open}"
       aria-label="Corte de ${fmtT(c.start)} a ${fmtT(c.end)}, ${esc(label)}${c.score != null ? `, nota ${c.score}` : ""}">
       ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" style="object-position:${pos}% center">` : ""}
       ${c.score != null ? `<span class="t-score">${esc(c.score)}</span>` : ""}
       <span class="t-st">${badgeHtml(label, cls, ic)}</span>
       <span class="t-info"><b>${fmtT(c.start)}–${fmtT(c.end)}</b><span>${esc(desc)}</span></span>
-    </button>`;
+    </button></div>`;
 }
 
 /** Cortes em grade; o editor completo abre só para o corte escolhido. */
+// ------------------------------------------------------------------ aprovar ou descartar vários cortes
+const pickableClips = (pairs) => pairs.filter(([, c]) => ["suggested", "error"].includes(c.status));
+
+/** "Marcar nota 82 ou mais": marca de uma vez os cortes desta lista com a nota escolhida. */
+function pickTools(pairs) {
+  const list = pickableClips(pairs);
+  if (list.length < 2) return "";
+  const n = list.filter(([, c]) => (c.score ?? -1) >= state.minScore).length;
+  return `<div class="cpick-tools"><button type="button" class="ghost small" data-cpt="score">${icon("check")}Marcar nota</button>
+      <label class="inline"><input type="number" min="0" max="100" step="1" data-cpt-min value="${state.minScore}" aria-label="Nota mínima"> ou mais <span class="muted small" data-cpt-n>(${n} de ${list.length})</span></label></div>`;
+}
+
+/** Cortes da lista que está na tela: os do vídeo aberto ou o Top 10. */
+function shownClips() {
+  const v = M.on() ? pv.view : state.sel;
+  if (v === "top") return topClips();
+  const job = state.data.items.find((j) => j.id === v);
+  return (job?.clips || []).map((c) => [job, c]);
+}
+function pickedClips() {
+  const out = pickableClips(state.data.items.flatMap((j) => (j.clips || []).map((c) => [j, c]))).filter(([j, c]) => state.picked.has(clipKey(j.id, c.id)));
+  if (out.length < state.picked.size) state.picked = new Set(out.map(([j, c]) => clipKey(j.id, c.id))); // já saíram da lista
+  return out;
+}
+
+function renderPickBar() {
+  let bar = $("#cpickbar");
+  const n = pickedClips().length;
+  document.body.classList.toggle("has-cpick", n > 0);
+  if (!n) { bar?.remove(); return; }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "cpickbar";
+    bar.className = "bulk tpickbar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Cortes marcados");
+    document.body.appendChild(bar);
+    bar.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-cpb]")?.dataset.cpb;
+      if (act === "clear") { state.picked.clear(); render(); } else if (act) savePicked(act);
+    });
+  }
+  bar.innerHTML = `<p class="bulk-n"><b>${n} corte${n === 1 ? "" : "s"} marcado${n === 1 ? "" : "s"}</b><button type="button" class="link-btn small" data-cpb="clear">Desmarcar</button></p>
+    <div class="bulk-btns"><button type="button" class="ghost small danger" data-cpb="rejected">${icon("trash")}Descartar</button>
+      <button type="button" class="primary small" data-cpb="approved">${icon("cut")}Gerar ${n === 1 ? "o corte" : `os ${n}`}</button></div>`;
+}
+
+/** Aprova ou descarta todos os marcados numa gravação só (uma execução do servidor para todos). */
+async function savePicked(status) {
+  const list = pickedClips();
+  if (status === "approved") {
+    const bad = list.map(([j, c]) => [c, validateEdits(j, c)]).find(([, e]) => e);
+    if (bad) { toast(`Corte de ${fmtT(bad[0].start)}: ${bad[1]}`, true); return; }
+  }
+  const keys = list.map(([j, c]) => [j.id, c.id]);
+  const n = keys.length;
+  const was = new Map(list.map(([j, c]) => [clipKey(j.id, c.id), c.status]));
+  document.querySelectorAll("#cpickbar button").forEach((b) => { b.disabled = true; });
+  let done = 0;
+  try {
+    await mutate((d) => {
+      done = 0;
+      for (const [j, c] of keys) {
+        const [job, cur] = findClip(d, j, c);
+        if (!cur || cur.status === "rendering") continue;
+        Object.assign(cur, state.edits[clipKey(j, c)] || {}, status === "approved" ? { status, error: null, step: null, next_try_at: null, yt_blocks: 0 } : { status });
+        if (status === "approved" && cur.layout === "cam" && state.camEdits[j]) Object.assign(job, { cam: state.camEdits[j], cam_source: "manual", cam_status: "done" });
+        done++;
+      }
+    }, `shorts: ${status === "approved" ? "aprovar" : "descartar"} ${n} corte(s)`);
+    keys.forEach(([j, c]) => { delete state.edits[clipKey(j, c)]; if (status === "approved") delete state.camEdits[j]; });
+    state.picked.clear();
+    render();
+    if (status === "approved") toast(`${done === 1 ? "1 corte aprovado. Fica pronto" : `${done} cortes aprovados. Ficam prontos`} em alguns minutos, um depois do outro.`);
+    else toast(`${done === 1 ? "1 corte descartado" : `${done} cortes descartados`}.`, { action: { label: "Desfazer", fn: () => mutate((d) => {
+      for (const [j, c] of keys) { const [, cur] = findClip(d, j, c); if (cur?.status === "rejected") cur.status = was.get(clipKey(j, c)); }
+    }, `shorts: restaurar ${n} corte(s)`).catch((e) => toast(e.message, true)) } });
+  } catch (e) { toast(e.message, true); renderPickBar(); }
+}
+
+/** Caixinhas, "Marcar nota" e o valor da nota; devolve true quando já cuidou do clique. */
+function pickClick(ev) {
+  const cb = ev.target.closest("[data-cpick]");
+  if (cb) {
+    if (cb.checked) state.picked.add(cb.dataset.cpick); else state.picked.delete(cb.dataset.cpick);
+    renderPickBar();
+    return true;
+  }
+  if (ev.target.closest(".cpick")) return true; // o rótulo dispara o clique na caixinha em seguida
+  if (ev.target.closest('[data-cpt="score"]')) {
+    const list = pickableClips(shownClips()).filter(([, c]) => (c.score ?? -1) >= state.minScore);
+    list.forEach(([j, c]) => state.picked.add(clipKey(j.id, c.id)));
+    if (list.length) render(); else toast(`Nenhum corte desta lista tem nota ${state.minScore} ou mais.`);
+    return true;
+  }
+  return false;
+}
+document.addEventListener("input", (ev) => {
+  if (!ev.target.matches("[data-cpt-min]")) return;
+  state.minScore = Math.min(100, Math.max(0, Number(ev.target.value) || 0));
+  localStorage.setItem("vitrine.cortesNota", String(state.minScore));
+  const list = pickableClips(shownClips());
+  ev.target.closest("label").querySelector("[data-cpt-n]").textContent = `(${list.filter(([, c]) => (c.score ?? -1) >= state.minScore).length} de ${list.length})`;
+});
+
 function clipsHtml(job, clips) {
   if (!clips.length) return job.status === "ready" ? `<p class="muted">Nenhum corte para mostrar.</p>` : "";
-  if (M.on()) return `<div class="clip-grid">${clips.map((c) => clipTile(job, c, false)).join("")}</div>`; // a edição abre em tela cheia
+  if (M.on()) return `${pickTools(clips.map((c) => [job, c]))}<div class="clip-grid">${clips.map((c) => clipTile(job, c, false)).join("")}</div>`; // a edição abre em tela cheia
   let openId = state.open[job.id];
   if (openId === undefined || (openId && !clips.some((c) => c.id === openId))) openId = clips[0].id;
-  // O mesmo corte não abre duas vezes: se está aberto no "Top 10", fica fechado aqui
-  if (openId && state.topOpen === clipKey(job.id, openId)) openId = null;
   const open = clips.find((c) => c.id === openId);
-  return `<div class="clip-grid">${clips.map((c) => clipTile(job, c, c.id === openId)).join("")}</div>
+  return `${pickTools(clips.map((c) => [job, c]))}<div class="clip-grid">${clips.map((c) => clipTile(job, c, c.id === openId)).join("")}</div>
     ${open ? `<div class="clip-open"><div class="clip-open-head"><span>Editando o corte ${fmtT(view(job, open).start)}–${fmtT(view(job, open).end)}</span>
       <button type="button" class="ghost small" data-open="">Fechar</button></div>${clipCard(job, open)}</div>`
       : `<p class="muted small" style="margin-top:8px">Toque num corte para ver e editar.</p>`}`;
@@ -941,23 +1047,18 @@ function topClips() {
   return list.slice(0, TOP_N);
 }
 
-function renderTop() {
-  const el = $("#top10");
-  if (!el) return;
+function topHtml() {
   const top = topClips();
-  const has = state.data.items.some((j) => j.status === "ready");
-  el.classList.toggle("hidden", !has);
-  if (!has) return;
   let idx = top.findIndex(([j, c]) => clipKey(j.id, c.id) === state.topOpen);
   // O corte aberto saiu (descartado ou aprovado): abre o próximo, que subiu para o mesmo lugar
   if (idx < 0 && state.topOpen && state.topIdx != null && top.length) idx = Math.min(state.topIdx, top.length - 1);
   state.topOpen = idx >= 0 ? clipKey(top[idx][0].id, top[idx][1].id) : null;
   state.topIdx = idx >= 0 ? idx : null;
   const open = idx >= 0 ? top[idx] : null;
-  el.innerHTML = `<div class="row space wrap"><h2 id="top-h">Top ${TOP_N} cortes</h2>
+  return `<section class="card cuts-top" aria-labelledby="top-h"><div class="row space wrap"><h2 id="top-h">Top ${TOP_N} cortes</h2>
       <span class="muted small">${top.length ? `nota ${top[0][1].score} a ${top.at(-1)[1].score}` : ""}</span></div>
     <p class="muted small">Os cortes sugeridos com nota mais alta de todos os vídeos analisados. Ao aprovar ou descartar um, ele sai daqui e o próximo melhor entra.</p>
-    ${top.length ? `<div class="clip-grid top-grid">${top.map(([job, clip], i) => `<div class="top-item" data-job="${esc(job.id)}">
+    ${pickTools(top)}${top.length ? `<div class="clip-grid top-grid">${top.map(([job, clip], i) => `<div class="top-item" data-job="${esc(job.id)}">
         ${clipTile(job, clip, i === idx)}
         <span class="top-src clamp" title="${esc(job.yt?.title || job.url)}">${esc(job.yt?.title || job.url)}</span>
       </div>`).join("")}</div>
@@ -965,33 +1066,61 @@ function renderTop() {
           de <a href="#job-${esc(open[0].id)}" data-goto="${esc(open[0].id)}">${esc(open[0].yt?.title || open[0].url)}</a></span>
         <button type="button" class="ghost small" data-open="" data-top="1">Fechar</button></div>${clipCard(open[0], open[1])}</div>`
         : `<p class="muted small" style="margin-top:8px">Toque num corte para ver, aprovar ou descartar.</p>`}`
-      : `<p class="muted">Nenhum corte sugerido esperando revisão. Quando um vídeo novo for analisado, os melhores aparecem aqui.</p>`}`;
+      : `<p class="muted">Nenhum corte sugerido esperando revisão. Quando um vídeo novo for analisado, os melhores aparecem aqui.</p>`}</section>`;
 }
 
 function render() {
   renderTwitch();
   M.setCuts(state.data.items.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "suggested").length, 0));
-  if (M.on()) { renderPhone(); return; }
-  renderTop();
+  if (M.on()) { renderPhone(); renderPickBar(); return; }
+  $("#top10").classList.add("hidden");
   const items = [...state.data.items].reverse();
-  $("#jobs").setAttribute("aria-busy", "false");
-  $("#jobs").innerHTML = items.length ? items.map(jobCard).join("") :
-    `<div class="card empty"><svg viewBox="0 0 84 62" aria-hidden="true"><rect x="4" y="8" width="76" height="48" rx="11" fill="#fb7299" opacity=".18"/>
+  const box = $("#jobs");
+  box.setAttribute("aria-busy", "false");
+  if (!items.length) {
+    box.innerHTML = `<div class="card empty"><svg viewBox="0 0 84 62" aria-hidden="true"><rect x="4" y="8" width="76" height="48" rx="11" fill="#fb7299" opacity=".18"/>
       <rect x="30" y="12" width="24" height="40" rx="5" fill="var(--card)" stroke="#fb7299" stroke-width="2"/><path d="M38 26l9 6-9 6z" fill="#00aeec"/></svg>
       <b>Nenhum vídeo analisado ainda</b><p class="muted">Cole um link do YouTube ou de um VOD da Twitch acima e clique em Analisar.</p>
       <button class="primary small" data-act="focus-add">${icon("plus")}Colar um link</button></div>`;
-  // Veio da fila com "Checar cortes": rola até o vídeo uma vez
+    renderPickBar();
+    return;
+  }
+  // Veio da fila com "Checar cortes": abre esse vídeo uma vez
+  let jump = null;
   if (!state.jumped && location.hash.startsWith("#job-")) {
-    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (el) {
-      state.jumped = true;
-      el.classList.add("highlight");
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    jump = items.find((j) => j.id === decodeURIComponent(location.hash.slice(5)));
+    if (jump) { state.jumped = true; state.sel = jump.id; }
+  }
+  const top = topClips();
+  if (state.sel !== "top" && !items.some((j) => j.id === state.sel)) state.sel = top.length ? "top" : items[0].id;
+  // Lista de um lado, um vídeo do outro; a rolagem da lista fica onde estava
+  if (!box.querySelector(".cuts-list")) box.innerHTML = `<div class="cuts"><nav class="cuts-list" aria-label="Vídeos analisados"></nav><div class="cuts-pane"></div></div>`;
+  const list = box.querySelector(".cuts-list");
+  const html = `${top.length ? `<button type="button" class="job-row" data-sel="top" aria-current="${state.sel === "top"}"><span class="ms-l"><b>Top ${TOP_N} cortes</b><small class="jr-m"><span>notas de ${top.at(-1)[1].score} a ${top[0][1].score}, de todos os vídeos</span></small></span></button>` : ""}`
+    + items.map((j) => phoneJobRow(j).replace(`data-view="${esc(j.id)}" id="job-${esc(j.id)}"`, `data-sel="${esc(j.id)}" aria-current="${state.sel === j.id}"`)).join("");
+  if (list.dataset.sig !== html) {
+    const f = list.contains(document.activeElement) ? document.activeElement.dataset.sel : null;
+    list.innerHTML = html;
+    list.dataset.sig = html;
+    if (f) list.querySelector(`[data-sel="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
+  }
+  box.querySelector(".cuts-pane").innerHTML = state.sel === "top" ? topHtml() : jobCard(items.find((j) => j.id === state.sel));
+  renderPickBar();
+  if (jump) {
+    list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    $("#jobs-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
 
-// ------------------------------------------------------------------ actions
+/** Abre outro vídeo (ou o Top 10) ao lado da lista. */
+function selectJob(id) {
+  state.sel = id;
+  state.playing = null;
+  render();
+  const pane = document.querySelector(".cuts-pane");
+  if (pane.getBoundingClientRect().top < 0) pane.scrollIntoView({ block: "start" });
+}
+
 async function refresh(force = true) {
   try {
     await flushOutbox();
@@ -1342,38 +1471,39 @@ function init() {
   };
   const area = $("#main"); // a lista de vídeos e o Top 10 usam os mesmos controles
   area.addEventListener("click", (ev) => {
+    if (pickClick(ev)) return;
     if (phoneClick(ev)) return;
+    const row = ev.target.closest("[data-sel]");
+    if (row) { selectJob(row.dataset.sel); return; }
     const go = ev.target.closest("[data-goto]");
     if (go) {
       ev.preventDefault();
-      document.getElementById(`job-${go.dataset.goto}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      selectJob(go.dataset.goto);
       return;
     }
     const jump = ev.target.closest("[data-jump]");
     if (jump) {
       const jobId = jump.closest("[data-job]").dataset.job;
       state.open[jobId] = jump.dataset.jump;
-      if (state.topOpen === clipKey(jobId, jump.dataset.jump)) state.topOpen = null;
       render();
       document.getElementById(`clip-${jobId}/${jump.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     const tile = ev.target.closest("[data-open]");
-    if (tile && tile.closest("#top10")) {
+    if (tile && tile.closest(".cuts-top")) {
       const jobId = tile.closest("[data-job]")?.dataset.job;
       const k = tile.dataset.open && jobId ? clipKey(jobId, tile.dataset.open) : null;
       state.topOpen = k && state.topOpen !== k ? k : null;
       state.topIdx = null;
       if (state.playing && state.playing !== state.topOpen) state.playing = null;
       render();
-      if (state.topOpen) document.querySelector(`#top10 [id="clip-${CSS.escape(state.topOpen)}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (state.topOpen) document.querySelector(`.cuts-top [id="clip-${CSS.escape(state.topOpen)}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
     if (tile) {
       const jobId = tile.closest("[data-job]").dataset.job;
       const id = tile.dataset.open;
-      if (id && state.topOpen === clipKey(jobId, id)) { state.topOpen = null; state.open[jobId] = id; }
-      else state.open[jobId] = id && state.open[jobId] !== id ? id : null;
+      state.open[jobId] = id && state.open[jobId] !== id ? id : null;
       if (state.playing && !state.playing.startsWith(`${jobId}/${id}`)) state.playing = null;
       render();
       if (id && state.open[jobId]) document.getElementById(`clip-${jobId}/${id}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1556,7 +1686,7 @@ function init() {
   // Atualiza sozinho enquanto algo estiver em andamento, sem atrapalhar edição ou prévia tocando
   setInterval(() => {
     if (document.visibilityState !== "visible" || state.playing || rdrag || cdrag || state.twitchEdit) return;
-    if (document.activeElement?.matches?.("#jobs input, #jobs select, #top10 input, #top10 select, #scr-clip input, #scr-clip select")) return;
+    if (document.activeElement?.matches?.("#jobs input:not([type=checkbox]), #jobs select, #top10 input, #top10 select, #scr-clip input, #scr-clip select")) return;
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||
       (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||

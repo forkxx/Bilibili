@@ -29,7 +29,7 @@ const SUG_GAME_ALWAYS = new Set(["Warcraft 3", "Age of Empires 2", "Age of Mytho
 const sugGame = (v) => v.game || (SUG_GAMES.find(([, , rx]) => rx.test(v.title || "")) || ["Outros"])[0];
 const SUG_HIDDEN_PATH = "data/suggestions-hidden.json"; // vídeos que você tirou da lista (nunca voltam)
 const sugHidden = { list: [], sha: null };
-const sug = { data: null, loadedAt: 0, sig: "", busy: false, refreshing: 0, filter: ["clean", "text"].includes(localStorage.getItem(SUG_FILTER_KEY)) ? localStorage.getItem(SUG_FILTER_KEY) : "all",
+const sug = { data: null, loadedAt: 0, sig: "", refreshing: 0, filter: ["clean", "text"].includes(localStorage.getItem(SUG_FILTER_KEY)) ? localStorage.getItem(SUG_FILTER_KEY) : "all",
   game: localStorage.getItem(SUG_GAME_KEY) || "all" };
 
 async function loadSuggest(force = false) {
@@ -75,24 +75,29 @@ async function mutateSugHidden(fn, message) {
 
 const sugIsHidden = (id) => sugHidden.list.some((h) => h.id === id);
 
-/** Tira (ou devolve, com undo) um vídeo da lista de sugestões. A lista anda e traz o próximo. */
-async function sugSetHidden(v, hide) {
+/** Tira (ou devolve, com undo) vídeos da lista de sugestões. A lista anda e traz os próximos. */
+async function sugSetHidden(list, hide) {
   const prev = sugHidden.list.slice();
-  sugHidden.list = hide ? [...sugHidden.list.filter((h) => h.id !== v.id), { id: v.id, title: v.title, at: new Date().toISOString() }]
-    : sugHidden.list.filter((h) => h.id !== v.id);
+  const ids = new Set(list.map((v) => v.id));
+  const at = new Date().toISOString();
+  const apply = (l) => [...l.filter((h) => !ids.has(h.id)), ...(hide ? list.map((v) => ({ id: v.id, title: v.title, at })) : [])];
+  sugHidden.list = apply(sugHidden.list);
   renderSuggest(true);
-  try {
-    await mutateSugHidden((list) => {
-      const i = list.findIndex((h) => h.id === v.id);
-      if (hide && i < 0) list.push({ id: v.id, title: v.title, at: new Date().toISOString() });
-      if (!hide && i >= 0) list.splice(i, 1);
-    }, hide ? `sugestões: tirar ${v.id} da lista` : `sugestões: devolver ${v.id} à lista`);
+  sug.saving = (sug.saving || Promise.resolve()).then(async () => { // uma gravação por vez, na ordem dos cliques
+    try {
+      await mutateSugHidden((l) => { l.splice(0, l.length, ...apply(l)); },
+        `sugestões: ${hide ? "tirar" : "devolver"} ${list.length === 1 ? list[0].id : `${list.length} vídeos`}`);
+    } catch (err) {
+      sugHidden.list = prev;
+      toast(err.message, true);
+    }
     renderSuggest(true);
-  } catch (err) {
-    sugHidden.list = prev;
-    renderSuggest(true);
-    toast(err.message, true);
-  }
+  });
+}
+function sugHide(list) {
+  sugSetHidden(list, true);
+  toast(list.length === 1 ? "Tirado das sugestões. Ele não volta mais na lista." : `${list.length} vídeos tirados das sugestões. Eles não voltam mais na lista.`,
+    { action: { label: "Desfazer", fn: () => sugSetHidden(list, false) } });
 }
 
 /** Ainda pode ir para a Bilibili? (não está na fila em nenhum status nem na conta) */
@@ -131,7 +136,7 @@ function sugTile(v, rank) {
       <div class="tile-cover"><a class="thumb" href="${esc(yt)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">
       </a>
-      <span class="sug-rank" aria-label="${rank}º lugar">#${rank}</span>
+      ${pickBox("suggest", v)}<span class="sug-rank" aria-label="${rank}º lugar">#${rank}</span>
       <span class="sug-score" title="Nota de 0 a 100 (números do YouTube + encaixe na Bilibili)">${esc(v.score)}</span>
       ${v.duration ? `<span class="sug-dur">${fmtDur(v.duration)}</span>` : ""}
       <div class="tile-acts">
@@ -213,6 +218,7 @@ function renderSuggest(force = false) {
   else if (sug.filter !== "all" && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos ${sug.filter === "clean" ? "tem thumb limpa" : "tem texto na thumb"}. Escolha <b>Todas</b> para ver todos.</p>`;
   else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Nada a sugerir agora.</b><br><span class="muted small">Os vídeos mais promissores do canal já estão na fila ou na Bilibili. Clique em Atualizar para buscar mais.</span></div></div>`;
   box.innerHTML = head + body + `<p class="muted small recent-note">${notes.join(" ")}</p>`;
+  renderPickBar();
 }
 
 /** Botão "Atualizar": dispara o workflow e espera o data/suggestions.json novo. */
@@ -245,9 +251,10 @@ async function refreshSuggest() {
 function initSuggest() {
   const box = $("#suggest");
   if (!box) return;
-  box.addEventListener("click", async (e) => {
+  initPicks(box);
+  box.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-sact]");
-    if (!btn || sug.busy) return;
+    if (!btn) return;
     const act = btn.dataset.sact;
     if (act === "refresh") { refreshSuggest(); return; }
     if (act === "filter") {
@@ -265,24 +272,7 @@ function initSuggest() {
     const vid = btn.closest("[data-vid]")?.dataset.vid;
     const v = (sug.data?.videos || []).find((x) => x.id === vid);
     if (!v) return;
-    if (act === "hide") {
-      sugSetHidden(v, true);
-      toast("Tirado das sugestões. Ele não volta mais na lista.", { action: { label: "Desfazer", fn: () => sugSetHidden(v, false) } });
-      return;
-    }
-    sug.busy = true;
-    btn.disabled = true;
-    try {
-      const id = await recentWait([vid], new Map([[vid, v.title]]));
-      renderSuggest(true);
-      renderRecent(true);
-      if (act === "start" && id) openEditor(id);
-      else toast("1 vídeo na lista de espera. Clique em Subir para revisar e começar.");
-    } catch (err) {
-      toast(err.message, true);
-      btn.disabled = false;
-    } finally {
-      sug.busy = false;
-    }
+    if (act === "hide") sugHide([v]);
+    else waitVideos([v], { open: act === "start" });
   });
 }

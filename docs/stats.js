@@ -35,7 +35,7 @@ const nf = new Intl.NumberFormat("pt-BR");
 const num = (n) => (typeof n === "number" ? nf.format(n) : "–");
 
 async function gh(path, opts = {}) {
-  const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+  const res = await ghFetch(`https://api.github.com/repos/${state.repo}${path}`, {
     cache: "no-store", ...opts,
     headers: {
       Accept: "application/vnd.github+json", Authorization: `Bearer ${state.token}`, "X-GitHub-Api-Version": "2022-11-28",
@@ -207,6 +207,70 @@ const weekGain = (v) => Object.keys(PF).filter(shown).reduce((a, p) => a + (gain
 
 // Celular: uma linha por vídeo, 30 por vez; tocar abre os detalhes num painel
 const ROWS = 30;
+// Tabela do computador: uma linha por vídeo, ordena por qualquer coluna; clicar no vídeo abre os números completos
+const pfViews = (v, p) => v.now?.[p]?.views ?? null;
+const totalViews = (v) => Object.entries(v.now || {}).reduce((a, [p, s]) => a + (shown(p) ? s.views || 0 : 0), 0);
+const COLS = [
+  ["title", "Vídeo", (v) => v.title || ""],
+  ["youtube", "YouTube", (v) => pfViews(v, "youtube"), "youtube"],
+  ["bilibili", "Bilibili", (v) => pfViews(v, "bilibili"), "bilibili"],
+  ["views", "Total", totalViews, "all"],
+  ["growing", "7 dias", weekGain],
+  ["watch", "Assistem", (v) => v.bili_data?.avg_watch ?? null, "bilibili"],
+  ["finish", "Até o fim", (v) => v.bili_data?.completion ?? null, "bilibili"],
+  ["recent", "Enviado", (v) => v.uploaded_at || null],
+];
+const colsNow = () => COLS.filter(([, , , p]) => !p || (p === "all" ? state.pf === "all" : shown(p)));
+const cellTxt = (k, x) => (x == null ? "–" : k === "growing" ? (x > 0 ? `+${num(x)}` : num(x)) : k === "watch" ? fmtDur(x) : k === "finish" ? pctTxt(x)
+  : k === "recent" ? new Date(x).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : num(x));
+
+function sortEntries(entries) {
+  const col = COLS.find(([k]) => k === state.sort) || COLS.find(([k]) => k === "views");
+  const dir = state.asc ? 1 : -1;
+  return entries.map((e) => [e, col[2](e[1])]).sort(([, a], [, b]) => {
+    if (a == null || b == null) return (a == null) - (b == null); // sem número vai para o fim, nos dois sentidos
+    return dir * (typeof a === "string" ? a.localeCompare(b, "pt-BR") : a - b);
+  }).map(([e]) => e);
+}
+function filterEntries(entries) {
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const words = norm(state.q).split(/\s+/).filter(Boolean);
+  return words.length ? entries.filter(([, v]) => { const t = norm(v.title); return words.every((w) => t.includes(w)); }) : entries;
+}
+
+function tableVideos(entries) {
+  const cols = colsNow();
+  state.rows ||= ROWS;
+  const left = entries.length - state.rows;
+  const cur = cols.some(([k]) => k === state.sort) ? state.sort : "";
+  return `<div class="vt-wrap"><table class="vt"><thead><tr>${cols.map(([k, label]) => `<th scope="col"${k === "title" ? "" : ' class="n"'} aria-sort="${cur === k ? (state.asc ? "ascending" : "descending") : "none"}"><button type="button" data-col="${k}">${label}${cur === k ? icon(state.asc ? "up2" : "down") : ""}</button></th>`).join("")}</tr></thead>
+    <tbody>${entries.slice(0, state.rows).map(([id, v]) => {
+      const open = state.openVid === id;
+      const thumb = v.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(v.yt_id)}/default.jpg` : "";
+      return `<tr${open ? ' class="on"' : ""}>${cols.map(([k, , get]) => (k === "title"
+        ? `<th scope="row"><button type="button" class="vt-v" data-row="${esc(id)}" aria-expanded="${open}">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}<span class="clamp">${esc(v.title)}</span></button></th>`
+        : `<td class="n${k === "growing" && get(v) > 0 ? " up" : ""}">${cellTxt(k, get(v))}</td>`)).join("")}</tr>${open ? `<tr class="vt-open"><td colspan="${cols.length}">${videoHtml(id, v)}</td></tr>` : ""}`;
+    }).join("")}</tbody></table></div>`
+    + (left > 0 ? `<button type="button" class="ghost m-more" data-more>Mostrar mais ${Math.min(ROWS, left)} <span class="muted">(faltam ${left})</span></button>` : "");
+}
+
+/** Planilha (CSV com ";", que o Excel em português abre direto) com todos os vídeos, na ordem e com a busca da tela. */
+function downloadCsv() {
+  const rows = sortEntries(filterEntries(Object.entries(state.data?.videos || {})));
+  const q = (x) => { let t = String(x ?? ""); if (/^[=+\-@]/.test(t)) t = `'${t}`; return `"${t.replace(/"/g, '""')}"`; };
+  const head = ["Vídeo", "Views YouTube", "Views Bilibili", "Total", "Ganho em 7 dias", "Tempo médio assistido (s)", "Até o fim (%)", "Enviado em", "YouTube", "Bilibili"];
+  const dec = (x, n = 1) => (x == null ? "" : String(Math.round(x * 10 ** n) / 10 ** n).replace(".", ","));
+  const lines = rows.map(([, v]) => [q(v.title), pfViews(v, "youtube") ?? "", pfViews(v, "bilibili") ?? "", totalViews(v), weekGain(v), dec(v.bili_data?.avg_watch, 0),
+    v.bili_data?.completion == null ? "" : dec(parseFloat(pctTxt(v.bili_data.completion).replace(",", "."))), q(v.uploaded_at ? new Date(v.uploaded_at).toLocaleDateString("pt-BR") : ""),
+    q(v.now?.youtube?.url || (v.yt_id ? `https://www.youtube.com/watch?v=${v.yt_id}` : "")), q(v.now?.bilibili?.url || "")].join(";"));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([`\ufeff${[head.map(q).join(";"), ...lines].join("\r\n")}\r\n`], { type: "text/csv;charset=utf-8" }));
+  a.download = `desempenho-${new Date().toLocaleDateString("sv-SE")}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast(`Planilha com ${rows.length} vídeos baixada.`);
+}
+
 function phoneVideos(entries) {
   const dot = (p) => `<i style="background:var(--pf-${p})"></i>`;
   const row = ([id, v]) => {
@@ -362,13 +426,10 @@ function render() {
   renderTrend();
   renderSummary(entries.map(([, v]) => v));
   renderBili(entries.map(([, v]) => v));
-  const total = (v) => Object.entries(v.now || {}).reduce((a, [p, s]) => a + (shown(p) ? s.views || 0 : 0), 0);
-  entries.sort(state.sort === "growing" ? (a, b) => weekGain(b[1]) - weekGain(a[1]) : state.sort === "recent"
-    ? (a, b) => String(b[1].uploaded_at || "").localeCompare(String(a[1].uploaded_at || ""))
-    : (a, b) => total(b[1]) - total(a[1]));
+  const list = sortEntries(filterEntries(entries));
   document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
-  $("#video-list").innerHTML = (M.on() ? phoneVideos(entries) : entries.map(([id, v]) => videoHtml(id, v)).join("")) ||
-    `<p class="muted">Nenhum vídeo enviado ainda.</p>`;
+  $("#video-list").innerHTML = (list.length ? (M.on() ? phoneVideos(list) : tableVideos(list)) : "") ||
+    `<p class="muted">${state.q ? `Nenhum vídeo com "${esc(state.q)}" no nome.` : "Nenhum vídeo enviado ainda."}</p>`;
   $("#videos").classList.remove("hidden");
 
   // Reels são do Facebook/Instagram: só aparecem com o filtro em "Todas"
@@ -457,14 +518,34 @@ function init() {
       render();
       if (!state.data) renderTrend();
     }
+    const col = ev.target.closest("[data-col]");
+    if (col) {
+      const k = col.dataset.col;
+      state.asc = state.sort === k ? !state.asc : k === "title"; // números começam do maior; nomes, do A
+      state.sort = k;
+      localStorage.setItem("vitrine.stats.sort", k);
+      render();
+      document.querySelector(`[data-col="${k}"]`)?.focus();
+    }
+    const tr = ev.target.closest("[data-row]");
+    if (tr) {
+      const id = tr.dataset.row;
+      state.openVid = state.openVid === id ? null : id;
+      render();
+      document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    }
+    if (ev.target.closest("#vid-csv")) downloadCsv();
     const s = ev.target.closest("[data-sort]");
     if (s) {
       state.sort = s.dataset.sort;
+      state.asc = false;
       state.rows = ROWS;
       localStorage.setItem("vitrine.stats.sort", state.sort);
       render();
     }
   });
+  let qt;
+  $("#vid-q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim(); state.rows = ROWS; render(); }, 150); });
   // Volta de outra página: mostra os números da última visita na hora e atualiza em seguida
   const cached = cacheGet("desempenho");
   state.hourly = cacheGet("desempenho-hora");

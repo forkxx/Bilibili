@@ -28,7 +28,7 @@ const isRegular = (v) => !v.short && !v.live;
 function recentState(v) {
   const it = queuedByVid(v.id);
   if (it) return { it, bv: it.bvid || onBili(it), free: false };
-  const bv = biliMatch(v.id, v.title);
+  const bv = biliMatchDur(v.id, v.title, v.duration);
   return { it: null, bv, free: !bv };
 }
 
@@ -108,27 +108,102 @@ function renderRecent(force = false) {
   box.innerHTML = head + body;
 }
 
-/** Põe os vídeos na lista de espera (com o título do YouTube). Devolve o id do item quando é um só.
- * `titles` (Map id -> título) serve para vídeos que não estão na lista dos recentes (Sugestões, Shorts).
+/** Põe vídeos na lista de espera, na hora: saem da seção no clique e a gravação vai por trás. `list` = [{ id, title, duration }].
+ * Com `open`, abre a revisão do vídeo; sem, mostra o aviso com Desfazer (cliques seguidos viram uma gravação só).
  * `extra` entra em cada item novo (ex.: { kind: "short" } para os Shorts do YouTube). */
-async function recentWait(vids, titles = new Map(), extra = {}) {
-  const byId = new Map((recent.data?.videos || []).map((v) => [v.id, v]));
-  let lastId = null;
-  await mutateQueue((q) => {
+function waitVideos(list, { open = false, extra = {}, titleOf = (v) => v.title } = {}) {
+  // A lista mostra o mais novo primeiro: entra do mais antigo para o mais novo
+  const items = [...list].reverse().map((v) => {
+    const full = titleOf(v) || "";
+    const title = fitTitle(gamePrefix(full)).title;
+    return {
+      id: newId(), url: `https://www.youtube.com/watch?v=${v.id}`, status: "waiting", auto_approve: false,
+      created_at: new Date().toISOString(), title, desc: title, tags: [], tid: 171, copyright: 1, cover: "youtube",
+      publish_at: null, full_title: full, ...(v.duration ? { dur: v.duration } : {}), ...extra,
+    };
+  });
+  const add = (q) => {
     const have = new Set(q.items.map((i) => i.yt?.id || youtubeId(i.url)));
-    // A lista mostra o mais novo primeiro: entra do mais antigo para o mais novo
-    [...vids].reverse().forEach((vid) => {
-      if (have.has(vid)) { lastId = q.items.find((i) => (i.yt?.id || youtubeId(i.url)) === vid)?.id || lastId; return; }
-      const title = (titles.get(vid) || byId.get(vid)?.title || "").slice(0, 80);
-      lastId = newId();
-      q.items.push({
-        id: lastId, url: `https://www.youtube.com/watch?v=${vid}`, status: "waiting", auto_approve: false,
-        created_at: new Date().toISOString(), title, desc: title, tags: [], tid: 171, copyright: 1, cover: "youtube",
-        publish_at: null, ...extra,
-      });
+    for (const it of items) if (!have.has(youtubeId(it.url))) q.items.push(structuredClone(it));
+  };
+  const n = items.length;
+  const message = `fila: ${n} ${extra.kind === "short" ? "Short(s) do YouTube" : "vídeo(s) do canal"} na lista de espera`;
+  if (open) {
+    saveNow(add, message, { run: false, name: items[0].title });
+    const it = queuedByVid(list[0].id);
+    if (it) openEditor(it.id); // revisa as informações e aprova; só então começa
+    return;
+  }
+  const name = items[0].title.length > 46 ? `${items[0].title.slice(0, 45).trim()}…` : items[0].title;
+  later(add, message, n === 1 ? `Na lista de espera: ${name}` : `${n} ${extra.kind === "short" ? "Shorts" : "vídeos"} na lista de espera.`, { run: false, batch: "espera" });
+}
+
+// ------------------------------------------------------------------ marcar vários (Sugestões e Shorts)
+// Caixinha em cada capa e uma barra embaixo com "Tirar" e "Pôr na espera": tudo numa gravação só.
+const picks = { suggest: new Set(), ytshorts: new Set(), last: null };
+const PICK_LISTS = {
+  suggest: { all: () => sug.data?.videos || [], free: (v) => sugFree(v), wait: (l) => waitVideos(l), hide: (l) => sugHide(l) },
+  ytshorts: { all: () => yts.data?.videos || [], free: (v) => ytsFree(v), wait: (l) => ytsWait(l), hide: (l) => ytsHide(l) },
+};
+const pickBox = (key, v) => `<label class="pick tpick" title="Marcar (Shift+clique marca um intervalo)"><input type="checkbox" data-tpick${picks[key].has(v.id) ? " checked" : ""}><span class="sr-only">Marcar ${esc(v.title)}</span></label>`;
+
+function pickedVideos() {
+  for (const [key, l] of Object.entries(PICK_LISTS)) {
+    if (!picks[key].size) continue;
+    const list = l.all().filter((v) => picks[key].has(v.id) && l.free(v));
+    if (list.length) return { key, list };
+    picks[key].clear(); // saíram da lista nesse meio-tempo
+  }
+  return null;
+}
+
+function renderPickBar() {
+  let bar = $("#tpickbar");
+  const cur = state.selected.size ? null : pickedVideos();
+  document.querySelectorAll("#suggest, #ytshorts").forEach((b) => b.classList.toggle("picking", cur?.key === b.id));
+  document.body.classList.toggle("has-tpick", !!cur);
+  if (!cur) { bar?.remove(); return; }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "tpickbar";
+    bar.className = "bulk tpickbar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Vídeos marcados");
+    document.body.appendChild(bar);
+    bar.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-tp]")?.dataset.tp;
+      const now = act && pickedVideos();
+      if (!now) return;
+      picks[now.key].clear();
+      if (act === "clear") clearPickMarks();
+      else PICK_LISTS[now.key][act](now.list);
+      renderPickBar();
     });
-  }, extra.kind === "short" ? `fila: ${vids.length} Short(s) do YouTube na lista de espera` : `fila: ${vids.length} vídeo(s) recentes do canal na lista de espera`);
-  return lastId;
+  }
+  const n = cur.list.length;
+  bar.innerHTML = `<p class="bulk-n"><b>${n} marcado${n === 1 ? "" : "s"}</b><button type="button" class="link-btn small" data-tp="clear">Desmarcar</button></p>
+    <div class="bulk-btns"><button type="button" class="ghost small" data-tp="hide">${icon("x")}Tirar</button>
+      <button type="button" class="primary small" data-tp="wait">${icon("plus")}Pôr ${n === 1 ? "na espera" : `os ${n} na espera`}</button></div>`;
+}
+const clearPickMarks = () => document.querySelectorAll("[data-tpick]:checked").forEach((c) => { c.checked = false; });
+
+/** Clique na caixinha de uma capa (Shift marca o intervalo). */
+function initPicks(box) {
+  const set = picks[box.id];
+  box.addEventListener("click", (e) => {
+    const cb = e.target.closest("[data-tpick]");
+    if (!cb) return;
+    const other = box.id === "suggest" ? "ytshorts" : "suggest"; // uma seção por vez
+    if (picks[other].size) { picks[other].clear(); clearPickMarks(); cb.checked = true; }
+    const ids = [...box.querySelectorAll("[data-vid]")].map((el) => el.dataset.vid);
+    const id = cb.closest("[data-vid]").dataset.vid;
+    const from = e.shiftKey ? ids.indexOf(picks.last) : -1, to = ids.indexOf(id);
+    const range = from >= 0 ? ids.slice(Math.min(from, to), Math.max(from, to) + 1) : [id];
+    range.forEach((x) => { if (cb.checked) set.add(x); else set.delete(x); });
+    if (range.length > 1) box.querySelectorAll("[data-tpick]").forEach((c) => { c.checked = set.has(c.closest("[data-vid]").dataset.vid); });
+    picks.last = id;
+    renderPickBar();
+  });
 }
 
 const recentSleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -164,9 +239,9 @@ async function refreshRecent() {
 function initRecent() {
   const box = $("#recent");
   if (!box) return;
-  box.addEventListener("click", async (e) => {
+  box.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-ract]");
-    if (!btn || recent.busy) return;
+    if (!btn) return;
     const act = btn.dataset.ract;
     if (act === "refresh") { refreshRecent(); return; }
     const vid = btn.closest("[data-vid]")?.dataset.vid;
@@ -180,22 +255,8 @@ function initRecent() {
       el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
       return;
     }
-    const vids = act === "wait-all"
-      ? (recent.data?.videos || []).filter((v) => isRegular(v) && recentState(v).free).map((v) => v.id)
-      : [vid];
-    if (!vids.length) return;
-    recent.busy = true;
-    btn.disabled = true;
-    try {
-      const id = await recentWait(vids);
-      renderRecent(true);
-      if (act === "start" && id) openEditor(id); // revisa as informações e aprova; só então começa
-      else toast(`${vids.length === 1 ? "1 vídeo" : `${vids.length} vídeos`} na lista de espera. Clique em Subir para revisar e começar.`);
-    } catch (err) {
-      toast(err.message, true);
-      btn.disabled = false;
-    } finally {
-      recent.busy = false;
-    }
+    const all = recent.data?.videos || [];
+    const list = act === "wait-all" ? all.filter((v) => isRegular(v) && recentState(v).free) : all.filter((v) => v.id === vid);
+    if (list.length) waitVideos(list, { open: act === "start" });
   });
 }

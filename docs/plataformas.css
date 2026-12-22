@@ -121,3 +121,23 @@
 /* "Desde o início" é mais comprido que 1 h / 12 h / 24 h: não deixa cortar no celular */
 #trend .seg button[data-win="0"] { flex: 1 0 auto; white-space: nowrap; }
 @media (max-width: 560px) { #trend .seg { display: flex; width: 100%; } #trend .seg button { flex: 1 1 auto; } }
+
+/* Desempenho no computador: tabela, uma linha por vídeo */
+html[data-page="stats"] .vt-wrap { overflow-x: auto; }
+@media (min-width: 1100px) { html[data-page="stats"] main { max-width: 1160px; } }
+.vt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vt th, .vt td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.vt .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vt thead button { border: 0; background: none; color: var(--muted); font-weight: 600; font-size: 13px; padding: 4px 0; min-height: 34px; gap: 3px; }
+.vt thead .n button { margin-left: auto; }
+.vt thead th[aria-sort$="ending"] button { color: var(--text); }
+.vt thead .ic { width: 12px; height: 12px; }
+.vt-v { width: 100%; border: 0; background: none; color: var(--text); text-align: left; justify-content: flex-start; gap: 10px; padding: 2px 0; font-weight: 500; font-size: 14px; min-height: 40px; }
+.vt-v img { width: 60px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; flex: none; }
+.vt tbody tr:not(.vt-open):hover { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+.vt .up { color: var(--green); }
+.vt-open > td { padding: 8px 8px 16px; }
+.vt-open .vid { border: 0; }
+.vt-v .clamp { white-space: normal; min-width: 0; }
+.vt thead th:first-child { width: 100%; }
+

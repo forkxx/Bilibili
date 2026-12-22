@@ -62,7 +62,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 // ------------------------------------------------------------------ GitHub API
 async function gh(path, opts = {}) {
-  const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+  const res = await ghFetch(`https://api.github.com/repos/${state.repo}${path}`, {
     cache: "no-store",
     ...opts,
     headers: {

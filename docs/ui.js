@@ -198,6 +198,40 @@ function cachePut(key, value) {
 /** Apaga os dados guardados (ao tirar o token deste navegador). */
 function cacheClear() {
   try { Object.keys(localStorage).filter((k) => k.startsWith("vitrine.c.")).forEach((k) => localStorage.removeItem(k)); } catch (_) { /* bloqueado */ }
+  ghKept.clear();
+  if (typeof caches !== "undefined") caches.delete(GH_STORE).catch(() => {});
+}
+
+// ------------------------------------------------------------------ leitura do GitHub: só baixa o que mudou
+// Cada arquivo lido fica guardado com a etiqueta (ETag) da versão. Na leitura seguinte o GitHub responde "não mudou"
+// (304, sem o conteúdo) e o site usa a cópia. Fica na memória e neste aparelho, para a próxima visita também ser rápida.
+const GH_STORE = "vitrine-dados"; // sw.js não apaga este cache quando a versão do site muda
+const ghKept = new Map(); // endereço -> { etag, body }
+
+async function ghFetch(url, opts = {}) {
+  const get = !opts.method || opts.method === "GET";
+  if (!get || !url.includes("/contents/")) return fetch(url, opts);
+  const key = `${url.replace(/([?&])t=\d+&?/, "$1").replace(/[?&]$/, "")}#${opts.headers?.Accept || ""}`;
+  const disk = async () => {
+    try {
+      const r = await (await caches.open(GH_STORE)).match(key.replace("#", "%23"));
+      return r && { etag: r.headers.get("x-etag"), body: await r.text() };
+    } catch (_) { return null; }
+  };
+  const kept = ghKept.get(key) || (await disk());
+  const res = await fetch(url, kept ? { ...opts, headers: { ...opts.headers, "If-None-Match": kept.etag } } : opts);
+  if (res.status === 304 && kept) {
+    ghKept.set(key, kept);
+    return new Response(kept.body, { status: 200 });
+  }
+  const etag = res.ok && res.headers.get("ETag");
+  if (!etag) return res;
+  const body = await res.text();
+  ghKept.set(key, { etag, body });
+  try {
+    caches.open(GH_STORE).then((c) => c.put(key.replace("#", "%23"), new Response(body, { headers: { "x-etag": etag } }))).catch(() => {});
+  } catch (_) { /* sem cache neste navegador: fica só na memória */ }
+  return new Response(body, { status: 200 });
 }
 
 // ------------------------------------------------------------------ mudanças feitas sem internet
@@ -245,6 +279,7 @@ function applyPatch(a, p, skip = { n: 0 }) {
   return p.s;
 }
 
+const SKIP_RX = / \[skip ci\]$/;
 /** Caixa de saída de um arquivo do repositório (fila ou cortes). */
 function makeOutbox(key) {
   const K = `vitrine.saida.${key}`;
@@ -261,7 +296,8 @@ function makeOutbox(key) {
       if (!list.length) return null;
       const skip = { n: 0 };
       await mutate((d) => { skip.n = 0; for (const x of list) Object.assign(d, applyPatch(d, x.p, skip)); },
-        [...new Set(list.map((x) => x.message))].join(" + ").slice(0, 200));
+        // " [skip ci]" (não ligar o servidor) só vale se nenhuma das mudanças precisar dele
+        [...new Set(list.map((x) => x.message.replace(SKIP_RX, "")))].join(" + ").slice(0, 190) + (list.every((x) => SKIP_RX.test(x.message)) ? " [skip ci]" : ""));
       write(read().slice(list.length));
       return { sent: list.length, skipped: skip.n };
     },

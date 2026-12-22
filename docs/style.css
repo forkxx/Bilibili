@@ -944,6 +944,7 @@ body.has-bulk .updock { display: none; }
 @media (prefers-color-scheme: dark) { .game-tags-more .link-btn[aria-pressed="true"] { background: #2b2145; color: #c4b5fd; } }
 .game-tags-more .sep { opacity: .45; }
 .game-tags-more .gt-item { white-space: nowrap; }
+.game-tags-more[hidden] { display: none; }
 
 /* ---------- duas colunas no computador: fila à esquerda, novidades à direita */
 @media (min-width: 1100px) {

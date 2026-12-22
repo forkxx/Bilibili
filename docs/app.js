@@ -2163,6 +2163,21 @@ function syncGameTags() {
   const t = $("#ed-title").value.trimStart();
   document.querySelectorAll("#ed-game-tags [data-gtag]").forEach((b) =>
     b.setAttribute("aria-pressed", String(t.startsWith(GAME_TAG_ALL[Number(b.dataset.gtag)][1]))));
+  // Com a lista fechada, o botão mostra o jogo da lista que está no título
+  const btn = $("#ed-game-more-btn");
+  if (!btn) return;
+  const on = GAME_TAG_MORE.find(([, p]) => t.startsWith(p));
+  btn.setAttribute("aria-pressed", String(!!on));
+  btn.querySelector(".gt-more-label").textContent = on ? `Outros: ${on[0]}` : `Outros jogos (${GAME_TAG_MORE.length})`;
+}
+
+/** Abre ou fecha a lista com todos os outros jogos do canal. */
+function toggleGameMore(open) {
+  const btn = $("#ed-game-more-btn"), list = $("#ed-game-more");
+  const on = open ?? list.hidden;
+  list.hidden = !on;
+  btn.setAttribute("aria-expanded", String(on));
+  btn.lastElementChild.textContent = on ? "▴" : "▾";
 }
 
 /** Contador com barra: fica âmbar a partir de 90% do limite e vermelho no limite. */
@@ -3087,11 +3102,14 @@ function init() {
   $("#ed-game-tags").innerHTML = GAME_TAG_BUTTONS.map(([name, p], i) =>
     `<button type="button" class="ghost small game-tag" data-gtag="${i}" aria-pressed="false" title="Pôr ${p} no começo do título">`
     + `<b>${name}</b> <span lang="zh">${p.slice(1, -1)}</span></button>`).join("")
-    // Os outros jogos do canal numa lista corrida (texto pequeno que quebra linha), para ocupar pouco espaço
-    + `<p class="game-tags-more"><span class="muted">Outros:</span> ` + GAME_TAG_MORE.map(([name, p], i) =>
+    // Os outros jogos do canal ficam escondidos atrás de um botão; abrindo, aparecem numa lista corrida
+    + `<button type="button" class="ghost small game-tag game-tags-toggle" id="ed-game-more-btn" aria-expanded="false" aria-controls="ed-game-more">`
+    + `<span class="gt-more-label">Outros jogos (${GAME_TAG_MORE.length})</span> <span aria-hidden="true">▾</span></button>`
+    + `<p class="game-tags-more" id="ed-game-more" hidden>` + GAME_TAG_MORE.map(([name, p], i) =>
       `<span class="gt-item"><button type="button" class="link-btn" data-gtag="${GAME_TAG_BUTTONS.length + i}" aria-pressed="false" title="Pôr ${p} no começo do título">${name}</button>`
       + (i < GAME_TAG_MORE.length - 1 ? `<span class="sep" aria-hidden="true"> ·</span></span> ` : `</span>`)).join("") + `</p>`;
   $("#ed-game-tags").addEventListener("click", (e) => {
+    if (e.target.closest("#ed-game-more-btn")) return toggleGameMore();
     const b = e.target.closest("[data-gtag]");
     if (!b) return;
     const el = $("#ed-title");

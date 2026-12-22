@@ -5753,7 +5753,7 @@
     {
       "id": "mxn5vrioiudu",
       "url": "https://www.youtube.com/watch?v=NDKmayU99kA",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-14T11:00:29.329Z",
       "title": "【DOTA】SE DEU MAL 😆",
@@ -5777,12 +5777,31 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-22T21:56:09+00:00",
+      "updated_at": "2026-12-22T22:37:59+00:00",
       "error": null,
       "step": "O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora (tentativa 1 de 6).",
       "yt_blocks": 1,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51179643017",
-      "next_try_at": "2026-12-22T22:36:09+00:00"
+      "next_try_at": "2026-12-22T22:36:09+00:00",
+      "yt": {
+        "id": "NDKmayU99kA",
+        "title": "SE DEU MAL 🤣🤣🤣",
+        "description": "SE DEU MAL 🤣🤣🤣 #dota #dota2 #dota2shorts",
+        "tags": [
+          "dota",
+          "dota 1",
+          "dota 2",
+          "warcraft dota",
+          "wc3 dota",
+          "warcraft 3 dota"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi/NDKmayU99kA/maxresdefault.jpg",
+        "duration": 25,
+        "height": 1920,
+        "width": 1080,
+        "channel": "Forkxx",
+        "upload_date": "20250320"
+      }
     },
     {
       "id": "mxn7hdba414v",

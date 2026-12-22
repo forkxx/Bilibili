@@ -2162,7 +2162,7 @@ function fillCategorySelect() {
 function syncGameTags() {
   const t = $("#ed-title").value.trimStart();
   document.querySelectorAll("#ed-game-tags [data-gtag]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(t.startsWith(GAME_TAG_BUTTONS[Number(b.dataset.gtag)][1]))));
+    b.setAttribute("aria-pressed", String(t.startsWith(GAME_TAG_ALL[Number(b.dataset.gtag)][1]))));
 }
 
 /** Contador com barra: fica âmbar a partir de 90% do limite e vermelho no limite. */
@@ -3086,13 +3086,17 @@ function init() {
   // Botões de jogo: põem (ou trocam, ou tiram) o 【jogo】 no começo do título
   $("#ed-game-tags").innerHTML = GAME_TAG_BUTTONS.map(([name, p], i) =>
     `<button type="button" class="ghost small game-tag" data-gtag="${i}" aria-pressed="false" title="Pôr ${p} no começo do título">`
-    + `<b>${name}</b> <span lang="zh">${p.slice(1, -1)}</span></button>`).join("");
+    + `<b>${name}</b> <span lang="zh">${p.slice(1, -1)}</span></button>`).join("")
+    // Os outros jogos do canal numa lista corrida (texto pequeno que quebra linha), para ocupar pouco espaço
+    + `<p class="game-tags-more"><span class="muted">Outros:</span> ` + GAME_TAG_MORE.map(([name, p], i) =>
+      `<span class="gt-item"><button type="button" class="link-btn" data-gtag="${GAME_TAG_BUTTONS.length + i}" aria-pressed="false" title="Pôr ${p} no começo do título">${name}</button>`
+      + (i < GAME_TAG_MORE.length - 1 ? `<span class="sep" aria-hidden="true"> ·</span></span> ` : `</span>`)).join("") + `</p>`;
   $("#ed-game-tags").addEventListener("click", (e) => {
     const b = e.target.closest("[data-gtag]");
     if (!b) return;
     const el = $("#ed-title");
     state.titleBefore = el.value;
-    el.value = fitTitle(toggleGamePrefix(el.value, GAME_TAG_BUTTONS[Number(b.dataset.gtag)][1])).title;
+    el.value = fitTitle(toggleGamePrefix(el.value, GAME_TAG_ALL[Number(b.dataset.gtag)][1])).title;
     el.dispatchEvent(new Event("input", { bubbles: true })); // descrição acompanha, contador, prévia
   });
   $("#ed-publish").addEventListener("input", updatePreview);

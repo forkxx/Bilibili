@@ -935,6 +935,15 @@ body.has-bulk .updock { display: none; }
 .game-tags .game-tag[aria-pressed="true"] { background: #ede9fe; color: #5b21b6; border-color: #a78bfa; }
 @media (prefers-color-scheme: dark) { .game-tags .game-tag[aria-pressed="true"] { background: #2b2145; color: #c4b5fd; border-color: #7c3aed; } }
 @media (pointer: coarse) { .game-tags .game-tag { min-height: 40px; } }
+/* Lista corrida com todos os outros jogos do canal */
+.game-tags-more { flex-basis: 100%; margin: 2px 0 0; font-size: var(--t-sm); line-height: 1.7; }
+.game-tags-more .link-btn { font-size: inherit; min-height: 0; padding: 0; border-radius: 4px; text-decoration: none; }
+.game-tags-more .link-btn:hover { text-decoration: underline; }
+@media (pointer: coarse) { .game-tags-more { line-height: 2.3; } }
+.game-tags-more .link-btn[aria-pressed="true"] { background: #ede9fe; color: #5b21b6; padding: 0 4px; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .game-tags-more .link-btn[aria-pressed="true"] { background: #2b2145; color: #c4b5fd; } }
+.game-tags-more .sep { opacity: .45; }
+.game-tags-more .gt-item { white-space: nowrap; }
 
 /* ---------- duas colunas no computador: fila à esquerda, novidades à direita */
 @media (min-width: 1100px) {

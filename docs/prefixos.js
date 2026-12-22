@@ -52,9 +52,79 @@ const GAME_TAG_BUTTONS = [
   ["BFME2", "【中土之战2】"],
 ];
 
+// Os outros jogos que já tiveram vídeo no canal (levantado dos ~8 mil títulos de vídeos e lives em dez/2026),
+// do que tem mais vídeos para o que tem menos. Aparecem como lista corrida embaixo dos botões.
+// Nome em chinês quando o jogo tem um nome conhecido na China; senão, o nome original (como 【9 Kings】).
+const GAME_TAG_MORE = [
+  ["DOTA", "【DOTA】"],
+  ["Stormgate", "【风暴之门】"],
+  ["Outlive 25", "【Outlive 25】"],
+  ["Warcraft 2", "【魔兽争霸2】"],
+  ["Warcraft Rumble", "【魔兽弧光大作战】"],
+  ["Heroes of the Storm", "【风暴英雄】"],
+  ["Northgard", "【北加尔】"],
+  ["Diablo 2", "【暗黑破坏神2】"],
+  ["StarCraft", "【星际争霸】"],
+  ["DOTA 2", "【DOTA2】"],
+  ["Rush Royale", "【Rush Royale】"],
+  ["Legion TD 2", "【Legion TD 2】"],
+  ["9 Kings", "【9 Kings】"],
+  ["Lichgate Tower Survivor", "【Lichgate Tower Survivor】"],
+  ["Heroes Olden Era", "【英雄无敌：上古纪元】"],
+  ["Overwatch 2", "【守望先锋2】"],
+  ["AoE Mobile", "【帝国时代手游】"],
+  ["Tempest Rising", "【Tempest Rising】"],
+  ["Battle Aces", "【Battle Aces】"],
+  ["Diablo 4", "【暗黑破坏神4】"],
+  ["Command & Conquer", "【命令与征服】"],
+  ["Super Fantasy Kingdom", "【Super Fantasy Kingdom】"],
+  ["The Scouring", "【The Scouring】"],
+  ["Rise of Nations", "【国家的崛起】"],
+  ["Godsworn", "【Godsworn】"],
+  ["Skydome", "【Skydome】"],
+  ["Liquidation", "【Liquidation】"],
+  ["Hearthstone", "【炉石传说】"],
+  ["Ragnarok Online", "【仙境传说】"],
+  ["ARQEN", "【ARQEN】"],
+  ["Songs of Conquest", "【征服之歌】"],
+  ["Darfall", "【Darfall】"],
+  ["Age of Darkness", "【黑暗时代：背水一战】"],
+  ["Final Fantasy 9", "【最终幻想9】"],
+  ["ZeroSpace", "【ZeroSpace】"],
+  ["Purple War", "【Purple War】"],
+  ["World of Warcraft", "【魔兽世界】"],
+  ["Heroes 3", "【英雄无敌3】"],
+  ["Age of Empires 1", "【帝国时代1】"],
+  ["Warcraft 1", "【魔兽争霸1】"],
+  ["The Settlers", "【工人物语】"],
+  ["Slay the Spire", "【杀戮尖塔】"],
+  ["Songs of Silence", "【Songs of Silence】"],
+  ["League of Legends", "【英雄联盟】"],
+  ["War Legends", "【War Legends】"],
+  ["Warhammer 40K", "【战锤40K】"],
+  ["Resident Evil 2", "【生化危机2】"],
+  ["Loria", "【Loria】"],
+  ["Game of Thrones", "【权力的游戏】"],
+  ["Empire Deck", "【Empire Deck】"],
+  ["Among Us", "【Among Us】"],
+  ["Roblox", "【Roblox】"],
+  ["Red Alert", "【红色警戒】"],
+  ["Stronghold Crusader", "【要塞：十字军东征】"],
+  ["SpellForce 3", "【咒语力量3】"],
+  ["Total Annihilation", "【横扫千军】"],
+  ["Brigandine", "【幻想大陆战记】"],
+  ["Gemfire", "【Gemfire】"],
+  ["Mortal Kombat 3", "【真人快打3】"],
+  ["Project G", "【Project G】"],
+];
+// Botões e lista juntos; data-gtag no editor é a posição aqui
+const GAME_TAG_ALL = [...GAME_TAG_BUTTONS, ...GAME_TAG_MORE];
+
 /** Título com o prefixo do jogo trocado por `prefix` (tira o prefixo que já houver). Se já for esse, tira. */
 function toggleGamePrefix(title, prefix) {
-  const rest = stripGamePrefix(String(title || "")).trimStart();
+  const t = String(title || "").trimStart();
+  const tag = GAME_TAG_ALL.map(([, p]) => p).filter((p) => t.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+  const rest = (tag ? t.slice(tag.length) : stripGamePrefix(t)).trimStart();
   if (String(title || "").trimStart().startsWith(prefix)) return rest;
   return prefix + rest;
 }

@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-22T15:10:48+00:00",
+ "checked_at": "2026-12-22T20:22:06+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "c9ZMtR2nTl0",
+   "title": "A VOLTA DO WARCRAFT RTS?! Blizzard está dando vários indícios quentes sobre isso!",
+   "published": "2026-12-22T20:16:08+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "jqm5kTuC9xw",
    "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -100,13 +107,6 @@
    "published": "2026-12-17T14:31:22+00:00",
    "short": false,
    "live": false
-  },
-  {
-   "id": "sDMyuA_ZWPI",
-   "title": "WARCRAFT 3 REFORGED: RANKED E GAMEPLAY AO VIVO! WC3 em português PT-BR",
-   "published": "2026-12-17T07:59:23+00:00",
-   "short": false,
-   "live": true
   }
  ]
 }

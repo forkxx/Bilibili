@@ -622,7 +622,7 @@ function render() {
   $("#need-token").classList.toggle("hidden", ok);
   if (!ok) return;
   const p = state.cur && proj();
-  if (state.cur && !p) { state.cur = null; history.replaceState(null, "", "editor.html"); }
+  if (state.cur && !p) { state.cur = null; history.replaceState(history.state, "", "editor.html"); }
   $("#home").classList.toggle("hidden", !!p);
   $("#proj").classList.toggle("hidden", !p);
   if (!p) return renderHome();
@@ -866,7 +866,7 @@ async function createProject() {
 function openProject(id) {
   if (state.cur !== id) { state.plan = null; state.want = null; state.vSel = 0; state.tab = "h"; player.stop(); }
   state.cur = id;
-  history.replaceState(null, "", id ? `editor.html?p=${encodeURIComponent(id)}` : "editor.html");
+  history.replaceState(history.state, "", id ? `editor.html?p=${encodeURIComponent(id)}` : "editor.html");
   render();
   if (id) $("#proj-name").focus();
   scrollTo({ top: 0 });
@@ -876,7 +876,7 @@ async function closeProject() {
   await savePlan();
   player.stop();
   state.cur = null; state.plan = null; state.want = null;
-  history.replaceState(null, "", "editor.html");
+  history.replaceState(history.state, "", "editor.html");
   render();
 }
 
@@ -1089,7 +1089,7 @@ async function sendToQueue(key) {
       }
     }
     await updateProj(p.id, (x) => { x.queued = { ...(x.queued || {}), [key]: itemId }; }, `${p.id} ${key} na fila`);
-    toast("Na lista de espera da fila. Abra a Fila e clique em Subir para revisar título, tags e capa.", { action: { label: "Abrir a fila", fn: () => { location.href = "./"; } } });
+    toast("Na lista de espera da fila. Abra a Fila e clique em Subir para revisar título, tags e capa.", { action: { label: "Abrir a fila", fn: () => M.go("./") } });
     renderOut();
   } catch (e) { toast(e.message, true); }
 }
@@ -1409,7 +1409,9 @@ async function init() {
   render();
   await refresh();
   render();
-  if (location.hash === "#arquivos" && !state.cur) { $("#store").open = true; $("#store").scrollIntoView(); }
+  const showStore = () => { if (location.hash === "#arquivos" && !state.cur) { $("#store").open = true; $("#store").scrollIntoView(); } };
+  showStore();
+  addEventListener("hashchange", showStore); // "Apagar arquivos" no menu, já dentro do Editor
   if (state.data.items.some(busy)) poll();
 }
 

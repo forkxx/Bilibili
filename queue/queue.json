@@ -5753,7 +5753,7 @@
     {
       "id": "mxn5vrioiudu",
       "url": "https://www.youtube.com/watch?v=NDKmayU99kA",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-14T11:00:29.329Z",
       "title": "【DOTA】SE DEU MAL 😆",
@@ -5777,11 +5777,11 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-22T22:38:00+00:00",
+      "updated_at": "2026-12-22T22:38:02+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt_blocks": 0,
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51179643017",
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51188246395",
       "next_try_at": null,
       "yt": {
         "id": "NDKmayU99kA",

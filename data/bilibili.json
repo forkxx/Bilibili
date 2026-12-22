@@ -1,14 +1,30 @@
 {
- "checked_at": "2026-12-22T03:52:34+00:00",
- "count": 167,
+ "checked_at": "2026-12-22T06:08:34+00:00",
+ "count": 169,
  "videos": [
+  {
+   "bv": "BV18oU6zTEcq",
+   "title": "【魔兽争霸3】Happy (Aleatório) vs. Dise (Elfos) | Back2Warcraft Weekly",
+   "n": "happyaleatóriovsdiseelfosback2warcraft",
+   "yt": [],
+   "ctime": 1797919681,
+   "duration": null
+  },
+  {
+   "bv": "BV1SoU6zKETF",
+   "title": "【魔兽争霸3】BRASIL CAMPEÃO?! PaTo e LawLiet vs. Kevin e Changer | 2v2",
+   "n": "brasilcampeãopatoelawlietvskevinechange",
+   "yt": [],
+   "ctime": 1797919501,
+   "duration": null
+  },
   {
    "bv": "BV1JzSNzREes",
    "title": "【帝国时代2】Gabi vs. Bad Koala | TTL 5: Silver League Promotion",
    "n": "gabivsbadkoalattl5silverleaguepromotio",
    "yt": [],
    "ctime": 1797911517,
-   "duration": null
+   "duration": 7751
   },
   {
    "bv": "BV1kiSNzoEwg",
@@ -16,7 +32,7 @@
    "n": "diseelfosvscommanderhumanoswc3raralan",
    "yt": [],
    "ctime": 1797911025,
-   "duration": 2030
+   "duration": 2031
   },
   {
    "bv": "BV19hSPz3Ehg",

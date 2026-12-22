@@ -513,7 +513,7 @@ async function openCuts(item, btn) {
       return;
     }
   }
-  location.href = `shorts.html#job-${encodeURIComponent(job.id)}`;
+  M.go(`shorts.html#job-${encodeURIComponent(job.id)}`);
 }
 
 async function loadProgress() {

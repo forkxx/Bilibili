@@ -11,12 +11,12 @@ const M = (() => {
   // Cada janela aberta (editor, painel, corte) é uma camada e ganha uma entrada no histórico. Voltar fecha a de cima
   // e a página fica onde estava. `sync` deixa o histórico do tamanho da pilha de camadas.
   const layers = [];
-  let settling = false, timer = 0;
+  let settling = false, timer = 0, leaving = 0;
   const depth = () => history.state?.vitrineLayer || 0;
 
   function sync() {
     clearTimeout(timer);
-    if (settling) return;
+    if (settling || leaving) return;
     const have = depth(), want = layers.length;
     if (want > have) {
       history.scrollRestoration = "manual"; // fechar a janela não pode mexer na posição da lista
@@ -46,6 +46,35 @@ const M = (() => {
     else while (layers.length > depth()) layers.pop().close();
     if (!depth()) history.scrollRestoration = "auto";
     sync();
+  });
+
+  /**
+   * Vai para outra página. Com uma janela aberta, a página nova ocupa a entrada dela no histórico; sem isto, o
+   * history.go de fechar a janela cancelava a navegação e o toque não levava a lugar nenhum. Use sempre M.go para
+   * trocar de página pelo código.
+   */
+  function go(url) {
+    const to = new URL(url, location.href);
+    if (to.href.split("#")[0] === location.href.split("#")[0]) { // só a âncora muda: espera a janela sair do histórico
+      const jump = () => { if (location.href === to.href) dispatchEvent(new Event("hashchange")); else location.href = to.href; };
+      if (settling || depth() > layers.length) addEventListener("popstate", () => setTimeout(jump), { once: true });
+      else jump();
+      return;
+    }
+    clearTimeout(timer);
+    clearTimeout(leaving);
+    leaving = setTimeout(() => { leaving = 0; sync(); }, 20000); // a página nova não abriu: volta ao normal
+    if (depth()) location.replace(to.href); else location.href = to.href;
+  }
+  // Voltou para esta página como ela estava (sem recarregar)
+  addEventListener("pageshow", (e) => { if (e.persisted) { clearTimeout(leaving); leaving = 0; sync(); } });
+  // Links tocados com uma janela aberta (ou fechando agora)
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || !depth() || (a.target && a.target !== "_self") || a.hasAttribute("download")
+      || e.ctrlKey || e.metaKey || e.shiftKey || !/^https?:$/.test(a.protocol)) return;
+    e.preventDefault();
+    go(a.href);
   });
 
   /** Todo <dialog> da página vira camada enquanto estiver aberto. */
@@ -134,7 +163,7 @@ const M = (() => {
   const installable = () => !matchMedia("(display-mode: standalone)").matches && !!document.getElementById("btn-install");
   function openConfig() {
     if (page === "index" && typeof showSettings === "function") showSettings(true);
-    else location.href = "./#configurar";
+    else go("./#configurar");
   }
 
   // ---------------------------------------------------------------- situação (ponto no topo)
@@ -273,5 +302,5 @@ const M = (() => {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeColor);
   mq.addEventListener("change", () => { build(); themeColor(); document.dispatchEvent(new Event("vitrine:tela")); });
 
-  return { on, layer, sheet, closeSheet, setStatus, setCuts, toastHost, page };
+  return { on, go, layer, sheet, closeSheet, setStatus, setCuts, toastHost, page };
 })();

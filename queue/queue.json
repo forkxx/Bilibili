@@ -9249,16 +9249,32 @@
     {
       "id": "mxyue3fhdlr7",
       "url": "https://www.youtube.com/watch?v=YVTeJwsxHec",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-22T15:12:03.293Z",
-      "title": "WARCRAFT 3 REFORGED: LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions Sea",
-      "desc": "WARCRAFT 3 REFORGED: LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions Sea",
-      "tags": [],
+      "title": "【魔兽争霸3】LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions",
+      "desc": "【魔兽争霸3】LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
-      "publish_at": null
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-22T15:12:26.849Z",
+      "error": null,
+      "step": null
     }
   ]
 }

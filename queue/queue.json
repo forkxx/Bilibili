@@ -9287,7 +9287,7 @@
     {
       "id": "mxyue3fhdlr7",
       "url": "https://www.youtube.com/watch?v=YVTeJwsxHec",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-22T15:12:03.293Z",
       "title": "【魔兽争霸3】LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions",
@@ -9310,9 +9310,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-22T15:25:58+00:00",
+      "updated_at": "2026-12-22T15:26:48+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "YVTeJwsxHec",
         "title": "WARCRAFT 3 REFORGED: LuChaeL (Mortos-Vivos) vs. Fly100% (Orcs) | W3Champions Season 11 J1",
@@ -9354,7 +9354,14 @@
         "channel": "Forkxx",
         "upload_date": "20220719"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51091873170"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51091873170",
+      "uploaded_at": "2026-12-22T15:26:48+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     }
   ]
 }

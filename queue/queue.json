@@ -8899,7 +8899,7 @@
     {
       "id": "mxy5mup0tp8k",
       "url": "https://www.youtube.com/watch?v=zv1FE4-ze-o",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-22T03:39:01.476Z",
       "title": "【魔兽争霸3】Dise (Elfos) vs. Commander (Humanos) | WC3 Raraland 2027",
@@ -8922,9 +8922,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-22T03:42:45+00:00",
+      "updated_at": "2026-12-22T03:43:46+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "zv1FE4-ze-o",
         "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Commander (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -8959,7 +8959,14 @@
         "channel": "Forkxx",
         "upload_date": "20261221"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50964973880"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/50964973880",
+      "uploaded_at": "2026-12-22T03:43:46+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null
     },
     {
       "id": "mxy5oei3hc3j",

@@ -150,11 +150,11 @@ function renderSuggest(force = false) {
   const box = $("#suggest");
   if (!box) return;
   const d = sug.data;
-  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.filter}|${sug.game}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|` +
+  const sig = JSON.stringify(d?.checked_at) + `|${(d?.videos || []).length}|${sugHidden.list.length}|${sug.filter}|${sug.game}|${sug.refreshing}|${bili.checkedAt}|${!!state.token}|${state.loadedOnce}|${!!state.cached}|` +
     state.queue.items.map((i) => `${i.yt?.id || youtubeId(i.url)}:${i.status}`).join(",");
   if (!force && sig === sug.sig) return;
   sug.sig = sig;
-  box.classList.toggle("hidden", !state.token || !state.loadedOnce);
+  box.classList.toggle("hidden", !state.token || !(state.loadedOnce || state.cached));
   const all = d?.videos || [];
   const freeAll = all.filter(sugFree);
   // Botões de jogo: os fixos + os que têm candidatos, na ordem de SUG_GAMES, com "Outros" no fim

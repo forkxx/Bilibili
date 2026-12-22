@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="celular.css">
   <link rel="stylesheet" href="editor.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
@@ -69,7 +70,7 @@
     <section id="home" class="hidden">
       <section class="card" aria-labelledby="new-h">
         <h2 id="new-h">Novo projeto</h2>
-        <p class="muted small">Suba as gravações brutas (uma partida, várias partes, a câmera…). A Vitrine mede o som e a ação de cada
+        <p class="muted small" data-help="Novo projeto">Suba as gravações brutas (uma partida, várias partes, a câmera…). A Vitrine mede o som e a ação de cada
           uma, sugere o que cortar e em que ordem, mostra a prévia e gera o vídeo em <b>1080p horizontal (16:9)</b> e os
           <b>Shorts/Reels verticais (9:16)</b>, prontos para mandar para a fila da Bilibili.</p>
         <div class="row ed-new">
@@ -228,6 +229,7 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
+  <script src="mobile.js"></script>
   <script src="editor.js"></script>
   <script src="pwa.js"></script>
 </body>

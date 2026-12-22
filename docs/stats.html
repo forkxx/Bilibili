@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="celular.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -95,7 +96,8 @@
         <h2 id="vid-h">Por vídeo</h2>
         <div class="seg" role="group" aria-label="Ordenar">
           <button type="button" data-sort="views" aria-pressed="true">Mais vistos</button>
-          <button type="button" data-sort="recent" aria-pressed="false">Mais recentes</button>
+          <button type="button" data-sort="recent" aria-pressed="false"><span class="d-only">Mais recentes</span><span class="m-only">Recentes</span></button>
+          <button type="button" class="m-only" data-sort="growing" aria-pressed="false">Crescendo</button>
         </div>
       </div>
       <div id="video-list" aria-live="polite"></div>
@@ -117,6 +119,7 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
+  <script src="mobile.js"></script>
   <script src="stats.js"></script>
   <script src="pwa.js"></script>
 </body>

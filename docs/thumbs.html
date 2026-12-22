@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="celular.css">
   <link rel="stylesheet" href="thumbs.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#8b5cf6">
@@ -67,13 +68,13 @@
 
     <section id="add" class="card hidden" aria-labelledby="add-h">
       <h2 id="add-h">Traduzir uma thumb para chinês</h2>
-      <p class="muted small">Troca só o texto da thumb por chinês simplificado e mantém todo o resto igual. O Claude escolhe a
+      <p class="muted small" data-help="Traduzir uma thumb">Troca só o texto da thumb por chinês simplificado e mantém todo o resto igual. O Claude escolhe a
         tradução e explica; a imagem sai em PNG (1920×1080 quando a thumb é 16:9). Leva de 1 a 3 minutos.</p>
 
       <div class="th-src">
         <label for="th-url" class="sr-only">Link do YouTube ou vídeo da fila</label>
         <div class="row th-url">
-          <input id="th-url" list="th-queue" placeholder="Link do YouTube ou um vídeo da fila" autocomplete="off">
+          <input id="th-url" data-ph-m="Link do YouTube" list="th-queue" placeholder="Link do YouTube ou um vídeo da fila" autocomplete="off">
           <label class="btn ghost th-file"><i data-icon="up"></i>Enviar imagem
             <input id="th-file" type="file" accept="image/*" class="sr-only"></label>
         </div>
@@ -124,6 +125,7 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
+  <script src="mobile.js"></script>
   <script src="thumbs.js"></script>
   <script src="pwa.js"></script>
 </body>

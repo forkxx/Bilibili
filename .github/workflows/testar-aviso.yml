@@ -1,0 +1,22 @@
+name: Testar aviso no celular
+
+# Botão "Mandar um teste" do site (Mais > Avisos no celular)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q pywebpush
+      - run: python worker/notify.py --teste
+        env:
+          PUSH_DEVICE: ${{ secrets.PUSH_DEVICE }}

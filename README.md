@@ -580,6 +580,31 @@ execução, então não há o que reaproveitar.
 - **biliup 1.2.9:** é a última versão com instalação rápida (as mais novas precisam compilar Rust). Se um
   dia o envio parar de funcionar, atualizar o biliup em `worker/requirements.txt` é o primeiro passo.
 
+## No celular
+
+Até 760px de largura o site muda de cara (no computador continua igual):
+
+- **Menu embaixo** com Fila, Cortes, Criar, Números e Mais. O ponto no topo mostra a situação; tocar nele abre as
+  conexões, a próxima execução e o Processar agora.
+- **Voltar do Android** fecha a janela aberta e mantém a lista onde estava. Mudanças não salvas na revisão ficam
+  guardadas no aparelho e voltam ao reabrir o vídeo.
+- **Segurar o dedo** num vídeo seleciona vários; o ⋯ de cada um tem todas as opções.
+- **Compartilhar:** com o site instalado como aplicativo, use Compartilhar > Vitrine no app do YouTube e o vídeo entra
+  na lista de espera. Se o aplicativo já estava instalado, o Android pode levar um tempo para mostrar a opção;
+  reinstalar resolve na hora.
+- **Sem internet** o site abre com os últimos dados. O que você mudar na fila e nos cortes é enviado quando a conexão volta.
+
+### Avisos no celular
+
+O celular avisa quando um vídeo é enviado, quando o envio falha ou quando a Bilibili recusa na análise.
+
+1. No celular, abra **Mais → Avisos no celular → Ativar neste aparelho** e toque em **Copiar código**.
+2. Toque em **Abrir os secrets** e crie o secret `PUSH_DEVICE` com o código. Para mais de um aparelho, um código por linha.
+3. Volte e toque em **Mandar um teste**.
+
+O código tem o endereço do aparelho e a chave que assina os avisos, por isso só pode ficar no secret. A opção
+"só quando der erro" fica em `data/avisos.json`.
+
 ## Secrets e variáveis
 
 | Nome | Tipo | Obrigatório | Para quê |
@@ -595,6 +620,7 @@ execução, então não há o que reaproveitar.
 | `FACEBOOK_APP_ID` / `FACEBOOK_PAGE_ID` / `FACEBOOK_PAGE_TOKEN` | secret | para o Facebook | App da Meta, Página e token da Página |
 | `FACEBOOK_USER_TOKEN` | secret | não | Token de usuário de longa duração, reserva para abrir o upload |
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
+| `PUSH_DEVICE` | secret | não | Aparelhos que recebem os avisos (código gerado em Mais → Avisos no celular) |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
 | `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês e Ideias | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
@@ -609,6 +635,7 @@ queue/queue.json          fila
 queue/catalog.json        playlists/canais do "Catálogo antigo" esperando você escolher os vídeos
 queue/covers/             thumbs enviadas pelo site
 worker/run.py             download + upload, catálogo antigo e análise da Bilibili
+worker/notify.py          avisos no celular (Web Push)
 worker/due.py             decide se a execução de hora em hora tem algo a fazer
 worker/shorts.py          análise e geração dos cortes para Shorts (e Reels no Facebook)
 worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números

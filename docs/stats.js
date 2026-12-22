@@ -202,6 +202,28 @@ function videoHtml(id, v) {
     </article>`;
 }
 
+/** Quanto o vídeo cresceu em 7 dias, somando as plataformas à mostra. */
+const weekGain = (v) => Object.keys(PF).filter(shown).reduce((a, p) => a + (gain(v.history?.[p]) || 0), 0);
+
+// Celular: uma linha por vídeo, 30 por vez; tocar abre os detalhes num painel
+const ROWS = 30;
+function phoneVideos(entries) {
+  const dot = (p) => `<i style="background:var(--pf-${p})"></i>`;
+  const row = ([id, v]) => {
+    const g = weekGain(v);
+    const thumb = v.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(v.yt_id)}/mqdefault.jpg` : "";
+    return `<button type="button" class="m-vid" data-vid="${esc(id)}">
+        <span class="thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</span>
+        <span class="clamp">${esc(v.title)}</span>${icon("right")}
+        <span class="mv-n">${["youtube", "bilibili"].filter((p) => shown(p) && v.now?.[p]).map((p) => `<span>${dot(p)}<span class="sr-only">${PF[p]} </span><b>${num(v.now[p].views)}</b></span>`).join("")}
+          ${g > 0 ? `<span class="up">+${num(g)} na semana</span>` : ""}</span></button>`;
+  };
+  state.rows ||= ROWS;
+  const left = entries.length - state.rows;
+  return entries.slice(0, state.rows).map(row).join("")
+    + (left > 0 ? `<button type="button" class="ghost m-more" data-more>Mostrar mais ${Math.min(ROWS, left)} <span class="muted">(faltam ${left})</span></button>` : "");
+}
+
 // ------------------------------------------------------------------ ganhando views agora (1 h / 12 h / 24 h)
 const PF_ALL = [["youtube", 0], ["bilibili", 1]];
 const pfIdx = () => PF_ALL.filter(([p]) => shown(p));
@@ -341,11 +363,11 @@ function render() {
   renderSummary(entries.map(([, v]) => v));
   renderBili(entries.map(([, v]) => v));
   const total = (v) => Object.entries(v.now || {}).reduce((a, [p, s]) => a + (shown(p) ? s.views || 0 : 0), 0);
-  entries.sort(state.sort === "recent"
+  entries.sort(state.sort === "growing" ? (a, b) => weekGain(b[1]) - weekGain(a[1]) : state.sort === "recent"
     ? (a, b) => String(b[1].uploaded_at || "").localeCompare(String(a[1].uploaded_at || ""))
     : (a, b) => total(b[1]) - total(a[1]));
   document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
-  $("#video-list").innerHTML = entries.map(([id, v]) => videoHtml(id, v)).join("") ||
+  $("#video-list").innerHTML = (M.on() ? phoneVideos(entries) : entries.map(([id, v]) => videoHtml(id, v)).join("")) ||
     `<p class="muted">Nenhum vídeo enviado ainda.</p>`;
   $("#videos").classList.remove("hidden");
 
@@ -419,6 +441,9 @@ function init() {
   $("#btn-run").onclick = runNow;
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-act=run]")) runNow();
+    if (ev.target.closest("[data-more]")) { state.rows += ROWS; render(); return; }
+    const row = ev.target.closest(".m-vid[data-vid]");
+    if (row) { M.sheet({ title: "Números do vídeo", html: videoHtml(row.dataset.vid, state.data.videos[row.dataset.vid]) }); return; }
     const w = ev.target.closest("[data-win]");
     if (w) {
       state.win = Number(w.dataset.win);
@@ -435,6 +460,7 @@ function init() {
     const s = ev.target.closest("[data-sort]");
     if (s) {
       state.sort = s.dataset.sort;
+      state.rows = ROWS;
       localStorage.setItem("vitrine.stats.sort", state.sort);
       render();
     }
@@ -447,6 +473,8 @@ function init() {
     try { render(); } catch (_) { /* load() desenha de novo */ }
   }
   load();
+  addEventListener("online", load);
+  document.addEventListener("vitrine:tela", render);
 }
 
 init();

@@ -4,3 +4,5 @@ yt-dlp[default]
 biliup==1.2.9
 requests
 requests-toolbelt
+# Avisos no celular (worker/notify.py)
+pywebpush

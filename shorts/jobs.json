@@ -4770,7 +4770,7 @@
     {
       "id": "mxz8d2p7ufl6",
       "url": "https://www.twitch.tv/videos/2962310830",
-      "status": "new",
+      "status": "analyzing",
       "options": {
         "count": 8,
         "min": 20,
@@ -4787,7 +4787,17 @@
         "duration": 11074,
         "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/83b178d289809136ba14_forkxx_319804814198_1797619419//thumb/thumb0-320x180.jpg",
         "channel": "Forkxx"
-      }
+      },
+      "error": null,
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51177428588",
+      "step": "baixando o áudio do VOD da Twitch",
+      "stages": [
+        {
+          "k": "audio",
+          "at": "2026-12-22T21:57:23+00:00"
+        }
+      ],
+      "updated_at": "2026-12-22T21:57:23+00:00"
     },
     {
       "id": "mxz8d2p76icf",

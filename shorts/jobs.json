@@ -5295,7 +5295,7 @@
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51177428588",
-      "step": "procurando a sua câmera no vídeo",
+      "step": "transcrevendo os 28 trechos mais animados (56:12 de 8:26:18 de áudio)",
       "stages": [
         {
           "k": "audio",
@@ -5304,10 +5304,14 @@
         {
           "k": "camera",
           "at": "2026-12-22T22:05:38+00:00"
+        },
+        {
+          "k": "transcribe",
+          "at": "2026-12-22T22:05:55+00:00"
         }
       ],
-      "updated_at": "2026-12-22T22:05:39+00:00",
-      "transcribe_sec": 3600
+      "updated_at": "2026-12-22T22:05:55+00:00",
+      "transcribe_sec": 3372.0
     },
     {
       "id": "mxz8d2p7c443",

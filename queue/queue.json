@@ -350,7 +350,7 @@
     {
       "id": "mxcveu7a9yd7",
       "url": "https://www.youtube.com/watch?v=XF6wATRI6n0",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【星际争霸2】Dogao vs. Barles | AOE2 Warlords V by MembTV Qualifier 1",
@@ -375,9 +375,39 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-22T15:10:19.661Z",
+      "updated_at": "2026-12-22T15:13:02+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "XF6wATRI6n0",
+        "title": "AGE OF EMPIRES 2: Dogao vs. Barles | AOE2 Warlords V by MembTV Qualifier 1",
+        "description": "AGE OF EMPIRES 2: Dogao vs. Barles | AOE2 Warlords V by MembTV Qualifier 1\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 gabi",
+          "aoe2 gabi"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/XF6wATRI6n0/maxresdefault.webp",
+        "duration": 7932,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20260621"
+      }
     },
     {
       "id": "mxcveu7a4hnw",

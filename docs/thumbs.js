@@ -156,8 +156,11 @@ function pickUrl() {
 
 async function pickFile(file) {
   if (!file) return;
-  let blob = file, ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg");
-  const img = await createImageBitmap(file).catch(() => null);
+  // Lê para a memória já: no Android o acesso ao arquivo pode acabar antes de enviar o pedido
+  const data = await file.arrayBuffer().catch(() => null);
+  if (!data) { toast("O aparelho não deixou abrir essa imagem. Escolha de novo.", true); return; }
+  let blob = new Blob([data], { type: file.type }), ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg");
+  const img = await createImageBitmap(blob).catch(() => null);
   if (!img) { toast("Não consegui abrir essa imagem.", true); return; }
   // PNG/JPEG até 2560 px vão como estão; o resto (WebP, HEIC, imagens enormes) vira PNG
   const big = Math.max(img.width, img.height) > MAX_UPLOAD_EDGE;

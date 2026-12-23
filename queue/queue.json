@@ -320,7 +320,7 @@
     {
       "id": "mxcveu7aa00r",
       "url": "https://www.youtube.com/watch?v=qJ4H51hUH48",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-07T06:09:41.734Z",
       "title": "【帝国时代2】Dogao vs. Capoch | AOE2 Warlords V by MembTV Qualifier 2",
@@ -345,9 +345,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T16:28:58+00:00",
+      "updated_at": "2026-12-23T16:30:47+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "qJ4H51hUH48",
         "title": "AGE OF EMPIRES 2: Dogao vs. Capoch | AOE2 Warlords V by MembTV Qualifier 2",
@@ -378,7 +378,18 @@
         "channel": "Forkxx",
         "upload_date": "20260626"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51381261212"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51381261212",
+      "uploaded_at": "2026-12-23T16:30:47+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 160,
+        "upload": 107
+      }
     },
     {
       "id": "mxcveu7a2hc0",

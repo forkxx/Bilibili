@@ -9705,18 +9705,34 @@
     {
       "id": "mxzk50myopww",
       "url": "https://www.youtube.com/watch?v=MTcAQWGZ2MM",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-23T03:12:49.786Z",
       "title": "【魔兽争霸3】Lyn (Orcs) vs. Life (Elfos)! WC3 Super Liga Chinesa",
       "desc": "【魔兽争霸3】Lyn (Orcs) vs. Life (Elfos)! WC3 Super Liga Chinesa",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: Lyn (Orcs) vs. Life (Elfos)! WC3 Super Liga Chinesa",
-      "dur": 1444
+      "dur": 1444,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-23T03:12:58.737Z",
+      "error": null,
+      "step": null
     }
   ]
 }

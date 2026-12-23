@@ -10314,17 +10314,33 @@
     {
       "id": "my0qedi3jlhv",
       "url": "https://www.youtube.com/watch?v=FWsoXtUHZ8o",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-23T22:55:50.235Z",
-      "title": "DOTA 1: ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay em português PT-BR",
-      "desc": "DOTA 1: ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay em português PT-BR",
-      "tags": [],
+      "title": "【DOTA】ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay",
+      "desc": "【DOTA】ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay",
+      "tags": [
+        "DotA",
+        "DotA 1",
+        "WC3",
+        "Warcraft 3",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "full_title": "DOTA 1: ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay em português PT-BR"
+      "full_title": "DOTA 1: ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay em português PT-BR",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-23T22:56:23.322Z",
+      "error": null,
+      "step": null
     }
   ]
 }

@@ -2788,7 +2788,7 @@
     {
       "id": "mxdhojhs2e2r",
       "url": "https://www.youtube.com/watch?v=htVSWGCGjZU",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-07T16:33:05.968Z",
       "title": "【神话时代】A FINAL HISTÓRICA! Mosca vs. TheMista no presencial da Grécia! AOM remake",
@@ -2812,9 +2812,39 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T20:58:47.854Z",
+      "updated_at": "2026-12-23T21:00:13+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "htVSWGCGjZU",
+        "title": "AGE OF MYTHOLOGY RETOLD: A FINAL HISTÓRICA! Mosca vs. TheMista no presencial da Grécia! AOM remake",
+        "description": "AGE OF MYTHOLOGY RETOLD: A FINAL HISTÓRICA! Mosca vs. TheMista no presencial da Grécia! AOM remake\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of mythology",
+          "aom",
+          "age of mythology retold",
+          "age of mythology retold trailer",
+          "retold",
+          "retold gameplay",
+          "age of mythology retold gameplay",
+          "age of mythology remake",
+          "age of mythology ranked",
+          "retold ranked",
+          "age of mythology 1v1",
+          "mythology 1v1",
+          "mythology ranked",
+          "mythology ranked 1v1",
+          "retold 1v1",
+          "retold 1v1 ranked",
+          "retold ranked gameplay"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/htVSWGCGjZU/maxresdefault.webp",
+        "duration": 5956,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20260929"
+      }
     },
     {
       "id": "mxdhojhslhcy",

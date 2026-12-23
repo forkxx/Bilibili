@@ -9819,7 +9819,7 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T03:22:14+00:00",
+      "updated_at": "2026-12-23T03:22:22+00:00",
       "error": null,
       "step": null,
       "yt": {
@@ -9878,6 +9878,13 @@
       "took": {
         "download": 252,
         "upload": 80
+      },
+      "review": {
+        "recheck": false,
+        "checked_at": "2026-12-23T03:22:22+00:00",
+        "kind": "review",
+        "label": "Em análise",
+        "reason": null
       }
     }
   ]

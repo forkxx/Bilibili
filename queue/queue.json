@@ -9894,7 +9894,7 @@
     {
       "id": "my07v4xdx2z8",
       "url": "https://www.youtube.com/watch?v=vMtkyyf628I",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-23T14:16:59.569Z",
       "title": "【魔兽争霸3】Happy (Mortos-Vivos) vs. Colorful (Elfos) | W3Champions Season 10 J1",
@@ -9919,9 +9919,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T14:18:21+00:00",
+      "updated_at": "2026-12-23T14:18:23+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "vMtkyyf628I",
         "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Colorful (Elfos) | W3Champions Season 10 J1",
@@ -9961,7 +9961,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20220506"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51353911025"
     }
   ]
 }

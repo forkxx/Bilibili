@@ -9733,6 +9733,22 @@
       "updated_at": "2026-12-23T03:12:58.737Z",
       "error": null,
       "step": null
+    },
+    {
+      "id": "mxzk5xokhpz6",
+      "url": "https://www.youtube.com/watch?v=vqB60zPPN6Q",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-23T03:13:32.612Z",
+      "title": "【魔兽争霸3】Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J4",
+      "desc": "【魔兽争霸3】Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J4",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null,
+      "full_title": "WARCRAFT 3 REFORGED: Sok (Humanos) vs. XlorD (Mortos-Vivos) | RCADIA PLAYOFFS; MUNDIAL WC3 J4",
+      "dur": 1954
     }
   ]
 }

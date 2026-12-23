@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-23T16:25:37+00:00",
+ "checked_at": "2026-12-23T19:17:18+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "FWsoXtUHZ8o",
+   "title": "DOTA 1: ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay em português PT-BR",
+   "published": "2026-12-23T19:16:00+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "UETGZqh8sUE",
    "title": "MWARCRAFT 3 REFORGED: Leon (Humanos) vs. Commander (Humanos) | WC3 Raraland 2027 West Qualifier",
@@ -100,13 +107,6 @@
    "published": "2026-12-18T08:07:18+00:00",
    "short": false,
    "live": true
-  },
-  {
-   "id": "p5gDdGgoYgM",
-   "title": "WARCRAFT 3 REFORGED: Daron (Orcs) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
-   "published": "2026-12-17T21:37:27+00:00",
-   "short": false,
-   "live": false
   }
  ]
 }

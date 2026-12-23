@@ -10036,7 +10036,7 @@
     {
       "id": "my0cgi2n1mwo",
       "url": "https://www.youtube.com/watch?v=61HMtyMD67c",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-23T16:25:34.847Z",
       "title": "【魔兽争霸3】Kaho (Elfos) vs. Hawk (Humanos) | W3Champions Season 11 J3",
@@ -10061,9 +10061,51 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T16:25:44.822Z",
+      "updated_at": "2026-12-23T16:26:15+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "61HMtyMD67c",
+        "title": "WARCRAFT 3 REFORGED: Kaho (Elfos) vs. Hawk (Humanos) | W3Champions Season 11 J3",
+        "description": "WARCRAFT 3 REFORGED: Kaho (Elfos) vs. Hawk (Humanos) | W3Champions Season 11 J3\n\n---\n\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/K51uJvNzABJ7GmIiadQksj",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft",
+          "w3champions",
+          "w3champions rankings",
+          "w3champions ladder",
+          "back to warcraft",
+          "frozen throne",
+          "w3c",
+          "warcraft iii",
+          "warcraft w3champions",
+          "#w3champions",
+          "warcraft 3 w3champions",
+          "warcraft 3 reforged w3 champions",
+          "warcraft 3 reforged brasil",
+          "w3champions season 11",
+          "w3champions season 11 finals",
+          "kaho",
+          "hawk",
+          "warcraft 3 hawk",
+          "wc3 hawk",
+          "warcraft 3 kaho",
+          "wc3 kaho",
+          "warcraft 3 elfos",
+          "reforged elfos",
+          "warcraft 3 humanos",
+          "reforged humanos"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/61HMtyMD67c/maxresdefault.webp",
+        "duration": 730,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20220802"
+      }
     }
   ]
 }

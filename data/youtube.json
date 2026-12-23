@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-23T10:31:30+00:00",
+ "checked_at": "2026-12-23T16:25:37+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "UETGZqh8sUE",
+   "title": "MWARCRAFT 3 REFORGED: Leon (Humanos) vs. Commander (Humanos) | WC3 Raraland 2027 West Qualifier",
+   "published": "2026-12-23T14:31:34+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "c9ZMtR2nTl0",
    "title": "A VOLTA DO WARCRAFT RTS?! Blizzard está dando vários indícios quentes sobre isso!",
@@ -98,13 +105,6 @@
    "id": "p5gDdGgoYgM",
    "title": "WARCRAFT 3 REFORGED: Daron (Orcs) vs. Azshara QueeN (Mortos-Vivos) | WC3 Raraland 2027 West Open Q4",
    "published": "2026-12-17T21:37:27+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "F0Yt4lSmTQM",
-   "title": "WARCRAFT 3 REFORGED: PATO NA ETAPA 2? PaTo (Elfos) vs. Kevin (Elfos) | WC3 Raraland Open Qualifier 4",
-   "published": "2026-12-17T14:31:22+00:00",
    "short": false,
    "live": false
   }

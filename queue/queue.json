@@ -10156,7 +10156,7 @@
     {
       "id": "my0ikcvx9u4o",
       "url": "https://www.youtube.com/watch?v=UETGZqh8sUE",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-23T19:16:32.445Z",
       "title": "MWARCRAFT 3 REFORGED: Leon (Humanos) vs. Commander (Humanos) | WC3 Raraland",
@@ -10180,9 +10180,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T19:17:48+00:00",
+      "updated_at": "2026-12-23T19:17:50+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "UETGZqh8sUE",
         "title": "MWARCRAFT 3 REFORGED: Leon (Humanos) vs. Commander (Humanos) | WC3 Raraland 2027 West Qualifier",
@@ -10216,7 +10216,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20261223"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51416735181"
     }
   ]
 }

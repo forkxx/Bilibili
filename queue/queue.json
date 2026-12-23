@@ -9605,7 +9605,7 @@
     {
       "id": "mxzewszvv86q",
       "url": "https://www.youtube.com/watch?v=lOdc5mJqHfI",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-23T00:46:28.555Z",
       "title": "【魔兽争霸3】Forkxx (Aleatório) vs. Life (Orcs) | WC3 085 Closed Cup 13",
@@ -9630,9 +9630,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-23T00:47:46+00:00",
+      "updated_at": "2026-12-23T01:03:16+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "lOdc5mJqHfI",
         "title": "WARCRAFT 3 REFORGED: Forkxx (Aleatório) vs. Life (Orcs) | WC3 085 Closed Cup 13",
@@ -9666,7 +9666,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20260306"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51211680176"
     }
   ]
 }

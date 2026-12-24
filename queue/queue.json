@@ -10750,7 +10750,7 @@
     {
       "id": "my1wtc5ntuw8",
       "url": "https://www.youtube.com/watch?v=xGXDYg0h2k8",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-24T18:43:12.203Z",
       "title": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
@@ -10775,9 +10775,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-24T18:47:36+00:00",
+      "updated_at": "2026-12-24T18:48:53+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "xGXDYg0h2k8",
         "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
@@ -10820,7 +10820,18 @@
         "channel": "Forkxx",
         "upload_date": "20250203"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51646289953"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51646289953",
+      "uploaded_at": "2026-12-24T18:48:53+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 167,
+        "upload": 74
+      }
     }
   ]
 }

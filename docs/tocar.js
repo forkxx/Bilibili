@@ -89,12 +89,18 @@ const TV = (() => {
     const p = new Twitch.Player(host.id, { video: `v${id}`, time: hms(start), parent: [location.hostname || "localhost"], width: "100%", height: "100%", autoplay: true, muted: false });
     p.addEventListener(Twitch.Player.PLAYBACK_BLOCKED, () => note("Toque no play do vídeo para começar. Depois os cortes seguem sozinhos."));
     p.addEventListener(Twitch.Player.PLAYING, () => note(""));
-    let cur = id;
+    // O setVideo da Twitch ignora o tempo (o VOD novo abre do zero): o pulo para o corte vai assim que ele carrega
+    let cur = id, jump = null;
     return {
       type: "twitch",
-      load(v, t) { if (v === cur) p.seek(t); else { cur = v; p.setVideo(`v${v}`, t); } p.play(); },
+      load(v, t) { if (v !== cur) { cur = v; jump = t; p.setVideo(`v${v}`); } else if (jump != null) jump = t; else p.seek(t); p.play(); },
       seek: (t) => p.seek(t),
-      time: () => { const v = String(p.getVideo?.() || "").replace(/^v/, ""); return v && v !== cur ? null : p.getCurrentTime(); },
+      time() {
+        const v = String(p.getVideo() || "").replace(/^v/, "");
+        if (v && v !== cur) return null;
+        if (jump != null) { if (v && !p.isPaused()) { p.seek(jump); jump = null; } return null; }
+        return p.getCurrentTime();
+      },
       paused: () => p.isPaused(), ended: () => p.getEnded(), play: () => p.play(), pause: () => p.pause(),
     };
   }

@@ -10922,7 +10922,7 @@
     {
       "id": "my23gj9b7fmi",
       "url": "https://www.youtube.com/watch?v=EcH_Pt1aDa8",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-24T21:49:12.191Z",
       "title": "【魔兽争霸3】Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
@@ -10947,9 +10947,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-24T21:55:33+00:00",
+      "updated_at": "2026-12-24T21:56:41+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "EcH_Pt1aDa8",
         "title": "WARCRAFT 3 REFORGED: Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
@@ -10992,7 +10992,18 @@
         "channel": "Forkxx",
         "upload_date": "20220721"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51672986634"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51672986634",
+      "uploaded_at": "2026-12-24T21:56:41+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 43,
+        "upload": 65
+      }
     }
   ]
 }

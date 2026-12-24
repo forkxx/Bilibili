@@ -2,12 +2,12 @@
 // Arquivos do site: saem da cópia guardada, sem esperar a rede. Depois de abrir uma página, confere no servidor se
 // algum arquivo mudou; se mudou, troca todos juntos e avisa a página ("Versão nova do site", em pwa.js).
 // Chamadas à API do GitHub e imagens externas nunca passam por aqui (os dados têm cópia própria: ghFetch, em ui.js).
-const CACHE = "vitrine-v49";
+const CACHE = "vitrine-v50";
 const KEEP = [CACHE, "vitrine-dados"]; // "vitrine-dados": respostas do GitHub guardadas por ghFetch
 const CHECK_MS = 60000; // no máximo uma conferência por minuto
 const SHELL = [
   "./", "index.html", "app.js", "catalog.js", "recent.js", "suggest.js", "ytshorts.js", "style.css",
-  "shorts.html", "shorts.js", "shorts.css",
+  "shorts.html", "shorts.js", "tocar.js", "shorts.css",
   "stats.html", "stats.js", "plataformas.css",
   "copiar.html", "copiar.js", "copiar.css", "prefixos.js",
   "stories.html", "stories.js", "stories.css", "stories/modelo.webp", "stories/modelo-novo.webp",

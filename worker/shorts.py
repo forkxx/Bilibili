@@ -9,7 +9,7 @@ Por vídeo ("job", campo "status"):
   error      -> falhou (veja "error")
 
 Por corte (job.clips[], campo "status"):
-  suggested  -> sugerido; você revisa no site
+  suggested  -> sugerido; você revisa no site (com "saved_at": você salvou para editar e gerar depois)
   approved   -> você aprovou; o worker vai gerar o vídeo 9:16
   rendering  -> gerando
   done       -> pronto; "file_url" aponta para o MP4 na release "shorts" do repositório
@@ -960,7 +960,8 @@ def analyze(job: dict) -> None:
             files[cam_fields["frame"]] = jpg
 
         def finish(j):
-            keep = [c for c in j.get("clips") or [] if c.get("status") in ("approved", "rendering", "done")]
+            keep = [c for c in j.get("clips") or [] if c.get("status") in ("approved", "rendering", "done")
+                    or (c.get("status") == "suggested" and c.get("saved_at"))]  # salvos por você
             used = {c["id"] for c in keep}
             for c in clips:
                 k = 1

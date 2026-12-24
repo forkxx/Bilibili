@@ -1590,7 +1590,7 @@ function renderStats() {
     `<${tag} ${tag === "button" ? 'type="button" ' : ""}class="stat ${cls}${n ? "" : " zero"}" ${attrs}>
       <span class="stat-top"><b data-k="${key}">${n}</b>${icon(ic)}</span><span>${label}</span></${tag}>`;
   const vals = { pend, up: up.length, week, cuts };
-  M.setCuts(state.shorts.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "suggested").length, 0));
+  M.setCuts(state.shorts.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "suggested" && !c.saved_at).length, 0));
   if (M.on()) { state.statVals = null; $("#stats").innerHTML = phoneStats(vals, pct); return; }
   $("#stats").innerHTML =
     card("pend", pend, pend ? `pendente${pend === 1 ? "" : "s"}` : "nada pendente", "clock", "s-pend", 'data-goto="active"') +

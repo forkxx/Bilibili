@@ -330,6 +330,17 @@ disso não dá mais para gerar cortes novos dele (os que já estão prontos cont
 No computador os vídeos ficam numa coluna e os cortes do vídeo escolhido ao lado. Marque os cortes pelas caixinhas, ou
 escolha uma nota e clique em **Marcar nota**, e use **Gerar os N** ou **Descartar**: tudo vai numa gravação só.
 
+### Tocar os cortes em sequência (salvar ou descartar)
+
+**Tocar os N cortes**, acima da lista de vídeos, toca um depois do outro todos os cortes que faltam revisar (também há o
+botão em cada vídeo, no Top 10 e nos salvos). Com o corte tocando, arraste o cartão para a direita para **Salvar** ou para a
+esquerda para **Descartar**, ou use os botões ou as setas do teclado; o próximo começa na hora. Quem termina sem decisão
+continua para revisar. **Voltar** reabre o anterior, e repetir a mesma escolha desfaz.
+
+Os salvos ficam em **Cortes salvos**, no topo da lista, para editar e gerar quando quiser (**Gerar os N salvos** faz todos).
+Salvar não gera o vídeo: o VOD precisa continuar na Twitch até você gerar, e a lista mostra quantos dias faltam. No
+`shorts/jobs.json` o corte salvo continua `suggested`, com `saved_at`. As escolhas são gravadas em lotes, sem ligar o servidor.
+
 ## Editor de vídeos
 
 A página **Editor** (`docs/editor.html`, link no topo do site) recebe as gravações brutas, sugere a edição e gera

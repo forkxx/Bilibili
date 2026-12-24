@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-24T15:48:40+00:00",
+ "checked_at": "2026-12-24T21:49:32+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "UExT5FHDRKE",
+   "title": "RTS NO BRASIL EM 1 MINUTO 🤯🇧🇷",
+   "published": "2026-12-24T20:43:18+00:00",
+   "short": true,
+   "live": false
+  },
   {
    "id": "GZXkHw8K-2Y",
    "title": "WARCRAFT 3 REFORGED: PATO NA PORTA DO MUNDIAL! PaTo (Elfos) vs Starbuck (Humanos) | Raraland 2027",
@@ -98,13 +105,6 @@
    "id": "LB450dXk8P8",
    "title": "AGE OF MYTHOLOGY RETOLD: QUASE MORRO NESSA RANKED!! 1v1 AOM remake gameplay em português PT-BR",
    "published": "2026-12-18T23:01:37+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "BOa2s0ynANM",
-   "title": "WARCRAFT 3 REFORGED: Starbuck (Orcs) vs. Inspired (Humanos) | WC3 Raraland 2027 Closed Qualifier",
-   "published": "2026-12-18T14:31:02+00:00",
    "short": false,
    "live": false
   }

@@ -9289,7 +9289,7 @@
     {
       "id": "mxxt7skltro5",
       "url": "https://www.youtube.com/watch?v=-yoA4RzPty8",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-21T21:51:23.494Z",
       "title": "【魔兽争霸3】PATO SURPREENDE?! PaTo (Elfos) vs. Foggy (Elfos) | WC3 Raraland 2027",
@@ -9312,9 +9312,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-24T02:20:53+00:00",
+      "updated_at": "2026-12-24T02:20:54+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "-yoA4RzPty8",
         "title": "WARCRAFT 3 REFORGED: PATO SURPREENDE?! PaTo (Elfos) vs. Foggy (Elfos) | WC3 Raraland 2027 Qualifier",
@@ -9348,7 +9348,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20261219"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51490400171"
     },
     {
       "id": "mxy5mup0tp8k",

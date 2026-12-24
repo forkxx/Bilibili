@@ -10750,18 +10750,34 @@
     {
       "id": "my1wtc5ntuw8",
       "url": "https://www.youtube.com/watch?v=xGXDYg0h2k8",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-24T18:43:12.203Z",
       "title": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
       "desc": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
-      "dur": 2149
+      "dur": 2149,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-24T18:43:49.385Z",
+      "error": null,
+      "step": null
     }
   ]
 }

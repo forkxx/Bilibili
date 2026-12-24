@@ -10750,7 +10750,7 @@
     {
       "id": "my1wtc5ntuw8",
       "url": "https://www.youtube.com/watch?v=xGXDYg0h2k8",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-24T18:43:12.203Z",
       "title": "【魔兽争霸3】Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
@@ -10775,9 +10775,51 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-24T18:43:49.385Z",
+      "updated_at": "2026-12-24T18:44:45+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "xGXDYg0h2k8",
+        "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal",
+        "description": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Hawk (Humanos) | Back2Warcraft Janeiro 2025 Semifinal\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/Jt4uUgXFdPqCw69pzJYhEK",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft iii",
+          "back to warcraft",
+          "warcraft",
+          "open cup warcraft 3",
+          "warcraft 3 esports",
+          "back 2 warcraft",
+          "back 2 warcraft twitch",
+          "back 2 warcraft youtube",
+          "back2warcraft",
+          "back2warcraft happy",
+          "back2warcraft youtube",
+          "back to wc3",
+          "back2warcraft weekly",
+          "back2warcraft weekly cup",
+          "warcraft 3 weekly",
+          "wc3 weekly",
+          "dise",
+          "hawk",
+          "warcraft 3 dise",
+          "wc3 dise",
+          "warcraft 3 hawk",
+          "wc3 hawk",
+          "warcraft 3 humanos",
+          "reforged humanos",
+          "warcraft 3 elfos"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/xGXDYg0h2k8/maxresdefault.webp",
+        "duration": 2149,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20250203"
+      }
     }
   ]
 }

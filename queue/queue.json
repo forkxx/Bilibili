@@ -5543,13 +5543,27 @@
       "status": "waiting",
       "auto_approve": false,
       "created_at": "2026-12-14T04:53:05.030Z",
-      "title": "WARCRAFT 3 REFORGED: PATO E GRUBBY EM CONFRONTO NA W3CHAMPIONS! WC3 remaster rep",
-      "desc": "WARCRAFT 3 REFORGED: PATO E GRUBBY EM CONFRONTO NA W3CHAMPIONS! WC3 remaster rep",
-      "tags": [],
+      "title": "【魔兽争霸3】PATO E GRUBBY EM CONFRONTO NA W3CHAMPIONS! WC3 remaster",
+      "desc": "【魔兽争霸3】PATO E GRUBBY EM CONFRONTO NA W3CHAMPIONS! WC3 remaster",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
-      "cover": "youtube",
-      "publish_at": null
+      "cover": "queue/covers/mxmsra12udv7-my0xvd00.jpg",
+      "publish_at": null,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-24T02:25:00.025Z"
     },
     {
       "id": "mxmsrnjpexea",

@@ -5568,7 +5568,7 @@
     {
       "id": "mxmsrnjpexea",
       "url": "https://www.youtube.com/watch?v=jPkq6nqwQDY",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-14T04:53:22.549Z",
       "title": "【魔兽争霸3】PATO METEU ESSA NO HAPPY?! Elfos vs. Mortos-Vivos; WC3 remaster replay",
@@ -5591,9 +5591,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-24T05:52:23+00:00",
+      "updated_at": "2026-12-24T05:52:25+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "jPkq6nqwQDY",
         "title": "WARCRAFT 3 REFORGED: PATO METEU ESSA NO HAPPY?! Elfos vs. Mortos-Vivos; WC3 remaster replay PT-BR",
@@ -5631,7 +5631,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20240501"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51521332660"
     },
     {
       "id": "mxmsryfj1cta",

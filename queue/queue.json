@@ -10880,18 +10880,34 @@
     {
       "id": "my23gj9b7fmi",
       "url": "https://www.youtube.com/watch?v=EcH_Pt1aDa8",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-24T21:49:12.191Z",
       "title": "【魔兽争霸3】Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
       "desc": "【魔兽争霸3】Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
-      "dur": 1818
+      "dur": 1818,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-24T21:49:19.232Z",
+      "error": null,
+      "step": null
     }
   ]
 }

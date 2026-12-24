@@ -10910,7 +10910,7 @@
     {
       "id": "my23gj9b7fmi",
       "url": "https://www.youtube.com/watch?v=EcH_Pt1aDa8",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-24T21:49:12.191Z",
       "title": "【魔兽争霸3】Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
@@ -10935,9 +10935,51 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-24T21:49:19.232Z",
+      "updated_at": "2026-12-24T21:50:06+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "EcH_Pt1aDa8",
+        "title": "WARCRAFT 3 REFORGED: Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
+        "description": "WARCRAFT 3 REFORGED: Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2\n\n---\n\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/K51uJvNzABJ7GmIiadQksj",
+        "tags": [
+          "warcraft 3",
+          "warcraft 3 reforged",
+          "reforged",
+          "forkxx",
+          "warcraft",
+          "w3champions",
+          "w3champions rankings",
+          "w3champions ladder",
+          "back to warcraft",
+          "frozen throne",
+          "w3c",
+          "warcraft iii",
+          "warcraft w3champions",
+          "#w3champions",
+          "warcraft 3 w3champions",
+          "warcraft 3 reforged w3 champions",
+          "warcraft 3 reforged brasil",
+          "w3champions season 11",
+          "w3champions season 11 finals",
+          "fly100%",
+          "colorful",
+          "warcraft 3 fly",
+          "wc3 fly",
+          "warcraft 3 colorful",
+          "wc3 colorful",
+          "warcraft 3 orcs",
+          "reforged orcs",
+          "warcraft 3 elfos",
+          "reforged elfos"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi_webp/EcH_Pt1aDa8/maxresdefault.webp",
+        "duration": 1818,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20220721"
+      }
     }
   ]
 }

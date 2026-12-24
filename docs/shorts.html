@@ -107,6 +107,7 @@
           <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
         </div>
       </div>
+      <div id="play-all" class="hidden"></div>
       <div id="jobs" aria-busy="true">
         <div class="card job skeleton" aria-hidden="true"><div class="job-head"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div></div>
       </div>
@@ -125,10 +126,27 @@
     <p id="install-help" class="muted small hidden"></p>
   </footer>
 
+  <!-- Tocar os cortes em sequência, salvando ou descartando (tocar.js) -->
+  <dialog id="tv" aria-label="Tocar os cortes em sequência">
+    <div class="tv-head"><b data-tv="count" aria-live="polite"></b><span class="tv-tally" data-tv="tally"></span>
+      <button type="button" class="ghost icon-only" data-tvact="close" aria-label="Fechar"><i data-icon="x"></i></button></div>
+    <div class="tv-stage" data-tv="stage"></div>
+    <div class="tv-bar" aria-hidden="true"><i data-tv="bar"></i></div>
+    <p class="tv-note small hidden" data-tv="note" role="status"></p>
+    <div class="tv-deck"><div class="tv-card" data-tv="card"></div></div>
+    <div class="tv-btns">
+      <button type="button" class="ghost" data-tvact="prev" aria-label="Voltar ao corte anterior"><i data-icon="left"></i><span>Voltar</span></button>
+      <button type="button" class="tv-b no" data-tvact="rejected" aria-pressed="false"><i data-icon="x"></i>Descartar</button>
+      <button type="button" class="tv-b ok" data-tvact="saved" aria-pressed="false"><i data-icon="check"></i>Salvar</button>
+      <button type="button" class="ghost" data-tvact="next" aria-label="Pular este corte"><span>Pular</span><i data-icon="right"></i></button>
+    </div>
+  </dialog>
+
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
   <script src="mobile.js"></script>
   <script src="cortes-celular.js"></script>
+  <script src="tocar.js"></script>
   <script src="shorts.js"></script>
   <script src="envio.js"></script>
   <script src="pwa.js"></script>

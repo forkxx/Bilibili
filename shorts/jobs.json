@@ -3749,7 +3749,8 @@
           "status": "suggested",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "saved_at": "2026-12-25T06:24:24.982Z"
         },
         {
           "id": "c3",

@@ -1816,40 +1816,46 @@
           ],
           "text": "7 Claravista, Paladino Renegado, um novo herói do Warcraft 3, lançado esse ano? Depois de 20 e poucos anos com um jogo morto, a Blizzard falou. Toma! Toma! Cala a boca, Max! Forcão, nunca mais reclame que eu não lanço nada para o jogo. Toma! a lançar um herói. Eu acho que o James está desconfiado numa expansão, eu não sei como",
           "title": "Toma! Toma! Cala a boca, Max!",
-          "status": "rendering",
+          "status": "done",
           "layout": "cam",
           "crop_x": 0.473,
           "subs": true,
           "saved_at": "2026-12-25T06:28:28.873Z",
           "error": null,
-          "step": "gerando o vídeo 9:16",
+          "step": null,
           "next_try_at": null,
           "yt_blocks": 0,
           "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51817574302",
-          "file_url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-9x16-1798180326.mp4",
-          "file_size": 20209809,
+          "file_url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-9x16-1798217754.mp4",
+          "file_size": 21107016,
           "files": {
             "9:16": {
-              "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-9x16-1798180326.mp4",
-              "size": 20209809
+              "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-9x16-1798217754.mp4",
+              "size": 21107016
             }
           },
           "file_format": "9:16",
           "track": null,
-          "rendered_at": "2026-12-25T06:32:21+00:00",
+          "rendered_at": "2026-12-25T16:55:56+00:00",
           "rendered": {
             "start": 7886,
             "end": 7906,
             "layout": "cam",
-            "crop_x": 0.5,
+            "crop_x": 0.473,
             "zoom": null,
             "subs": true,
-            "sub_style": null,
+            "sub_style": "mark",
             "sub_color": null,
             "sub_pos": null,
+            "sub_font": null,
+            "sub_size": null,
+            "sub_upper": null,
             "frame_mode": null,
             "crop_keys": null,
             "formats": null,
+            "sub_edits": null,
+            "title_on": null,
+            "title": null,
             "cam": {
               "x": 0.8289,
               "y": 0.5472,
@@ -1867,12 +1873,12 @@
           },
           "original": {
             "status": "done",
-            "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-original-1798181072.mp4",
-            "size": 27427953,
+            "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-original-1798217727.mp4",
+            "size": 27426593,
             "width": 1920,
             "height": 1080,
-            "start": 7886,
-            "end": 7906
+            "start": 7886.0,
+            "end": 7906.0
           },
           "tags": [
             "reacao",
@@ -1999,7 +2005,7 @@
           "at": "2026-12-14T16:21:54+00:00"
         }
       ],
-      "updated_at": "2026-12-25T16:55:30+00:00",
+      "updated_at": "2026-12-25T16:55:56+00:00",
       "transcribe_sec": 3368,
       "cam": {
         "x": 0.8289,

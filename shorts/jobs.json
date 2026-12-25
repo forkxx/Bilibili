@@ -2730,27 +2730,27 @@
           ],
           "text": "Sério vai ser melhor de cinco. Eu mostro aí os pixipãs do intervalo, a situação da tabela também. Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra tocar isso aqui! Eu toquei a música errada, Goku, muito desculpa! Não vou zicar, não vou zicar ele. Goku é inzicável. vamos lá rapaziada vamos lá com isso assim não vai não vai vai dar tudo certo confia",
           "title": "Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra toca",
-          "status": "rendering",
+          "status": "done",
           "layout": "cam",
           "crop_x": 0.5,
           "subs": true,
           "saved_at": "2026-12-25T06:24:24.982Z",
           "error": null,
-          "step": "gerando o vídeo 9:16",
+          "step": null,
           "next_try_at": null,
           "yt_blocks": 0,
           "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51740127446",
-          "file_url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxsab6x3id3w-c2-9x16-1798180395.mp4",
-          "file_size": 24671527,
+          "file_url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxsab6x3id3w-c2-9x16-1798180574.mp4",
+          "file_size": 24661411,
           "files": {
             "9:16": {
-              "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxsab6x3id3w-c2-9x16-1798180395.mp4",
-              "size": 24671527
+              "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxsab6x3id3w-c2-9x16-1798180574.mp4",
+              "size": 24661411
             }
           },
           "file_format": "9:16",
           "track": null,
-          "rendered_at": "2026-12-25T06:33:17+00:00",
+          "rendered_at": "2026-12-25T06:36:31+00:00",
           "rendered": {
             "start": 473.9,
             "end": 498.2,
@@ -2915,7 +2915,7 @@
           "at": "2026-12-18T01:10:10+00:00"
         }
       ],
-      "updated_at": "2026-12-25T06:35:39+00:00",
+      "updated_at": "2026-12-25T06:36:31+00:00",
       "transcribe_sec": 3162,
       "cam": {
         "x": 0.7398,

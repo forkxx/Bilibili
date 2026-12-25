@@ -11312,7 +11312,7 @@
     {
       "id": "my34n9os5wgz",
       "url": "https://www.youtube.com/watch?v=OQHev65l5wc",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-25T15:10:12.172Z",
       "title": "【神话时代】[CBB] Mosca (Poseidon) vs. reDo (Set) | Ranked 1v1 AOM remake",
@@ -11338,9 +11338,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T15:14:08+00:00",
+      "updated_at": "2026-12-25T15:15:08+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "OQHev65l5wc",
         "title": "AGE OF MYTHOLOGY RETOLD: [CBB] Mosca (Poseidon) vs. reDo (Set) | Ranked 1v1 AOM remake",
@@ -11382,7 +11382,18 @@
         "channel": "Forkxx",
         "upload_date": "20240911"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51804913675"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51804913675",
+      "uploaded_at": "2026-12-25T15:15:08+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 80,
+        "upload": 58
+      }
     }
   ]
 }

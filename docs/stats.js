@@ -1,10 +1,11 @@
 "use strict";
-// Página Desempenho: visualizações de cada vídeo em cada plataforma.
+// Página Números: visualizações de cada vídeo em cada plataforma. Abre sempre na Bilibili, com a tabela em cima.
 // Os números vêm de stats/stats.json, gravado uma vez por dia pelo workflow estatisticas.yml.
 
 const STATS_PATH = "stats/stats.json";
 // Coleta de hora em hora (workflow views-hora.yml), numa branch própria para não encher a main de commits
 const HOURLY = { path: "hourly.json", branch: "views-hora", workflow: "views-hora.yml" };
+const CUTS_PATH = "shorts/jobs.json";
 const WORKFLOW = "estatisticas.yml";
 const BRANCH = "main";
 const PF = {
@@ -14,9 +15,9 @@ const PF = {
 const $ = (s) => document.querySelector(s);
 const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
-  data: null, sort: localStorage.getItem("vitrine.stats.sort") || "views",
+  data: null, sort: "views", // "views" = as da plataforma à mostra
   hourly: null, win: [0, 1, 12, 24].includes(Number(localStorage.getItem("vitrine.stats.win") ?? 24)) ? Number(localStorage.getItem("vitrine.stats.win") ?? 24) : 24,
-  pf: ["youtube", "bilibili"].includes(localStorage.getItem("vitrine.stats.pf")) ? localStorage.getItem("vitrine.stats.pf") : "all",
+  pf: "bilibili",
 };
 /** Filtro do topo: mostra só as views de uma plataforma, ou de todas. */
 const shown = (p) => state.pf === "all" || p === state.pf;
@@ -177,6 +178,55 @@ function watchHtml(v) {
   return bits.length ? `<p class="watch small"><i style="background:var(--pf-bilibili)"></i>${bits.join(" · ")}</p>` : "";
 }
 
+const ytUrl = (v) => v.now?.youtube?.url || (v.yt_id ? `https://www.youtube.com/watch?v=${v.yt_id}` : "");
+const biliUrl = (v) => v.now?.bilibili?.url || (v.bvid ? `https://www.bilibili.com/video/${v.bvid}` : "");
+
+/** O que dá para fazer com o vídeo a partir dos números dele. O link copiado é o da plataforma à mostra. */
+function vidActions(id, v) {
+  const onYt = state.pf === "youtube" || !biliUrl(v), link = onYt ? ytUrl(v) : biliUrl(v);
+  return `<div class="row wrap vid-acts">
+      ${v.yt_id ? `<a class="btn ghost small" href="stories.html?url=${encodeURIComponent(ytUrl(v))}&modelo=novo">${icon("image")}Fazer story</a>
+        <button type="button" class="ghost small" data-cuts="${esc(id)}">${icon("cut")}Procurar cortes</button>` : ""}
+      ${link ? `<button type="button" class="ghost small" data-link="${esc(link)}">${icon("copy")}Copiar link ${onYt ? "do YouTube" : "da Bilibili"}</button>` : ""}
+    </div>`;
+}
+
+/** Abre a análise de cortes do vídeo em Cortes; se ainda não existe, cria. */
+async function openCuts(id, btn) {
+  const v = state.data.videos[id];
+  const url = ytUrl(v), key = (u) => String(u || "").match(/(?:v=|youtu\.be\/|\/(?:shorts|live|embed)\/)([\w-]{11})/)?.[1];
+  btn.disabled = true;
+  try {
+    let job = null;
+    for (let attempt = 0; !job; attempt++) {
+      let data = { items: [] }, sha;
+      try {
+        const f = await gh(`/contents/${CUTS_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+        data = JSON.parse(b64decodeUtf8(f.content));
+        sha = f.sha;
+      } catch (e) { if (e.status !== 404) throw e; }
+      data.items ||= [];
+      job = data.items.find((j) => (j.yt?.id || key(j.url)) === v.yt_id);
+      if (job) break;
+      const novo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url, status: "new",
+        options: { count: 8, min: 20, max: 60 }, created_at: new Date().toISOString(), clips: [] };
+      data.items.push(novo);
+      try {
+        await gh(`/contents/${CUTS_PATH}`, { method: "PUT", body: JSON.stringify({ message: "shorts: analisar vídeo", branch: BRANCH, ...(sha ? { sha } : {}),
+          content: btoa(Array.from(new TextEncoder().encode(`${JSON.stringify(data, null, 2)}\n`), (b) => String.fromCharCode(b)).join("")) }) });
+        job = novo;
+      } catch (e) {
+        if ((e.status !== 409 && e.status !== 422) || attempt >= 4) throw e;
+        await new Promise((r) => setTimeout(r, 800 * (attempt + 1))); // outra gravação passou na frente: lê de novo
+      }
+    }
+    M.go(`shorts.html#job-${encodeURIComponent(job.id)}`);
+  } catch (e) {
+    btn.disabled = false;
+    failToast(e, () => openCuts(id, btn), "Não deu para abrir os cortes");
+  }
+}
+
 function videoHtml(id, v) {
   const keys = Object.keys(PF).filter((p) => v.now?.[p] && shown(p));
   const max = Math.max(0, ...keys.map((p) => v.now[p].views || 0));
@@ -198,6 +248,7 @@ function videoHtml(id, v) {
             <small>${[g ? `+${num(g)} em 7 dias` : "", bits].filter(Boolean).join(" · ") || "&nbsp;"}</small>`);
         }).join("") || `<p class="muted small">Sem números ainda${state.pf === "all" ? "" : ` ${esc(noPf())}`}.</p>`}</div>
         ${shown("bilibili") ? watchHtml(v) : ""}
+        ${vidActions(id, v)}
       </div>
     </article>`;
 }
@@ -210,18 +261,31 @@ const ROWS = 30;
 // Tabela do computador: uma linha por vídeo, ordena por qualquer coluna; clicar no vídeo abre os números completos
 const pfViews = (v, p) => v.now?.[p]?.views ?? null;
 const totalViews = (v) => Object.entries(v.now || {}).reduce((a, [p, s]) => a + (shown(p) ? s.views || 0 : 0), 0);
+/** Média de views por vídeo do canal nas plataformas à mostra. Vídeo com menos de NEW_DAYS dias ainda está começando e fica fora da conta. */
+const NEW_DAYS = 3;
+const isNew = (v) => !!v.uploaded_at && Date.now() - Date.parse(v.uploaded_at) < NEW_DAYS * 86400000;
+const hasViews = (v) => Object.keys(v.now || {}).some((p) => shown(p) && typeof v.now[p].views === "number");
+function setMean(videos) {
+  const n = videos.filter((v) => hasViews(v) && !isNew(v)).map(totalViews);
+  state.mean = n.length ? n.reduce((a, b) => a + b, 0) / n.length : 0;
+}
+/** Quantas vezes a média do canal este vídeo fez (null: novo demais ou sem números). */
+const vsMean = (v) => (state.mean && hasViews(v) && !isNew(v) ? totalViews(v) / state.mean : null);
+const timesTxt = (x) => String(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10).replace(".", ",");
+const meanTxt = (x) => (timesTxt(x) === "1" ? "na média" : `${timesTxt(x)} ${Math.round(x * 10) >= 20 ? "vezes" : "vez"} a média`);
 const COLS = [
   ["title", "Vídeo", (v) => v.title || ""],
   ["youtube", "YouTube", (v) => pfViews(v, "youtube"), "youtube"],
   ["bilibili", "Bilibili", (v) => pfViews(v, "bilibili"), "bilibili"],
   ["views", "Total", totalViews, "all"],
+  ["against", "Sua média", vsMean],
   ["growing", "7 dias", weekGain],
   ["watch", "Assistem", (v) => v.bili_data?.avg_watch ?? null, "bilibili"],
   ["finish", "Até o fim", (v) => v.bili_data?.completion ?? null, "bilibili"],
   ["recent", "Enviado", (v) => v.uploaded_at || null],
 ];
 const colsNow = () => COLS.filter(([, , , p]) => !p || (p === "all" ? state.pf === "all" : shown(p)));
-const cellTxt = (k, x) => (x == null ? "–" : k === "growing" ? (x > 0 ? `+${num(x)}` : num(x)) : k === "watch" ? fmtDur(x) : k === "finish" ? pctTxt(x)
+const cellTxt = (k, x) => (k === "against" && x != null ? `<span class="vs${x >= 1.5 ? " hi" : x < 0.5 ? " lo" : ""}">${meanTxt(x)}</span>` : x == null ? "–" : k === "growing" ? (x > 0 ? `+${num(x)}` : num(x)) : k === "watch" ? fmtDur(x) : k === "finish" ? pctTxt(x)
   : k === "recent" ? new Date(x).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : num(x));
 
 function sortEntries(entries) {
@@ -242,7 +306,8 @@ function tableVideos(entries) {
   const cols = colsNow();
   state.rows ||= ROWS;
   const left = entries.length - state.rows;
-  const cur = cols.some(([k]) => k === state.sort) ? state.sort : "";
+  const by = state.sort === "views" && state.pf !== "all" ? state.pf : state.sort;
+  const cur = cols.some(([k]) => k === by) ? by : "";
   return `<div class="vt-wrap"><table class="vt"><thead><tr>${cols.map(([k, label]) => `<th scope="col"${k === "title" ? "" : ' class="n"'} aria-sort="${cur === k ? (state.asc ? "ascending" : "descending") : "none"}"><button type="button" data-col="${k}">${label}${cur === k ? icon(state.asc ? "up2" : "down") : ""}</button></th>`).join("")}</tr></thead>
     <tbody>${entries.slice(0, state.rows).map(([id, v]) => {
       const open = state.openVid === id;
@@ -274,13 +339,13 @@ function downloadCsv() {
 function phoneVideos(entries) {
   const dot = (p) => `<i style="background:var(--pf-${p})"></i>`;
   const row = ([id, v]) => {
-    const g = weekGain(v);
+    const g = weekGain(v), vs = vsMean(v);
     const thumb = v.yt_id ? `https://i.ytimg.com/vi/${encodeURIComponent(v.yt_id)}/mqdefault.jpg` : "";
     return `<button type="button" class="m-vid" data-vid="${esc(id)}">
         <span class="thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}</span>
         <span class="clamp">${esc(v.title)}</span>${icon("right")}
         <span class="mv-n">${["youtube", "bilibili"].filter((p) => shown(p) && v.now?.[p]).map((p) => `<span>${dot(p)}<span class="sr-only">${PF[p]} </span><b>${num(v.now[p].views)}</b></span>`).join("")}
-          ${g > 0 ? `<span class="up">+${num(g)} na semana</span>` : ""}</span></button>`;
+          ${vs != null ? `<span class="vs${vs >= 1.5 ? " hi" : vs < 0.5 ? " lo" : ""}">${meanTxt(vs)}</span>` : ""}${g > 0 ? `<span class="up">+${num(g)} na semana</span>` : ""}</span></button>`;
   };
   state.rows ||= ROWS;
   const left = entries.length - state.rows;
@@ -423,10 +488,13 @@ function render() {
   const d = state.data;
   if (!d) return;
   const entries = Object.entries(d.videos || {});
+  setMean(entries.map(([, v]) => v));
   renderTrend();
   renderSummary(entries.map(([, v]) => v));
   renderBili(entries.map(([, v]) => v));
   const list = sortEntries(filterEntries(entries));
+  const on = entries.filter(([, v]) => hasViews(v)).map(([, v]) => v), week = on.reduce((a, v) => a + weekGain(v), 0);
+  $("#vid-sum").innerHTML = on.length ? `<b>${num(on.reduce((a, v) => a + totalViews(v), 0))}</b> views ${esc(noPf()) || "somadas"} em ${on.length} vídeo${on.length === 1 ? "" : "s"}${week > 0 ? ` · <span class="up">+${num(week)} em 7 dias</span>` : ""}${state.mean ? ` · média de <b>${num(Math.round(state.mean))}</b> por vídeo` : ""}` : "";
   document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
   $("#video-list").innerHTML = (list.length ? (M.on() ? phoneVideos(list) : tableVideos(list)) : "") ||
     `<p class="muted">${state.q ? `Nenhum vídeo com "${esc(state.q)}" no nome.` : "Nenhum vídeo enviado ainda."}</p>`;
@@ -465,7 +533,7 @@ async function load() {
     render();
   } catch (e) {
     if (e.status === 404) renderEmpty();
-    else toast(e.message, true);
+    else failToast(e, load);
   }
   loadHourly();
   loadRuns();
@@ -488,7 +556,7 @@ async function runNow() {
     toast("Buscando os números. A página atualiza sozinha em uns 2 minutos.");
     setTimeout(loadRuns, 5000);
   } catch (e) {
-    toast(e.status === 404 ? "O workflow de estatísticas ainda não existe neste repositório." : e.message, true);
+    if (e.status === 404) toast("O workflow de estatísticas ainda não existe neste repositório.", true); else failToast(e, runNow);
   }
 }
 
@@ -514,16 +582,15 @@ function init() {
     const f = ev.target.closest("[data-pf]");
     if (f) {
       state.pf = f.dataset.pf;
-      localStorage.setItem("vitrine.stats.pf", state.pf);
+      if (PF[state.sort] || state.sort === "against") { state.sort = "views"; state.asc = false; }
       render();
       if (!state.data) renderTrend();
     }
     const col = ev.target.closest("[data-col]");
     if (col) {
       const k = col.dataset.col;
-      state.asc = state.sort === k ? !state.asc : k === "title"; // números começam do maior; nomes, do A
+      state.asc = state.sort === k || (state.sort === "views" && k === state.pf) ? !state.asc : k === "title"; // números começam do maior; nomes, do A
       state.sort = k;
-      localStorage.setItem("vitrine.stats.sort", k);
       render();
       document.querySelector(`[data-col="${k}"]`)?.focus();
     }
@@ -535,12 +602,14 @@ function init() {
       document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     }
     if (ev.target.closest("#vid-csv")) downloadCsv();
+    const cuts = ev.target.closest("[data-cuts]"), link = ev.target.closest("[data-link]");
+    if (cuts) openCuts(cuts.dataset.cuts, cuts);
+    if (link) copyText(link.dataset.link).then(() => toast("Link copiado."));
     const s = ev.target.closest("[data-sort]");
     if (s) {
       state.sort = s.dataset.sort;
       state.asc = false;
       state.rows = ROWS;
-      localStorage.setItem("vitrine.stats.sort", state.sort);
       render();
     }
   });

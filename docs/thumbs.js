@@ -205,7 +205,7 @@ async function submit() {
     $("#th-target").value = ""; $("#th-hint").value = "";
     poll();
   } catch (e) {
-    toast(e.message, true);
+    failToast(e, submit);
   } finally {
     btn.disabled = false;
   }
@@ -310,7 +310,8 @@ async function onAction(btn) {
     } else if (act === "remove") {
       const before = JSON.parse(JSON.stringify(job));
       await mutate((d) => { d.items = d.items.filter((j) => j.id !== id); }, `thumbs: remover ${id}`);
-      toast("Tradução removida.", { action: { label: "Desfazer", fn: () => mutate((d) => { d.items.push(before); }, `thumbs: desfazer remoção ${id}`).catch((e) => toast(e.message, true)) } });
+      const undo = () => mutate((d) => { d.items.push(before); }, `thumbs: desfazer remoção ${id}`).then(render).catch((e) => failToast(e, undo));
+      toast("Tradução removida.", { action: { label: "Desfazer", fn: undo } });
     } else if (act === "choose") {
       await rerun({ choice: Number(btn.dataset.i), custom_lines: null }, `thumbs: outra tradução ${id}`);
     } else if (act === "custom") {
@@ -325,7 +326,7 @@ async function onAction(btn) {
       await rerun({}, `thumbs: tentar de novo ${id}`);
     }
   } catch (e) {
-    toast(e.message, true);
+    failToast(e, () => onAction(btn));
   }
 }
 
@@ -334,7 +335,7 @@ async function refresh() {
   try {
     if (await loadJobs()) render();
   } catch (e) {
-    toast(e.message, true);
+    failToast(e, refresh);
   }
 }
 
@@ -368,7 +369,7 @@ async function init() {
       await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
       toast("Processamento disparado. Começa em alguns segundos.");
       poll();
-    } catch (e) { toast(e.message, true); }
+    } catch (e) { failToast(e, () => $("#btn-run").click()); }
   };
   $("#jobs").addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-act]");

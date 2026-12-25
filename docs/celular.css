@@ -193,11 +193,11 @@
   .ed-link, .pv-note { display: none; }
   #ed-form[data-sec=""] .ed-panel { display: none; }
   .ed-sec { display: none; }
-  #ed-form[data-sec="titulo"] .ed-sec[data-sec="titulo"], #ed-form[data-sec="tags"] .ed-sec[data-sec="tags"], #ed-form[data-sec="cat"] .ed-sec[data-sec="cat"] { display: block; }
+  #ed-form[data-sec="titulo"] .ed-sec[data-sec="titulo"], #ed-form[data-sec="jogo"] .ed-sec[data-sec="jogo"], #ed-form[data-sec="tags"] .ed-sec[data-sec="tags"], #ed-form[data-sec="cat"] .ed-sec[data-sec="cat"] { display: block; }
   .ed-scroll { padding: 12px 16px 20px; }
   .bili-preview { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding: 10px; margin-bottom: 10px; }
   .pv-title { font-size: 15px; min-height: 0; }
-  #ed-form[data-sec="tags"] .bili-preview, #ed-form[data-sec="cat"] .bili-preview, #ed-form[data-sec="adv"] .bili-preview, #ed-form[data-sec="pub"] .bili-preview { display: none; }
+  #ed-form[data-sec="tags"] .bili-preview, #ed-form[data-sec="jogo"] .bili-preview, #ed-form[data-sec="cat"] .bili-preview, #ed-form[data-sec="adv"] .bili-preview, #ed-form[data-sec="pub"] .bili-preview { display: none; }
   #ed-form[data-sec="thumb"] .bili-preview { grid-template-columns: 1fr; }
   #ed-form[data-sec="thumb"] .pv-body { display: none; }
   #ed-title { resize: none; overflow: hidden; font-size: 17px; line-height: 1.4; }
@@ -217,7 +217,7 @@
   .ck.miss .ck-go:has(+ button) > .ic { display: none; }
   .ck-adv { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; min-height: 50px; justify-content: space-between; padding: 8px 14px; color: var(--muted); }
   .ed-foot { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); }
-  #ed-delete, #ed-save, .ed-foot .spacer, .ed-foot:has(#ed-approve-next:not(.hidden)) #ed-approve { display: none !important; }
+  .ed-menu, .ed-foot .spacer, .ed-foot:has(#ed-approve-next:not(.hidden)) #ed-approve { display: none !important; }
   .ed-foot button { flex: 1 1 100%; min-height: 50px; font-size: 16px; }
   .m-kb .ed-foot, .m-kb #ed-form[data-sec="titulo"] .bili-preview { display: none; }
   .tag-profiles { align-items: center; }

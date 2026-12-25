@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Desempenho · Vitrine</title>
+  <title>Números · Vitrine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -34,30 +34,38 @@
     <div class="topbar-inner">
       <a class="brand" href="./">
         <img src="icons/icon.svg" alt="" width="32" height="32">
-        <span class="brand-text"><b>Vitrine</b><small>Desempenho</small></span>
+        <span class="brand-text"><b>Vitrine</b><small>Números</small></span>
       </a>
       <nav class="pages" aria-label="Páginas">
         <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
         <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
-        <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor</span></a>
-        <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
-        <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
-        <a href="stats.html" aria-current="page"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
-        <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+        <details class="nav-menu">
+          <summary><i data-icon="plus"></i><span class="nav-lbl">Criar</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor de vídeo</span></a>
+            <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+            <a href="thumbs.html"><i data-icon="translate"></i><span class="nav-lbl">Thumb em chinês</span></a>
+          </div>
+        </details>
+        <a href="stats.html" aria-current="page"><i data-icon="chart"></i><span class="nav-lbl">Números</span></a>
+        <details class="nav-menu nav-more">
+          <summary><i data-icon="dots"></i><span class="nav-lbl">Mais</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
+            <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+            <a id="link-actions" target="_blank" rel="noopener"><i data-icon="external"></i><span class="nav-lbl">Execuções</span></a>
+            <a href="./#configurar"><i data-icon="gear"></i><span class="nav-lbl">Configurar</span></a>
+          </div>
+        </details>
       </nav>
       <div class="actions">
         <button id="btn-run" class="ghost" title="Busca os números de novo agora"><i data-icon="refresh"></i><span class="lbl">Atualizar números</span></button>
-        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
-        <div id="more" class="more">
-          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
-          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
-        </div>
       </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <h1 class="sr-only">Desempenho dos vídeos em cada plataforma</h1>
+    <h1 class="sr-only">Números dos vídeos em cada plataforma</h1>
 
     <section id="need-token" class="card hidden">
       <h2>Falta configurar</h2>
@@ -68,11 +76,27 @@
     <div id="pf-filter" class="pf-filter hidden">
       <span class="muted small" id="pf-lbl">Mostrar views de</span>
       <div class="seg" role="group" aria-labelledby="pf-lbl">
-        <button type="button" data-pf="all" aria-pressed="true">Todas</button>
+        <button type="button" data-pf="bilibili" aria-pressed="true"><i class="dot" style="background:var(--pf-bilibili)"></i>Bilibili</button>
         <button type="button" data-pf="youtube" aria-pressed="false"><i class="dot" style="background:var(--pf-youtube)"></i>YouTube</button>
-        <button type="button" data-pf="bilibili" aria-pressed="false"><i class="dot" style="background:var(--pf-bilibili)"></i>Bilibili</button>
+        <button type="button" data-pf="all" aria-pressed="false">Todas</button>
       </div>
     </div>
+    </div>
+
+    <section id="videos" class="card hidden" aria-labelledby="vid-h">
+      <div class="row space wrap">
+        <h2 id="vid-h">Por vídeo</h2>
+        <button type="button" id="vid-csv" class="ghost small d-only"><i data-icon="download"></i>Baixar planilha</button>
+        <div class="seg m-only" role="group" aria-label="Ordenar">
+          <button type="button" data-sort="views" aria-pressed="true">Mais vistos</button>
+          <button type="button" data-sort="recent" aria-pressed="false"><span class="d-only">Mais recentes</span><span class="m-only">Recentes</span></button>
+          <button type="button" class="m-only" data-sort="growing" aria-pressed="false">Crescendo</button>
+        </div>
+      </div>
+      <p id="vid-sum" class="vid-sum"></p>
+      <div class="queue-search"><i data-icon="search"></i><input id="vid-q" type="search" placeholder="Buscar pelo nome" aria-label="Buscar vídeo pelo nome" autocomplete="off"></div>
+      <div id="video-list" aria-live="polite"></div>
+    </section>
 
     <section id="trend" class="card hidden" aria-labelledby="trend-h">
       <div class="row space wrap">
@@ -91,20 +115,6 @@
 
     <section id="bili" class="card hidden" aria-labelledby="bili-h"></section>
 
-    <section id="videos" class="card hidden" aria-labelledby="vid-h">
-      <div class="row space wrap">
-        <h2 id="vid-h">Por vídeo</h2>
-        <button type="button" id="vid-csv" class="ghost small d-only"><i data-icon="download"></i>Baixar planilha</button>
-        <div class="seg m-only" role="group" aria-label="Ordenar">
-          <button type="button" data-sort="views" aria-pressed="true">Mais vistos</button>
-          <button type="button" data-sort="recent" aria-pressed="false"><span class="d-only">Mais recentes</span><span class="m-only">Recentes</span></button>
-          <button type="button" class="m-only" data-sort="growing" aria-pressed="false">Crescendo</button>
-        </div>
-      </div>
-      <div class="queue-search"><i data-icon="search"></i><input id="vid-q" type="search" placeholder="Buscar pelo nome" aria-label="Buscar vídeo pelo nome" autocomplete="off"></div>
-      <div id="video-list" aria-live="polite"></div>
-    </section>
-
     <section id="reels" class="card hidden" aria-labelledby="reel-h">
       <h2 id="reel-h">Reels dos cortes</h2>
       <div id="reel-list"></div>
@@ -115,7 +125,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="editor.html">Editor</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a> · <a href="copiar.html">Copiar</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes</a> · <a href="editor.html">Editor de vídeo</a> · <a href="stories.html">Stories</a> · <a href="thumbs.html">Thumb em chinês</a> · <a href="stats.html">Números</a> · <a href="ideias.html">Ideias</a> · <a href="copiar.html">Copiar</a></span>
     </div>
   </footer>
 

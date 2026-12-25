@@ -68,34 +68,27 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .brand-text b { font-size: 16px; letter-spacing: -.01em; }
 .brand-text small { font-size: 12px; color: var(--muted); }
 .pages { display: flex; gap: 4px; }
-.pages a {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 40px; border-radius: 8px;
-  color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap;
+.pages > a, .nav-menu > summary {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 40px; border-radius: 8px;
+  color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap; cursor: pointer; list-style: none;
 }
-.pages a:hover { color: var(--text); background: var(--bg); }
-.pages a { position: relative; }
-.pages a[aria-current="page"] { color: var(--text); font-weight: 600; border-radius: 8px 8px 0 0; }
+.nav-menu > summary::-webkit-details-marker { display: none; }
+.nav-menu > summary > .ic:last-of-type { width: 12px; height: 12px; margin-left: -2px; }
+.pages > a:hover, .nav-menu > summary:hover, .nav-menu[open] > summary { color: var(--text); background: var(--bg); }
+.pages > .cur, .nav-menu > .cur { color: var(--text); font-weight: 600; border-radius: 8px 8px 0 0; }
+.nav-menu { position: relative; }
+.nav-pop {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; display: grid; gap: 2px; min-width: 210px; padding: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+}
+.nav-pop a, .nav-pop button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 8px 12px; min-height: 40px; border: 0; border-radius: 8px;
+  background: none; color: var(--text); font: inherit; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.nav-pop a:hover, .nav-pop button:hover { background: var(--bg); }
+.nav-pop a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
 .tab-ul { position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; border-radius: 2px; background: var(--brand); view-transition-name: tab-ul; pointer-events: none; }
 .actions { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
-.more { display: flex; gap: 8px; }
-#btn-menu { display: none; }
-@media (max-width: 760px) {
-  .topbar-inner { gap: 8px; padding: 8px 12px; }
-  .brand-text small { display: none; }
-  #btn-run .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  #btn-menu { display: inline-flex; }
-  .more {
-    display: none; position: absolute; right: 0; top: calc(100% + 8px); flex-direction: column; gap: 2px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 200px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
-  }
-  .more.open { display: flex; }
-  .more .btn, .more button { border-color: transparent; justify-content: flex-start; width: 100%; }
-}
-@media (max-width: 440px) {
-  .brand-text { display: none; }
-  .pages a { padding: 8px 10px; }
-}
 
 /* ---------- formulários */
 label { display: block; margin: 12px 0; font-size: 14px; font-weight: 500; }
@@ -350,6 +343,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
 .toast-card.error .toast-action { color: #fff; text-decoration: underline; }
 .toast-close { background: transparent; border: 0; color: inherit; opacity: .75; padding: 0; width: 36px; min-height: 36px; }
 .toast-close:hover { opacity: 1; }
+.toast-card + .toast-card { margin-top: 8px; }
+/* Cada ação com Desfazer tem a sua linha; com duas ou mais aparece o "Desfazer as 2" */
+.toast-undo { flex-direction: column; align-items: stretch; gap: 0; padding-block: 4px; }
+.undo-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.undo-row + .undo-row { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.undo-row .toast-action { white-space: nowrap; }
+.undo-rows { max-height: 40vh; overflow: auto; }
+.undo-all[hidden] { display: none; }
+.undo-all { align-self: flex-end; margin-right: 40px; }
 @media (prefers-color-scheme: dark) {
   .toast-card { background: #f2f3f5; color: #18191c; }
   .toast-card .ic { color: #2f9e44; }

@@ -1,6 +1,6 @@
 "use strict";
-// Página Copiar: prefixos de jogo (de prefixos.js) e os títulos da conta que ainda estão com o prefixo antigo,
-// cada um com botão de copiar. A lista de vídeos vem de data/bilibili.json (gravado pelo workflow).
+// Página Copiar: os títulos da conta que ainda estão com o prefixo antigo, um por vez, os prefixos de jogo
+// (de prefixos.js) e as notas. A lista de vídeos vem de data/bilibili.json (gravado pelo workflow).
 
 const BRANCH = "main";
 const BILI_LIST_PATH = "data/bilibili.json";
@@ -10,21 +10,6 @@ const token = localStorage.getItem("yt2bili.token") || "";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (_) {
-    // Sem permissão de área de transferência (http, navegador antigo): copia pelo campo escondido
-    const ta = Object.assign(document.createElement("textarea"), { value: text });
-    ta.setAttribute("readonly", "");
-    ta.style.cssText = "position:fixed;opacity:0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-  }
 }
 
 const copyBtn = (text, label = "Copiar") =>
@@ -51,34 +36,95 @@ async function loadBiliList() {
   return res.json();
 }
 
-async function renderTodo() {
-  const box = $("#todo-list");
+// Um título por vez. O que você marca como feito fica guardado neste navegador e some da lista; se a Bilibili
+// ainda mostrar o título antigo depois de GRACE (a troca passa por revisão), o vídeo volta com um aviso.
+const DONE_KEY = "vitrine.copiar.feitos", AT_KEY = "vitrine.copiar.onde";
+const GRACE = 48 * 3600000;
+const todo = { all: [], checked: null, done: JSON.parse(localStorage.getItem(DONE_KEY) || "{}"), at: localStorage.getItem(AT_KEY), list: false };
+
+const saveDone = () => localStorage.setItem(DONE_KEY, JSON.stringify(todo.done));
+function goTitle(bv) {
+  todo.at = bv || null;
+  if (bv) localStorage.setItem(AT_KEY, bv); else localStorage.removeItem(AT_KEY);
+}
+const stillOld = (v) => todo.done[v.bv] && Date.parse(todo.checked) - todo.done[v.bv] > GRACE;
+const leftTitles = () => todo.all.filter((v) => !todo.done[v.bv] || stillOld(v));
+
+async function loadTodo() {
   let data;
   try {
     data = await loadBiliList();
   } catch (e) {
-    box.innerHTML = e.message === "no-repo"
+    $("#todo-list").innerHTML = e.message === "no-repo"
       ? `<p class="muted small">Conecte o site ao GitHub em <a href="./#configurar">Configurar</a> para ver a lista.</p>`
-      : `<p class="muted small">Não consegui ler a lista de vídeos da conta (${esc(e.message)}).</p>`;
+      : `<p class="muted small">Não consegui ler a lista de vídeos da conta. ${esc(plainError(e.message))} <button type="button" class="link-btn" data-reload>Tentar de novo</button></p>`;
     return;
   }
-  const todo = (data.videos || []).map((v) => ({ ...v, novo: gamePrefix(v.title) })).filter((v) => v.novo !== v.title);
-  $("#todo-h").textContent = todo.length ? `Títulos para trocar à mão (${todo.length})` : "Títulos para trocar à mão";
-  if (!todo.length) {
-    box.innerHTML = `<p class="muted small">${icon("check")} Todos os títulos da conta já estão com o prefixo novo.</p>`;
-    return;
-  }
-  box.innerHTML = `<ol class="copy-list">${todo.map((v) => `
-    <li class="copy-row">
-      <div class="copy-main">
-        <span class="copy-title">${esc(v.novo)}</span>
-        <span class="muted small"><a href="https://www.bilibili.com/video/${esc(v.bv)}" target="_blank" rel="noopener">${esc(v.bv)}</a>
-          · <button type="button" class="link copy-bv" data-copy="${esc(v.bv)}" aria-label="Copiar o BV ${esc(v.bv)}">copiar BV</button></span>
-      </div>
-      ${copyBtn(v.novo, "Copiar título")}
-    </li>`).join("")}</ol>
-    <p class="muted small">Lista lida em ${esc(fmtFull(data.checked_at))}.</p>`;
+  todo.checked = data.checked_at;
+  todo.all = (data.videos || []).map((v) => ({ ...v, novo: gamePrefix(v.title) })).filter((v) => v.novo !== v.title);
+  // Já saiu da lista da Bilibili: não precisa mais lembrar
+  for (const bv of Object.keys(todo.done)) if (!todo.all.some((v) => v.bv === bv)) delete todo.done[bv];
+  saveDone();
+  renderTodo();
 }
+
+function renderTodo() {
+  const box = $("#todo-list"), left = leftTitles(), total = todo.all.length;
+  $("#todo-n").textContent = left.length ? `(${left.length})` : "";
+  if (!left.length) {
+    box.innerHTML = `<p class="muted small">${icon("check")} ${total ? "Você já passou por todos. Os títulos novos aparecem aqui quando a Bilibili aprovar a troca." : "Todos os títulos da conta já estão com o prefixo novo."}</p>`;
+    return;
+  }
+  const v = left.find((x) => x.bv === todo.at) || left[0];
+  const done = total - left.length;
+  box.innerHTML = `
+    <div class="one-title">
+      <div class="one-bar"><span class="track" aria-hidden="true"><b style="width:${(100 * done) / total}%"></b></span>
+        <span class="muted small">${done} de ${total} ${total === 1 ? "feito" : "feitos"}</span></div>
+      ${stillOld(v) ? `<p class="one-back small">${icon("alert")}<span>Você marcou este como feito, mas a Bilibili ainda mostra o título antigo.</span></p>` : ""}
+      <p class="muted small one-old">Hoje: ${esc(v.title)}</p>
+      <p class="copy-title one-new">${esc(v.novo)}</p>
+      <div class="one-steps">
+        <button type="button" class="copy-btn" data-copy="${esc(v.bv)}">${icon("copy")}<span data-l="Copiar BV">Copiar BV</span></button>
+        <button type="button" class="copy-btn" data-copy="${esc(v.novo)}">${icon("copy")}<span data-l="Copiar título">Copiar título</span></button>
+        <button type="button" class="primary" data-done="${esc(v.bv)}">${icon("check")}Feito, próximo</button>
+      </div>
+      <p class="muted small one-foot"><a href="https://www.bilibili.com/video/${esc(v.bv)}" target="_blank" rel="noopener">${esc(v.bv)}</a>
+        ${left.length > 1 ? ` · <button type="button" class="link-btn" data-skip="${esc(v.bv)}">Pular este</button>` : ""}</p>
+    </div>
+    <details class="one-list"${todo.list ? " open" : ""}><summary>Ver os ${left.length} de uma vez</summary>
+      <ol class="copy-list">${left.map((x) => `
+        <li class="copy-row"${x === v ? ' aria-current="true"' : ""}>
+          <div class="copy-main"><button type="button" class="one-pick" data-pick="${esc(x.bv)}">${esc(x.novo)}</button><span class="muted small">${esc(x.bv)}</span></div>
+          ${copyBtn(x.novo, "Copiar título")}
+        </li>`).join("")}</ol></details>
+    <p class="muted small">Lista lida em ${esc(fmtFull(todo.checked))}.</p>`;
+}
+
+const nextAfter = (bv) => { const l = leftTitles(), i = l.findIndex((x) => x.bv === bv); return l[(i + 1) % l.length]?.bv; };
+
+$("#todo-list").addEventListener("click", (e) => {
+  const near = (q) => e.target.closest(q);
+  let b;
+  if (near("[data-reload]")) { loadTodo(); return; }
+  if ((b = near("[data-skip]"))) goTitle(nextAfter(b.dataset.skip));
+  else if ((b = near("[data-pick]"))) { goTitle(b.dataset.pick); renderTodo(); $("#todo").scrollIntoView({ block: "start" }); return; }
+  else if ((b = near("[data-done]"))) {
+    const bv = b.dataset.done, before = todo.done[bv], next = nextAfter(bv);
+    todo.done[bv] = Date.now();
+    saveDone();
+    goTitle(next === bv ? null : next);
+    toast("Título marcado como feito.", { action: { label: "Desfazer", fn: () => {
+      if (before) todo.done[bv] = before; else delete todo.done[bv];
+      saveDone();
+      goTitle(bv);
+      renderTodo();
+    } } });
+  } else return;
+  renderTodo();
+  (document.querySelector("#todo-list .one-steps button") || $("#todo-h")).focus({ preventScroll: true });
+});
+$("#todo-list").addEventListener("toggle", (e) => { if (e.target.matches(".one-list")) todo.list = e.target.open; }, true);
 
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-copy]");
@@ -87,8 +133,9 @@ document.addEventListener("click", async (e) => {
   toast(`Copiado: ${b.dataset.copy}`);
   if (b.classList.contains("copy-btn")) {
     b.classList.add("done");
-    b.querySelector("span").textContent = "Copiado";
-    setTimeout(() => { b.classList.remove("done"); b.querySelector("span").textContent = "Copiar"; }, 1800);
+    const l = b.querySelector("span");
+    l.textContent = "Copiado";
+    setTimeout(() => { b.classList.remove("done"); l.textContent = l.dataset.l || "Copiar"; }, 1800);
   }
 });
 
@@ -270,5 +317,5 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && no
 const actions = $("#link-actions");
 if (actions && repo) actions.href = `https://github.com/${repo}/actions`;
 renderPrefixes();
-renderTodo();
+loadTodo();
 loadNotes();

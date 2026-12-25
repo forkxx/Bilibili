@@ -667,13 +667,17 @@ function renderStrip() {
   const r = state.activeRun;
   const lastDone = (state.runs || []).find((x) => x.status === "completed");
   const attn = all.filter(needsAttention).length;
-  const waiting = all.filter((i) => i.status === "waiting").length;
+  const n = state.counts || {};
+  // Os números que antes eram quatro cartões; zero não aparece
+  const nums = M.on() ? "" : [
+    n.week && `<button type="button" class="link-btn" data-goto="done">${n.week} publicado${n.week === 1 ? "" : "s"} na semana</button>`,
+    n.cuts && `<a href="shorts.html">${n.cuts} corte${n.cuts === 1 ? "" : "s"} pronto${n.cuts === 1 ? "" : "s"}</a>`].filter(Boolean).join('<span class="sep" aria-hidden="true">·</span>');
   let kind, html;
   if (r) {
     const since = r.run_started_at || r.created_at;
     kind = "run";
     html = `<span class="strip-dot" aria-hidden="true"></span><p><b>${r.status === "in_progress" ? "Executando agora" : "Esperando o GitHub começar"}</b>
-      <span class="muted">${state.activeStep ? `${esc(state.activeStep)} · ` : ""}${r.status === "in_progress" ? `<span data-elapsed="${esc(since)}">${fmtClock((Date.now() - new Date(since)) / 1000)}</span>` : "costuma levar menos de 1 minuto"}</span></p>
+      <span class="muted">${state.activeStep ? `${esc(state.activeStep)} · ` : ""}${r.status === "in_progress" ? `<span data-elapsed="${esc(since)}">${fmtClock((Date.now() - new Date(since)) / 1000)}</span>` : "costuma levar menos de 1 minuto"}</span></p>${nums ? `<span class="strip-nums">${nums}</span>` : ""}
       <a class="btn ghost small" href="${esc(r.html_url)}" target="_blank" rel="noopener">${icon("external")}Acompanhar</a>`;
   } else if (lastDone && lastDone.conclusion === "failure" && String(lastDone.id) !== localStorage.getItem(FAIL_SEEN_KEY)) {
     kind = "fail";
@@ -691,8 +695,8 @@ function renderStrip() {
     const pubs = all.filter((i) => i.publish_at && new Date(i.publish_at).getTime() > Date.now() && ["ready", "done"].includes(i.status))
       .map((i) => i.publish_at).sort();
     html = `<span class="strip-ic">${icon("check")}</span><p><b>Tudo em dia.</b>
-      <span class="muted">Próxima execução automática por volta das ${hhmm(next)} (<span data-until="${next.toISOString()}">${fmtUntil(next)}</span>)${pubs.length ? `. Próxima publicação ${esc(fmtAhead(pubs[0]))}` : ""}.</span></p>
-      ${waiting ? `<button type="button" class="ghost small" data-strip="wait">${waiting} na lista de espera</button>` : ""}`;
+      <span class="muted" title="Próxima execução automática por volta das ${hhmm(next)}">Próxima execução <span data-until="${next.toISOString()}">${fmtUntil(next)}</span>${pubs.length ? `, próxima publicação ${esc(fmtAhead(pubs[0]))}` : ""}.</span></p>
+      ${nums ? `<span class="strip-nums">${nums}</span>` : ""}`;
   }
   el.className = `strip s-${kind}`;
   el.innerHTML = html;
@@ -1113,6 +1117,15 @@ const REVIEW_HINTS = [
   [/音频|声音|无声/, "o áudio"], [/广告|商业|推广/, "propaganda"],
 ];
 
+/** Motivos inteiros que a Bilibili costuma mandar, já em português. */
+const REVIEW_PT = [[/稿件中发现问题/, "Problema encontrado no vídeo"], [/审核不通过|未通过/, "Não passou na análise"], [/重复投稿/, "Vídeo repetido"], [/侵权|版权/, "Problema de direitos autorais"]];
+function reviewWhy(r) {
+  if (!r?.reason) return "";
+  const pt = REVIEW_PT.find(([re]) => re.test(r.reason))?.[1];
+  const hints = [...new Set(REVIEW_HINTS.filter(([re]) => re.test(r.reason)).map(([, h]) => h))];
+  return pt ? `${pt}${hints.length ? `: ${hints.join(", ")}` : ""}` : hints.length ? `Problema com ${hints.join(", ")}` : `Motivo em chinês: ${r.reason}`;
+}
+
 function reviewHtml(i) {
   const r = i.review;
   if (i.status !== "done" || !r?.kind) return "";
@@ -1127,7 +1140,7 @@ function reviewHtml(i) {
     const tr = r.reason ? `https://translate.google.com/?sl=zh-CN&tl=pt&op=translate&text=${encodeURIComponent(r.reason)}` : "";
     box = `<div class="err-box review-box">
         <p class="err-title">${icon("alert")}${esc(label)}${hints.length ? `: problema com ${esc(hints.join(", "))}` : ""}</p>
-        ${r.reason ? `<p class="err-hint"><b>Motivo da Bilibili:</b> <span lang="zh">${esc(r.reason)}</span> <a href="${tr}" target="_blank" rel="noopener">Traduzir</a></p>` : ""}
+        ${r.reason ? `<p class="err-hint"><b>Motivo da Bilibili:</b> ${REVIEW_PT.some(([re]) => re.test(r.reason)) ? `${esc(reviewWhy(r))} ` : ""}<span lang="zh"${REVIEW_PT.some(([re]) => re.test(r.reason)) ? ' class="muted"' : ""}>${esc(r.reason)}</span> <a href="${tr}" target="_blank" rel="noopener">Traduzir</a></p>` : ""}
         <p class="err-hint">Corrija no painel da Bilibili (编辑) e reenvie por lá, ou ajuste aqui e use Enviar de novo.</p>
         <div class="row wrap" style="margin-top:8px">
           <a class="btn ghost small" href="https://member.bilibili.com/platform/upload-manager/article" target="_blank" rel="noopener">${icon("external")}Abrir no painel da Bilibili</a>
@@ -1590,9 +1603,7 @@ function waitAction(el) {
     return;
   }
   if (act === "goto-wait") {
-    state.filter = "waiting";
-    localStorage.setItem("yt2bili.filter", state.filter);
-    render();
+    setFilter("waiting");
     return;
   }
   const key = el.closest("[data-wblock]")?.dataset.wblock;
@@ -1611,7 +1622,7 @@ function waitAction(el) {
   }
 }
 
-/** Painel de números no topo: cada um leva ao filtro ou à página certa. */
+/** Números do topo: no celular viram atalhos; no computador entram na linha de situação. */
 function renderStats() {
   const all = state.queue.items;
   const pend = all.filter(FILTERS.active).length;
@@ -1619,34 +1630,9 @@ function renderStats() {
   const pct = up.length && typeof state.progress?.percent === "number" ? ` · ${Math.round(state.progress.percent)}%` : "";
   const week = all.filter((i) => i.status === "done" && i.uploaded_at && Date.now() - new Date(i.uploaded_at).getTime() < 7 * DAY).length;
   const cuts = state.shorts.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "done").length, 0);
-  // Número zero fica cinza (não parece erro) e cada cartão tem ícone e texto próprios, não só cor
-  const card = (key, n, label, ic, cls, attrs, tag = "button") =>
-    `<${tag} ${tag === "button" ? 'type="button" ' : ""}class="stat ${cls}${n ? "" : " zero"}" ${attrs}>
-      <span class="stat-top"><b data-k="${key}">${n}</b>${icon(ic)}</span><span>${label}</span></${tag}>`;
-  const vals = { pend, up: up.length, week, cuts };
+  state.counts = { pend, up: up.length, week, cuts };
   M.setCuts(state.shorts.reduce((n, j) => n + (j.clips || []).filter((c) => c.status === "suggested" && !c.saved_at).length, 0));
-  if (M.on()) { state.statVals = null; $("#stats").innerHTML = phoneStats(vals, pct); return; }
-  $("#stats").innerHTML =
-    card("pend", pend, pend ? `pendente${pend === 1 ? "" : "s"}` : "nada pendente", "clock", "s-pend", 'data-goto="active"') +
-    card("up", up.length, up.length ? `enviando${pct}` : "nada subindo agora", "up", "s-busy", 'data-goto="active"') +
-    card("week", week, `publicado${week === 1 ? "" : "s"} na semana`, "check", "s-done", 'data-goto="done"') +
-    card("cuts", cuts, `corte${cuts === 1 ? "" : "s"} pronto${cuts === 1 ? "" : "s"}`, "cut", "s-cuts", 'href="shorts.html"', "a");
-  // Os números contam até o valor novo quando mudam
-  const prev = state.statVals;
-  state.statVals = vals;
-  if (!prev || reduceMotion()) return;
-  for (const [k, to] of Object.entries(vals)) {
-    const from = prev[k];
-    if (from === to) continue;
-    const el = $(`#stats [data-k="${k}"]`);
-    const t0 = performance.now();
-    const step = (t) => {
-      const f = Math.min(1, (t - t0) / 450);
-      el.textContent = Math.round(from + (to - from) * (1 - (1 - f) ** 3));
-      if (f < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
+  $("#stats").innerHTML = M.on() ? phoneStats(state.counts, pct) : "";
 }
 
 /** Título da aba e ícone com ponto rosa enquanto algo está subindo. */
@@ -1694,7 +1680,8 @@ const storyUrl = (i) => `stories.html?url=${encodeURIComponent(i.url)}&modelo=no
 
 /** Vídeo enviado, no computador: uma linha. "Detalhes" abre o cartão completo no lugar. */
 function doneRowHtml(i) {
-  const bad = ["rejected", "blocked", "failed"].includes(i.review?.kind) || busyTarget(i) || Object.values(i.targets || {}).some((t) => t?.status === "error");
+  const refused = ["rejected", "blocked", "failed"].includes(i.review?.kind);
+  const bad = busyTarget(i) || Object.values(i.targets || {}).some((t) => t?.status === "error");
   if (i.status !== "done" || bad || state.openRow === i.id) {
     return state.openRow === i.id ? itemHtml(i).replace('<div class="btns">', `<div class="btns"><button type="button" class="ghost small" data-act="row">${icon("up2")}Fechar detalhes</button>`) : itemHtml(i);
   }
@@ -1705,7 +1692,8 @@ function doneRowHtml(i) {
   return `<article class="item drow${state.selected.has(i.id) ? " sel" : ""}" data-id="${esc(i.id)}" aria-labelledby="t-${esc(i.id)}">
       <label class="pick" title="Selecionar (Shift+clique marca um intervalo)"><input type="checkbox" data-pick${state.selected.has(i.id) ? " checked" : ""}><span class="sr-only">Selecionar ${esc(title)}</span></label>
       <div class="thumb${thumb ? "" : " noimg"}">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">` : ""}</div>
-      <h3 id="t-${esc(i.id)}" title="${esc(title)}">${i.kind === "short" ? `<span class="wbadge kind-short">Short</span> ` : ""}${i.origin === "editor" ? `<span class="wbadge kind-editor">Editor</span> ` : ""}${esc(title)}</h3>
+      <div class="drow-t"><h3 id="t-${esc(i.id)}" title="${esc(title)}">${i.kind === "short" ? `<span class="wbadge kind-short">Short</span> ` : ""}${i.origin === "editor" ? `<span class="wbadge kind-editor">Editor</span> ` : ""}${esc(title)}</h3>${refused ? `<small class="drow-why">${esc(reviewWhy(i.review) || "A Bilibili não disse o motivo")}</small>` : ""}</div>
+      ${viewsHtml(i) || "<span></span>"}
       <span class="muted small drow-day">${day}</span>
       ${badgeHtml(rl.replace(" na Bilibili", ""), rc, ri)}
       <div class="btns">
@@ -1724,8 +1712,12 @@ function render() {
     state.filterChecked = true;
     if (state.filter === "active" && !all.some(FILTERS.active) && all.some(FILTERS.waiting)) state.filter = "waiting";
   }
-  for (const k of Object.keys(FILTERS)) $(`#cnt-${k}`).textContent = all.filter(FILTERS[k]).length;
-  document.querySelectorAll(".seg [data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.filter)));
+  for (const b of document.querySelectorAll(".seg [data-filter]")) {
+    const k = b.dataset.filter, n = all.filter(FILTERS[k]).length, on = !state.q && k === state.filter;
+    b.setAttribute("aria-pressed", String(on));
+    $(`#cnt-${k}`).textContent = n || ""; // zero não aparece; aba vazia também não, a não ser a aberta
+    b.hidden = !n && k !== "all" && k !== state.filter;
+  }
   document.querySelectorAll(".view-toggle [data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
   renderStats();
   updateTabStatus();
@@ -1735,15 +1727,15 @@ function render() {
   renderRecent();
   renderSuggest();
   renderYtShorts();
-  let items = [...all].reverse().filter(FILTERS[state.filter] || FILTERS.active);
+  renderSide();
   const phone = M.on();
-  phoneQueueTools(all);
-  items = phoneFilter(items);
+  phoneQueueTools();
+  const items = doneFilter([...all].reverse().filter(FILTERS[state.filter] || FILTERS.active));
   const box = $("#queue");
   box.setAttribute("aria-busy", "false");
   box.classList.toggle("grid", state.view === "grid" && !phone);
   // Movimento: só quando a lista mudou de verdade (entrou, saiu ou mudou de status)
-  const sig = `${phone}|${state.q || ""}|${state.shown || 0}|${state.filter}|${state.view}|${localStorage.getItem(WAIT_OPEN_KEY) || ""}|` + items.map((i) => `${i.id}:${i.status}`).join(",");
+  const sig = `${phone}|${state.q || ""}|${state.shown || 0}|${state.filter}|${state.dgame}|${state.dsit}|${state.view}|${localStorage.getItem(WAIT_OPEN_KEY) || ""}|` + items.map((i) => `${i.id}:${i.status}`).join(",");
   const changed = state.sig !== undefined && state.sig !== sig;
   state.sig = sig;
   const prevIds = state.seenIds;
@@ -1768,12 +1760,10 @@ function render() {
     if (!state.vtNames) return paint(html);
     try { document.startViewTransition(() => paint(html)); } catch (_) { paint(html); }
   };
-  if (!items.length) {
-    show(state.q ? `<p class="muted m-none">Nenhum vídeo com "${esc(state.q)}" no nome.</p>` : emptyHtml());
-    return;
-  }
   const rows = phone ? phoneItemHtml : state.view === "grid" ? itemHtml : doneRowHtml; // Enviados: uma linha por vídeo
-  if (state.filter === "done") { show(phoneDoneHtml(items, rows)); return; }
+  if (state.q) { show(searchHtml(rows)); return; }
+  if (!items.length) { show(emptyHtml()); return; }
+  if (state.filter === "done") { show(doneListHtml(items, rows)); return; }
   // Agrupa por situação; um vídeo entra só no primeiro grupo que combina
   const left = new Set(items);
   const html = [];
@@ -1801,11 +1791,11 @@ async function refresh() {
   $("#btn-refresh").classList.add("loading");
   try {
     await flushOutbox();
-    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList(), loadRecent(), loadSuggest(), loadYtShorts()]);
+    await Promise.all([loadQueue(), loadShorts(), loadCatalog().catch(() => {}), loadBiliList(), loadRecent(), loadSuggest(), loadYtShorts(), loadViews()]);
     if (state.queue.items.some((i) => i.status === "uploading" || busyTarget(i))) await loadProgress();
     if (catalog.requests.some((r) => r.status === "ready") && !profiles.loaded) await loadProfiles().catch(() => { profiles.loaded = true; });
     state.lastRefresh = Date.now();
-    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw, recent: recent.data, suggest: sug.data, ytshorts: yts.data });
+    cachePut("fila", { queue: state.raw, shorts: state.shorts, bili: bili.raw, recent: recent.data, suggest: sug.data, ytshorts: yts.data, views: { map: views.map, at: views.at } });
     state.tokenBad = false;
     state.offline = false;
     await loadRuns();
@@ -1899,6 +1889,30 @@ async function addUrls() {
   }
 }
 
+const canReview = (it) => !!it && !["done", "uploading"].includes(it.status);
+
+/** "Revisar e subir": abre a revisão na hora; os vídeos entram na espera por trás. Vários links: um depois do outro. */
+function reviewUrls() {
+  const lines = addLines();
+  const lists = lines.filter(catalogUrl), rest = lines.filter((l) => !youtubeId(l) && !catalogUrl(l));
+  const open = [], fresh = [], skipped = [];
+  for (const vid of new Set(lines.map(youtubeId).filter(Boolean))) {
+    const it = queuedByVid(vid), why = dupWhy(it, vid);
+    if (canReview(it)) open.push(vid);
+    else if (why) skipped.push(why);
+    else { open.push(vid); fresh.push({ id: vid, title: oembedTitles.get(vid) || "" }); }
+  }
+  if (!open.length) { toast(skipped.length ? `Nada para revisar: ${skipped[0]}.` : "Cole o link de um vídeo do YouTube.", true); return; }
+  $("#add-urls").value = [...lists, ...rest].join("\n");
+  renderLinkPreviews();
+  if (fresh.length) waitVideos(fresh, { silent: true });
+  const ids = open.map((v) => queuedByVid(v)?.id).filter(Boolean);
+  if (ids.length > 1) state.edList = ids;
+  openEditor(ids[0]);
+  if (lists.length) toast("A playlist ficou na caixa: clique em Pôr na espera para listar os vídeos dela.");
+  else if (skipped.length) toast(`${skipped.length === 1 ? "1 link ficou" : `${skipped.length} links ficaram`} de fora: ${skipped[0]}.`);
+}
+
 /** Remove da lista de espera, com "Desfazer". */
 function removeWaiting(id) {
   const it = state.queue.items.find((x) => x.id === id);
@@ -1931,7 +1945,7 @@ function renderLinkPreviews() {
   const lines = addLines();
   const box = $("#link-previews");
   const seen = new Set();
-  let valid = 0, lists = 0;
+  let valid = 0, lists = 0, review = 0;
   box.innerHTML = lines.slice(0, 20).map((line, n) => {
     const id = youtubeId(line);
     if (!id && catalogUrl(line)) {
@@ -1948,13 +1962,16 @@ function renderLinkPreviews() {
     const dup = !!why;
     seen.add(id);
     if (!dup) valid++;
+    if (!dup || canReview(queuedByVid(id))) review++;
     return `<div class="lnk${dup ? " dup" : ""}" data-line="${n}" data-vid="${esc(id)}">
         <div class="thumb"><img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" onerror="this.parentNode.classList.add('noimg')"></div>
         <div><p class="lnk-title clamp">Vídeo do YouTube</p><p class="lnk-sub">${dup ? `${esc(why)}, fica de fora` : esc(id)}</p></div>
         <button type="button" class="ghost icon-only" data-rm="${n}" aria-label="Remover este link">${icon("x")}</button></div>`;
   }).join("");
   $("#add-btn-label").textContent = lists && !valid ? (lists > 1 ? `Listar ${lists} playlists` : "Listar os vídeos")
-    : valid > 1 ? `Pôr ${valid} vídeos na espera` : valid === 1 ? "Pôr 1 vídeo na espera" : "Pôr na lista de espera";
+    : valid > 1 ? `Pôr ${valid} na espera` : "Pôr na espera";
+  $("#add-review-label").textContent = review > 1 ? `Revisar os ${review}` : "Revisar e subir";
+  $("#add-review").disabled = !review;
   box.querySelectorAll("[data-vid]").forEach((el) => {
     fetchYtTitle(el.dataset.vid).then((info) => {
       if (!info || !el.isConnected) return;
@@ -2074,6 +2091,7 @@ function renderProfiles() {
     }).join("")
     : `<span class="muted small">Nenhum perfil ainda. Monte as tags acima e salve como perfil.</span>`;
   $("#prof-save-open").disabled = !editorTags().length;
+  syncGameTags();
   if (M.on()) { phoneProfiles(box); phoneChecklist(); }
 }
 
@@ -2192,17 +2210,63 @@ function fillCategorySelect() {
   ).join("") + `<option value="custom">Outro (digite o número ao lado)</option>`;
 }
 
-/** Marca o botão do jogo que já está no começo do título. */
-function syncGameTags() {
+const GAME_FULL = { WC3: "Warcraft 3", AoE2: "Age of Empires 2", AoM: "Age of Mythology", AoE3: "Age of Empires 3", AoE4: "Age of Empires 4", SC2: "StarCraft 2", BFME2: "Battle for Middle-earth 2" };
+/** O jogo que está no começo do título: [nome, prefixo], ou null. */
+const titleGame = () => {
   const t = $("#ed-title").value.trimStart();
-  document.querySelectorAll("#ed-game-tags [data-gtag]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(t.startsWith(GAME_TAG_ALL[Number(b.dataset.gtag)][1]))));
+  return GAME_TAG_ALL.filter(([, p]) => t.startsWith(p)).sort((a, b) => b[1].length - a[1].length)[0] || null;
+};
+const gameName = (g) => (g ? GAME_FULL[g[0]] || g[0] : "");
+
+/** Marca o jogo do título e resume o que ele pôs (prefixo e tags). */
+function syncGameTags() {
+  const g = titleGame();
+  document.querySelectorAll("#ed-game-tags [data-gtag]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gtag === "none" ? !g : GAME_TAG_ALL[Number(b.dataset.gtag)] === g)));
+  $("#ed-game-name").textContent = g ? `Jogo: ${gameName(g)}` : "Jogo: nenhum";
+  $("#ed-game-sub").textContent = gameSummary(g);
   // Com a lista fechada, o botão mostra o jogo da lista que está no título
   const btn = $("#ed-game-more-btn");
   if (!btn) return;
-  const on = GAME_TAG_MORE.find(([, p]) => t.startsWith(p));
+  const on = GAME_TAG_MORE.includes(g) ? g : null;
   btn.setAttribute("aria-pressed", String(!!on));
   btn.querySelector(".gt-more-label").textContent = on ? `Outros: ${on[0]}` : `Outros jogos (${GAME_TAG_MORE.length})`;
+}
+function gameSummary(g) {
+  if (!g) return "título sem o nome do jogo";
+  const p = profiles.list[profileForTitle()];
+  const mine = !!p && parseTags(p.tags.join(",")).join(",").toLowerCase() === editorTags().join(",").toLowerCase();
+  return `${g[1]} no título${mine ? ` e ${p.tags.length} tags` : p ? "; tags mudadas por você" : "; sem tags salvas para ele"}`;
+}
+
+/** Escolhe o jogo: troca o prefixo do título e põe as tags salvas dele, de uma vez. */
+function applyGame(key) {
+  const el = $("#ed-title"), before = { title: el.value, desc: $("#ed-desc").value, tags: editorTags(), mine: state.tagsMine, prof: state.autoProf };
+  const old = profiles.list.find((p) => parseTags(p.tags.join(",")).join(",").toLowerCase() === before.tags.join(",").toLowerCase());
+  const g = key === "none" ? null : GAME_TAG_ALL[Number(key)], cur = titleGame();
+  state.tagsMine = true; // as tags são postas aqui embaixo, não pelo preenchimento automático
+  if (g !== cur) putTitle(fitTitle(toggleGamePrefix(el.value, (g || cur)[1])).title);
+  const p = g && profiles.list[profileForTitle()];
+  if (p) { state.autoProf = p; setEditorTags(parseTags(p.tags.join(","))); } else if (old) { state.autoProf = null; setEditorTags([]); }
+  state.tagsMine = !p;
+  renderAutoTags();
+  syncGameTags();
+  renderRows();
+  phoneChecklist();
+  toggleGamePanel(false);
+  toast(!g ? "Tirei o jogo do título." : p ? `${gameName(g)}: título e ${p.tags.length} tags trocados.` : `${gameName(g)} no título. Ainda não há tags salvas para ele: escreva as tags e salve em Jogo.`, { action: { label: "Desfazer", fn: () => {
+    putTitle(before.title);
+    $("#ed-desc").value = before.desc;
+    setEditorTags(before.tags);
+    state.tagsMine = before.mine;
+    state.autoProf = before.prof;
+    renderAutoTags();
+    renderRows();
+  } } });
+}
+function toggleGamePanel(open) {
+  open ??= !$("#ed-game-panel").classList.contains("open");
+  $("#ed-game-panel").classList.toggle("open", open);
+  $("#ed-game").setAttribute("aria-expanded", String(open));
 }
 
 /** Abre ou fecha a lista com todos os outros jogos do canal. */
@@ -2444,6 +2508,8 @@ function openEditor(id, fresh = false) {
   }
   $("#ed-error").classList.add("hidden");
   document.querySelectorAll("#editor [data-row]").forEach((b) => { b.classList.remove("has-error"); toggleRow(b.dataset.row, false); });
+  toggleGamePanel(false);
+  $(".ed-menu").open = false;
   selectTab("texto");
   $("#ed-approve").textContent = it.status === "ready" ? "Salvar (continua aprovado)"
     : it.status === "done" ? "Salvar" : it.status === "waiting" ? "Aprovar e começar" : "Salvar e aprovar envio";
@@ -2456,6 +2522,7 @@ function openEditor(id, fresh = false) {
     state.edNav = state.edList || visibleIds(); // ordem da lista (ou dos selecionados) no momento em que o editor abriu
     state.edList = null;
     $("#editor").showModal();
+    $("#ed-heading").focus({ preventScroll: true }); // senão o foco cai no botão de trocar a capa
   }
   renderEditorNav();
   autoTags();
@@ -2515,6 +2582,8 @@ function renderEditorNav() {
   const b = $("#ed-approve-next");
   b.classList.toggle("hidden", !withNext);
   b.firstChild.textContent = st === "ready" ? "Salvar e ir para o próximo" : "Aprovar e ir para o próximo";
+  if (withNext && st !== "ready") $("#ed-approve").textContent = "Só aprovar";
+  $("#ed-keys").textContent = st === "done" ? "Ctrl+Enter salva" : `Ctrl+Enter ${st === "ready" ? "salva" : "aprova"}${withNext ? " e abre o próximo" : ""}`;
   // Com "ir para o próximo" à mostra, o botão de aprovar simples fica secundário
   $("#ed-approve").classList.toggle("primary", !withNext);
   $("#ed-approve").classList.toggle("ghost", withNext);
@@ -2550,25 +2619,24 @@ function editorError(msg, tab, field) {
  * Lê a thumb para a memória assim que ela é escolhida. No Android o acesso ao arquivo pode acabar
  * antes de aprovar (NotReadableError), então o arquivo original não pode ser guardado para depois.
  */
-async function pickCover() {
+async function pickCover(file) {
   const input = $("#ed-cover-file");
-  const file = input.files[0];
   const reading = file ? {} : null; // identifica esta escolha: outra imagem ou outro vídeo a cancela
   state.coverFile = null;
   state.coverReading = reading;
   $("#ed-error").classList.add("hidden");
   $('[data-row="thumb"]').classList.remove("has-error");
   syncEditorVisibility();
-  if (!file) return;
+  if (!file) return false;
   let error = null;
   if (file.size > 20 * 1024 * 1024) error = "Imagem muito grande (máx. 20 MB).";
   else {
     try {
-      const copy = new File([await file.arrayBuffer()], file.name, { type: file.type });
-      if (state.coverReading !== reading) return;
+      const copy = new File([await file.arrayBuffer()], file.name || "capa.png", { type: file.type });
+      if (state.coverReading !== reading) return false;
       state.coverFile = copy;
     } catch (_) {
-      if (state.coverReading !== reading) return;
+      if (state.coverReading !== reading) return false;
       error = "O aparelho não deixou abrir essa imagem. Escolha de novo; se ela estiver na nuvem (Google Fotos, Drive), baixe a imagem antes.";
     }
   }
@@ -2578,6 +2646,50 @@ async function pickCover() {
     editorError(error, "thumb", "#ed-cover-file");
   }
   syncEditorVisibility();
+  return !error;
+}
+
+/** Capa nova colada, arrastada ou escolhida tocando na prévia; com Desfazer. */
+async function swapCover(file) {
+  const it = state.editing;
+  if (!it || !file) return;
+  if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) { toast("Use uma imagem JPG, PNG ou WebP.", true); return; }
+  const before = { mode: radio("ed-cover"), file: state.coverFile };
+  const after = () => { syncEditorVisibility(); renderRows(); phoneChecklist(); };
+  radio("ed-cover", "custom");
+  const ok = await pickCover(file);
+  if (state.editing !== it) return;
+  if (!ok) { radio("ed-cover", before.mode); state.coverFile = before.file; after(); return; }
+  after();
+  toast("Capa trocada.", { action: { label: "Desfazer", fn: () => {
+    if (state.editing !== it) { toast("A revisão desse vídeo já foi fechada.", true); return; }
+    radio("ed-cover", before.mode);
+    state.coverFile = before.file;
+    after();
+  } } });
+}
+
+function initCoverSwap() {
+  const dlg = $("#editor"), box = $("#ed-cover-drop");
+  const image = (dt) => [...(dt?.files || [])].find((f) => f.type.startsWith("image/"));
+  const input = document.createElement("input");
+  Object.assign(input, { type: "file", accept: "image/jpeg,image/png,image/webp" });
+  input.onchange = () => { swapCover(input.files[0]); input.value = ""; };
+  box.addEventListener("click", () => input.click());
+  document.addEventListener("paste", (e) => {
+    const f = dlg.open && image(e.clipboardData);
+    if (f) { e.preventDefault(); swapCover(f); }
+  });
+  // Soltar em qualquer ponto da revisão vale: errar o alvo abriria a imagem no lugar do site
+  dlg.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); box.classList.add("over"); } });
+  dlg.addEventListener("dragleave", (e) => { if (!dlg.contains(e.relatedTarget)) box.classList.remove("over"); });
+  dlg.addEventListener("drop", (e) => {
+    box.classList.remove("over");
+    if (!e.dataTransfer.files.length) return;
+    e.preventDefault();
+    const f = image(e.dataTransfer);
+    if (f) swapCover(f); else toast("Solte um arquivo de imagem.", true);
+  });
 }
 
 async function saveEditor(approve, goNext = false) {
@@ -2964,6 +3076,7 @@ function init() {
     toast("Token apagado deste navegador.");
   };
   $("#add-btn").onclick = addUrls;
+  $("#add-review").onclick = reviewUrls;
   initPhoneSections();
   initPhoneQueue();
   initPhoneEditor();
@@ -2971,9 +3084,12 @@ function init() {
   initRecent();
   initSuggest();
   initYtShorts();
+  restorePlace();
+  initList();
   $("#btn-refresh").onclick = refresh;
   // Faixa de situação: "Ver" leva ao grupo certo da lista
   $("#strip").addEventListener("click", (e) => {
+    if (e.target.closest("[data-goto]")) { setFilter(e.target.closest("[data-goto]").dataset.goto); return; }
     const b = e.target.closest("[data-strip]");
     if (!b) return;
     if (b.dataset.strip === "attn-ok") {
@@ -2987,10 +3103,8 @@ function init() {
       return;
     }
     const attnDone = b.dataset.strip === "attn" && state.queue.items.some((i) => needsAttention(i) && i.status === "done");
-    state.filter = b.dataset.strip === "wait" ? "waiting" : attnDone ? "all" : "active";
-    localStorage.setItem("yt2bili.filter", state.filter);
-    render();
-    const g = $(`#queue .grp[data-grp="${b.dataset.strip === "attn" ? "error" : "waiting"}"]`) || $("#queue-wrap");
+    setFilter(attnDone ? "all" : "active");
+    const g = $('#queue .grp[data-grp="error"]') || $("#queue-wrap");
     g.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
   });
   // Seleção: caixinha em cada vídeo, Shift+clique marca o intervalo
@@ -3021,9 +3135,7 @@ function init() {
   $("#stats").addEventListener("click", (e) => {
     const b = e.target.closest("[data-goto]");
     if (!b) return;
-    state.filter = b.dataset.goto;
-    localStorage.setItem("yt2bili.filter", state.filter);
-    render();
+    setFilter(b.dataset.goto);
     $("#queue-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   document.querySelectorAll(".view-toggle [data-view]").forEach((b) => {
@@ -3037,15 +3149,13 @@ function init() {
   $("#add-urls").addEventListener("input", () => { clearTimeout(previewTimer); previewTimer = setTimeout(renderLinkPreviews, 250); growAdd(); });
   // Caixa compacta: uma linha que cresce com os links; Enter adiciona, Shift+Enter quebra a linha
   $("#add-urls").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$("#add-btn").disabled) addUrls(); }
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) reviewUrls(); else if (!$("#add-btn").disabled) addUrls();
   });
   $("#link-previews").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (b) removeLine(Number(b.dataset.rm)); });
   document.querySelectorAll(".seg [data-filter]").forEach((b) => {
-    b.onclick = () => {
-      state.filter = b.dataset.filter;
-      localStorage.setItem("yt2bili.filter", state.filter);
-      render();
-    };
+    b.onclick = () => setFilter(b.dataset.filter);
   });
   // Processar agora: confirma o que vai acontecer, depois mostra o andamento no próprio botão
   $("#btn-run").setAttribute("aria-haspopup", "dialog");
@@ -3137,11 +3247,12 @@ function init() {
     updateCounters();
   });
   $("#ed-title").addEventListener("input", updatePreview);
-  // Botões de jogo: põem (ou trocam, ou tiram) o 【jogo】 no começo do título
+  // Botões de jogo: trocam o 【jogo】 no começo do título e as tags
   $("#ed-game-tags").innerHTML = GAME_TAG_BUTTONS.map(([name, p], i) =>
     `<button type="button" class="ghost small game-tag" data-gtag="${i}" aria-pressed="false" title="Pôr ${p} no começo do título">`
     + `<b>${name}</b> <span lang="zh">${p.slice(1, -1)}</span></button>`).join("")
     // Os outros jogos do canal ficam escondidos atrás de um botão; abrindo, aparecem numa lista corrida
+    + `<button type="button" class="ghost small game-tag" data-gtag="none" aria-pressed="false">Sem jogo</button>`
     + `<button type="button" class="ghost small game-tag game-tags-toggle" id="ed-game-more-btn" aria-expanded="false" aria-controls="ed-game-more">`
     + `<span class="gt-more-label">Outros jogos (${GAME_TAG_MORE.length})</span> <span aria-hidden="true">▾</span></button>`
     + `<p class="game-tags-more" id="ed-game-more" hidden>` + GAME_TAG_MORE.map(([name, p], i) =>
@@ -3150,12 +3261,10 @@ function init() {
   $("#ed-game-tags").addEventListener("click", (e) => {
     if (e.target.closest("#ed-game-more-btn")) return toggleGameMore();
     const b = e.target.closest("[data-gtag]");
-    if (!b) return;
-    const el = $("#ed-title");
-    state.titleBefore = el.value;
-    el.value = fitTitle(toggleGamePrefix(el.value, GAME_TAG_ALL[Number(b.dataset.gtag)][1])).title;
-    el.dispatchEvent(new Event("input", { bubbles: true })); // descrição acompanha, contador, prévia
+    if (b) applyGame(b.dataset.gtag);
   });
+  $("#ed-game").onclick = () => toggleGamePanel();
+  initCoverSwap();
   $("#ed-publish").addEventListener("input", updatePreview);
   // "Mais opções": cada linha abre a parte dela; o resumo acompanha o que mudar
   $("#ed-form").addEventListener("click", (e) => {
@@ -3179,13 +3288,18 @@ function init() {
   document.querySelectorAll('input[name="ed-copyright"], input[name="ed-cover"], input[name="ed-when"]')
     .forEach((r) => r.addEventListener("change", syncEditorVisibility));
   $("#ed-cover-download").onclick = downloadCover;
-  $("#ed-cover-file").onchange = pickCover;
+  $("#ed-cover-file").onchange = () => pickCover($("#ed-cover-file").files[0]);
   $("#ed-save").onclick = () => saveEditor(false);
   $("#ed-approve").onclick = () => saveEditor(true);
   $("#ed-approve-next").onclick = () => saveEditor(true, true);
   $("#ed-prev").onclick = () => editorGo(-1);
   $("#ed-next").onclick = () => editorGo(1);
   $("#editor").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.repeat) {
+      e.preventDefault();
+      ($("#ed-approve-next").classList.contains("hidden") ? $("#ed-approve") : $("#ed-approve-next")).click();
+      return;
+    }
     if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); editorGo(e.key === "ArrowLeft" ? -1 : 1); }
   });
   $("#editor").addEventListener("close", () => {
@@ -3194,6 +3308,7 @@ function init() {
     document.querySelectorAll("#queue .item.editing").forEach((el) => el.classList.remove("editing"));
   });
   $("#ed-delete").onclick = deleteItem;
+  $(".ed-menu .wb-pop").addEventListener("click", () => { $(".ed-menu").open = false; });
 
   if (state.repo && state.token) {
     // Volta de outra página: mostra a fila da última visita na hora e atualiza em seguida
@@ -3207,9 +3322,10 @@ function init() {
       if (cached.recent) recent.data = cached.recent;
       if (cached.suggest) sug.data = cached.suggest;
       if (cached.ytshorts) yts.data = cached.ytshorts;
-      try { render(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
+      if (cached.views) Object.assign(views, cached.views);
+      try { render(); goToPlace(); } catch (_) { /* a atualização logo abaixo desenha de novo */ }
     }
-    refresh().then(takeShared);
+    refresh().then(() => { goToPlace(); takeShared(); });
     addEventListener("online", refresh);
   } else takeShared();
   // Atualiza sozinho enquanto a aba estiver aberta

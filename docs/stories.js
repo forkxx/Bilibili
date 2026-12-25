@@ -30,6 +30,7 @@ const ICONS_PRESET = [
 const ICON_CUSTOM_BOX = [422, 27, 180, 180]; // cobre o buraco do hexágono (444–580 × 37–196)
 const ICON_HIT = [430, 20, 594, 212];
 const LINK_BOX = { x: 272, y: 1058, w: 584, h: 74 };
+const SHOWN = 9; // capas à mostra no começo (e a cada "Mostrar mais")
 const FORMATS = { story: { w: 1080, h: 1920 }, orig: { w: W, h: H } };
 
 const $ = (s) => document.querySelector(s);
@@ -41,7 +42,7 @@ const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
   tpl: store.get("tpl", "vivo"), modelos: {}, ext: {}, thumb: null, thumbName: "story",
   icon: null, iconId: store.get("icon", "warcraft"), iconImgs: {},
-  fmt: store.get("fmt", "story"), link: store.get("link", ""),
+  fmt: store.get("fmt", "story"), link: "", videos: [], shown: SHOWN, vid: null,
   tz: 1, tx: 0, ty: 0, iz: 1, ix: 0, iy: 0,
 };
 const canvas = $("#st-canvas");
@@ -94,14 +95,17 @@ async function fetchBlob(url) {
   return null;
 }
 
-async function useVideo() {
-  const raw = $("#st-video").value.trim();
+async function useVideo(pick = "") {
+  const raw = pick || $("#st-video").value.trim();
   const msg = $("#st-video-msg");
-  if (!raw) { msg.textContent = "Cole um link do YouTube ou escolha um vídeo da fila."; return; }
+  if (!raw) { msg.textContent = "Escolha uma capa ou cole um link do YouTube."; return; }
   const id = youtubeId(raw);
   const btn = $("#st-video-btn");
   btn.disabled = true;
   msg.textContent = "Buscando a thumb…";
+  state.vid = id;
+  renderGrid();
+  if (id) fillFromVideo(id);
   try {
     let urls;
     if (id) urls = ["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"].map((f) => `https://i.ytimg.com/vi/${id}/${f}`);
@@ -114,6 +118,7 @@ async function useVideo() {
       if (i >= 0) best = urls[i];
     }
     const blob = await fetchBlob(best);
+    if (state.vid !== id) return; // já escolheu outro
     if (!blob) { msg.textContent = "Não consegui baixar a thumb. Tente Enviar imagem."; return; }
     setThumb(await blobImg(blob), id || "story");
     msg.textContent = "";
@@ -137,6 +142,7 @@ async function selectIcon(id) {
   state.iconId = p.id;
   store.set("icon", p.id);
   state.iconImgs[p.id] ||= await loadImg(`stories/icons/${p.id}.png`);
+  if (state.iconId !== p.id) return;
   state.icon = state.iconImgs[p.id];
   resetIcon();
   renderIcons();
@@ -309,7 +315,7 @@ async function download() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   } catch (e) {
-    toast(`Não deu para gerar a imagem: ${e.message}`, true);
+    toast("Não deu para gerar a imagem.", { error: true, ms: 15000, action: { label: "Tentar de novo", fn: download } });
   }
 }
 
@@ -318,7 +324,7 @@ async function share() {
     const file = new File([await exportBlob()], fileName(), { type: "image/png" });
     await navigator.share({ files: [file] });
   } catch (e) {
-    if (e.name !== "AbortError") toast(`Não deu para compartilhar: ${e.message}`, true);
+    if (e.name !== "AbortError") toast("Não deu para compartilhar. Baixe a imagem e mande pelo aplicativo.", { error: true, ms: 15000, action: { label: "Baixar", fn: download } });
   }
 }
 
@@ -333,15 +339,63 @@ async function ghJson(path) {
   return res.json();
 }
 
-async function loadQueue() {
-  if (!state.repo || !state.token) return;
-  try {
-    const [q, sent] = await Promise.all([ghJson(QUEUE_PATH), ghJson("queue/sent.json").catch(() => null)]);
-    const items = joinQueue({ items: q?.items || [] }, sent).items;
-    const seen = new Set();
-    $("#st-queue").innerHTML = [...items].reverse().filter((i) => youtubeId(i.url || "") && !seen.has(i.url) && seen.add(i.url))
-      .map((i) => `<option value="${uiEsc(i.url)}">${uiEsc(i.yt?.title || i.title || i.url)}</option>`).join("");
-  } catch (_) { /* sem fila */ }
+/** Os vídeos para escolher pela capa: os últimos do canal e os da fila, do mais novo ao mais antigo, sem Shorts. */
+async function loadVideos() {
+  const saved = cacheGet("stories-videos");
+  if (saved) { state.videos = saved; renderGrid(); }
+  if (!state.repo || !state.token) { renderGrid(); return; }
+  const none = () => null;
+  const [yt, q, sent] = await Promise.all([ghJson("data/youtube.json").catch(none), ghJson(QUEUE_PATH).catch(none), ghJson("queue/sent.json").catch(none)]);
+  const seen = new Map();
+  const add = (id, title) => { if (id && !seen.has(id)) seen.set(id, { id, title: title || "" }); };
+  (yt?.videos || []).filter((v) => !v.short).forEach((v) => add(v.id, v.title));
+  joinQueue({ items: q?.items || [] }, sent).items.slice().reverse()
+    .filter((i) => !/\/shorts\//.test(i.url || "")).forEach((i) => add(youtubeId(i.url || ""), i.yt?.title || i.title));
+  if (!seen.size) { renderGrid(); return; }
+  state.videos = [...seen.values()];
+  cachePut("stories-videos", state.videos);
+  renderGrid();
+}
+
+function renderGrid() {
+  const list = state.videos.slice(0, state.shown);
+  // O vídeo escolhido continua à vista mesmo se não está entre os primeiros
+  const cur = state.videos.find((v) => v.id === state.vid);
+  if (cur && !list.includes(cur)) list.splice(-1, 1, cur);
+  $("#st-grid").innerHTML = list.map((v) => `<button type="button" role="radio" aria-checked="${v.id === state.vid}" data-yt="${uiEsc(v.id)}" title="${uiEsc(v.title)}">
+      <img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">
+      <span>${uiEsc(v.title || v.id)}</span></button>`).join("");
+  $("#st-more").classList.toggle("hidden", state.videos.length <= state.shown);
+}
+
+// Ícone do hexágono de cada jogo, pelo título do vídeo; os outros jogos de estratégia ficam com a torre
+const GAME_ICONS = [
+  ["warcraft", /warcraft|\bwc3\b|魔兽争霸/i],
+  ["zeus", /age of mythology|\baom\b|神话时代/i],
+  ["elmo", /age of empires\s*(2|ii)\b|\baoe\s*2|帝国时代2/i],
+  ["torre", /age of empires|\baoe|starcraft|\bsc2\b|middle[\s-]*earth|\bbfme|帝国时代|星际争霸|中土之战/i],
+];
+const SHORT_LINK = /^youtu\.be\/[\w-]{11}$/;
+
+/** Preenche o ícone do jogo e o link curto do vídeo. O link do "ao vivo" que você digitou (ex.: Twitch) fica. */
+async function fillFromVideo(id) {
+  if (state.tpl === "novo" || !state.link.trim() || SHORT_LINK.test(state.link.trim())) setLink(`youtu.be/${id}`);
+  let title = state.videos.find((v) => v.id === id)?.title;
+  if (!title) {
+    try {
+      const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`);
+      if (res.ok) title = (await res.json()).title;
+    } catch (_) { /* sem o título: o ícone fica como está */ }
+  }
+  const game = GAME_ICONS.find(([, rx]) => rx.test(title || ""));
+  if (game && state.vid === id) selectIcon(game[0]);
+}
+
+function setLink(text) {
+  state.link = text;
+  $("#st-link").value = text;
+  store.set(`link.${state.tpl}`, text);
+  draw();
 }
 
 // ------------------------------------------------------------------ início
@@ -357,6 +411,10 @@ async function setTpl(tpl, keep = true) {
   state.tpl = TEMPLATES[tpl] ? tpl : "vivo";
   if (keep) store.set("tpl", state.tpl);
   document.querySelectorAll("[data-tpl]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tpl === state.tpl)));
+  // Cada modelo guarda o seu link: o do "ao vivo" costuma ser sempre o mesmo, o do vídeo novo muda
+  const own = store.get(`link.${state.tpl}`, state.tpl === "vivo" ? store.get("link", "") : "");
+  state.link = state.vid && (state.tpl === "novo" || !own || SHORT_LINK.test(own)) ? `youtu.be/${state.vid}` : own;
+  $("#st-link").value = state.link;
   try { state.modelos[state.tpl] ||= await loadImg(TEMPLATES[state.tpl]); } catch (_) { toast("Não consegui carregar o modelo.", true); }
   draw();
 }
@@ -369,13 +427,20 @@ function setFmt(fmt) {
 }
 
 async function init() {
-  $("#st-link").value = state.link;
   setFmt(state.fmt);
   renderIcons();
   initDrag();
 
-  $("#st-video-btn").onclick = useVideo;
+  $("#st-video-btn").onclick = () => useVideo();
   $("#st-video").addEventListener("keydown", (e) => { if (e.key === "Enter") useVideo(); });
+  $("#st-grid").onclick = (e) => {
+    const b = e.target.closest("[data-yt]");
+    if (!b) return;
+    $("#st-video").value = "";
+    useVideo(b.dataset.yt);
+    document.querySelector(`[data-yt="${CSS.escape(b.dataset.yt)}"]`)?.focus({ preventScroll: true });
+  };
+  $("#st-more").onclick = () => { state.shown += SHOWN; renderGrid(); };
   $("#st-video").addEventListener("change", () => { if (youtubeId($("#st-video").value)) useVideo(); });
   $("#st-thumb-file").onchange = (e) => readFile(e.target, setThumb);
   $("#st-icon-file").onchange = (e) => readFile(e.target, (img) => { state.icon = img; state.iconId = "custom"; resetIcon(); renderIcons(); });
@@ -391,7 +456,7 @@ async function init() {
     [state.ix, state.iy] = clampPan(state.icon, b[2], b[3], state.iz, state.ix, state.iy);
     draw();
   };
-  $("#st-link").oninput = (e) => { state.link = e.target.value; store.set("link", state.link); draw(); };
+  $("#st-link").oninput = (e) => { state.link = e.target.value; store.set(`link.${state.tpl}`, state.link); draw(); };
   document.querySelectorAll("[data-tpl]").forEach((b) => { b.onclick = () => setTpl(b.dataset.tpl); });
   document.querySelectorAll("[data-fmt]").forEach((b) => { b.onclick = () => setFmt(b.dataset.fmt); });
   $("#st-reset").onclick = () => {
@@ -416,8 +481,8 @@ async function init() {
 
   // stories.html?url=<link do YouTube> já abre com a thumb do vídeo
   const pre = params.get("url");
-  if (pre) { $("#st-video").value = pre; useVideo(); }
-  loadQueue();
+  if (pre) useVideo(pre);
+  loadVideos();
 }
 
 init();

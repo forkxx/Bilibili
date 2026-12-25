@@ -216,7 +216,7 @@ function uploadClip(pid, cid, file) {
     } catch (e) {
       st.error = e.message;
       renderClips();
-      toast(`Falhou ao enviar "${file.name}": ${e.message}`, true);
+      failToast(e, () => uploadClip(pid, cid, file), `Falhou ao enviar "${file.name}"`);
     }
   });
 }
@@ -247,7 +247,7 @@ async function addFiles(files) {
     added.forEach((c, i) => uploadClip(p.id, c.id, fresh[i][1]));
     resume.forEach(([c, f]) => uploadClip(p.id, c.id, f));
     if (resume.length) toast(`Continuando ${resume.length} envio(s) de onde parou.`);
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, () => addFiles(vids)); }
 }
 
 function setLocal(cid, file) {
@@ -271,7 +271,7 @@ async function addLink() {
     toast("Link adicionado. O GitHub vai baixar e medir o vídeo.");
     render();
     poll();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, addLink); }
 }
 
 // ------------------------------------------------------------------ medições e sugestão
@@ -463,7 +463,7 @@ async function savePlan() {
     if (state.dirty) state.saveTimer = setTimeout(savePlan, 2000);
   } catch (e) {
     $("#save-state").textContent = "Não salvou";
-    toast(e.message, true);
+    failToast(e, savePlan, "A edição não foi salva");
   } finally { state.saving = false; }
 }
 
@@ -672,6 +672,9 @@ function renderClips() {
   if (!p) return;
   const clips = p.clips || [];
   const ready = clips.filter((c) => c.status === "ready");
+  // Tudo medido: os brutos se recolhem e a edição fica no alto (mudou de situação, abre ou fecha de novo)
+  const pending = !clips.length || ready.length < clips.length || p.status !== "ready";
+  if (state.rawOpen !== `${p.id}:${pending}`) { state.rawOpen = `${p.id}:${pending}`; $("#raw").open = pending; }
   $("#raw-sum").textContent = clips.length ? `${clips.length} bruto(s)${ready.length ? ` · ${fmtLen(ready.reduce((t, c) => t + (c.duration || 0), 0))} de material pronto` : ""}` : "";
   $("#clips").innerHTML = clips.map((c, i) => `<li class="ed-clip">
       <span class="ed-dot" style="background:${clipColor(c.id)}" aria-hidden="true"></span>
@@ -704,7 +707,6 @@ function renderSug() {
   const p = proj();
   const ready = (p.clips || []).filter((c) => c.status === "ready");
   $("#sug").classList.toggle("hidden", !ready.length);
-  $("#out").classList.toggle("hidden", !ready.length);
   if (!ready.length) return;
   if (!state.plan) {
     if (p.plan) state.plan = JSON.parse(JSON.stringify(p.plan));
@@ -812,6 +814,8 @@ function renderTab() {
   $("#tab-v").setAttribute("aria-pressed", String(!h)); $("#tab-v").setAttribute("aria-selected", String(!h));
   $("#pane-h").classList.toggle("hidden", !h);
   $("#pane-v").classList.toggle("hidden", h);
+  $("#player-h").classList.toggle("hidden", !h);
+  $("#player-v").classList.toggle("hidden", h);
 }
 
 function renderWant() {
@@ -832,6 +836,7 @@ function renderOut() {
   $("#out-go").disabled = busy;
   if (state.plan) renderWant();
   const o = r.outputs || {};
+  $("#out").classList.toggle("hidden", !o.h && !(o.v || []).length);
   const stale = r.done_at && state.plan?.updated_at && state.plan.updated_at > r.done_at;
   const q = p.queued || {};
   const card = (key, out, label, vertical) => `<article class="ed-file${vertical ? " v" : ""}">
@@ -860,7 +865,7 @@ async function createProject() {
       `novo projeto ${id}`);
     $("#new-name").value = "";
     openProject(id);
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, createProject); }
 }
 
 function openProject(id) {
@@ -923,7 +928,7 @@ async function onClipAction(b) {
       if (f) uploadClip(p.id, cid, f);
     }
     render();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, () => onClipAction(b)); }
 }
 
 function onSegInput(el) {
@@ -1049,7 +1054,7 @@ async function requestRender() {
     toast("Pedido enviado. O GitHub corta e monta os vídeos; o 16:9 leva mais ou menos o tempo do vídeo final.");
     render();
     poll();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, requestRender); }
 }
 
 async function sendToQueue(key) {
@@ -1092,7 +1097,7 @@ async function sendToQueue(key) {
     await updateProj(p.id, (x) => { x.queued = { ...(x.queued || {}), [key]: itemId }; }, `${p.id} ${key} na fila`);
     toast("Na lista de espera da fila. Abra a Fila e clique em Subir para revisar título, tags e capa.", { action: { label: "Abrir a fila", fn: () => M.go("./") } });
     renderOut();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, () => sendToQueue(key)); }
 }
 
 // ------------------------------------------------------------------ arquivos guardados no GitHub (apagar)
@@ -1252,7 +1257,7 @@ async function refresh() {
         else if (state.plan) { $("#v-count").textContent = (state.plan.v || []).length; }
       } else render();
     }
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, refresh); }
 }
 
 function poll() {
@@ -1275,12 +1280,12 @@ async function init() {
   $("#projects").addEventListener("click", (e) => { const a = e.target.closest("[data-open]"); if (a) openProject(a.dataset.open); });
   $("#projects").addEventListener("keydown", (e) => { const a = e.target.closest("[data-open]"); if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProject(a.dataset.open); } });
   $("#proj-back").onclick = closeProject;
-  $("#proj-rename").onclick = async () => {
+  const rename = async (name) => {
     const p = proj();
-    const name = prompt("Nome do projeto", p.name || "");
-    if (!name || !name.trim()) return;
-    try { await updateProj(p.id, (x) => { x.name = name.trim().slice(0, 80); }, `renomear ${p.id}`); render(); } catch (e) { toast(e.message, true); }
+    if (!p || !name?.trim()) return;
+    try { await updateProj(p.id, (x) => { x.name = name.trim().slice(0, 80); }, `renomear ${p.id}`); render(); } catch (e) { failToast(e, () => rename(name)); }
   };
+  $("#proj-rename").onclick = () => rename(prompt("Nome do projeto", proj().name || ""));
   $("#proj-del").onclick = async () => {
     const p = proj();
     if (!confirm(`Excluir o projeto "${p.name}"?\n\nOs brutos, as prévias e os vídeos gerados são apagados do GitHub. Vídeos já mandados para a fila continuam lá.`)) return;
@@ -1291,7 +1296,7 @@ async function init() {
       await closeProject();
       toast("Projeto sendo excluído. Os arquivos somem em alguns minutos.");
       poll();
-    } catch (e) { toast(e.message, true); }
+    } catch (e) { failToast(e, () => $("#proj-del").click()); }
   };
 
   // brutos
@@ -1398,7 +1403,7 @@ async function init() {
       await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
       toast("Processamento disparado. Começa em alguns segundos.");
       poll();
-    } catch (e) { toast(e.message, true); }
+    } catch (e) { failToast(e, () => $("#btn-run").click()); }
   };
   addEventListener("beforeunload", (e) => {
     if (state.up.size || state.dirty) { savePlan(); e.preventDefault(); e.returnValue = ""; }
@@ -1407,9 +1412,11 @@ async function init() {
   const cached = cacheGet("editor");
   if (cached) state.data = cached;
   const pre = new URLSearchParams(location.search).get("p");
-  if (pre) state.cur = pre;
+  // Sem nada guardado o projeto do endereço ainda não existe aqui: espera a leitura para abrir
+  if (state.data.items.some((p) => p.id === pre)) state.cur = pre;
   render();
   await refresh();
+  if (pre && !cached) state.cur = pre;
   render();
   const showStore = () => { if (location.hash === "#arquivos" && !state.cur) { $("#store").open = true; $("#store").scrollIntoView(); } };
   showStore();

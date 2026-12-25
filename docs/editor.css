@@ -99,12 +99,32 @@ h3.ed-sub { font-size: 14px; }
 .ed-chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 .ed-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ed-times label { margin: 0; }
-.ed-times input { width: 88px; margin: 0; padding: 4px 8px; min-height: 32px; font-variant-numeric: tabular-nums; }
+#proj .ed-times input { width: 88px; margin: 0; padding: 4px 8px; min-height: 32px; font-variant-numeric: tabular-nums; }
 .ed-sacts { display: flex; align-items: center; gap: 2px; }
 .ed-keep { margin: 0 6px; display: inline-flex; }
 
-.ed-vwrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
-.ed-vside { display: grid; gap: 8px; }
+/* A edição: no computador a prévia e o "Gerar vídeos" ficam parados à esquerda e os trechos rolam à direita */
+.ed-work, .ed-left { display: grid; gap: 12px; }
+.ed-right { min-width: 0; }
+.ed-right .ed-sub:first-child { margin-top: 0; }
+.ed-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+#v-add { margin-top: 8px; }
+@media (min-width: 1000px) {
+  .ed-work { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); gap: 22px; align-items: start; }
+  .ed-left { position: sticky; top: 76px; max-height: calc(100vh - 88px); overflow: auto; align-content: start; scrollbar-width: thin; }
+  .ed-left .ed-tabs { margin: 0; }
+  .ed-stage.v { max-width: min(300px, calc((100vh - 400px) * .5625)); margin: 0 auto; }
+  .ed-go .ed-want { max-height: 96px; overflow: auto; }
+  .ed-go #out-go { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 999px) {
+  .ed-left { display: contents; }
+  .ed-go { order: 3; }
+  .ed-stage.v { margin: 0 auto; }
+}
+.ed-raw > summary { cursor: pointer; }
+.ed-raw > summary h2 { display: inline; margin: 0; }
+.ed-raw:not([open]) { padding-top: 12px; padding-bottom: 12px; }
 .ed-short { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
 .ed-short.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .ed-short label { margin: 0; }
@@ -114,7 +134,7 @@ h3.ed-sub { font-size: 14px; }
 .ed-range { display: flex; align-items: center; gap: 10px; }
 .ed-range input { flex: 1; }
 
-.ed-want { display: flex; flex-wrap: wrap; margin-bottom: 8px; }
+.ed-want { display: flex; flex-wrap: wrap; }
 .ed-files { display: grid; gap: 12px; margin-top: 14px; }
 .ed-vfiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .ed-file { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
@@ -133,7 +153,6 @@ h3.ed-sub { font-size: 14px; }
   .ed-pcard { grid-template-columns: 110px minmax(0, 1fr); }
   .ed-clip { grid-template-columns: 6px 64px minmax(0, 1fr); }
   .ed-cacts { grid-column: 2 / -1; justify-content: flex-end; }
-  .ed-vwrap { grid-template-columns: 1fr; }
   .ed-stage.v { margin: 0 auto; max-width: 240px; }
   .ed-mrow { grid-template-columns: 1fr; gap: 2px; }
   .ed-seg { grid-template-columns: 26px minmax(0, 1fr); }

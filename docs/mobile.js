@@ -276,7 +276,7 @@ const M = (() => {
   // Aviso por cima da janela aberta (um <dialog> modal cobre e trava o resto da página)
   function toastHost() {
     const box = document.getElementById("toast");
-    if (!box || !on()) return;
+    if (!box) return;
     const host = [...document.querySelectorAll("dialog[open]")].at(-1) || document.body;
     if (box.parentNode !== host) host.appendChild(box);
   }

@@ -40,18 +40,24 @@
       <nav class="pages" aria-label="Páginas">
         <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
         <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
-        <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor</span></a>
-        <a href="stories.html" aria-current="page"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
-        <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
-        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
-        <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+        <details class="nav-menu">
+          <summary><i data-icon="plus"></i><span class="nav-lbl">Criar</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor de vídeo</span></a>
+            <a href="stories.html" aria-current="page"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+            <a href="thumbs.html"><i data-icon="translate"></i><span class="nav-lbl">Thumb em chinês</span></a>
+          </div>
+        </details>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Números</span></a>
+        <details class="nav-menu nav-more">
+          <summary><i data-icon="dots"></i><span class="nav-lbl">Mais</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
+            <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+            <a href="./#configurar"><i data-icon="gear"></i><span class="nav-lbl">Configurar</span></a>
+          </div>
+        </details>
       </nav>
-      <div class="actions">
-        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
-        <div id="more" class="more">
-          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -61,7 +67,7 @@
     <div class="st-layout">
       <section class="card st-form" aria-labelledby="st-h">
         <h2 id="st-h">Imagem para stories</h2>
-        <p class="muted small">Escolha o modelo, o vídeo para a thumb, o ícone do hexágono e o texto do link.
+        <p class="muted small">Toque na capa do vídeo: a thumb, o ícone do jogo e o link curto entram sozinhos.
           Arraste a thumb ou o ícone na prévia para ajustar a posição.</p>
 
         <fieldset class="st-group">
@@ -73,13 +79,14 @@
         </fieldset>
 
         <fieldset class="st-group">
-          <legend>Thumb do vídeo</legend>
-          <label for="st-video" class="sr-only">Link do YouTube ou vídeo da fila</label>
+          <legend>Vídeo</legend>
+          <div id="st-grid" class="st-grid" role="radiogroup" aria-label="Vídeo"></div>
+          <button id="st-more" type="button" class="ghost small hidden">Mostrar mais vídeos</button>
+          <label for="st-video" class="sr-only">Link do YouTube</label>
           <div class="row st-url">
-            <input id="st-video" list="st-queue" placeholder="Link do YouTube ou um vídeo da fila" autocomplete="off">
-            <button id="st-video-btn" type="button" class="primary"><i data-icon="download"></i>Usar thumb</button>
+            <input id="st-video" type="url" inputmode="url" placeholder="Ou cole um link do YouTube" autocomplete="off">
+            <button id="st-video-btn" type="button" class="ghost">Usar</button>
           </div>
-          <datalist id="st-queue"></datalist>
           <div class="row wrap st-sub">
             <label class="btn ghost small st-file"><i data-icon="up"></i>Enviar imagem
               <input id="st-thumb-file" type="file" accept="image/*" class="sr-only"></label>
@@ -101,8 +108,8 @@
         <fieldset class="st-group">
           <legend>Link</legend>
           <label for="st-link" class="sr-only">Texto da caixa do link</label>
-          <input id="st-link" maxlength="60" placeholder="ex.: twitch.tv/seucanal">
-          <p class="muted small">Aparece na caixa com o ícone de corrente. Deixe vazio para pôr o adesivo de link do Instagram por cima.</p>
+          <input id="st-link" maxlength="60" placeholder="ex.: twitch.tv/seucanal" autocomplete="off">
+          <p class="muted small">É o link curto do vídeo escolhido, e dá para trocar. Deixe vazio para pôr o adesivo de link do Instagram por cima.</p>
         </fieldset>
 
         <fieldset class="st-group">
@@ -128,7 +135,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="editor.html">Editor</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a> · <a href="copiar.html">Copiar</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes</a> · <a href="editor.html">Editor de vídeo</a> · <a href="stories.html">Stories</a> · <a href="thumbs.html">Thumb em chinês</a> · <a href="stats.html">Números</a> · <a href="ideias.html">Ideias</a> · <a href="copiar.html">Copiar</a></span>
     </div>
   </footer>
 

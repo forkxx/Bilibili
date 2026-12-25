@@ -39,20 +39,28 @@
       <nav class="pages" aria-label="Páginas">
         <a href="./"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
         <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
-        <a href="editor.html" aria-current="page"><i data-icon="film"></i><span class="nav-lbl">Editor</span></a>
-        <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
-        <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
-        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
-        <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+        <details class="nav-menu">
+          <summary><i data-icon="plus"></i><span class="nav-lbl">Criar</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="editor.html" aria-current="page"><i data-icon="film"></i><span class="nav-lbl">Editor de vídeo</span></a>
+            <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+            <a href="thumbs.html"><i data-icon="translate"></i><span class="nav-lbl">Thumb em chinês</span></a>
+          </div>
+        </details>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Números</span></a>
+        <details class="nav-menu nav-more">
+          <summary><i data-icon="dots"></i><span class="nav-lbl">Mais</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
+            <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+            <a id="link-release" target="_blank" rel="noopener"><i data-icon="download"></i><span class="nav-lbl">Arquivos (release)</span></a>
+            <a id="link-actions" target="_blank" rel="noopener"><i data-icon="external"></i><span class="nav-lbl">Execuções</span></a>
+            <a href="./#configurar"><i data-icon="gear"></i><span class="nav-lbl">Configurar</span></a>
+          </div>
+        </details>
       </nav>
       <div class="actions">
         <button id="btn-run" class="ghost" title="Começa agora a preparar os brutos e gerar os vídeos pedidos"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
-        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
-        <div id="more" class="more">
-          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
-          <a id="link-release" class="btn ghost" target="_blank" rel="noopener"><i data-icon="download"></i>Arquivos (release)</a>
-          <a href="./#configurar" class="btn ghost"><i data-icon="gear"></i>Configurar</a>
-        </div>
       </div>
     </div>
   </header>
@@ -104,11 +112,8 @@
         <button id="proj-del" class="ghost small danger" type="button"><i data-icon="trash"></i>Excluir</button>
       </div>
 
-      <section class="card" aria-labelledby="raw-h">
-        <div class="row space wrap">
-          <h2 id="raw-h">1. Materiais brutos</h2>
-          <span class="muted small" id="raw-sum"></span>
-        </div>
+      <details id="raw" class="card ed-raw" open>
+        <summary><h2 id="raw-h">1. Materiais brutos</h2> <span class="muted small" id="raw-sum"></span></summary>
         <label id="drop" class="ed-drop" for="raw-files">
           <i data-icon="up"></i>
           <span><b>Escolher vídeos</b> ou arrastar para cá<br>
@@ -128,7 +133,7 @@
         <ol id="clips" class="ed-clips"></ol>
         <p class="muted small ed-note"><i data-icon="alert"></i><span>O repositório é público: os brutos, as prévias e os vídeos prontos ficam
           na release <b>editor</b> e podem ser vistos por quem abrir a página de Releases. Ao excluir o projeto, tudo é apagado.</span></p>
-      </section>
+      </details>
 
       <section id="sug" class="card hidden" aria-labelledby="sug-h">
         <div class="row space wrap">
@@ -144,35 +149,24 @@
           <label class="inline"><input type="checkbox" id="opt-hook">Abrir com um gancho (o momento mais forte nos primeiros segundos)</label>
         </div>
         <p id="sug-sum" class="ed-sum"></p>
-        <div class="seg ed-tabs" role="tablist" aria-label="Formato">
-          <button type="button" role="tab" id="tab-h" aria-controls="pane-h" aria-pressed="true" aria-selected="true">Vídeo 16:9 · 1080p</button>
-          <button type="button" role="tab" id="tab-v" aria-controls="pane-v" aria-pressed="false" aria-selected="false">Shorts/Reels 9:16 <b id="v-count">0</b></button>
-        </div>
-
-        <div id="pane-h" role="tabpanel" aria-labelledby="tab-h">
-          <div class="ed-player">
-            <div class="ed-stage h" id="stage-h"><video id="pv-h" playsinline preload="metadata"></video>
-              <div class="ed-stage-msg hidden" id="msg-h"></div></div>
-            <div class="ed-ctrl row wrap">
-              <button id="h-prev" class="ghost small icon-only" type="button" aria-label="Trecho anterior"><i data-icon="left"></i></button>
-              <button id="h-play" class="primary small" type="button"><i data-icon="play"></i><span>Ver prévia</span></button>
-              <button id="h-next" class="ghost small icon-only" type="button" aria-label="Próximo trecho"><i data-icon="right"></i></button>
-              <span id="h-pos" class="muted small ed-pos"></span>
+        <div class="ed-work">
+          <div class="ed-left">
+            <div class="seg ed-tabs" role="tablist" aria-label="Formato">
+              <button type="button" role="tab" id="tab-h" aria-controls="pane-h" aria-pressed="true" aria-selected="true">Vídeo 16:9 · 1080p</button>
+              <button type="button" role="tab" id="tab-v" aria-controls="pane-v" aria-pressed="false" aria-selected="false">Shorts/Reels 9:16 <b id="v-count">0</b></button>
             </div>
-            <div id="h-timeline" class="ed-timeline" aria-label="Linha do tempo do vídeo final"></div>
-          </div>
-          <h3 class="ed-sub">Como cada bruto foi usado</h3>
-          <div id="h-map" class="ed-map"></div>
-          <div class="row space wrap ed-sub">
-            <h3>Trechos, na ordem do vídeo</h3>
-            <button id="h-add" class="ghost small" type="button"><i data-icon="plus"></i>Adicionar trecho</button>
-          </div>
-          <ol id="h-segs" class="ed-segs"></ol>
-        </div>
-
-        <div id="pane-v" role="tabpanel" aria-labelledby="tab-v" class="hidden">
-          <div class="ed-vwrap">
-            <div class="ed-player v">
+            <div class="ed-player" id="player-h">
+              <div class="ed-stage h" id="stage-h"><video id="pv-h" playsinline preload="metadata"></video>
+                <div class="ed-stage-msg hidden" id="msg-h"></div></div>
+              <div class="ed-ctrl row wrap">
+                <button id="h-prev" class="ghost small icon-only" type="button" aria-label="Trecho anterior"><i data-icon="left"></i></button>
+                <button id="h-play" class="primary small" type="button"><i data-icon="play"></i><span>Ver prévia</span></button>
+                <button id="h-next" class="ghost small icon-only" type="button" aria-label="Próximo trecho"><i data-icon="right"></i></button>
+                <span id="h-pos" class="muted small ed-pos"></span>
+              </div>
+              <div id="h-timeline" class="ed-timeline" aria-label="Linha do tempo do vídeo final"></div>
+            </div>
+            <div class="ed-player v hidden" id="player-v">
               <div class="ed-stage v" id="stage-v">
                 <video id="pv-vbg" muted playsinline preload="metadata" aria-hidden="true"></video>
                 <video id="pv-v" playsinline preload="metadata"></video>
@@ -185,7 +179,23 @@
               </div>
               <label class="inline small"><input type="checkbox" id="v-safe-on">Mostrar o que os botões do app cobrem</label>
             </div>
-            <div class="ed-vside">
+            <div id="out-bar" class="ed-go">
+              <div id="out-want" class="ed-want"></div>
+              <button id="out-go" class="primary" type="button"><i data-icon="film"></i>Gerar vídeos</button>
+              <span id="out-step" class="muted small" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="ed-right">
+            <div id="pane-h" role="tabpanel" aria-labelledby="tab-h">
+              <h3 class="ed-sub">Como cada bruto foi usado</h3>
+              <div id="h-map" class="ed-map"></div>
+              <div class="row space wrap ed-sub">
+                <h3>Trechos, na ordem do vídeo</h3>
+                <button id="h-add" class="ghost small" type="button"><i data-icon="plus"></i>Adicionar trecho</button>
+              </div>
+              <ol id="h-segs" class="ed-segs"></ol>
+            </div>
+            <div id="pane-v" role="tabpanel" aria-labelledby="tab-v" class="hidden">
               <ol id="v-list" class="ed-shorts"></ol>
               <button id="v-add" class="ghost small" type="button"><i data-icon="plus"></i>Novo Short</button>
             </div>
@@ -194,12 +204,7 @@
       </section>
 
       <section id="out" class="card hidden" aria-labelledby="out-h">
-        <h2 id="out-h">3. Gerar os vídeos</h2>
-        <div id="out-want" class="ed-want"></div>
-        <div class="row wrap">
-          <button id="out-go" class="primary" type="button"><i data-icon="film"></i>Gerar vídeos</button>
-          <span id="out-step" class="muted small" aria-live="polite"></span>
-        </div>
+        <h2 id="out-h">3. Vídeos prontos</h2>
         <div id="out-files" class="ed-files"></div>
       </section>
     </section>
@@ -223,7 +228,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="./#ytshorts">Shorts do YouTube</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="editor.html">Editor</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a> · <a href="copiar.html">Copiar</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes</a> · <a href="editor.html">Editor de vídeo</a> · <a href="stories.html">Stories</a> · <a href="thumbs.html">Thumb em chinês</a> · <a href="stats.html">Números</a> · <a href="ideias.html">Ideias</a> · <a href="copiar.html">Copiar</a></span>
     </div>
   </footer>
 

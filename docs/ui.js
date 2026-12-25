@@ -57,30 +57,96 @@ function badgeHtml(label, cls, iconName) {
 // ------------------------------------------------------------------ aviso (toast)
 /**
  * toast("mensagem") · toast("erro", true) · toast("Excluído", { action: { label: "Desfazer", fn } })
- * Fica numa região role="status", então leitores de tela anunciam.
+ * Fica numa região role="status", então leitores de tela anunciam. Avisos com "Desfazer" ganham uma linha cada um e
+ * convivem: o segundo não tira o primeiro. Os outros avisos aparecem um por vez, sem apagar as linhas de Desfazer.
  */
 function toast(msg, opts = {}) {
   if (typeof opts === "boolean") opts = { error: opts };
   const box = document.getElementById("toast");
   if (!box) return;
   if (isOffline(msg)) { msg = OFFLINE_MSG; opts = { ...opts, error: true }; }
+  else if (opts.error) msg = plainError(msg);
   if (typeof M !== "undefined") M.toastHost();
   const ms = opts.ms || (opts.action ? 8000 : 0) || Math.min(12000, Math.max(opts.error ? 7000 : 4000, String(msg).length * 70));
-  box.innerHTML = `<div class="toast-card${opts.error ? " error" : ""}">
+  if (opts.action?.label === "Desfazer") { toastUndo(box, msg, opts.action.fn, ms); return; }
+  box.querySelector(".toast-one")?.remove();
+  box.insertAdjacentHTML("beforeend", `<div class="toast-card toast-one${opts.error ? " error" : ""}">
       ${icon(opts.error ? "alert" : "check")}<span class="toast-msg"></span>
       ${opts.action ? `<button type="button" class="toast-action"></button>` : ""}
       <button type="button" class="toast-close" aria-label="Fechar aviso">${icon("x")}</button>
-    </div>`;
-  box.querySelector(".toast-msg").textContent = msg;
-  const close = () => { clearTimeout(toast._t); box.innerHTML = ""; };
-  box.querySelector(".toast-close").onclick = close;
+    </div>`);
+  const card = box.lastElementChild;
+  card.querySelector(".toast-msg").textContent = msg;
+  const close = () => { clearTimeout(toast._t); card.remove(); };
+  card.querySelector(".toast-close").onclick = close;
   if (opts.action) {
-    const a = box.querySelector(".toast-action");
+    const a = card.querySelector(".toast-action");
     a.textContent = opts.action.label;
     a.onclick = () => { close(); opts.action.fn(); };
   }
   clearTimeout(toast._t);
   toast._t = setTimeout(close, ms);
+}
+
+const undoRows = []; // { el, fn, timer }, do mais antigo para o mais novo
+function toastUndo(box, msg, fn, ms) {
+  let card = box.querySelector(".toast-undo");
+  if (!card) {
+    undoRows.length = 0;
+    box.insertAdjacentHTML("afterbegin", `<div class="toast-card toast-undo"><div class="undo-rows"></div>
+      <button type="button" class="toast-action undo-all" hidden></button></div>`);
+    card = box.firstElementChild;
+    card.querySelector(".undo-all").onclick = () => {
+      const list = undoRows.splice(0).reverse(); // a última ação primeiro
+      list.forEach((r) => clearTimeout(r.timer));
+      card.remove();
+      list.forEach((r) => r.fn());
+      toast(`${list.length} ações desfeitas.`);
+    };
+  }
+  const sync = () => {
+    const all = card.querySelector(".undo-all");
+    all.hidden = undoRows.length < 2;
+    all.textContent = `Desfazer as ${undoRows.length}`;
+    if (!undoRows.length) card.remove();
+  };
+  const el = document.createElement("div");
+  el.className = "undo-row";
+  el.innerHTML = `${icon("check")}<span class="toast-msg"></span><button type="button" class="toast-action">Desfazer</button>
+    <button type="button" class="toast-close" aria-label="Fechar aviso">${icon("x")}</button>`;
+  el.querySelector(".toast-msg").textContent = msg;
+  const row = { el, fn };
+  const drop = () => {
+    const i = undoRows.indexOf(row);
+    if (i < 0) return;
+    undoRows.splice(i, 1);
+    clearTimeout(row.timer);
+    el.remove();
+    sync();
+  };
+  el.querySelector(".toast-close").onclick = drop;
+  el.querySelector(".toast-action").onclick = () => { drop(); fn(); };
+  row.timer = setTimeout(drop, ms);
+  undoRows.push(row);
+  card.querySelector(".undo-rows").appendChild(el);
+  sync();
+}
+
+/** "GitHub 502: Server Error" e parecidos viram uma frase em português; o que já está em português fica igual. */
+function plainError(msg) {
+  const text = String(msg ?? "");
+  const m = text.match(/GitHub \d{3}\b.*$/s);
+  if (!m) return text;
+  const { title, hint } = friendlyError(m[0]);
+  const lead = text.slice(0, m.index).replace(/[:\s]+$/, "");
+  return `${lead ? `${lead}. ` : ""}${title === "Algo deu errado" ? "O GitHub recusou o pedido. Tente de novo em instantes" : title}. ${title === "Algo deu errado" ? "" : hint}`.trim();
+}
+
+/** Uma ação falhou: diz o que houve em português e oferece repetir. `lead` = o que não deu certo. */
+function failToast(e, retry, lead = "") {
+  const text = `${lead ? `${lead}: ` : ""}${e?.message ?? e}`;
+  const can = retry && ![401, 403].includes(e?.status); // token errado não passa repetindo
+  toast(isOffline(e) ? "Sem internet: nada foi gravado." : text, { error: true, ...(can ? { ms: 20000, action: { label: "Tentar de novo", fn: retry } } : {}) });
 }
 
 // ------------------------------------------------------------------ datas
@@ -271,6 +337,22 @@ async function readSent(gh, branch) {
   }
 }
 
+// ------------------------------------------------------------------ copiar
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    // Sem permissão de área de transferência (http, navegador antigo): copia pelo campo escondido
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+}
+
 // ------------------------------------------------------------------ mudanças feitas sem internet
 // O que muda na fila ou nos cortes sem conexão fica guardado como "remendo" (só os campos que mudaram) e é
 // aplicado na versão mais nova do GitHub quando a internet volta, sem passar por cima do que mudou por lá.
@@ -347,10 +429,10 @@ const OUTBOX_MSG = "Sem internet. Guardei a mudança neste aparelho e mando sozi
 function markHealth(level) {
   if (level) { try { localStorage.setItem("vitrine.health", level); } catch (_) { /* bloqueado */ } }
   else { try { level = localStorage.getItem("vitrine.health") || "ok"; } catch (_) { level = "ok"; } }
-  document.querySelectorAll('#btn-settings, .more a[href$="#configurar"], #btn-menu').forEach((el) => {
+  document.querySelectorAll('.pages #btn-settings, .pages a[href$="#configurar"], .nav-more > summary').forEach((el) => {
     el.classList.toggle("alert-dot", level === "warn" || level === "bad");
     el.classList.toggle("bad", level === "bad");
-    if (el.id !== "btn-menu") el.title = level === "bad" ? "Uma conexão parou de funcionar" : level === "warn" ? "Uma conexão pede atenção" : "";
+    el.title = level === "bad" ? "Uma conexão parou de funcionar" : level === "warn" ? "Uma conexão pede atenção" : "";
   });
 }
 
@@ -358,20 +440,19 @@ function initHeader() {
   hydrateIcons();
   markHealth();
   // Traço da aba atual: um elemento próprio, para deslizar até a aba nova ao trocar de página
-  const cur = document.querySelector('.pages a[aria-current="page"]');
+  // (página de dentro de Criar ou Mais: o traço fica no nome do menu)
+  const page = document.querySelector('.pages a[aria-current="page"]');
+  const menus = [...document.querySelectorAll(".pages .nav-menu")];
+  const cur = page?.closest(".nav-menu")?.querySelector("summary") || page;
   if (cur && !cur.querySelector(".tab-ul")) cur.insertAdjacentHTML("beforeend", '<span class="tab-ul" aria-hidden="true"></span>');
-  const btn = document.getElementById("btn-menu");
-  const more = document.getElementById("more");
-  if (!btn || !more) return;
-  const set = (open) => {
-    btn.setAttribute("aria-expanded", String(open));
-    more.classList.toggle("open", open);
-  };
-  btn.addEventListener("click", (e) => { e.stopPropagation(); set(btn.getAttribute("aria-expanded") !== "true"); });
-  more.addEventListener("click", () => set(false));
-  document.addEventListener("click", (e) => { if (!more.contains(e.target)) set(false); });
+  cur?.classList.add("cur");
+  // Criar e Mais: um aberto por vez; tocar fora, escolher ou Esc fecha
+  document.addEventListener("click", (e) => {
+    for (const d of menus) if (d.open && (!d.contains(e.target) || e.target.closest(".nav-pop a, .nav-pop button"))) d.open = false;
+  });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && more.classList.contains("open")) { set(false); btn.focus(); }
+    const d = e.key === "Escape" && menus.find((x) => x.open);
+    if (d) { d.open = false; d.querySelector("summary").focus(); }
   });
 }
 

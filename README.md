@@ -44,6 +44,18 @@ horas em "baixando do YouTube" (variável `YTDL_STALL_MIN` para mudar os minutos
 (cancelada ou no tempo limite do GitHub), a próxima destrava o vídeo: se parou no download, volta para a fila
 sozinho (até 2 vezes); se parou no envio para a Bilibili, vira **Erro** para você conferir antes de reenviar.
 
+**Colou, já revisa:** **Revisar e subir** (ou Ctrl+Enter no campo do link) põe o vídeo na lista e abre a revisão na hora;
+**Pôr na espera** só guarda. Na revisão, o botão **Jogo** troca o prefixo do título e as tags de uma vez, a capa muda colando
+(Ctrl+V), arrastando ou tocando nela, e Ctrl+Enter aprova e abre o próximo vídeo.
+
+**Uma busca para tudo:** o campo no alto da lista (tecla `/`) procura na fila, nos enviados, na conta da Bilibili e nas
+abas **Novos**, **Sugestões** e **Shorts** da direita. Busca, filtro, linhas abertas e rolagem continuam onde estavam ao
+voltar de outra página ou recarregar (até 1 hora). Em **Enviados** dá para filtrar por jogo e situação e ver as views da
+Bilibili; os recusados vêm primeiro, com o motivo.
+
+**Fila leve:** `queue/queue.json` guarda só o que ainda está em andamento. Os enviados já resolvidos vão para `queue/sent.json`
+(`worker/queue_store.py`, no começo de cada execução), então aprovar um vídeo grava poucos KB.
+
 **Lista de espera:** todo link colado (e cada vídeo escolhido de uma playlist ou canal) entra primeiro na
 **Lista de espera**, sem data marcada, e o workflow não mexe nele. Cada card tem **Subir para a Bilibili** e
 **Remover** (com Desfazer). **Subir** abre a tela de informações (título já preenchido com o do YouTube); ao clicar
@@ -73,7 +85,7 @@ se aparecer um problema diferente naquele vídeo. O aviso "A última execução 
 Qualquer vídeo que não esteja subindo agora, inclusive os já enviados, tem **Remover** no card e na seleção múltipla, com
 confirmação e Desfazer. Remover só tira da lista do site: nada é apagado na Bilibili.
 
-**Últimos vídeos do canal:** na tela inicial, acima da fila, uma faixa mostra os vídeos mais recentes do seu canal
+**Últimos vídeos do canal:** na aba **Novos** da tela inicial, uma lista mostra os vídeos mais recentes do seu canal
 do YouTube (os 15 do feed RSS público do canal, sem chave de API) com a situação de cada um: **ainda não está na
 Bilibili**, **Na espera**/status da fila, **Enviado** ou **já na Bilibili** (o mesmo reconhecimento pela lista da conta).
 Nos que faltam, **Subir** põe na lista de espera e abre a tela de informações, e **Espera** só põe na lista; o botão
@@ -84,7 +96,7 @@ não espera a fila nem um envio em andamento), confere de novo na página de cad
 os Shorts e VODs de live em cerca de um minuto. O canal é descoberto pelos links `youtube.com/channel/UC...` das descrições dos seus vídeos; para fixar
 outro, crie a variável `YOUTUBE_CHANNEL_ID` (o ID que começa com `UC`).
 
-**Sugestões para a Bilibili:** logo abaixo dos últimos vídeos, uma faixa mostra os **50 vídeos do catálogo inteiro do
+**Sugestões para a Bilibili:** na aba **Sugestões**, uma lista mostra os **50 vídeos do catálogo inteiro do
 canal** (sem Shorts nem VODs de live) com mais chance de ir bem na Bilibili e que ainda não estão na fila nem na conta.
 Cada vídeo tem a posição, uma nota de 0 a 100, até 3 motivos e os botões **Subir**/**Espera**/**Tirar**. **Tirar** grava o vídeo em `data/suggestions-hidden.json` e ele nunca mais volta nas sugestões (nem na atualização diária, nem no **Atualizar**); a lista anda e traz o próximo para continuar com 50. O aviso tem **Desfazer**. A nota junta:
 views no YouTube (posição no canal), views por dia, curtidas e comentários por view (20% + 10% + 20%); o encaixe na
@@ -96,7 +108,7 @@ público chinês; e a duração (15%, o ideal é de 8 a 40 min). A lista traz v�
 gravada pelo workflow `sugestoes.yml` (`worker/yt_suggest.py`) uma vez por dia e pelo botão **Atualizar** da faixa (leva
 alguns minutos). Com o secret `YOUTUBE_API_KEY` o catálogo vem da YouTube Data API; sem ele, pelo yt-dlp.
 
-**Shorts do YouTube (seção separada):** abaixo das sugestões, a seção **Shorts do YouTube** (link **Shorts** no topo)
+**Shorts do YouTube:** a aba **Shorts** da tela inicial
 lista os Shorts do seu canal que ainda não estão na Bilibili, do mais novo para o mais antigo ou por views. Cada um tem
 **Subir**, **Espera** e **Tirar** (grava em `data/yt-shorts-hidden.json` e não volta mais), e **Pôr os N na espera** põe
 os que estão na tela de uma vez. Os que já estão na fila ou na conta da Bilibili (pelo link, pelo título ou pelo título
@@ -155,7 +167,7 @@ mudando só o prefixo e mantendo o resto do título:
 | 9 KINGS: | 【9 Kings】 |
 
 Também reconhece AoE3/AoE4, StarCraft 1 e 2 e DOTA 2. As regras ficam em `worker/game_prefix.py` e em
-`GAME_PREFIX_RULES` no `docs/prefixos.js` (mude os dois juntos). A aba **Copiar** do site mostra esses prefixos com botão de copiar e a lista dos títulos que ainda estão com o prefixo antigo na Bilibili. Dá para apagar ou mudar o prefixo à mão no campo do título.
+`GAME_PREFIX_RULES` no `docs/prefixos.js` (mude os dois juntos). A aba **Copiar** do site mostra, um por vez, os títulos que ainda estão com o prefixo antigo (lembra onde você parou) e esses prefixos com botão de copiar na Bilibili. Dá para apagar ou mudar o prefixo à mão no campo do título.
 O reconhecimento de "já está na Bilibili" ignora o prefixo, então vídeos com o título antigo e o novo continuam batendo.
 
 A aba **Copiar** também tem **Notas (PC ↔ celular)**: cole um texto no PC, salve e copie no celular. As notas ficam em
@@ -383,7 +395,7 @@ Salvar não gera o vídeo: o VOD precisa continuar na Twitch até você gerar, e
 
 ## Editor de vídeos
 
-A página **Editor** (`docs/editor.html`, link no topo do site) recebe as gravações brutas, sugere a edição e gera
+A página **Editor** (`docs/editor.html`, em **Criar** no menu) recebe as gravações brutas, sugere a edição e gera
 o vídeo **1080p horizontal (16:9)** e os **Shorts/Reels verticais (9:16)**.
 
 1. Crie um projeto e escolha (ou arraste) os vídeos brutos. Eles sobem em pedaços de 16 MB pela API do GitHub,
@@ -403,6 +415,7 @@ o vídeo **1080p horizontal (16:9)** e os **Shorts/Reels verticais (9:16)**.
    - O mapa "Como cada bruto foi usado" mostra o que entrou, o que foi cortado e por quê.
 4. Ajuste à vontade: início e fim de cada trecho, ordem, ligar/desligar, apagar, adicionar trecho ou Short. A
    prévia toca a edição inteira em sequência (ou o Short no formato vertical). As mudanças salvam sozinhas.
+   No computador a prévia e o **Gerar vídeos** ficam parados à esquerda enquanto os trechos rolam à direita.
 5. **Gerar vídeos** monta o 16:9 em 1920×1080 (H.264, CRF 18, 30 ou 60 fps conforme os brutos) e cada Short em
    1080×1920. Cada vídeo pronto tem **Baixar MP4** e **Mandar para a fila da Bilibili**: entra na lista de espera
    da Fila (os verticais com o selo Short e a capa 16:9 montada sozinha) e sobe como qualquer outro vídeo.
@@ -417,7 +430,7 @@ Variáveis opcionais: `EDITOR_CRF` (18) e `EDITOR_PRESET` (`fast`).
 inicial do Editor, **Arquivos guardados no GitHub** lista tudo o que está nas releases `editor` e `shorts` (Cortes p/ Shorts),
 agrupado por projeto, com o tamanho de cada arquivo, e deixa apagar um por um ou **Apagar todos** do grupo. O site tira os links
 apagados dos projetos e dos cortes (o corte volta para "sugerido") e avisa se algum vídeo da fila que ainda não subiu depende do
-arquivo. Na página de Cortes, o menu **⋯ → Apagar arquivos** abre essa lista. Nada é apagado na Bilibili.
+arquivo. Na página de Cortes, o menu **Mais → Apagar arquivos** abre essa lista. Nada é apagado na Bilibili.
 
 ## Outras plataformas: Dailymotion e Facebook
 
@@ -475,10 +488,11 @@ que baixa só o trecho (o VOD precisa ainda estar na Twitch). No `shorts/jobs.js
 A página **Stories** (`docs/stories.html`) monta a arte "Estamos ao vivo" ou "Novo vídeo no canal" do modelo `shorts.psd`, direto no navegador
 (não usa o Actions nem o token, a não ser para listar os vídeos da fila):
 
-- **Thumb do vídeo:** cole um link do YouTube (ou escolha um vídeo da fila) e clique em **Usar thumb**; ela vem na maior
+- **Vídeo:** toque na capa de um dos últimos vídeos do canal ou da fila (ou cole um link do YouTube); a thumb vem na maior
   resolução que existir. Também dá para **Enviar imagem** (útil para VODs da Twitch). Zoom e arrastar na prévia ajustam o enquadramento.
-- **Ícone do hexágono:** os 5 ícones que estavam no PSD, ou **Enviar ícone**.
-- **Link:** texto na caixa com o ícone de corrente (fica salvo no navegador).
+- **Ícone do hexágono:** entra sozinho pelo jogo do título (`GAME_ICONS`, em `docs/stories.js`). Dá para trocar por um dos 5
+  que estavam no PSD ou **Enviar ícone**.
+- **Link:** entra sozinho o link curto do vídeo (`youtu.be/…`). O que você digitar no modelo "ao vivo" fica salvo no navegador.
 - **Tamanho:** Stories 9:16 (1080×1920, a moldura ocupa a tela toda: o fundo liso acima do rodapé é esticado) ou o original 2:3 (1024×1536).
 - **Baixar PNG** (ou **Compartilhar**, no celular). `stories.html?url=<link do YouTube>` já abre com a thumb do vídeo.
 
@@ -572,19 +586,19 @@ e um botão que transforma cada uma em ideias parecidas para os seus jogos de RT
 Precisa do secret `ANTHROPIC_API_KEY` (o mesmo das Thumbs em chinês). Leva de 1 a 2 minutos. O mural fica em
 `ideias/referencias.json`; as imagens dos posts em `ideias/img/` e os prints em `ideias/in/`.
 
-## Desempenho
+## Números
 
-A página **Desempenho** (`docs/stats.html`) mostra as visualizações de cada vídeo no YouTube, na Bilibili,
-no Dailymotion e no Facebook, lado a lado, com curtidas, comentários e quanto cresceu nos últimos 7 dias.
-Os Reels dos cortes aparecem numa lista à parte.
+A página **Números** (`docs/stats.html`) abre na Bilibili: a tabela dos vídeos vem no alto, dos mais vistos para os menos
+vistos, com cada um comparado à média do canal ("4,6 vezes a média"; vídeo com menos de 3 dias fica fora da conta).
+**YouTube** e **Todas** ficam a um toque. Tocar num vídeo mostra todos os números e os botões **Fazer story**, **Procurar
+cortes** e **Copiar link**. Os Reels dos cortes aparecem numa lista à parte, em **Todas**.
 
 O workflow **Estatísticas** (`.github/workflows/estatisticas.yml`) coleta os números todo dia às 06:17
 (horário de Brasília) e grava em `stats/stats.json`; o botão **Atualizar números** roda na hora.
 
-No computador, **Por vídeo** é uma tabela: clique no título de uma coluna para ordenar, no vídeo para ver todos os
-números, e em **Baixar planilha** para um CSV que abre no Excel (respeita a busca e a ordem da tela).
+No computador, clique no título de uma coluna para ordenar e em **Baixar planilha** para um CSV que abre no Excel (respeita a busca e a ordem da tela).
 
-**Ganhando views agora (1 h / 12 h / 24 h):** no topo da página, um ranking dos vídeos que mais ganharam views
+**Ganhando views agora (1 h / 12 h / 24 h):** abaixo da tabela, um ranking dos vídeos que mais ganharam views
 no YouTube e na Bilibili no período escolhido. Vem do workflow **Views de hora em hora**
 (`.github/workflows/views-hora.yml` + `worker/stats_hourly.py`), que coleta só as views uma vez por hora e grava
 `hourly.json` na branch `views-hora` (um único commit sem histórico, guarda as últimas ~50 h). Como o cron do
@@ -665,8 +679,8 @@ Até 760px de largura o site muda de cara (no computador continua igual):
 - **Voltar do Android** fecha a janela aberta e mantém a lista onde estava. Mudanças não salvas na revisão ficam
   guardadas no aparelho e voltam ao reabrir o vídeo.
 - **Segurar o dedo** num vídeo seleciona vários; o ⋯ de cada um tem todas as opções.
-- **Compartilhar:** com o site instalado como aplicativo, use Compartilhar > Vitrine no app do YouTube e o vídeo entra
-  na lista de espera. Se o aplicativo já estava instalado, o Android pode levar um tempo para mostrar a opção;
+- **Compartilhar:** com o site instalado como aplicativo, use Compartilhar > Vitrine no app do YouTube e a revisão do
+  vídeo abre na hora. Se o aplicativo já estava instalado, o Android pode levar um tempo para mostrar a opção;
   reinstalar resolve na hora.
 - **Sem internet** o site abre com os últimos dados. O que você mudar na fila e nos cortes é enviado quando a conexão volta.
 
@@ -698,7 +712,7 @@ O código tem o endereço do aparelho e a chave que assina os avisos, por isso s
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
 | `PUSH_DEVICE` | secret | não | Aparelhos que recebem os avisos (código gerado em Mais → Avisos no celular) |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
-| `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
+| `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API na página Números |
 | `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês, Ideias e Títulos dos cortes | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
 | `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
 | `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês (o `CLAUDE_MODEL` vale também para Ideias) |
@@ -707,7 +721,9 @@ O código tem o endereço do aparelho e a chave que assina os avisos, por isso s
 
 ```
 docs/                     site (GitHub Pages)
-queue/queue.json          fila
+queue/queue.json          fila (o que ainda está em andamento)
+queue/sent.json           enviados já resolvidos (criado pelo workflow)
+worker/queue_store.py     separa os enviados da fila
 queue/catalog.json        playlists/canais do "Catálogo antigo" esperando você escolher os vídeos
 queue/covers/             thumbs enviadas pelo site
 worker/run.py             download + upload, catálogo antigo e análise da Bilibili
@@ -717,7 +733,7 @@ worker/shorts.py          análise e geração dos cortes para Shorts (e Reels n
 worker/shortspick.py      escolha dos trechos: reações, tamanho do corte e nota que aprende
 worker/shortstext.py      nomes, correções da legenda e títulos dos cortes
 worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números
-worker/stats.py           coleta diária para a página Desempenho
+worker/stats.py           coleta diária para a página Números
 worker/stats_hourly.py    coleta de hora em hora (ranking "Ganhando views agora")
 stats/stats.json          números de cada vídeo por plataforma (criado pelo workflow)
 shorts/jobs.json          vídeos analisados e cortes sugeridos

@@ -32,18 +32,9 @@ function phoneStats(v, pct) {
 }
 
 // ------------------------------------------------------------------ busca, meses e "mostrar mais"
-function phoneQueueTools(all) {
-  const box = $("#queue-search");
-  const show = ["done", "all"].includes(state.filter) && all.filter(FILTERS[state.filter]).length > 10;
-  box.classList.toggle("hidden", !show);
-  if (!show && state.q) { state.q = ""; $("#queue-q").value = ""; }
+/** Trocou de aba: a lista volta a mostrar as primeiras linhas. */
+function phoneQueueTools() {
   if (state.shownFor !== state.filter) { state.shownFor = state.filter; state.shown = PAGE_SIZE; }
-}
-
-function phoneFilter(items) {
-  if (!state.q) return items;
-  const words = norm(state.q).split(/\s+/).filter(Boolean);
-  return items.filter((i) => { const t = norm(`${i.title || ""} ${i.yt?.title || ""}`); return words.every((w) => t.includes(w)); });
 }
 
 /** Enviados por mês, 30 por vez. No celular e no computador; cada um com a sua linha (`row`). */
@@ -82,6 +73,7 @@ function phoneItemHtml(i) {
     const [rl, rc, ri] = REVIEW_KIND[r?.kind] || ["Enviado", "done", "check"];
     meta.push(badgeHtml(rl.replace(" na Bilibili", ""), rc, ri));
     if (i.uploaded_at) meta.push(timeHtml(i.uploaded_at, new Date(i.uploaded_at).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "").replace(" de ", " ")));
+    if (viewsHtml(i)) meta.push(viewsHtml(i));
   } else if (i.status === "waiting") {
     const b = waitBadges(i);
     if (b) meta.push(b);
@@ -224,7 +216,7 @@ function initPhoneQueue() {
   let t;
   $("#queue-q").addEventListener("input", (e) => {
     clearTimeout(t);
-    t = setTimeout(() => { state.q = e.target.value.trim(); state.shown = PAGE_SIZE; render(); }, 200);
+    t = setTimeout(() => { state.q = e.target.value.trim(); state.shown = PAGE_SIZE; state.findMore = null; render(); }, 200);
   });
   document.addEventListener("vitrine:tela", () => { recent.sig = sug.sig = yts.sig = ""; if (state.queue.items.length) render(); });
 }
@@ -240,17 +232,11 @@ function initPhoneSections() {
     if (!M.on() || box.querySelector(":scope > .m-sum") || !box.children.length) return;
     const [name, n, what] = info[box.id]();
     const open = box.classList.contains("m-open");
-    const imgs = [...box.querySelectorAll(".rtile .thumb img")].slice(0, 2).map((im) => `<img src="${esc(im.src)}" alt="" loading="lazy">`).join("");
+    const imgs = [...box.querySelectorAll(".srow .thumb img")].slice(0, 2).map((im) => `<img src="${esc(im.src)}" alt="" loading="lazy">`).join("");
     box.classList.add("m-col");
     box.insertAdjacentHTML("afterbegin", `<button type="button" class="m-sum" aria-expanded="${open}">
         <span class="ms-l"><b>${name}</b><small>${n ? `${n} ${what}` : "Tudo em dia"}</small></span>
         ${n ? `<span class="m-sum-im" aria-hidden="true">${imgs}</span><span class="m-sum-go">${open ? "Fechar" : n > 1 ? `Ver ${box.id === "suggest" ? "as" : "os"} ${n}` : "Ver"}</span>` : icon(open ? "down" : "right")}</button>`);
-    if (box.id === "suggest") {
-      const g = box.querySelector('.sug-game [aria-pressed="true"]'), f = box.querySelector('.sug-filter [aria-pressed="true"]');
-      const active = [g, f].filter((b) => b && b.dataset.g !== "all" && b.dataset.f !== "all").map((b) => b.firstChild.textContent.trim());
-      box.querySelector(".recent-tools")?.insertAdjacentHTML("afterbegin", `<button type="button" class="ghost small m-filter">${icon("search")}Filtrar${active.length ? `: ${esc(active.join(", "))}` : ""}</button>`);
-      box.querySelectorAll(".sug-why").forEach((ul) => { const k = ul.children.length - 1; if (k > 0) ul.dataset.more = `mais ${k}`; });
-    }
   };
   for (const id of Object.keys(info)) {
     const box = $(`#${id}`);
@@ -259,30 +245,17 @@ function initPhoneSections() {
       if (e.target.closest(".m-sum")) {
         const open = box.classList.toggle("m-open");
         box.querySelector(".m-sum").remove();
-        box.querySelector(".m-filter")?.remove();
         paint(box);
         if (open) box.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-      } else if (e.target.closest(".m-filter")) phoneSuggestFilter(box);
-      else if (M.on()) e.target.closest(".sug-why")?.classList.toggle("open");
+      }
     });
   }
   if (location.hash === "#ytshorts") $("#ytshorts").classList.add("m-open");
 }
-/** Jogo, tipo de thumb e atualizar num painel só: cada linha aciona o botão que já existe na seção. */
-function phoneSuggestFilter(box) {
-  const rows = (sel) => [...box.querySelectorAll(sel)].map((b, n) => ({ sel, n, b }));
-  const list = [...rows(".sug-game button"), ...rows(".sug-filter button")];
-  const row = ({ b }, k) => `<button type="button" class="ms-row" data-v="${k}" aria-pressed="${b.getAttribute("aria-pressed")}"><span class="ms-l"><b>${esc(b.firstChild.textContent.trim())}</b></span><span class="muted">${esc(b.querySelector("b")?.textContent || "")}</span>${b.getAttribute("aria-pressed") === "true" ? icon("check") : ""}</button>`;
-  const cut = rows(".sug-game button").length;
-  M.sheet({ title: "Filtrar sugestões", html: `<h3 class="ms-h">Jogo</h3>${list.slice(0, cut).map((x, k) => row(x, k)).join("")}
-      <h3 class="ms-h">Thumb</h3>${list.slice(cut).map((x, k) => row(x, k + cut)).join("")}
-      <div class="ms-btns"><button type="button" class="ghost" data-v="refresh">${icon("refresh")}Analisar o canal de novo</button></div>`,
-    pick: (v) => (v === "refresh" ? box.querySelector("[data-sact=refresh]") : list[Number(v)]?.b)?.click() });
-}
 
 // ------------------------------------------------------------------ revisão em lista
-const SECS = { titulo: "Título e descrição", tags: "Tags", cat: "Categoria", thumb: "Thumb", pub: "Publicação", adv: "Avançado" };
-const SEC_TAB = { titulo: "texto", tags: "texto", cat: "texto", thumb: "thumb", pub: "pub", adv: "adv" };
+const SECS = { jogo: "Jogo", titulo: "Título e descrição", tags: "Tags", cat: "Categoria", thumb: "Thumb", pub: "Publicação", adv: "Avançado" };
+const SEC_TAB = { jogo: "texto", titulo: "texto", tags: "texto", cat: "texto", thumb: "thumb", pub: "pub", adv: "adv" };
 let secOff = null;
 
 /** Abre uma parte da revisão em tela cheia; sem nome, volta para a lista. */
@@ -305,7 +278,12 @@ function phoneSec(sec) {
 function profileForTitle() {
   const t = `${$("#ed-title").value} `;
   const raw = `${state.editing?.yt?.title || ""} `;
-  const rule = GAME_PREFIX_RULES.findIndex(([pat, prefix], n) => t.trimStart().startsWith(prefix) || GAME_PREFIXES[n][0].test(t) || GAME_PREFIXES[n][0].test(raw));
+  const byTitle = titleGame();
+  const other = byTitle && !GAME_PREFIX_RULES.some(([, prefix]) => prefix === byTitle[1]);
+  if (other) return profiles.list.findIndex((p) => p.name.trim().toLowerCase() === byTitle[0].toLowerCase());
+  // O que está no título vale mais que o título original do YouTube: você pode ter trocado o jogo
+  const rule = byTitle ? GAME_PREFIX_RULES.findIndex(([, prefix]) => prefix === byTitle[1])
+    : GAME_PREFIX_RULES.findIndex((_, n) => GAME_PREFIXES[n][0].test(t) || GAME_PREFIXES[n][0].test(raw));
   if (rule < 0) return -1;
   const [pat, prefix] = GAME_PREFIX_RULES[rule];
   const short = GAME_TAG_BUTTONS.find(([, p]) => p === prefix)?.[0].toLowerCase();
@@ -336,7 +314,9 @@ function phoneChecklist() {
   const cover = radio("ed-cover"), when = radio("ed-when") === "schedule";
   const at = $("#ed-publish").value;
   const noCover = cover === "custom" && !state.coverFile && (!it.cover || it.cover === "youtube");
+  const g = titleGame();
   const rows = [
+    ["jogo", !!g, g ? `${gameName(g)} · ${gameSummary(g)}` : "Nenhum no título. Toque para escolher"],
     ["titulo", !!title, title ? (tail ? "Pode aparecer cortado na lista" : `${title.length} de 80 letras`) : "Falta o título"],
     ["tags", tags.length > 0, tags.length ? tags.join(", ") : n >= 0 ? `Nenhuma. Usar o perfil ${profiles.list[n].name}?` : "Nenhuma. Vai só a tag padrão"],
     ["cat", !!tid, tid ? (cat ? cat.name : `Número ${tid}`) : "Falta escolher"],
@@ -466,6 +446,6 @@ function takeShared() {
   renderLinkPreviews();
   growAdd();
   if (!state.token) { toast("Configure o token primeiro. O link ficou na caixa de adicionar.", true); return; }
-  state.filter = "waiting";
-  addUrls();
+  if (links.some(youtubeId)) reviewUrls(); // abre a revisão na hora; o vídeo já fica na lista de espera
+  else { setFilter("waiting"); addUrls(); }
 }

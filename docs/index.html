@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
+  <link rel="stylesheet" href="fila.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="celular.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -38,21 +39,28 @@
       </a>
       <nav class="pages" aria-label="Páginas">
         <a href="./" aria-current="page"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
-        <a href="./#ytshorts" data-nav="ytshorts"><i data-icon="yt"></i><span class="nav-lbl">Shorts</span></a>
         <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
-        <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor</span></a>
-        <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
-        <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
-        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Desempenho</span></a>
-        <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+        <details class="nav-menu">
+          <summary><i data-icon="plus"></i><span class="nav-lbl">Criar</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor de vídeo</span></a>
+            <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
+            <a href="thumbs.html"><i data-icon="translate"></i><span class="nav-lbl">Thumb em chinês</span></a>
+          </div>
+        </details>
+        <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Números</span></a>
+        <details class="nav-menu nav-more">
+          <summary><i data-icon="dots"></i><span class="nav-lbl">Mais</span><i data-icon="down"></i></summary>
+          <div class="nav-pop">
+            <a href="ideias.html"><i data-icon="bulb"></i><span class="nav-lbl">Ideias</span></a>
+            <a href="copiar.html"><i data-icon="copy"></i><span class="nav-lbl">Copiar</span></a>
+            <a id="link-actions" target="_blank" rel="noopener"><i data-icon="external"></i><span class="nav-lbl">Execuções</span></a>
+            <button id="btn-settings" type="button" aria-controls="settings"><i data-icon="gear"></i><span class="nav-lbl">Configurar</span></button>
+          </div>
+        </details>
       </nav>
       <div class="actions">
         <button id="btn-run" class="ghost" title="Dispara o processamento da fila agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
-        <button id="btn-menu" class="ghost icon-only" aria-label="Mais opções" aria-expanded="false" aria-controls="more"><i data-icon="dots"></i></button>
-        <div id="more" class="more">
-          <a id="link-actions" class="btn ghost" target="_blank" rel="noopener"><i data-icon="external"></i>Execuções</a>
-          <button id="btn-settings" class="ghost" aria-controls="settings"><i data-icon="gear"></i>Configurar</button>
-        </div>
       </div>
     </div>
   </header>
@@ -103,9 +111,6 @@
       </div>
     </section>
 
-    <!-- Situação agora: tudo em dia, execução rodando, falha ou vídeos pedindo atenção -->
-    <section id="strip" class="strip hidden" aria-label="Situação agora"></section>
-
     <!-- No computador são duas colunas: a fila à esquerda e o que dá para subir à direita. No celular, uma só (celular.css) -->
     <div class="cols">
     <div class="col-l">
@@ -116,9 +121,10 @@
       <div class="add-row">
         <label for="add-urls" class="sr-only">Links do YouTube</label>
         <textarea id="add-urls" rows="1" aria-describedby="add-help" data-ph-m="Cole um link do YouTube" placeholder="Cole um link do YouTube, de playlist ou de canal"></textarea>
-        <button id="add-btn" class="primary"><i data-icon="plus"></i><span id="add-btn-label">Pôr na lista de espera</span></button>
+        <button id="add-btn" class="ghost"><i data-icon="plus"></i><span id="add-btn-label">Pôr na espera</span></button>
+        <button id="add-review" class="primary" disabled><i data-icon="up"></i><span id="add-review-label">Revisar e subir</span></button>
       </div>
-      <p id="add-help" class="muted small add-help"><span class="d-only">Enter adiciona · Shift+Enter para colar mais de um link · playlist</span><span class="m-only">Playlist</span> ou canal lista os vídeos para agendar aos poucos</p>
+      <p id="add-help" class="muted small add-help"><span class="d-only">Enter põe na espera · Ctrl+Enter revisa e sobe · Shift+Enter para colar mais de um link · playlist</span><span class="m-only">Playlist</span> ou canal lista os vídeos para agendar aos poucos</p>
       <div id="link-previews" class="link-previews" aria-live="polite"></div>
     </section>
     <div id="sheet-backdrop" class="sheet-backdrop"></div>
@@ -126,13 +132,13 @@
     <!-- Catálogo antigo: playlist ou canal agendado num ritmo fixo -->
     <section id="catalog" class="card hidden" aria-label="Catálogo antigo"></section>
 
-    <!-- Números -->
+    <!-- Números (celular; no computador ficam na linha de situação) -->
     <section id="stats" class="stats hidden" aria-label="Resumo"></section>
 
     <!-- Fila -->
     <section id="queue-wrap" class="hidden" aria-labelledby="queue-h">
       <div class="row space wrap queue-head">
-        <h2 id="queue-h">Fila</h2>
+        <h2 id="queue-h" class="sr-only">Fila</h2>
         <div class="row queue-tools">
           <div class="seg" role="group" aria-label="Mostrar">
             <button type="button" data-filter="active" aria-pressed="true">Pendentes <b id="cnt-active">0</b></button>
@@ -140,21 +146,28 @@
             <button type="button" data-filter="done" aria-pressed="false">Enviados <b id="cnt-done">0</b></button>
             <button type="button" data-filter="all" aria-pressed="false">Todos <b id="cnt-all">0</b></button>
           </div>
-          <div class="seg view-toggle" role="group" aria-label="Visualização">
-            <button type="button" data-view="list" aria-pressed="true" aria-label="Lista" title="Lista"><i data-icon="list"></i></button>
-            <button type="button" data-view="grid" aria-pressed="false" aria-label="Grade" title="Grade"><i data-icon="grid"></i></button>
-          </div>
-          <button id="btn-refresh" class="ghost fresh" title="Atualizar agora"><i data-icon="refresh"></i><span id="fresh-lbl">Atualizar</span></button>
+          <div id="queue-search" class="queue-search"><i data-icon="search"></i><input id="queue-q" type="search" placeholder="Buscar em tudo" title="Procura na espera, nos enviados, nas sugestões e nos Shorts (tecla /)" aria-label="Buscar vídeo na espera, nos enviados, nas sugestões e nos Shorts" autocomplete="off" enterkeyhint="search"></div>
         </div>
       </div>
-      <div id="queue-search" class="queue-search hidden"><i data-icon="search"></i><input id="queue-q" type="search" placeholder="Buscar pelo nome" aria-label="Buscar vídeo pelo nome" autocomplete="off" enterkeyhint="search"></div>
+      <!-- Situação agora, numa linha: tudo em dia, execução rodando, falha ou vídeos pedindo atenção -->
+      <div class="queue-line">
+        <section id="strip" class="strip hidden" aria-label="Situação agora"></section>
+        <div class="seg view-toggle" role="group" aria-label="Visualização">
+          <button type="button" data-view="list" aria-pressed="true" aria-label="Lista" title="Lista"><i data-icon="list"></i></button>
+          <button type="button" data-view="grid" aria-pressed="false" aria-label="Grade" title="Grade"><i data-icon="grid"></i></button>
+        </div>
+        <button id="btn-refresh" class="ghost fresh" title="Atualizar agora"><i data-icon="refresh"></i><span id="fresh-lbl">Atualizar</span></button>
+      </div>
+      <div id="done-tools" class="done-tools hidden" role="group" aria-label="Filtrar os enviados"></div>
       <div id="queue" aria-live="polite" aria-busy="true">
         <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
         <div class="item skeleton" aria-hidden="true"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div>
       </div>
     </section>
     </div>
-    <div class="col-r">
+    <div class="col-r hidden" id="side">
+    <div id="side-tabs" class="side-tabs" role="tablist" aria-label="Vídeos do canal para subir"></div>
+    <div id="side-body" class="side-body">
     <!-- Últimos vídeos publicados no canal do YouTube -->
     <section id="recent" class="card hidden" aria-labelledby="recent-h"></section>
 
@@ -165,6 +178,7 @@
     <section id="ytshorts" class="card hidden" aria-labelledby="ytshorts-h"></section>
     </div>
     </div>
+    </div>
   </main>
   <div id="updock" class="updock hidden" role="region" aria-label="Envio em andamento"></div>
 
@@ -172,7 +186,7 @@
   <dialog id="editor" aria-labelledby="ed-heading">
     <form method="dialog" id="ed-form">
       <div class="ed-head">
-        <h2 id="ed-heading">Editar</h2>
+        <h2 id="ed-heading" tabindex="-1">Editar</h2>
         <div class="ed-nav">
           <span id="ed-pos" class="muted small" aria-live="polite"></span>
           <button type="button" id="ed-prev" class="ghost icon-only" aria-label="Vídeo anterior" title="Vídeo anterior (Alt+←)"><i data-icon="left"></i></button>
@@ -192,14 +206,15 @@
         <p class="muted small ed-link"><a id="ed-url" target="_blank" rel="noopener"></a></p>
 
         <div class="bili-preview" aria-label="Prévia de como o vídeo aparece na Bilibili">
-          <div class="thumb">
+          <div class="thumb" id="ed-cover-drop">
             <img id="ed-cover-preview" alt="" onerror="if(this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')">
             <span id="pv-dur" class="dur hidden"></span>
+            <button type="button" id="ed-cover-swap" class="cover-swap" title="Cole uma imagem (Ctrl+V), arraste até aqui ou clique para escolher o arquivo"><i data-icon="image"></i><span>Trocar capa</span></button>
           </div>
           <div class="pv-body">
             <p id="pv-title" class="pv-title clamp"></p>
             <p id="pv-meta" class="muted small"></p>
-            <p class="muted small pv-note">Prévia na Bilibili · atualiza enquanto você edita</p>
+            <p class="muted small pv-note">Prévia na Bilibili · para trocar a capa, cole uma imagem (Ctrl+V) ou arraste até ela</p>
           </div>
         </div>
 
@@ -214,8 +229,28 @@
           <div class="meter" data-for="ed-title" aria-hidden="true"><i></i></div>
           <p id="ed-cut" class="small ed-cut m-only" aria-live="polite"></p>
           <div id="ed-fit" class="ed-fit hidden" aria-live="polite"></div>
+          </div>
+          <div class="ed-sec" data-sec="jogo">
+          <button type="button" id="ed-game" class="ed-game d-only" aria-expanded="false" aria-controls="ed-game-panel"><span><b id="ed-game-name"></b> <span class="muted small" id="ed-game-sub"></span></span><span class="link-like">Trocar</span></button>
+          <div id="ed-game-panel" class="ed-game-panel">
+            <p class="muted small">Escolher o jogo põe o nome dele em chinês no título e as tags salvas para ele.</p>
           <div id="ed-game-tags" class="game-tags" role="group" aria-label="Inserir o jogo no começo do título"></div>
-
+            <details class="prof-manage">
+              <summary>Tags salvas de cada jogo</summary>
+          <div class="tag-profiles-wrap">
+            <div class="row space wrap">
+              <span class="small" style="font-weight:600">Perfis</span>
+              <button type="button" id="prof-save-open" class="ghost small"><i data-icon="plus"></i>Salvar tags atuais como perfil</button>
+            </div>
+            <div id="prof-save" class="row wrap hidden" style="margin-top:6px">
+              <input id="prof-name" maxlength="40" placeholder="Nome do perfil, ex.: Warcraft 3" aria-label="Nome do perfil" style="flex:1 1 200px;width:auto;margin:0">
+              <button type="button" id="prof-save-btn" class="primary small">Salvar perfil</button>
+              <button type="button" id="prof-cancel" class="ghost small">Cancelar</button>
+            </div>
+            <div id="tag-profiles" class="tag-profiles" aria-label="Perfis salvos"></div>
+          </div>
+            </details>
+          </div>
           </div>
           <div class="ed-sec" data-sec="tags">
           <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
@@ -226,19 +261,6 @@
           <input type="hidden" id="ed-tags">
           <p id="ed-autotags" class="small ed-autotags hidden"></p>
           <p id="ed-tags-help" data-help="Tags" data-help-at="label[for=ed-tag-new]" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
-          <div class="tag-profiles-wrap">
-            <div class="row space wrap">
-              <span class="small" style="font-weight:600">Perfis de tags</span>
-              <button type="button" id="prof-save-open" class="ghost small"><i data-icon="plus"></i>Salvar tags atuais como perfil</button>
-            </div>
-            <div id="prof-save" class="row wrap hidden" style="margin-top:6px">
-              <input id="prof-name" maxlength="40" placeholder="Nome do perfil, ex.: Warcraft 3" aria-label="Nome do perfil" style="flex:1 1 200px;width:auto;margin:0">
-              <button type="button" id="prof-save-btn" class="primary small">Salvar perfil</button>
-              <button type="button" id="prof-cancel" class="ghost small">Cancelar</button>
-            </div>
-            <div id="tag-profiles" class="tag-profiles" aria-label="Perfis salvos"></div>
-          </div>
-
           </div>
           <h3 class="ed-more-h d-only">Mais opções</h3>
           <button type="button" class="ed-row d-only" data-row="desc" aria-expanded="false" aria-controls="box-desc"><b>Descrição</b><span class="muted small" id="row-desc"></span><i data-icon="down"></i></button>
@@ -371,9 +393,14 @@
       </div>
 
       <div class="ed-foot">
-        <button type="button" id="ed-delete" class="ghost danger"><i data-icon="trash"></i>Excluir</button>
-        <span class="spacer"></span>
-        <button type="button" id="ed-save" class="ghost">Salvar rascunho</button>
+        <details class="wb-menu ed-menu">
+          <summary aria-label="Mais opções" title="Mais opções"><i data-icon="dots"></i></summary>
+          <div class="wb-pop" role="menu">
+            <button type="button" id="ed-save" role="menuitem"><i data-icon="check"></i>Salvar rascunho</button>
+            <button type="button" id="ed-delete" class="danger" role="menuitem"><i data-icon="trash"></i>Excluir da fila</button>
+          </div>
+        </details>
+        <span class="spacer muted small" id="ed-keys">Ctrl+Enter aprova</span>
         <button type="button" id="ed-approve" class="primary">Salvar e aprovar envio</button>
         <button type="button" id="ed-approve-next" class="primary hidden">Aprovar e ir para o próximo<i data-icon="right"></i></button>
       </div>
@@ -382,7 +409,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="./#ytshorts">Shorts do YouTube</a> · <a href="shorts.html">Cortes p/ Shorts</a> · <a href="editor.html">Editor</a> · <a href="stories.html">Stories</a> · <a href="ideias.html">Ideias</a> · <a href="stats.html">Desempenho</a> · <a href="copiar.html">Copiar</a></span>
+      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes</a> · <a href="editor.html">Editor de vídeo</a> · <a href="stories.html">Stories</a> · <a href="thumbs.html">Thumb em chinês</a> · <a href="stats.html">Números</a> · <a href="ideias.html">Ideias</a> · <a href="copiar.html">Copiar</a></span>
       <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>
@@ -400,6 +427,7 @@
   <script src="ytshorts.js"></script>
   <script src="prefixos.js"></script>
   <script src="fila-celular.js"></script>
+  <script src="fila-lista.js"></script>
   <script src="app.js"></script>
   <script src="thumbzh.js"></script>
   <script src="textzh.js"></script>

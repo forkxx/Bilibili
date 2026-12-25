@@ -32,42 +32,10 @@ function recentState(v) {
   return { it: null, bv, free: !bv };
 }
 
-function recentBadge(v, s) {
-  if (s.it?.status === "done") return badgeHtml("Enviado", "done", "check");
-  if (s.it) {
-    const [label, cls, ic] = STATUS[s.it.status] || ["Na fila", "info", "dot"];
-    return s.bv ? `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(s.bv)})">já na Bilibili</span>` : badgeHtml(label, cls, ic);
-  }
-  if (s.bv) return `<span class="wbadge onbili" title="Já está na sua conta da Bilibili (${esc(s.bv)})">já na Bilibili</span>`;
-  return `<span class="wbadge new">ainda não está na Bilibili</span>`;
-}
-
-function recentTile(v) {
-  const s = recentState(v);
-  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`;
-  const yt = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
-  const bvHref = s.bv && s.bv !== "?" ? `https://www.bilibili.com/video/${encodeURIComponent(s.bv)}` : "";
-  let acts;
-  if (s.free) {
-    acts = `<button class="primary bili small" data-ract="start">${icon("up")}Subir</button>
-      <button class="ghost small" data-ract="wait" aria-label="Pôr na lista de espera" title="Pôr na lista de espera">${icon("plus")}<span class="tile-lbl">Espera</span></button>`;
-  } else if (s.it?.status === "waiting" && !s.bv) {
-    acts = `<button class="primary bili small" data-ract="edit">${icon("up")}Subir</button>`;
-  } else if (s.it && s.it.status !== "done") {
-    acts = `<button class="ghost small" data-ract="goto">${icon("list")}Ver na fila</button>`;
-  } else {
-    acts = bvHref ? `<a class="btn ghost small" href="${esc(bvHref)}" target="_blank" rel="noopener">${icon("external")}Ver na Bilibili</a>` : "";
-  }
-  return `<article class="item tile rtile" data-vid="${esc(v.id)}" aria-labelledby="rt-${esc(v.id)}">
-      <div class="tile-cover"><a class="thumb" href="${esc(yt)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">
-      </a>
-      ${acts ? `<div class="tile-acts">${acts}</div>` : ""}</div>
-      <h3 id="rt-${esc(v.id)}" class="clamp" title="${esc(v.title)}"><a href="${esc(yt)}" target="_blank" rel="noopener">${esc(v.title)}</a></h3>
-      <span class="muted small">${v.published ? timeHtml(v.published, fmtAgo(v.published)) : ""}</span>
-      ${recentBadge(v, s)}
-    </article>`;
-}
+/** Botão redondo de atualizar das três listas. */
+const refreshBtn = (attr, busy, title) => (busy
+  ? `<button type="button" class="ghost small icon-only recent-refresh loading" aria-disabled="true" aria-label="Atualizando" title="Atualizando">${icon("refresh")}</button>`
+  : `<button type="button" class="ghost small icon-only recent-refresh" ${attr}="refresh" aria-label="Atualizar" title="${title}">${icon("refresh")}</button>`);
 
 function renderRecent(force = false) {
   const box = $("#recent");
@@ -85,15 +53,11 @@ function renderRecent(force = false) {
   const done = vids.length - free.length;
   const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
   const head = `<div class="row space wrap recent-head">
-      <div>
-        <h2 id="recent-h">Últimos vídeos do canal</h2>
-        <p class="muted small">${[d?.channel ? esc(d.channel) + " no YouTube" : "", when].filter(Boolean).join(" · ")}</p>
-      </div>
+      <h2 id="recent-h" class="sr-only">Últimos vídeos do canal</h2>
+      <p class="muted small">${when}</p>
       <div class="row wrap recent-tools">
-        ${recent.refreshing
-          ? `<button type="button" class="ghost small recent-refresh loading" aria-disabled="true" title="Buscando os últimos vídeos no YouTube">${icon("refresh")}Atualizando…</button>`
-          : `<button type="button" class="ghost small recent-refresh" data-ract="refresh" title="Busca agora os últimos vídeos do canal no YouTube (sem esperar a próxima execução)">${icon("refresh")}Atualizar</button>`}
-        ${free.length > 1 ? `<button type="button" class="ghost small" data-ract="wait-all">${icon("plus")}Pôr os ${free.length} que faltam na espera</button>` : ""}
+        ${free.length > 1 ? `<button type="button" class="ghost small" data-ract="wait-all">${icon("plus")}Pôr os ${free.length} na espera</button>` : ""}
+        ${refreshBtn("data-ract", recent.refreshing, "Buscar agora os últimos vídeos do canal no YouTube")}
       </div>
     </div>`;
   if (!d) {
@@ -102,7 +66,7 @@ function renderRecent(force = false) {
   }
   const hidden = done > 0 ? `<p class="muted small recent-note">${done === 1 ? "1 vídeo recente já está" : `${done} vídeos recentes já estão`} na fila ou na Bilibili e não aparece${done === 1 ? "" : "m"} aqui.</p>` : "";
   let body;
-  if (free.length) body = `<div class="recent-row">${free.map(recentTile).join("")}</div>` + hidden;
+  if (free.length) body = `<div class="side-list">${free.map((v) => sideRow("recent", v)).join("")}</div>` + hidden;
   else if (!vids.length) body = `<p class="muted small recent-empty">Nenhum vídeo recente no canal.</p>`;
   else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Tudo em dia.</b><br><span class="muted small">${vids.length === 1 ? "O vídeo recente do canal já está" : `Os ${vids.length} vídeos recentes do canal já estão`} na fila ou na Bilibili.</span></div></div>`;
   box.innerHTML = head + body;
@@ -110,8 +74,8 @@ function renderRecent(force = false) {
 
 /** Põe vídeos na lista de espera, na hora: saem da seção no clique e a gravação vai por trás. `list` = [{ id, title, duration }].
  * Com `open`, abre a revisão do vídeo; sem, mostra o aviso com Desfazer (cliques seguidos viram uma gravação só).
- * `extra` entra em cada item novo (ex.: { kind: "short" } para os Shorts do YouTube). */
-function waitVideos(list, { open = false, extra = {}, titleOf = (v) => v.title } = {}) {
+ * `silent` só põe na fila (quem chamou abre a revisão). `extra` entra em cada item novo (ex.: { kind: "short" } para os Shorts do YouTube). */
+function waitVideos(list, { open = false, silent = false, extra = {}, titleOf = (v) => v.title } = {}) {
   // A lista mostra o mais novo primeiro: entra do mais antigo para o mais novo
   const items = [...list].reverse().map((v) => {
     const full = titleOf(v) || "";
@@ -128,9 +92,9 @@ function waitVideos(list, { open = false, extra = {}, titleOf = (v) => v.title }
   };
   const n = items.length;
   const message = `fila: ${n} ${extra.kind === "short" ? "Short(s) do YouTube" : "vídeo(s) do canal"} na lista de espera`;
-  if (open) {
+  if (open || silent) {
     saveNow(add, message, { run: false, name: items[0].title });
-    const it = queuedByVid(list[0].id);
+    const it = !silent && queuedByVid(list[0].id);
     if (it) openEditor(it.id); // revisa as informações e aprova; só então começa
     return;
   }
@@ -244,19 +208,8 @@ function initRecent() {
     if (!btn) return;
     const act = btn.dataset.ract;
     if (act === "refresh") { refreshRecent(); return; }
-    const vid = btn.closest("[data-vid]")?.dataset.vid;
-    if (act === "goto" || act === "edit") {
-      const it = queuedByVid(vid);
-      if (!it) return;
-      if (act === "edit") { openEditor(it.id); return; }
-      state.filter = it.status === "waiting" ? "waiting" : it.status === "done" ? "done" : "active";
-      render();
-      const el = document.querySelector(`#queue .item[data-id="${CSS.escape(it.id)}"]`) || $("#queue-wrap");
-      el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
-      return;
-    }
-    const all = recent.data?.videos || [];
-    const list = act === "wait-all" ? all.filter((v) => isRegular(v) && recentState(v).free) : all.filter((v) => v.id === vid);
-    if (list.length) waitVideos(list, { open: act === "start" });
+    if (act !== "wait-all") return;
+    const list = (recent.data?.videos || []).filter((v) => isRegular(v) && recentState(v).free);
+    if (list.length) waitVideos(list);
   });
 }

@@ -2988,16 +2988,16 @@
           ],
           "text": "Sério vai ser melhor de cinco. Eu mostro aí os pixipãs do intervalo, a situação da tabela também. Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra tocar isso aqui! Eu toquei a música errada, Goku, muito desculpa! Não vou zicar, não vou zicar ele. Goku é inzicável. vamos lá rapaziada vamos lá com isso assim não vai não vai vai dar tudo certo confia",
           "title": "Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra toca",
-          "status": "approved",
+          "status": "rendering",
           "layout": "cam",
           "crop_x": 0.495,
           "subs": true,
           "saved_at": "2026-12-25T06:24:24.982Z",
           "error": null,
-          "step": null,
+          "step": "baixando o trecho",
           "next_try_at": null,
           "yt_blocks": 0,
-          "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51753408459",
+          "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51805444024",
           "file_url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxsab6x3id3w-c2-9x16-1798186675.mp4",
           "file_size": 23600995,
           "files": {
@@ -3249,7 +3249,7 @@
           "at": "2026-12-18T01:10:10+00:00"
         }
       ],
-      "updated_at": "2026-12-25T08:17:58+00:00",
+      "updated_at": "2026-12-25T15:15:34+00:00",
       "transcribe_sec": 3162,
       "cam": {
         "x": 0.8289,

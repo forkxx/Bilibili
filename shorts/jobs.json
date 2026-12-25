@@ -1709,7 +1709,13 @@
             }
           },
           "original": {
-            "status": "pending"
+            "status": "done",
+            "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxnfgxeux46r-c4-original-1798181072.mp4",
+            "size": 27427953,
+            "width": 1920,
+            "height": 1080,
+            "start": 7886.0,
+            "end": 7906.0
           }
         },
         {
@@ -1815,7 +1821,7 @@
           "at": "2026-12-14T16:21:54+00:00"
         }
       ],
-      "updated_at": "2026-12-25T06:32:21+00:00",
+      "updated_at": "2026-12-25T06:44:35+00:00",
       "transcribe_sec": 3368,
       "cam": {
         "x": 0.8289,

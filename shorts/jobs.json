@@ -4317,8 +4317,8 @@
         },
         {
           "id": "c3",
-          "start": 9562,
-          "end": 9582.7,
+          "start": 9563,
+          "end": 9610,
           "score": 78,
           "reasons": [
             "Pico de áudio",
@@ -4327,9 +4327,9 @@
           ],
           "text": "eu já vai vencer e eu entendo vender sei lá o itensiclone a vender poção 15 Nossa, veio o Paladino. Tobias? Paladino, Tobias! Salve, Paladino, Tobias!",
           "title": "Nossa, veio o Paladino. Tobias? Paladino, Tobias! Salve, Paladino, Tobias!",
-          "status": "done",
-          "layout": "crop",
-          "crop_x": 0.5,
+          "status": "approved",
+          "layout": "cam",
+          "crop_x": 0.403,
           "subs": true,
           "saved_at": "2026-12-25T06:21:59.045Z",
           "error": null,
@@ -4375,7 +4375,9 @@
           "tags": [
             "curto"
           ],
-          "still": "shorts/frames/cortes/mxz8d2p7ufl6-9572.jpg"
+          "still": "shorts/frames/cortes/mxz8d2p7ufl6-9572.jpg",
+          "layout_set": true,
+          "sub_style": "mark"
         },
         {
           "id": "c4",

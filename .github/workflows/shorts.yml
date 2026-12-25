@@ -50,7 +50,8 @@ jobs:
           due = lambda o: not o.get("next_try_at") or datetime.fromisoformat(o["next_try_at"]) <= now
           work = any((j.get("status") == "new" and due(j)) or j.get("cam_status") == "pending" or
                      (j.get("status") == "ready" and "cam_status" not in j) or any((c.get("status") == "approved" and due(c)) or
-                                                     (c.get("fb_reel") or {}).get("status") == "pending"
+                                                     (c.get("fb_reel") or {}).get("status") == "pending" or
+                                                     ((c.get("original") or {}).get("status") == "pending" and due(c["original"]))
                                                      for c in j.get("clips") or [])
                      for j in jobs)
           print("work=" + ("true" if work else "false"))

@@ -68,7 +68,7 @@ function phoneClipHtml() {
           <option value="blur" ${!["crop", "cam"].includes(c.layout) ? "selected" : ""}>Vídeo inteiro + fundo desfocado</option></select></label>
         ${c.layout === "cam" ? camEditor(job, busy) : ""}${frameHtml(job, c, busy)}`,
     legenda: () => `${subsHtml(c, busy)}${video ? "" : safeHtml(job, c)}`,
-    formato: () => `${postHtml(c)}${formatsHtml(c, busy)}`,
+    formato: () => `${postHtml(job, c)}${formatsHtml(c, busy)}`,
   };
   return `<article class="clip" id="clip-${esc(key)}" data-job="${esc(job.id)}" data-clip="${esc(clip.id)}">
       <div class="scr-head"><button type="button" class="ghost icon-only" data-scr="back" aria-label="Voltar para os cortes">${icon("left")}</button>

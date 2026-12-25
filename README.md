@@ -288,9 +288,10 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
    legenda cair embaixo do nome e da descrição, aparece um aviso com o botão **Subir a legenda**.
 
    **Formatos:** marque quais gerar de uma vez: **9:16** (TikTok, Reels, Shorts, Kwai), **4:5** e **1:1**
-   (feed do Instagram e Facebook) e **16:9** (o vídeo inteiro na horizontal, com a legenda embaixo). Os
+   (feed do Instagram e Facebook) e **16:9** (o vídeo inteiro na horizontal, com a legenda se estiver ligada). Os
    formatos verticais usam o mesmo enquadramento. Cada formato ganha o seu botão de download.
-5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional) aparece com o botão **Baixar MP4**.
+5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional) aparece com o botão **Baixar editado**,
+   junto com **Baixar original**: o mesmo trecho na horizontal, sem recorte nem legenda.
    Os arquivos ficam na release `shorts` do repositório (Releases), que pode ser limpa quando quiser.
 
 Um vídeo de 1 hora leva uns 15 a 25 minutos para analisar. Usa o mesmo secret `YOUTUBE_COOKIES`.
@@ -422,14 +423,18 @@ Os cortes prontos ganham o botão **Publicar como Reel** na página de cortes. O
 
 ## Cortes: baixar e postar no TikTok, Reels e Kwai
 
-Cada corte pronto mostra **Baixar MP4** (1080×1920, o formato que TikTok, Reels, Kwai e Shorts pedem),
+Cada corte pronto mostra **Baixar editado** (1080×1920, o formato que TikTok, Reels, Kwai e Shorts pedem),
+**Baixar original** (o trecho horizontal do vídeo, até 1080p, sem recorte nem legenda),
 **Copiar legenda** (título do corte e link do vídeo completo) e **Publicar como Reel**. No topo de cada
-vídeo, **Baixar os N cortes prontos** baixa todos de uma vez (o navegador pode pedir permissão para vários
+vídeo, **Baixar os N editados** e **Baixar os N originais** baixam todos de uma vez (o navegador pode pedir permissão para vários
 downloads). A postagem automática no TikTok e no Kwai fica para depois: o TikTok só libera posts públicos
 pela API depois de aprovar o app, e o Kwai não tem API aberta.
 
-Quando o corte foi gerado em mais de um formato, aparece um botão por formato (**Baixar 9:16**, **Baixar 4:5**…)
-e **Baixar os N cortes prontos** baixa todos os arquivos. **Publicar como Reel** só aparece quando há o 9:16.
+Quando o corte foi gerado em mais de um formato, aparece um botão por formato (**Baixar editado 9:16**, **Baixar editado 4:5**…)
+e **Baixar os N editados** baixa todos os arquivos. **Publicar como Reel** só aparece quando há o 9:16.
+
+O original é gerado junto com o editado em todo corte aprovado. Nos cortes prontos antes disso aparece **Preparar original**,
+que baixa só o trecho (o VOD precisa ainda estar na Twitch). No `shorts/jobs.json` ele fica em `original` (link, tamanho e resolução).
 
 ## Imagem para stories
 

@@ -1160,6 +1160,7 @@ async function forgetUrls(urls) {
         if (c.files) for (const [fmt, x] of Object.entries(c.files)) if (gone.has(x?.url)) delete c.files[fmt];
         if (gone.has(c.file_url)) { c.file_url = null; c.file_size = null; }
         if (c.files && !Object.keys(c.files).length) c.files = null;
+        if (gone.has(c.original?.url)) c.original = null;
         if (c.status === "done" && !c.file_url && !c.files) c.status = "suggested";
       }
       try {

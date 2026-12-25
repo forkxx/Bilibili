@@ -38,8 +38,6 @@ const ICONS = {
   down: '<path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   pause: '<path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   wand: '<path d="M3 13L11 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 1.5v3M10.5 3h3M14 6.5v2M13 7.5h2M7 1.5v2M6 2.5h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
-  send: '<path d="M14 2L7 9M14 2L9.5 14 7 9 2 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>',
-  share: '<path d="M8 10V2.5M5 5l3-3 3 3M4.5 7.5H3v6h10v-6h-1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
   yt: '<rect x="1.5" y="3.5" width="13" height="9" rx="2.5" fill="currentColor"/><path d="M6.5 6v4l3.5-2z" fill="#fff"/>',
 };
 

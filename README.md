@@ -474,35 +474,14 @@ Cada corte pronto abre com o vídeo, a chave **Editado** (1080×1920, o formato 
 **Original** (o trecho horizontal do vídeo, até 1080p, sem recorte nem legenda) e os botões **Baixar**, **Texto do post**
 (título do corte e link do vídeo completo) e **Publicar Reel**. No topo de cada
 vídeo, **Baixar os N editados** e **Baixar os N originais** baixam todos de uma vez (o navegador pode pedir permissão para vários
-downloads). **Postar** abre a página Postar nas redes com o corte já escolhido.
+downloads). A postagem automática no TikTok e no Kwai fica para depois: o TikTok só libera posts públicos
+pela API depois de aprovar o app, e o Kwai não tem API aberta.
 
 Quando o corte foi gerado em mais de um formato, a chave mostra um botão por tamanho (**Editado 9:16**, **Editado 4:5**…)
 e **Baixar os N editados** baixa todos os arquivos. **Publicar Reel** só aparece quando há o 9:16.
 
 O original é gerado junto com o editado em todo corte aprovado. Nos cortes prontos antes disso aparece **Preparar original**,
 que baixa só o trecho (o VOD precisa ainda estar na Twitch). No `shorts/jobs.json` ele fica em `original` (link, tamanho e resolução).
-
-## Postar nas redes
-
-A página **Postar nas redes** (`docs/redes.html`, no menu Criar) manda um post para X, Instagram, TikTok, Threads, Bluesky e Kwai.
-Escolha uma foto, um vídeo ou um corte pronto, escreva o texto, marque as redes e envie. Dá para mudar o texto só em uma rede.
-
-| Rede | Como sai | Secrets |
-|---|---|---|
-| Bluesky | sozinho | `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` (senha de app) |
-| X | sozinho, pago por post (US$ 0,015, ou US$ 0,20 com link) | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` |
-| Threads | sozinho | `THREADS_TOKEN` (token de longa duração) |
-| Instagram | sozinho, conta profissional, só com foto ou vídeo | `INSTAGRAM_TOKEN` (Instagram login) |
-| TikTok, Kwai | você termina no app | nenhum |
-
-- **Sem os secrets a rede também funciona**, do jeito do TikTok e do Kwai: o site deixa o arquivo e o texto prontos (Compartilhar no
-  celular, Baixar no computador) e você marca **Já postei**. O TikTok não aprova apps de uso próprio e o Kwai não tem API aberta.
-- **Conectar:** o passo a passo de cada rede fica em **Conexões**, na própria página. Depois de criar os secrets, clique em **Testar conexões**.
-- **Tokens da Meta:** vencem em 60 dias. O workflow `redes.yml` renova toda segunda e guarda o novo em `redes/tokens.json`, cifrado com
-  uma chave tirada do próprio secret.
-- **Arquivos:** o vídeo é convertido se precisar (MP4 H.264, até 1080p e 95 MB) e fica 14 dias em `refs/redes/<id>`, fora das branches. Como o
-  repositório é público, o arquivo e o texto podem ser vistos por quem tiver o link, mesmo antes de o post sair.
-- Se uma rede falhar, as outras seguem. O motivo aparece no post, com **Tentar de novo** e **Postar pelo app**.
 
 ## Imagem para stories
 
@@ -733,7 +712,6 @@ O código tem o endereço do aparelho e a chave que assina os avisos, por isso s
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
 | `PUSH_DEVICE` | secret | não | Aparelhos que recebem os avisos (código gerado em Mais → Avisos no celular) |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
-| `X_*`, `INSTAGRAM_TOKEN`, `THREADS_TOKEN`, `BLUESKY_*` | secret | não | Postar sozinho em cada rede (veja Postar nas redes) |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API na página Números |
 | `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês, Ideias e Títulos dos cortes | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
 | `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
@@ -764,8 +742,6 @@ thumbs/jobs.json          pedidos de tradução de thumbs; imagens em thumbs/in 
 worker/text_zh.py         sugestão de título, descrição e tags em chinês (Claude)
 textos/jobs.json          pedidos de sugestão de título em chinês
 worker/ideias.py          aba Ideias: dados dos posts de referência e ideias geradas pelo Claude
-worker/redes.py           página Postar: envio para X, Instagram, Threads e Bluesky
-redes/posts.json          posts, situação em cada rede e conexões
 ideias/referencias.json   mural de referências; imagens em ideias/img e prints em ideias/in
 .github/workflows/        GitHub Actions
 ```

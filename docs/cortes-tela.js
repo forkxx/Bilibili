@@ -359,7 +359,7 @@ function readyActs(job, c) {
     : r.status && r.status !== "error" ? `<button type="button" class="ghost" disabled>${icon("spinner")}Reel saindo</button>`
       : `<button type="button" class="ghost" data-act="reel" title="Publica na sua Página do Facebook">${icon("up")}${r.status === "error" ? "Tentar Reel" : "Publicar Reel"}</button>`;
   return `<div class="cl-foot"><div class="cl-btns"><a class="btn primary" href="${esc(cur.url)}" download>${icon("download")}Baixar</a>
-      <button type="button" class="ghost" data-act="caption">${icon("copy")}Texto do post</button><a class="btn ghost" href="redes.html?corte=${encodeURIComponent(`${job.id}/${c.id}`)}">${icon("send")}Postar</a>${reel}</div></div>`;
+      <button type="button" class="ghost" data-act="caption">${icon("copy")}Texto do post</button>${reel}</div></div>`;
 }
 
 // ------------------------------------------------------------------ fila de geração

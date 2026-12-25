@@ -45,7 +45,7 @@
     {
       "id": "my34m4xq0up6",
       "url": "https://www.youtube.com/watch?v=YZchIxYQBPs",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-25T15:09:19.358Z",
       "title": "【魔兽争霸3】Dise (Elfos) vs. Jens (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -69,9 +69,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T15:56:44+00:00",
+      "updated_at": "2026-12-25T15:59:27+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt_blocks": 0,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51810170303",
       "next_try_at": null,
@@ -108,6 +108,17 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20261225"
+      },
+      "uploaded_at": "2026-12-25T15:59:27+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 189,
+        "upload": 160
       }
     },
     {

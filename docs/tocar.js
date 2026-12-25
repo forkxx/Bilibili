@@ -19,15 +19,18 @@ const TV = (() => {
   const keyOf = ([j, c]) => clipKey(j, c); // itens da lista: [id do vídeo, id do corte]
 
   // ---------------------------------------------------------------- decisões ainda não gravadas
-  // { "video/corte": { to: "saved" | "rejected" | "back", was: { status, saved_at } } }; ficam no aparelho até gravar
+  // { "video/corte": { to: "saved" | "rejected" | "back", was: { status, saved_at }, why, set: { start, end } } }; ficam no
+  // aparelho até gravar. `why`: motivo do descarte (opcional). `set`: início e fim esticados aqui, com ou sem decisão.
   const readPend = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (_) { return {}; } };
   const writePend = (p) => { if (Object.keys(p).length) localStorage.setItem(STORE, JSON.stringify(p)); else localStorage.removeItem(STORE); };
 
   function applyTo(clip, d) {
     if (!clip || !["suggested", "error", "rejected"].includes(clip.status)) return; // já aprovado em outro lugar
+    if (d.set) Object.assign(clip, d.set);
+    if (d.to !== "rejected" && d.to) delete clip.why;
     if (d.to === "saved") { clip.status = "suggested"; clip.saved_at = d.at; }
-    else if (d.to === "rejected") { clip.status = "rejected"; delete clip.saved_at; }
-    else {
+    else if (d.to === "rejected") { clip.status = "rejected"; delete clip.saved_at; if (d.why) clip.why = d.why; else delete clip.why; }
+    else if (d.to === "back") {
       clip.status = d.was.status;
       if (d.was.saved_at) clip.saved_at = d.was.saved_at; else delete clip.saved_at;
     }
@@ -47,6 +50,10 @@ const TV = (() => {
       const now = readPend();
       for (const k of keys) if (JSON.stringify(now[k]) === JSON.stringify(batch[k])) delete now[k];
       writePend(now);
+      for (const k of keys) { // o tempo esticado já está gravado: deixa de ser edição pendente
+        const e = state.edits[k], set = batch[k].set;
+        if (e && set && e.start === set.start && e.end === set.end) { delete e.start; delete e.end; if (!Object.keys(e).length) delete state.edits[k]; }
+      }
     } finally { sending = null; }
   }
   function later() {
@@ -58,7 +65,7 @@ const TV = (() => {
   /** Cortes que dá para tocar: "all" (faltam revisar), "top", "saved" ou o id de um vídeo. */
   function clipsOf(k) {
     const pend = readPend();
-    const free = (pairs) => pairs.filter(([j, c]) => alive(j) && !pend[clipKey(j.id, c.id)]);
+    const free = (pairs) => pairs.filter(([j, c]) => alive(j) && !pend[clipKey(j.id, c.id)]?.to);
     if (k === "top") return free(topClips());
     if (k === "saved") return free(savedClips());
     const jobs = k === "all" ? [...state.data.items].reverse() : state.data.items.filter((j) => j.id === k);
@@ -170,6 +177,10 @@ const TV = (() => {
       else if (since > 3 && !paused) { asked = Date.now(); player.seek(c.start); }
       if (!arrived) return;
     }
+    const said = phrasesOf(job, c)?.find((p) => t >= p.t0 - 0.1 && t <= p.t1 + 0.4)?.shown;
+    const line = el("card").querySelector(".subline");
+    if (line && (said || "") !== line.dataset.t) { line.dataset.t = said || ""; line.innerHTML = said ? subText(c, said) : ""; }
+    el("card").querySelector(".pv-title")?.classList.toggle("off", t - c.start > 3);
     el("bar").style.width = `${Math.min(100, Math.max(0, ((t - c.start) / (c.end - c.start)) * 100))}%`;
     if ((t >= c.end || (ended && since > 3)) && !swipe) move(1, true);
   }
@@ -190,13 +201,21 @@ const TV = (() => {
     if (!clip) { card.innerHTML = `<p class="muted">Este corte saiu da lista.</p>`; return; }
     const c = view(job, clip), mine = choice[keyOf(list[at])];
     const left = vodDaysLeft(job);
+    const long = c.end - c.start, dur = job.yt?.duration || Infinity, was = first[keyOf(list[at])];
+    const grown = was && (was.start !== c.start || was.end !== c.end);
+    loadSpeech(job);
     card.innerHTML = `<span class="tv-stamp ok" aria-hidden="true">Salvar</span><span class="tv-stamp no" aria-hidden="true">Descartar</span>
-      <div class="row space"><b class="tv-time">${fmtT(c.start)} – ${fmtT(c.end)} <span class="muted small">(${Math.round(c.end - c.start)} s)</span></b>
+      <div class="tv-cols"><div class="tv-info"><div class="row space"><b class="tv-time">${fmtT(c.start)} – ${fmtT(c.end)} <span class="muted small">(${Math.round(c.end - c.start)} s)</span></b>
         <span class="muted small">${mine === "saved" ? `<b class="tv-ok">Salvo</b> · ` : mine === "rejected" ? `<b class="tv-no">Descartado</b> · ` : ""}${c.score != null ? `nota ${esc(c.score)}` : ""}</span></div>
       <h3 class="clamp">${esc(c.title || "Corte sem título")}</h3>
       <p class="muted small tv-src">${esc(job.yt?.title || job.url)}${left != null && left < 3 ? ` · <span class="vod-left soon">o VOD sai da Twitch em ${daysText(left)}</span>` : ""}</p>
-      <div class="chips">${(c.reasons || []).slice(0, 3).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
-      <p class="muted small tv-tip">Arraste este cartão: direita salva, esquerda descarta.<span class="tv-keys"> No teclado: → salva, ← descarta, ↓ pula, ↑ volta, espaço pausa.</span></p>`;
+      <div class="tv-trim" role="group" aria-label="Esticar o corte">
+        <button type="button" class="ghost small" data-tvact="longer-start" ${c.start <= 0 || long >= 175 ? "disabled" : ""}>+5 s antes</button>
+        <button type="button" class="ghost small" data-tvact="longer-end" ${c.end >= dur || long >= 175 ? "disabled" : ""}>+5 s depois</button>
+        ${grown ? `<button type="button" class="link-btn small" data-tvact="trim-undo">Voltar aos ${Math.round(was.end - was.start)} s</button>` : ""}</div>
+      <div class="chips">${[...(c.reasons || []).slice(0, 3), scoreWhy(c)].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+      <p class="muted small tv-tip">Arraste este cartão: direita salva, esquerda descarta.<span class="tv-keys"> No teclado: → salva, ← descarta, ↓ pula, ↑ volta, espaço pausa.</span></p></div>
+      <figure class="tv-mini">${previewBox(job, c, 126)}<figcaption class="muted small">Como fica</figcaption></figure></div>`;
     dlg().querySelector('[data-tvact="saved"]').setAttribute("aria-pressed", mine === "saved");
     dlg().querySelector('[data-tvact="rejected"]').setAttribute("aria-pressed", mine === "rejected");
     dlg().querySelector('[data-tvact="prev"]').disabled = at === 0;
@@ -219,6 +238,44 @@ const TV = (() => {
   }
   const move = (d, auto) => show(at + d, auto);
 
+  let first = {}; // início e fim de cada corte ao abrir
+
+  /** Estica o corte sem sair da reprodução. Antes: volta para ouvir o começo novo; depois: só segue tocando. */
+  function trim(how) {
+    const [job, clip] = current(), k = keyOf(list[at]);
+    if (!clip) return;
+    const c = view(job, clip);
+    const set = how === "undo" ? { ...first[k] } : how === "start" ? { start: Math.max(0, Math.round((c.start - 5) * 10) / 10), end: c.end }
+      : { start: c.start, end: Math.min(job.yt?.duration || Infinity, Math.round((c.end + 5) * 10) / 10) };
+    const back = set.start !== c.start;
+    state.edits[k] = { ...(state.edits[k] || {}), ...set };
+    const p = readPend();
+    p[k] = { ...(p[k] || { to: null, was: opening[k] }), set };
+    writePend(p);
+    later();
+    changedAt = 0;
+    paint();
+    if (back) cue();
+  }
+
+  /** Depois de descartar: um toque diz o motivo e ajuda a nota dos próximos. Quem não quiser só segue. */
+  function askWhy(k) {
+    whyFor = k;
+    const box = el("why");
+    box.classList.toggle("hidden", !k);
+    box.innerHTML = k ? `<span class="small">Descartado. Por quê?</span>${WHY.map(([v, l]) => `<button type="button" class="ghost small" data-tvwhy="${v}">${l}</button>`).join("")}` : "";
+  }
+  function tellWhy(v) {
+    const k = whyFor, p = readPend();
+    if (!k) return;
+    p[k] = { ...(p[k] || { was: opening[k], at: new Date().toISOString() }), to: "rejected", why: v };
+    writePend(p);
+    later();
+    whyFor = null;
+    el("why").innerHTML = `<span class="small">${icon("check")} Anotado: ${WHY.find((w) => w[0] === v)[1].toLowerCase()}.</span>`;
+  }
+  let whyFor = null;
+
   /** Salva ou descarta o corte que está tocando e já passa para o próximo. Repetir a mesma escolha desfaz. */
   function decide(to) {
     if (at >= list.length || Date.now() - changedAt < GUARD_MS) return;
@@ -228,9 +285,11 @@ const TV = (() => {
     const was = p[k]?.was || opening[k];
     const undo = choice[k] === to;
     if (undo) delete choice[k]; else choice[k] = to;
-    p[k] = undo ? { to: "back", was } : { to, was, at: new Date().toISOString() };
+    const set = p[k]?.set ? { set: p[k].set } : {};
+    p[k] = undo ? { to: "back", was, ...set } : { to, was, at: new Date().toISOString(), ...set };
     writePend(p);
     later();
+    askWhy(!undo && to === "rejected" ? k : null);
     if (undo) paint(); else { fly(to); move(1); }
   }
   let opening = {}; // como cada corte estava ao abrir, para poder desfazer
@@ -254,6 +313,8 @@ const TV = (() => {
     kind = k;
     choice = {};
     opening = Object.fromEntries(list.map((x) => { const c = findClip(state.data, ...x)[1]; return [keyOf(x), { status: c.status, saved_at: c.saved_at || null }]; }));
+    first = Object.fromEntries(list.map((x) => { const [j, c] = findClip(state.data, ...x), v = view(j, c); return [keyOf(x), { start: v.start, end: v.end }]; }));
+    askWhy(null);
     state.playing = null;
     opened++;
     render(); // para a prévia que estava tocando
@@ -291,6 +352,9 @@ const TV = (() => {
     else if (a === "next") move(1);
     else if (a === "prev") move(-1);
     else if (a === "retry") cue();
+    else if (a === "longer-start") trim("start");
+    else if (a === "longer-end") trim("end");
+    else if (a === "trim-undo") trim("undo");
     else if (a === "close") dlg().close();
     else if (a === "saved-list") showSaved();
     else if (a === "again") { list = list.filter((x) => !choice[keyOf(x)]); choice = {}; show(0); }
@@ -299,7 +363,7 @@ const TV = (() => {
   function init() {
     const d = dlg();
     document.addEventListener("click", (e) => { const b = e.target.closest("[data-tvplay]"); if (b) open(b.dataset.tvplay); });
-    d.addEventListener("click", (e) => { const b = e.target.closest("[data-tvact]"); if (b) act(b.dataset.tvact); });
+    d.addEventListener("click", (e) => { const w = e.target.closest("[data-tvwhy]"); if (w) { tellWhy(w.dataset.tvwhy); return; } const b = e.target.closest("[data-tvact]"); if (b) act(b.dataset.tvact); });
     d.addEventListener("close", closed);
     d.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || at >= list.length) return;

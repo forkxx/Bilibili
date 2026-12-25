@@ -19,15 +19,19 @@ Por corte (job.clips[], campo "status"):
 Sinais usados para pontuar cada segundo do vídeo:
   * heatmap "mais assistidos" do YouTube (quando o vídeo tem visualizações suficientes)
   * volume do áudio e subidas bruscas de volume (batalhas, gritos, narração empolgada)
-  * transcrição (faster-whisper, roda na CPU): ritmo da fala, exclamações e expressões de empolgação
+  * transcrição (faster-whisper, roda na CPU): ritmo da fala e expressões de reação, cada uma valendo menos quanto
+    mais você a repete nas lives (worker/shortspick.py)
   * chat da live (quando o vídeo foi uma live no YouTube com o chat salvo): mensagens por segundo e reações
     como "KKKK", "GG" e 😂, adiantadas alguns segundos porque o chat reage depois do lance
   * clipes da Twitch (VODs, opcional: secrets TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET): trechos que o público
     clipou, pesados pelas visualizações de cada clipe
 
-VODs longos (mais de FULL_TRANSCRIBE_MAX_MIN minutos): o áudio inteiro é baixado e medido, mas só os trechos
-mais promissores (somando até TRANSCRIBE_MAX_MIN minutos) passam pelo Whisper, para caber no tempo do runner.
-Um corte aprovado fora desses trechos é transcrito na hora de gerar o vídeo.
+A live inteira é transcrita, em blocos de 10 minutos, começando pelos mais animados. Entre um bloco e outro os cortes
+que você aprovou são gerados, para não esperarem horas. Se o tempo do runner acabar antes, valem os blocos já lidos, e
+um corte aprovado fora deles é transcrito na hora de gerar o vídeo.
+
+A quantidade de cortes não é fixa: entra quem passa da nota mínima. A nota aprende com o que você salva e descarta, e
+"prefs" (em shorts/jobs.json) guarda a lista de nomes, as correções da legenda e o seu estilo padrão.
 """
 
 from __future__ import annotations
@@ -44,11 +48,16 @@ import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shortspick as pick  # noqa: E402
+import shortstext as text_tools  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 JOBS_REL = "shorts/jobs.json"
 JOBS_PATH = ROOT / JOBS_REL
 TRANSCRIPTS_REL = "shorts/transcripts"
 FRAMES_REL = "shorts/frames"
+STILLS_REL = "shorts/frames/cortes"
 
 TIME_BUDGET = timedelta(hours=float(os.environ.get("TIME_BUDGET_HOURS", "5")))
 START = datetime.now(timezone.utc)
@@ -68,18 +77,6 @@ BLOCK_HTTP = ("HTTP Error 429", "HTTP Error 403", "Too Many Requests", "403: For
 # Saída vertical
 OUT_W, OUT_H = 1080, 1920
 
-# Expressões que costumam marcar momentos bons em narração de gameplay (pt/en)
-HYPE_WORDS = [
-    "nossa", "caramba", "caraca", "meu deus", "olha isso", "olha só", "olha o", "olha a", "que isso",
-    "não acredito", "inacreditável", "incrível", "absurdo", "insano", "impressionante", "sensacional",
-    "que jogada", "que lance", "jogaço", "lindo", "linda", "perfeito", "perfeita", "vamos", "vamo",
-    "acabou", "morreu", "destruiu", "destruído", "massacre", "virou", "virada", "gg", "rapaz", "mano",
-    "socorro", "cuidado", "corre", "kkk", "haha", "wow", "omg", "oh my god", "insane", "let's go",
-]
-HYPE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in sorted(HYPE_WORDS, key=len, reverse=True)) + r")(?!\w)",
-                     re.IGNORECASE)
-
-
 # Reações típicas no chat de live (pt/en), incluindo os atalhos de emoji do YouTube
 REACT_RE = re.compile(
     r"(?<!\w)(k{3,}|(?:ha){2,}h?|(?:rs){2,}|g{2,}|gg\s?wp|pog\w*|lul|lol|lmao|wtf|omg|nossa|caraca|caramba|"
@@ -92,10 +89,11 @@ CHAT_DELAY = int(os.environ.get("CHAT_DELAY_SEC", "6"))  # o chat reage alguns s
 CHAT_MIN_MESSAGES = 50  # com menos que isso o chat não diz muita coisa
 CHAT_TIMEOUT = int(os.environ.get("CHAT_TIMEOUT_MIN", "20")) * 60
 
-# VODs longos: acima disso, transcreve só os melhores trechos (até TRANSCRIBE_MAX_MIN minutos no total)
-FULL_TRANSCRIBE_MAX = int(os.environ.get("FULL_TRANSCRIBE_MAX_MIN", "90")) * 60
-TRANSCRIBE_MAX = int(os.environ.get("TRANSCRIBE_MAX_MIN", "60")) * 60
-TRANSCRIBE_PAD = 45  # segundos de folga em volta de cada trecho (o corte pode crescer ao ajustar no site)
+# A live inteira passa pelo Whisper em blocos; perto do limite do runner (355 min), a análise segue com o que já leu
+BLOCK = 600
+TRANSCRIBE_DEADLINE = timedelta(minutes=int(os.environ.get("TRANSCRIBE_DEADLINE_MIN", "310")))
+# Depois disso não começa outra análise na mesma execução: ela fica para a próxima, com o tempo inteiro
+ANALYZE_START_MAX = timedelta(hours=float(os.environ.get("ANALYZE_START_MAX_HOURS", "2.5")))
 
 TWITCH_VOD_RE = re.compile(r"(?:^|[/.])twitch\.tv/(?:videos|[^/]+/v(?:ideo)?)/v?(\d+)", re.IGNORECASE)
 
@@ -137,23 +135,25 @@ def write_jobs(data: dict) -> None:
     JOBS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 
-def update_job(job_id: str, fn, message: str, files: dict[str, str] | None = None) -> dict | None:
-    """Aplica fn(job) na versão mais nova de shorts/jobs.json e faz push.
+def sync() -> None:
+    """Parte da versão mais nova da main: a execução pode ter ficado na fila enquanto outra gerava os mesmos cortes."""
+    if PUSH:
+        git("fetch", "--quiet", "origin", BRANCH)
+        git("reset", "--quiet", "--hard", "origin/" + BRANCH)
+
+
+def update_data(fn, message: str, files: dict[str, str] | None = None):
+    """Aplica fn(dados) na versão mais nova de shorts/jobs.json e faz push. fn devolve None quando não há o que gravar.
 
     `files` são arquivos extras (caminho relativo -> conteúdo) gravados no mesmo commit.
     Sempre parte do estado remoto para não apagar edições feitas pelo site.
     """
     for attempt in range(6):
-        if PUSH:
-            git("fetch", "--quiet", "origin", BRANCH)
-            git("reset", "--quiet", "--hard", "origin/" + BRANCH)
+        sync()
         data = load_jobs()
-        job = next((j for j in data["items"] if j.get("id") == job_id), None)
-        if job is None:
-            log(f"Job {job_id} foi removido; ignorando.")
+        res = fn(data)
+        if res is None:
             return None
-        fn(job)
-        job["updated_at"] = now_iso()
         write_jobs(data)
         for rel, content in (files or {}).items():
             p = ROOT / rel
@@ -163,17 +163,30 @@ def update_job(job_id: str, fn, message: str, files: dict[str, str] | None = Non
             else:
                 p.write_text(content, "utf-8")
         if not PUSH:
-            return job
+            return res
         git("add", JOBS_REL, *(files or {}).keys())
         if git("diff", "--cached", "--quiet", check=False).returncode == 0:
-            return job
+            return res
         git("commit", "--quiet", "-m", f"shorts: {message}")
         r = git("push", "--quiet", "origin", "HEAD:" + BRANCH, check=False)
         if r.returncode == 0:
-            return job
+            return res
         log(f"push falhou (tentativa {attempt + 1}): {r.stderr.strip()}")
         time.sleep(2 + attempt * 3)
     raise RuntimeError("Não consegui gravar shorts/jobs.json no repositório")
+
+
+def update_job(job_id: str, fn, message: str, files: dict[str, str] | None = None) -> dict | None:
+    """Aplica fn(job) no vídeo `job_id` (veja update_data)."""
+    def change(data):
+        job = next((j for j in data["items"] if j.get("id") == job_id), None)
+        if job is None:
+            log(f"Job {job_id} foi removido; ignorando.")
+            return None
+        fn(job)
+        job["updated_at"] = now_iso()
+        return job
+    return update_data(change, message, files)
 
 
 def set_job(job_id: str, message: str, files: dict[str, str] | None = None, **fields):
@@ -203,7 +216,6 @@ def set_clip(job_id: str, clip_id: str, message: str, **fields):
 
 # ---------------------------------------------------------------- yt-dlp
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ytdl import run_with_fallbacks  # noqa: E402
 
 def ydl_base_opts() -> dict:
@@ -470,14 +482,16 @@ def whisper_model():
     return _WHISPER
 
 
-def transcribe(path: Path, ranges: list[tuple[float, float]] | None = None) -> dict:
-    """Transcreve o áudio inteiro ou só os trechos `ranges` (início, fim em segundos; os tempos seguem absolutos)."""
+def transcribe(path: Path, ranges: list[tuple[float, float]] | None = None, names: list[str] | None = None,
+               between=None) -> dict:
+    """Transcreve o áudio inteiro ou os trechos `ranges`, na ordem dada (os tempos seguem absolutos).
+
+    `names`: nomes que o Whisper deve reconhecer. `between()`: chamado depois de cada trecho; False encerra ali.
+    """
     model = whisper_model()
-    out = []
+    out, done = [], []
     language = None
     last_log = time.time()
-    done = 0.0
-    total = sum(b - a for a, b in ranges) if ranges else None
     for a, b in ranges or [(0.0, None)]:
         # Decodifica com o ffmpeg em vez de deixar o faster-whisper usar o PyAV: as versões novas do PyAV
         # removeram o argumento `metadata_errors` que o faster-whisper ainda passa (TypeError em open()).
@@ -488,43 +502,45 @@ def transcribe(path: Path, ranges: list[tuple[float, float]] | None = None) -> d
             vad_filter=True,
             beam_size=1,
             condition_on_previous_text=False,
+            hotwords=", ".join(names) if names else None,
         )
         language = language or info.language
         for s in segments:
             words = [[round(a + w.start, 2), round(a + w.end, 2), w.word.strip()] for w in (s.words or []) if w.word.strip()]
             out.append([round(a + s.start, 2), round(a + s.end, 2), s.text.strip(), words])
-            if time.time() - last_log > 60:
-                prog = f"{(done + s.end) / 60:.1f} de {total / 60:.0f} min" if total else f"{s.end / 60:.1f} min"
-                log(f"[whisper] {prog} transcritos")
-                last_log = time.time()
         if b:
-            done += b - a
+            done.append((a, b))
+        if time.time() - last_log > 60:
+            log(f"[whisper] {len(done)} de {len(ranges or [1])} blocos transcritos")
+            last_log = time.time()
+        if between and between() is False:
+            break
+    out.sort(key=lambda s: s[0])
     res = {"language": language, "model": WHISPER_MODEL, "segments": out}
-    if ranges:
-        res["ranges"] = [[round(a, 1), round(b, 1)] for a, b in ranges]
+    if ranges and len(done) < len(ranges):
+        merged: list[list[float]] = []
+        for a, b in sorted(done):
+            if merged and a - merged[-1][1] < 0.1:
+                merged[-1][1] = b
+            else:
+                merged.append([a, b])
+        res["ranges"] = merged
     return res
 
 
-def pick_transcribe_ranges(score, lengths: list[int], count: int, duration: int) -> list[tuple[float, float]]:
-    """VOD longo: escolhe os trechos mais promissores (sem olhar a fala) para transcrever, até TRANSCRIBE_MAX segundos."""
-    chosen: list[tuple[int, int]] = []
-    budget = TRANSCRIBE_MAX
-    for _, a, b in window_candidates(score, lengths):
-        if len(chosen) >= count * 4 or budget <= 0:
-            break
-        if any(min(b, cb) - max(a, ca) > 0 for ca, cb in chosen):
-            continue
-        a2, b2 = max(0, a - TRANSCRIBE_PAD), min(duration, b + TRANSCRIBE_PAD)
-        chosen.append((a2, b2))
-        budget -= b2 - a2
-    chosen.sort()
-    merged: list[list[float]] = []
-    for a, b in chosen:
-        if merged and a <= merged[-1][1] + 5:
-            merged[-1][1] = max(merged[-1][1], b)
-        else:
-            merged.append([float(a), float(b)])
-    return [(a, b) for a, b in merged]
+def transcribe_blocks(db, score, duration: float) -> list[tuple[float, float]]:
+    """Divide a live em blocos de ~10 min, cortando em segundos quietos, do mais animado para o menos."""
+    import numpy as np
+
+    n = len(db)
+    edges = [0]
+    while edges[-1] + BLOCK * 1.5 < n:
+        t = edges[-1] + BLOCK
+        edges.append(t - 20 + int(np.argmin(smooth(db, 3)[t - 20:t + 20])))
+    edges.append(max(n, int(np.ceil(duration))))
+    s = smooth(score, 15)
+    blocks = [(float(a), float(b)) for a, b in zip(edges, edges[1:])]
+    return sorted(blocks, key=lambda r: -float(s[int(r[0]):max(int(r[0]) + 1, min(n, int(r[1])))].max()))
 
 
 # ---------------------------------------------------------------- clipes da Twitch (opcional)
@@ -597,7 +613,7 @@ def fmt_t(sec: float) -> str:
 
 
 def build_signals(duration: int, heatmap: list | None, db, transcript: dict, chat: dict | None = None,
-                  clips: list | None = None) -> dict:
+                  clips: list | None = None, weights: dict | None = None) -> dict:
     import numpy as np
 
     n = duration
@@ -627,12 +643,13 @@ def build_signals(duration: int, heatmap: list | None, db, transcript: dict, cha
             t = int((w0 + w1) / 2)
             if 0 <= t < n:
                 wps[t] += 1
-        hits = len(HYPE_RE.findall(text)) + text.count("!")
+        hits = pick.hype_points(text, weights or {})
         if hits:
             a, b = max(0, int(s0)), min(n, int(np.ceil(s1)) + 1)
             hype[a:b] += min(hits, 3)
     if wps.any():
-        sig["speech"] = 0.6 * pct_rank(smooth(wps, 5)) + 0.4 * np.clip(smooth(hype, 5) / 1.5, 0, 1)
+        # Reagir vale mais do que falar rápido: quem narra fala rápido o tempo todo
+        sig["speech"] = 0.35 * pct_rank(smooth(wps, 5)) + 0.65 * np.clip(smooth(hype, 5), 0, 1)
 
     # 4) chat da live
     if chat:
@@ -660,110 +677,117 @@ def combine(sig: dict):
     return np.asarray(smooth(score, 3))
 
 
-def window_candidates(score, lengths: list[int]):
-    import numpy as np
-    from numpy.lib.stride_tricks import sliding_window_view
+def clip_opts(job: dict) -> tuple[int, int]:
+    opts = job.get("options") or {}
+    mn = int(opts.get("min") or 20)
+    mx = int(opts.get("max") or 60)
+    return max(5, min(mn, mx)), max(mn, min(mx, 180))
 
-    n = len(score)
-    cs = np.concatenate([[0], np.cumsum(score)])
-    peak_src = smooth(score, 5)
+
+def speech_stats(transcripts: list[dict]) -> dict[str, float]:
+    """Peso das expressões de reação, contando quanto você usa cada uma em todas as transcrições guardadas."""
+    segs = [s for t in transcripts for s in t.get("segments") or []]
+    return pick.hype_weights([s[2] for s in segs], sum(s[1] - s[0] for s in segs) / 3600)
+
+
+def saved_transcripts() -> list[dict]:
     out = []
-    for L in lengths:
-        if L >= n:
-            out.append((float(score.mean()), 0, n))
+    for p in sorted((ROOT / TRANSCRIPTS_REL).glob("*.json")):
+        try:
+            out.append(json.loads(p.read_text("utf-8")))
+        except ValueError:
             continue
-        means = (cs[L:] - cs[:-L]) / L
-        peaks = sliding_window_view(peak_src, L).max(axis=1)
-        vals = 0.65 * means + 0.35 * peaks
-        for st in range(0, n - L + 1, 2):
-            out.append((float(vals[st]), st, st + L))
-    out.sort(key=lambda x: -x[0])
     return out
 
 
-def snap(start: float, end: float, segments: list, duration: float, max_len: float) -> tuple[float, float]:
-    """Ajusta início e fim para não cortar no meio de uma frase."""
-    starts = [s[0] for s in segments if start - 4 <= s[0] <= start + 1.5]
-    if starts:
-        start = max(0.0, min(starts, key=lambda x: abs(x - (start - 0.3))) - 0.3)
-    ends = [s[1] for s in segments if end - 2 <= s[1] <= end + 4 and s[1] - start <= max_len + 5]
-    if ends:
-        end = min(duration, max(ends) + 0.4)
-    return round(start, 1), round(min(end, duration), 1)
-
-
-def clip_opts(job: dict) -> tuple[int, int, int]:
-    opts = job.get("options") or {}
-    count = int(opts.get("count") or 8)
-    mn = int(opts.get("min") or 20)
-    mx = int(opts.get("max") or 60)
-    return count, max(5, min(mn, mx)), max(mn, min(mx, 180))
-
-
-def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None = None,
-                  tclips: list | None = None) -> tuple[list, list, list | None]:
+def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None = None, tclips: list | None = None,
+                  data: dict | None = None) -> tuple[list, list, list | None]:
+    """Quantos cortes a live merecer (de MIN_CLIPS a MAX_CLIPS), cada um do tamanho da sua história."""
     import numpy as np
 
-    count, mn, mx = clip_opts(job)
+    mn, mx = clip_opts(job)
+    data = data or {"items": []}
+    names = text_tools.names_of(data.get("prefs"))
+    weights = speech_stats([t for t in saved_transcripts()] + [transcript])
+    rows = pick.reviewed(data)
+    model, (lead, tail) = pick.learn(rows), pick.slack(rows)
+    if model:
+        log(f"[nota] aprendido com {len(rows)} escolhas: {model}")
+
     duration = int(np.ceil(info.get("duration") or len(db)))
-    sig = build_signals(duration, info.get("heatmap"), db, transcript, chat, tclips)
+    sig = build_signals(duration, info.get("heatmap"), db, transcript, chat, tclips, weights)
     score = combine(sig)
-    lengths = sorted({mn, (mn + mx) // 2, mx})
     segments = transcript.get("segments", [])
+    sents = pick.sentences(segments)
+    peak = smooth(score, 5)
+    # Quantos dB a voz passa do normal daquele minuto: num grito, 8 ou mais
+    d = np.asarray(db[:duration], dtype=float)
+    d = np.pad(d, (0, duration - len(d)), constant_values=float(np.median(d)) if len(d) else -60)
+    voiced = d[d > np.percentile(d, 40)] if len(d) else d
+    usual = float(np.median(voiced)) if len(voiced) else -30.0
+    shout = np.clip((smooth(d, 2) - np.maximum(smooth(d, 61), usual)) / 9, 0, 1)
 
-    chosen: list[tuple[float, int, int]] = []
-    for val, a, b in window_candidates(score, lengths):
-        if len(chosen) >= count:
-            break
-        if any(min(b, cb) - max(a, ca) > 0 for _, ca, cb in chosen):
-            continue
-        chosen.append((val, a, b))
-
-    clips = []
-    for i, (val, a, b) in enumerate(chosen, 1):
-        start, end = snap(a, b, segments, duration, mx)
-        reasons = []
+    cands = []
+    for t in pick.peaks(peak):
+        start, end = pick.story_window(t, score, sents, mn, mx, lead, tail)
+        a, b = int(start), max(int(start) + 1, int(np.ceil(end)))
         seg = slice(a, b)
+        in_win = [s for s in segments if s[1] > start and s[0] < end]
+        words = [w for s in in_win for w in s[3] if start - 0.05 <= w[0] < end]
+        text = " ".join(w[2] for w in words) if words else " ".join(s[2] for s in in_win).strip()
+        react = min(1.0, pick.hype_points(text, weights) / 1.5)
+        loud = float(shout[seg].max())
+        public = float(sig["clips"][seg].max()) if "clips" in sig else 0.0
+        chatty = float(sig["chat"][seg].max()) if "chat" in sig else 0.0
+        # Metade compara com o resto desta live; a outra metade é o que aconteceu de fato (grito, reação, público),
+        # para uma live parada não encher a lista só porque sempre existe um "melhor momento"
+        val = 0.30 * float(peak[t]) + 0.20 * float(score[seg].mean()) + 0.5 * min(1.0, 0.45 * loud + 0.45 * react + 0.6 * public + 0.4 * chatty + 0.15)
+
+        reasons = []
         if "heat" in sig and sig["heat"][seg].mean() >= 0.65:
             reasons.append("Muito revisto no YouTube")
-        if sig["audio"][seg].max() >= 0.95 or sig["audio"][seg].mean() >= 0.7:
-            reasons.append("Pico de áudio")
-        if "speech" in sig and sig["speech"][seg].mean() >= 0.65:
-            reasons.append("Narração empolgada")
-        if "clips" in sig and sig["clips"][seg].max() >= 0.5:
+        if loud >= 0.7:
+            reasons.append("Você levantou a voz")
+        if public >= 0.5:
             n_cl = [c for c in tclips if c["start"] < b and c["start"] + c["dur"] > a]
             if n_cl:
                 views = sum(c["views"] for c in n_cl)
                 reasons.insert(0, f"{len(n_cl)} clipe{'s' if len(n_cl) > 1 else ''} do público na Twitch"
                                   + (f" ({views:,} views)".replace(",", ".") if views else ""))
-        if "chat" in sig and (sig["chat"][seg].max() >= 0.9 or sig["chat"][seg].mean() >= 0.55):
+        if "chat" in sig and (chatty >= 0.9 or sig["chat"][seg].mean() >= 0.55):
             why = chat_reason(chat, start, end)
             if why:
                 reasons.insert(0, why)
-        in_win = [s for s in segments if s[1] > start and s[0] < end]
-        text = " ".join(s[2] for s in in_win).strip()
         hype = []
-        for m in HYPE_RE.findall(text):
-            if m.lower() not in hype:
+        for m in pick.HYPE_RE.findall(text):
+            if m.lower() not in hype and weights.get(m.lower(), 1.0) >= 0.3:
                 hype.append(m.lower())
         if hype:
             reasons.append("Falas: " + ", ".join(f"“{h}”" for h in hype[:4]))
-        best = max(in_win, key=lambda s: len(HYPE_RE.findall(s[2])) * 2 + s[2].count("!") + min(len(s[2]), 80) / 80,
-                   default=None)
-        title = (best[2] if best else "").strip(" .,-")[:90]
-        clips.append({
-            "id": f"c{i}",
-            "start": start,
-            "end": end,
-            "score": int(round(val * 100)),
-            "reasons": reasons or ["Momento acima da média do vídeo"],
-            "text": text[:600],
-            "title": title or f"Corte {fmt_t(start)}",
-            "status": "suggested",
-            "layout": "crop",
-            "crop_x": 0.5,
-            "subs": True,
-        })
+        near = [s for s in sents if s[1] > start and s[0] < end]
+        best = max(near, key=lambda s: pick.hype_points(s[2], weights) * 2 + min(len(s[2]), 60) / 60 - abs(s[0] - t) / mx, default=None)
+        clip = {
+            "start": start, "end": end, "moment": int(t),
+            "reasons": reasons or ["Momento acima da média da live"],
+            "text": text[:900],
+            "title": (best[2] if best else "").strip(" .,-")[:90] or f"Corte {fmt_t(start)}",
+            "status": "suggested", "layout": "crop", "crop_x": 0.5, "subs": True,
+        }
+        clip["tags"] = pick.clip_tags(clip, names, weights, loud)
+        clip["base"] = int(round(val * 100))
+        clip["score"] = max(0, min(100, clip["base"] + pick.learned_points(clip["tags"], model)))
+        cands.append(clip)
+
+    cands.sort(key=lambda c: -c["score"])
+    log("[nota] melhores momentos: " + ", ".join(f"{fmt_t(c['start'])} {c['base']}→{c['score']}" for c in cands[:25]))
+    chosen: list[dict] = []
+    for c in cands:
+        if len(chosen) >= pick.MAX_CLIPS or (len(chosen) >= pick.MIN_CLIPS and c["score"] < pick.MIN_SCORE):
+            break
+        # Um respiro entre os cortes: dois pedaços do mesmo lance não viram duas sugestões
+        if all(c["start"] >= o["end"] + 5 or c["end"] <= o["start"] - 5 for o in chosen):
+            chosen.append(c)
+    clips = [{"id": f"c{i}", **c} for i, c in enumerate(chosen, 1)]
 
     # Curva de ~300 pontos para o gráfico do site
     pts = 300
@@ -780,19 +804,21 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None
 
 # ---------------------------------------------------------------- câmera (webcam)
 
-def sample_frames(url: str, duration: float, dest: Path, n: int = 8) -> list:
-    """Baixa ~1 s de vídeo em n pontos do vídeo e devolve um frame (BGR) de cada."""
+def grab_frames(url: str, points: list[float], dest: Path) -> dict[float, object]:
+    """Baixa ~1 s de vídeo em cada ponto (segundos) e devolve {ponto: frame BGR}."""
     import cv2
 
-    points = [round(duration * (k + 1) / (n + 1), 1) for k in range(n)]
+    points = sorted({round(float(p), 1) for p in points})
     local = os.environ.get("SHORTS_LOCAL_VIDEO")
-    files: list[Path] = []
+    files: dict[float, Path] = {}
     if local:
-        files = [Path(local)] * n
+        files = {p: Path(local) for p in points}
     else:
         import yt_dlp
         from yt_dlp.utils import download_range_func
 
+        for p in dest.glob("frame-*"):
+            p.unlink()
         opts = ydl_base_opts()
         opts.update({
             "format": "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]/bv*/b",
@@ -807,19 +833,62 @@ def sample_frames(url: str, duration: float, dest: Path, n: int = 8) -> list:
 
         run_with_fallbacks(opts, dl, log=print,
                            before_retry=lambda: [p.unlink(missing_ok=True) for p in dest.glob("frame-*")])
-        files = sorted(p for p in dest.glob("frame-*") if p.suffix not in (".part", ".ytdl"))
-    frames = []
-    for i, f in enumerate(files):
+        for f in dest.glob("frame-*"):
+            m = re.match(r"frame-(\d+(?:\.\d+)?)\.", f.name)
+            if m and f.suffix not in (".part", ".ytdl"):
+                files[min(points, key=lambda p: abs(p - float(m.group(1))))] = f
+    out = {}
+    for i, (p, f) in enumerate(sorted(files.items())):
         jpg = dest / f"still-{i}.jpg"
-        seek = ["-ss", str(points[i])] if local else []
-        r = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", *seek, "-i", str(f),
+        jpg.unlink(missing_ok=True)
+        r = subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", *(["-ss", str(p)] if local else []), "-i", str(f),
                             "-frames:v", "1", "-vf", "scale=1280:-2", str(jpg)], capture_output=True)
         img = cv2.imread(str(jpg)) if r.returncode == 0 and jpg.exists() else None
         if img is not None:
-            frames.append(img)
+            out[p] = img
+    return out
+
+
+def sample_frames(url: str, duration: float, dest: Path, n: int = 8) -> list:
+    """Frames espalhados pelo vídeo, para achar a câmera (o que fica parado enquanto o jogo muda)."""
+    frames = list(grab_frames(url, [duration * (k + 1) / (n + 1) for k in range(n)], dest).values())
     if not frames:
         raise RuntimeError("Não consegui extrair frames do vídeo para procurar a câmera")
     return frames
+
+
+def clip_stills(job: dict, clips: list[dict], dest: Path) -> dict[str, bytes]:
+    """Uma imagem do momento de cada corte. Preenche clip["still"] e devolve {caminho: JPG} para gravar no repositório."""
+    import cv2
+
+    moment = lambda c: round(float(c.get("moment") or (float(c["start"]) + float(c["end"])) / 2), 1)  # noqa: E731
+    frames = grab_frames(job["url"], [moment(c) for c in clips], dest)
+    files = {}
+    for c in clips:
+        img = frames.get(moment(c))
+        if img is None:
+            continue
+        ok, buf = cv2.imencode(".jpg", cv2.resize(img, (640, int(640 * img.shape[0] / img.shape[1]) // 2 * 2)),
+                               [cv2.IMWRITE_JPEG_QUALITY, 74])
+        if ok:
+            c["still"] = f"{STILLS_REL}/{job['id']}-{int(moment(c))}.jpg"
+            files[c["still"]] = buf.tobytes()
+    return files
+
+
+def camera_refs() -> list:
+    """Imagens com a sua câmera já conhecida: as que você confirmou ou marcou (as 6 mais novas) e as de cam_refs.json."""
+    import cv2
+
+    mine = [{**j["cam"], "frame": j["frame"]} for j in load_jobs()["items"]
+            if j.get("cam") and j.get("frame") and (j.get("cam_ok") or j.get("cam_source") == "manual")]
+    base = json.loads((Path(__file__).resolve().parent / "cam_refs.json").read_text("utf-8"))
+    out = []
+    for r in mine[-6:] + base:
+        img = cv2.imread(str(ROOT / r["frame"])) if (ROOT / r["frame"]).exists() else None
+        if img is not None:
+            out.append((img, r))
+    return out
 
 
 def detect_camera(job: dict, duration: float, dest: Path) -> dict:
@@ -828,13 +897,14 @@ def detect_camera(job: dict, duration: float, dest: Path) -> dict:
     import camdetect
 
     frames = sample_frames(job["url"], duration, dest)
-    cam = camdetect.detect(frames)
+    found = camdetect.options(frames, camera_refs(), camdetect.detect(frames))
+    cam = found[0] if found else None
     still = frames[len(frames) // 2]
     h, w = still.shape[:2]
     ok, buf = cv2.imencode(".jpg", cv2.resize(still, (960, int(960 * h / w) // 2 * 2)),
                            [cv2.IMWRITE_JPEG_QUALITY, 82])
     log(f"[camera] {job['id']}: {cam}")
-    return {"cam": cam, "cam_auto": cam, "cam_status": "done" if cam else "none", "cam_error": None,
+    return {"cam": cam, "cam_auto": cam, "cam_options": found, "cam_ok": False, "cam_status": "done" if cam else "none", "cam_error": None,
             "frame": f"{FRAMES_REL}/{job['id']}.jpg", "frame_ar": round(w / h, 4), "cam_at": now_iso(),
             "_jpg": buf.tobytes() if ok else None}
 
@@ -849,6 +919,8 @@ def save_camera(job_id: str, found: dict, message: str, extra=None) -> None:
 
     def fn(j):
         j.update(found)
+        if j.get("cam_source") == "auto":
+            j.pop("cam_source")
         # Cortes ainda não mexidos passam para o formato padrão novo
         for c in j.get("clips") or []:
             if c.get("status") == "suggested" and not c.get("layout_set"):
@@ -856,6 +928,17 @@ def save_camera(job_id: str, found: dict, message: str, extra=None) -> None:
         if extra:
             extra(j)
     update_job(job_id, fn, message, files={found["frame"]: jpg} if jpg else None)
+
+
+def apply_style(clip: dict, style: dict | None, has_cam: bool) -> None:
+    """Estilo que você guardou no site como padrão. "Câmera em cima" só vale quando o vídeo tem câmera."""
+    style = style or {}
+    for k in ("subs", "sub_style", "sub_color", "sub_pos", "formats", "title_on"):
+        if style.get(k) is not None:
+            clip[k] = style[k]
+    clip["layout"] = "cam" if has_cam else "crop"
+    if style.get("layout") in ("crop", "blur"):
+        clip["layout"] = style["layout"]
 
 
 def find_camera_only(job: dict) -> None:
@@ -895,7 +978,6 @@ def analyze(job: dict) -> None:
         log(f"[analise] {info.get('title')!r} {fmt_t(duration)} heatmap={'sim' if heat else 'não'} "
             f"chat={'sim' if has_chat else 'não'}")
 
-        partial = duration > FULL_TRANSCRIBE_MAX
         yt = {"id": info.get("id"), "title": info.get("title") or "", "duration": duration, "has_heatmap": heat}
         extra = {}
         if vod:
@@ -904,7 +986,7 @@ def analyze(job: dict) -> None:
             if not job.get("vod_created_at") and info.get("timestamp"):
                 extra["vod_created_at"] = datetime.fromtimestamp(int(info["timestamp"]), timezone.utc).isoformat()
         set_stage(job_id, "camera", "procurando a sua câmera no vídeo", yt=yt,
-                  transcribe_sec=min(duration, TRANSCRIBE_MAX) if partial else None, **extra)
+                  transcribe_sec=duration, **extra)
         cam_fields = None
         try:
             cam_fields = detect_camera(job, duration, dest)
@@ -921,23 +1003,26 @@ def analyze(job: dict) -> None:
             except Exception:  # noqa: BLE001
                 traceback.print_exc()  # sem os clipes, os outros sinais continuam valendo
 
-        ranges = None
-        if partial:
-            # VOD longo: escolhe os trechos promissores só pelo áudio (e clipes) e transcreve só eles
-            import numpy as np
+        import numpy as np
 
-            count, mn, mx = clip_opts(job)
-            pre = combine(build_signals(int(np.ceil(duration)), info.get("heatmap"), db, {"segments": []}, None, tclips))
-            ranges = pick_transcribe_ranges(pre, sorted({mn, mx}), count, int(np.ceil(duration)))
-            tsec = sum(b - a for a, b in ranges)
-            log(f"[whisper] VOD longo ({fmt_t(duration)}): transcrevendo {len(ranges)} trechos, {fmt_t(tsec)} no total")
-            set_stage(job_id, "transcribe", f"transcrevendo os {len(ranges)} trechos mais animados ({fmt_t(tsec)} de "
-                      f"{fmt_t(duration)} de áudio)", f"{job_id} transcrevendo", transcribe_sec=tsec)
-        else:
-            set_stage(job_id, "transcribe", f"transcrevendo {fmt_t(duration)} de áudio (pode levar alguns minutos)",
-                      f"{job_id} transcrevendo")
+        prefs = load_jobs().get("prefs") or {}
+        names = text_tools.names_of(prefs)
+        pre = combine(build_signals(int(np.ceil(duration)), info.get("heatmap"), db, {"segments": []}, None, tclips))
+        blocks = transcribe_blocks(db, pre, duration)
+        set_stage(job_id, "transcribe", f"transcrevendo {fmt_t(duration)} de áudio, começando pelos trechos mais animados",
+                  f"{job_id} transcrevendo", transcribe_sec=duration)
+
+        def between():
+            if datetime.now(timezone.utc) - START > TRANSCRIBE_DEADLINE:
+                log("[whisper] o tempo do runner está acabando: sigo com os blocos já transcritos")
+                return False
+            sync()
+            quick_tasks()  # cortes aprovados enquanto isso não esperam a live inteira
+            return True
+
         t0 = time.time()
-        transcript = transcribe(audio, ranges)
+        transcript = transcribe(audio, blocks if len(blocks) > 1 else None, names, between)
+        transcript["segments"] = text_tools.fix_segments(transcript["segments"], text_tools.fixes_of(prefs))
         log(f"[whisper] {len(transcript['segments'])} trechos em {time.time() - t0:.0f}s, idioma {transcript['language']}")
 
         chat = None
@@ -953,19 +1038,38 @@ def analyze(job: dict) -> None:
             chat = None
 
         suggest_at = now_iso()
-        clips, curve, chat_curve = suggest_clips(job, info, db, transcript, chat, tclips)
-        layout = "cam" if (cam_fields or {}).get("cam") else "crop"
+        now = load_jobs()
+        clips, curve, chat_curve = suggest_clips(job, info, db, transcript, chat, tclips, now)
+        style = (now.get("prefs") or {}).get("style")
         for c in clips:
-            c["layout"] = layout
+            apply_style(c, style, bool((cam_fields or {}).get("cam")))
+        try:
+            give_titles(yt["title"], clips, now)
+        except Exception as e:  # noqa: BLE001
+            log(f"[titulos] fico com a fala de cada corte: {e}")
         rel = f"{TRANSCRIPTS_REL}/{job_id}.json"
         files = {rel: json.dumps(transcript, ensure_ascii=False, separators=(",", ":")) + "\n"}
         jpg = (cam_fields or {}).pop("_jpg", None)
         if jpg:
             files[cam_fields["frame"]] = jpg
 
-        def finish(j):
+        try:
+            set_stage(job_id, "suggest", "guardando uma imagem de cada corte")
+            files.update(clip_stills(job, clips, dest))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()  # sem a imagem, o site usa a do vídeo
+
+        def finish(data):
+            j = next((x for x in data["items"] if x.get("id") == job_id), None)
+            if j is None:
+                return None
             keep = [c for c in j.get("clips") or [] if c.get("status") in ("approved", "rendering", "done")
                     or (c.get("status") == "suggested" and c.get("saved_at"))]  # salvos por você
+            # O que você já julgou continua ensinando a nota, mesmo saindo da lista
+            gone = [pick.verdict(c) for c in j.get("clips") or [] if c not in keep]
+            if any(gone):
+                pr = data.setdefault("prefs", {})
+                pr["past"] = (pr.get("past") or [])[-400:] + [list(v) for v in gone if v]
             used = {c["id"] for c in keep}
             for c in clips:
                 k = 1
@@ -977,17 +1081,20 @@ def analyze(job: dict) -> None:
                 j.update(cam_fields)
             stages = list(j.get("stages") or [])
             if stages:
-                stages.append({"k": "suggest", "at": suggest_at})
+                if stages[-1].get("k") != "suggest":
+                    stages.append({"k": "suggest", "at": suggest_at})
                 stages.append({"k": "done", "at": now_iso()})
             j.update(status="ready", step=None, error=None, clips=keep + clips, curve=curve, stages=stages,
                      yt_blocks=0, next_try_at=None,
                      transcript=rel, language=transcript["language"], analyzed_at=now_iso(),
                      chat_curve=chat_curve, chat_total=(chat or {}).get("total"),
                      signals=[s for s, ok in (("heatmap", heat), ("audio", True),
-                                              ("transcricao_parcial" if ranges else "transcricao",
+                                              ("transcricao_parcial" if transcript.get("ranges") else "transcricao",
                                                bool(transcript["segments"])),
                                               ("chat", bool(chat)), ("clips", bool(tclips))) if ok])
-        update_job(job_id, finish, f"{job_id} -> ready ({len(clips)} cortes)", files=files)
+            j["updated_at"] = now_iso()
+            return j
+        update_data(finish, f"{job_id} -> ready ({len(clips)} cortes)", files=files)
         log(f"[ok] {job_id}: {len(clips)} cortes sugeridos")
     finally:
         shutil.rmtree(dest, ignore_errors=True)
@@ -1030,12 +1137,16 @@ def ass_text(t: str) -> str:
 
 
 def build_ass(words: list, start: float, end: float, margin_v: int = 520, style: str = "classic",
-              color: str = SUB_DEFAULT_COLOR, size: tuple[int, int] = (OUT_W, OUT_H)) -> str:
+              color: str = SUB_DEFAULT_COLOR, size: tuple[int, int] = (OUT_W, OUT_H), top: bool = False,
+              title: tuple[str, int] | None = None) -> str:
     """Legenda estilo Shorts: poucas palavras por vez, grandes.
 
     classic   -> branca com contorno preto
     highlight -> a palavra que está sendo falada muda de cor (estilo dos clipes virais)
     box       -> texto preto numa caixa colorida
+
+    `top`: margin_v conta a partir do topo, e a segunda linha entra embaixo da primeira em vez de subir.
+    `title`: (texto, distância do topo) que aparece nos 3 primeiros segundos.
     """
     W, H = size
     k = min(W, H) / 1080
@@ -1074,16 +1185,22 @@ def build_ass(words: list, start: float, end: float, margin_v: int = 520, style:
         else:
             text = " ".join(words_up)
         lines.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Main,,0,0,0,,{text}")
+    align = 8 if top else 2
     if style == "box":
         # BorderStyle 3 = caixa opaca atrás do texto (a cor da caixa vem do contorno)
         st = (f"Style: Main,DejaVu Sans,{round(70 * k)},&H00101010,&H00101010,{hl},{hl},-1,0,0,0,100,100,0,0,3,"
-              f"{round(14 * k)},0,2,{round(80 * k)},{round(80 * k)},{margin_v},1")
+              f"{round(14 * k)},0,{align},{round(80 * k)},{round(80 * k)},{margin_v},1")
     elif style == "highlight":
         st = (f"Style: Main,DejaVu Sans,{round(84 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,"
-              f"{round(7 * k)},{round(3 * k)},2,{round(60 * k)},{round(60 * k)},{margin_v},1")
+              f"{round(7 * k)},{round(3 * k)},{align},{round(60 * k)},{round(60 * k)},{margin_v},1")
     else:
         st = (f"Style: Main,DejaVu Sans,{round(76 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,"
-              f"{round(6 * k)},{round(2 * k)},2,{round(70 * k)},{round(70 * k)},{margin_v},1")
+              f"{round(6 * k)},{round(2 * k)},{align},{round(70 * k)},{round(70 * k)},{margin_v},1")
+    if title:
+        # Branco com letra preta, para não se confundir com a legenda
+        st += (f"\nStyle: Title,DejaVu Sans,{round(62 * k)},&H00101010,&H00101010,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,"
+               f"{round(18 * k)},0,8,{round(90 * k)},{round(90 * k)},{title[1]},1")
+        lines.insert(0, f"Dialogue: 1,{ass_time(0)},{ass_time(min(TITLE_SEC, end - start))},Title,,0,0,0,,{{\\fad(0,250)}}{ass_text(title[0])}")
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -1101,27 +1218,45 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return header + "\n".join(lines) + "\n"
 
 
-# Posição da legenda escolhida no site (distância até a base, em fração da altura). "auto" = como antes.
+# Posição da legenda escolhida no site (distância até a base, em fração da altura). "auto" = depende do formato.
 SUB_POS = {"high": 0.62, "middle": 0.42, "low": 0.25}
+# Placares dos campeonatos e a barra de recursos ocupam até 16,5% do alto do jogo; a legenda automática começa abaixo
+HUD = 0.175
+TITLE_SEC = 3
 
 
-def subs_margin(clip: dict, size: tuple[int, int] = (OUT_W, OUT_H)) -> int:
-    """Distância da legenda até a base da tela."""
+def under_hud(clip: dict, size: tuple[int, int]) -> int:
+    """Distância do topo da tela até logo abaixo do placar do jogo."""
+    H = size[1]
+    top = cam_top_height(clip["_cam"], size) if clip.get("layout") == "cam" and clip.get("_cam") else 0
+    return int(top + (H - top) * HUD)
+
+
+def subs_place(clip: dict, size: tuple[int, int] = (OUT_W, OUT_H)) -> tuple[int, bool]:
+    """(margem, conta do topo?) da legenda. O site desenha a prévia com a mesma conta (subPlace em docs/shorts.js)."""
     W, H = size
     pos = clip.get("sub_pos") or "auto"
     if pos in SUB_POS:
-        return int(H * SUB_POS[pos])
+        return int(H * SUB_POS[pos]), False
     if W > H:  # horizontal: perto da base, como legenda de filme
-        return int(H * 0.08)
+        return int(H * 0.08), False
     layout = clip.get("layout")
     if layout == "crop":
-        return int(H * 0.27)
+        return int(H * 0.27), False
     if layout == "cam" and clip.get("_cam"):
-        # Logo abaixo da câmera, sobre o começo do gameplay (como nos clipes da Twitch)
-        return int(H - (cam_top_height(clip["_cam"], size) + 230 * H / OUT_H))
+        return under_hud(clip, size), True
     zoom = min(2.5, max(1.0, float(clip.get("zoom", 1.0))))
     video_bottom = (H + W * 9 / 16 * zoom) / 2
-    return int(max(H * 0.17, H - (video_bottom + 120 * H / OUT_H)))
+    return int(max(H * 0.17, H - (video_bottom + 120 * H / OUT_H))), False
+
+
+def title_top(clip: dict, size: tuple[int, int] = (OUT_W, OUT_H)) -> int:
+    """Onde o título entra: abaixo do placar, ou mais embaixo quando a legenda já está lá (titleTop no site)."""
+    H = size[1]
+    margin, top = subs_place(clip, size)
+    if clip.get("subs") and (top or clip.get("sub_pos") == "high"):
+        return int(H * 0.64)
+    return under_hud(clip, size)
 
 
 def cam_top_height(cam: dict, size: tuple[int, int] = (OUT_W, OUT_H)) -> int:
@@ -1316,13 +1451,16 @@ def video_filter(clip: dict, subs: bool, size: tuple[int, int] = (OUT_W, OUT_H),
 
 
 def render_file(src: Path, clip: dict, words: list | None, dest: Path, fmt: str = "9:16",
-                path: list[tuple[float, float]] | None = None) -> Path:
+                path: list[tuple[float, float]] | None = None, sound: str | None = None) -> Path:
     size = FORMATS.get(fmt, FORMATS["9:16"])
-    subs = bool(clip.get("subs")) and bool(words)
+    title = (clip.get("title") or "").strip() if clip.get("title_on") else ""
+    subs = (bool(clip.get("subs")) and bool(words)) or bool(title)
     if subs:
+        margin, top = subs_place(clip, size)
         style = clip.get("sub_style") if clip.get("sub_style") in SUB_STYLES else "classic"
-        (dest / "subs.ass").write_text(build_ass(words, float(clip["start"]), float(clip["end"]), subs_margin(clip, size),
-                                                 style, clip.get("sub_color") or SUB_DEFAULT_COLOR, size), "utf-8")
+        (dest / "subs.ass").write_text(build_ass(
+            words if clip.get("subs") and words else [], float(clip["start"]), float(clip["end"]), margin, style,
+            clip.get("sub_color") or SUB_DEFAULT_COLOR, size, top, (title, title_top(clip, size)) if title else None), "utf-8")
     sw, sh = probe_size(src)
     win = window_frac(clip, size, sw / sh)
     cx = x_for(clip, path, win)
@@ -1332,10 +1470,35 @@ def render_file(src: Path, clip: dict, words: list | None, dest: Path, fmt: str 
         "-filter_complex", video_filter(clip, subs, size, cx), "-map", "[v]", "-map", "0:a?",
         "-t", f"{float(clip['end']) - float(clip['start']):.2f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out),
+        *(["-af", sound] if sound else []), "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out),
     ]
     subprocess.run(cmd, check=True, cwd=dest)
     return out
+
+
+LOUD_TARGET = -14.0  # LUFS: o nível em que TikTok, Reels e Shorts tocam
+
+
+def loudness(src: Path, length: float, chain: str = "") -> float | None:
+    """Volume percebido (LUFS) do trecho, já com os filtros de `chain`. None quando não há som para medir."""
+    r = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(src), "-map", "0:a:0", "-t", f"{length:.2f}",
+                        "-af", (chain + "," if chain else "") + "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+    return float(m[-1]) if m and float(m[-1]) > -60 else None
+
+
+def sound_filter(src: Path, length: float) -> str | None:
+    """Ganho até LOUD_TARGET, com limitador para os gritos não estourarem."""
+    now = loudness(src, length)
+    if now is None:
+        return None
+    chain = lambda g: f"volume={g:.1f}dB,alimiter=limit=0.79:attack=3:release=80:level=false,aresample=48000"  # noqa: E731
+    gain = max(-20.0, min(24.0, LOUD_TARGET - now))
+    got = loudness(src, length, chain(gain))
+    if got is not None:  # o limitador segura parte do ganho: compensa uma vez
+        gain += max(-3.0, min(4.0, LOUD_TARGET - got))
+    log(f"[som] {now:.1f} LUFS, ganho de {gain:.1f} dB")
+    return chain(gain)
 
 
 def original_file(src: Path, dest: Path) -> Path:
@@ -1401,21 +1564,18 @@ def load_transcript(job: dict) -> dict:
     return json.loads((ROOT / rel).read_text("utf-8"))
 
 
-def load_words(job: dict) -> list:
-    return [w for s in load_transcript(job).get("segments", []) for w in s[3]]
-
-
 def clip_words(job: dict, start: float, end: float, src: Path) -> list:
-    """Palavras do corte. VOD longo com o corte fora dos trechos transcritos: transcreve o trecho baixado agora."""
+    """Palavras do corte, com a lista de correções. Fora dos blocos transcritos: transcreve o trecho baixado agora."""
     data = load_transcript(job)
+    prefs = load_jobs().get("prefs")
     words = [w for s in data.get("segments", []) for w in s[3]]
     ranges = data.get("ranges")
-    if not ranges or any(a <= start and end <= b for a, b in ranges):
-        return words
-    log("[whisper] corte fora dos trechos já transcritos: transcrevendo o trecho")
-    part = transcribe(src)
-    return [w for w in words if not start - 0.05 <= w[0] < end] + \
-        [[round(start + w0, 2), round(start + w1, 2), t] for s in part["segments"] for w0, w1, t in s[3]]
+    if ranges and not any(a <= start and end <= b for a, b in ranges):
+        log("[whisper] corte fora dos trechos já transcritos: transcrevendo o trecho")
+        part = transcribe(src, None, text_tools.names_of(prefs))
+        words = [w for w in words if not start - 0.05 <= w[0] < end] + \
+            [[round(start + w0, 2), round(start + w1, 2), t] for s in part["segments"] for w0, w1, t in s[3]]
+    return text_tools.fix_words([w for w in words if start - 0.05 <= w[0] < end], text_tools.fixes_of(prefs))
 
 
 def fetch_section(job: dict, start: float, end: float, dest: Path) -> Path:
@@ -1468,8 +1628,20 @@ def render(job: dict, clip: dict) -> None:
     dest = WORK / f"{job_id}-{clip_id}"
     dest.mkdir(parents=True, exist_ok=True)
     try:
-        set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> rendering", status="rendering", error=None,
-                 step="baixando o trecho", run_url=RUN_URL)
+        # Confere na versão mais nova se o corte ainda espera: outra execução pode já ter gerado, ou você pode ter cancelado
+        claimed: list[dict] = []
+
+        def claim(j):
+            claimed.clear()
+            for c in j.get("clips") or []:
+                if c.get("id") == clip_id and c.get("status") == "approved":
+                    c.update(status="rendering", error=None, step="baixando o trecho", run_url=RUN_URL)
+                    claimed.append(dict(c))
+        update_job(job_id, claim, f"{job_id}/{clip_id} -> rendering")
+        if not claimed:
+            log(f"{job_id}/{clip_id} não está mais esperando; pulando")
+            return
+        clip = claimed[0]
         start, end = float(clip["start"]), float(clip["end"])
         if end - start < 1:
             raise RuntimeError("O corte precisa ter pelo menos 1 segundo")
@@ -1484,7 +1656,8 @@ def render(job: dict, clip: dict) -> None:
         cam = clip.get("cam") or job.get("cam")
         if clip.get("layout") == "cam" and not cam:
             log("Formato câmera em cima sem área da câmera definida: usando tela cheia")
-        words = clip_words(job, start, end, src) if clip.get("subs") else load_words(job)
+        words = text_tools.apply_edits(clip_words(job, start, end, src), clip.get("sub_edits")) if clip.get("subs") else []
+        sound = sound_filter(src, end - start)
         full = {**clip, "_cam": cam}
         # Caminho do enquadramento (segue a ação ou pontos marcados), calculado uma vez para todos os formatos
         sw, sh = probe_size(src)
@@ -1498,7 +1671,7 @@ def render(job: dict, clip: dict) -> None:
         for n, fmt in enumerate(fmts, 1):
             set_clip(job_id, clip_id, f"{job_id}/{clip_id} gerando {fmt}",
                      step=f"gerando o vídeo {fmt}" + (f" ({n} de {len(fmts)})" if len(fmts) > 1 else ""))
-            out = render_file(src, full, words, dest, fmt, path)
+            out = render_file(src, full, words, dest, fmt, path, sound)
             size = out.stat().st_size
             log(f"[render] {fmt} {out} {size / 1e6:.1f} MB")
             name = f"{job_id}-{clip_id}-{fmt.replace(':', 'x')}-{int(time.time())}.mp4"
@@ -1522,7 +1695,7 @@ def render(job: dict, clip: dict) -> None:
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
                  file_url=url, file_size=size, files=files, file_format=main_fmt, original=original, track=track,
                  rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
-                 rendered={**{k: clip.get(k) for k in RENDER_KEYS},
+                 rendered={**{k: clip.get(k) for k in RENDER_KEYS}, "title": clip.get("title") if clip.get("title_on") else None,
                            "cam": cam if clip.get("layout") == "cam" else None})
         log(f"[ok] {job_id}/{clip_id}: {url}")
     finally:
@@ -1531,7 +1704,7 @@ def render(job: dict, clip: dict) -> None:
 
 # Campos do corte que mudam o vídeo gerado (o site compara com "rendered" para oferecer "Gerar de novo")
 RENDER_KEYS = ("start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos",
-               "frame_mode", "crop_keys", "formats")
+               "frame_mode", "crop_keys", "formats", "sub_edits", "title_on")
 
 
 # ---------------------------------------------------------------- Reels
@@ -1576,44 +1749,195 @@ def publish_reel(job: dict, clip: dict) -> None:
         dest.unlink(missing_ok=True)
 
 
+# ---------------------------------------------------------------- títulos, imagens e arrumação
+
+def give_titles(video_title: str, clips: list[dict], data: dict) -> None:
+    """Três opções de título por corte; a primeira vira o título (você troca no site)."""
+    if not clips:
+        return
+    liked = [c["title"] for j in data.get("items") or [] for c in j.get("clips") or []
+             if c.get("titles") and c.get("title") and (c.get("saved_at") or c.get("status") == "done")]
+    found = text_tools.suggest_titles(video_title, clips, text_tools.names_of(data.get("prefs")), liked)
+    for c in clips:
+        if found.get(c.get("id")):
+            c["titles"], c["title"] = found[c["id"]], found[c["id"]][0]
+
+
+def pending_titles(job: dict) -> list[dict]:
+    return [c for c in job.get("clips") or [] if c.get("titles_status") == "pending"]
+
+
+def titles_only(job: dict) -> None:
+    """Botão "Sugerir títulos" do site."""
+    todo = [dict(c) for c in pending_titles(job)]
+    error = None
+    try:
+        give_titles((job.get("yt") or {}).get("title") or "", todo, load_jobs())
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        error = str(e)[:500]
+    got = {c["id"]: c for c in todo}
+
+    def fn(j):
+        for c in j.get("clips") or []:
+            if c.get("id") in got and c.get("titles_status") == "pending":
+                new = got[c["id"]].get("titles")
+                c["titles_status"] = None if new else "error"
+                c["titles_error"] = None if new else error or "O Claude não devolveu títulos para este corte"
+                if new:
+                    c["titles"] = new
+    update_job(job["id"], fn, f"{job['id']} títulos")
+
+
+def wants_stills(job: dict) -> list[dict]:
+    """Cortes de análises antigas que ainda não têm a imagem do próprio momento."""
+    if job.get("status") != "ready" or job.get("stills_at"):
+        return []
+    return [c for c in job.get("clips") or [] if c.get("status") != "rejected" and not c.get("still")]
+
+
+def stills_only(job: dict) -> None:
+    dest = WORK / f"stills-{job['id']}"
+    dest.mkdir(parents=True, exist_ok=True)
+    clips = [dict(c) for c in wants_stills(job)]
+    files: dict = {}
+    try:
+        files = clip_stills(job, clips, dest)
+    except Exception as e:  # noqa: BLE001
+        log(f"[imagens] {job['id']}: {e}")  # VOD que já saiu da Twitch: fica a imagem do vídeo
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+    got = {c["id"]: c.get("still") for c in clips}
+
+    def fn(j):
+        j["stills_at"] = now_iso()
+        for c in j.get("clips") or []:
+            if got.get(c.get("id")):
+                c["still"] = got[c["id"]]
+    update_job(job["id"], fn, f"{job['id']} imagens dos cortes", files=files)
+
+
+def needs_upgrade(job: dict) -> bool:
+    return job.get("status") == "ready" and (
+        any("tags" not in c for c in job.get("clips") or [])
+        or bool(job.get("frame") and "cam_options" not in job and job.get("cam_source") != "manual"))
+
+
+def upgrade_old() -> None:
+    """Análises feitas antes da nota que aprende e da câmera aprendida: completa o que falta, sem baixar nada."""
+    import camdetect
+    import cv2
+
+    if not any(needs_upgrade(j) for j in load_jobs()["items"]):
+        return
+    weights = speech_stats(saved_transcripts())
+    refs = camera_refs()
+
+    def fn(data):
+        prefs = data.get("prefs")
+        names, fixes = text_tools.names_of(prefs), text_tools.fixes_of(prefs)
+        for j in data["items"]:
+            if not needs_upgrade(j):
+                continue
+            for c in j.get("clips") or []:
+                if "tags" not in c:
+                    c["text"] = " ".join(w[2] for w in text_tools.fix_words([[0, 0, w] for w in (c.get("text") or "").split()], fixes))
+                    c["tags"] = pick.clip_tags(c, names, weights)
+            if j.get("frame") and "cam_options" not in j and j.get("cam_source") != "manual":
+                img = cv2.imread(str(ROOT / j["frame"])) if (ROOT / j["frame"]).exists() else None
+                j["cam_options"] = camdetect.options([img], refs, j.get("cam")) if img is not None else []
+                # Um corte já gerado com a câmera antiga não muda sozinho: a troca espera a sua confirmação
+                made = any(c.get("status") in ("approved", "rendering", "done") and c.get("layout") == "cam" for c in j.get("clips") or [])
+                if j["cam_options"] and not made:
+                    j.update(cam=j["cam_options"][0], cam_auto=j["cam_options"][0], cam_status="done")
+        return data
+    update_data(fn, "completar as análises antigas")
+
+
+ASSET_RE = re.compile(r"^([a-z0-9]+)-([cm]\d+)-(9x16|4x5|1x1|16x9|original)-(\d{9,11})\.mp4$")
+
+
+def leftover_assets(names: list[str], data: dict) -> list[str]:
+    """Versões que sobraram: arquivos de um corte da lista mais antigos do que o que ele usa hoje, no mesmo formato."""
+    used: dict[tuple, int] = {}
+    in_use = set()
+    for j in data.get("items") or []:
+        for c in j.get("clips") or []:
+            urls = [(f or {}).get("url") for f in (c.get("files") or {}).values()] + [c.get("file_url"), (c.get("original") or {}).get("url")]
+            for u in filter(None, urls):
+                name = u.rsplit("/", 1)[-1]
+                in_use.add(name)
+                m = ASSET_RE.match(name)
+                if m:
+                    used[m.group(1, 2, 3)] = max(int(m.group(4)), used.get(m.group(1, 2, 3), 0))
+    out = []
+    for n in names:
+        m = ASSET_RE.match(n)
+        if m and n not in in_use and int(m.group(4)) < used.get(m.group(1, 2, 3), 0):
+            out.append(n)
+    return out
+
+
+def clean_leftovers() -> None:
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not PUSH or not repo or not os.environ.get("GITHUB_TOKEN"):
+        return
+    api = f"https://api.github.com/repos/{repo}"
+    r = github_api("GET", f"{api}/releases/tags/{RELEASE_TAG}")
+    if not r.ok:
+        return
+    assets, page = [], 1
+    while page <= 10:
+        part = github_api("GET", f"{api}/releases/{r.json()['id']}/assets", params={"per_page": 100, "page": page})
+        part.raise_for_status()
+        assets += part.json()
+        if len(part.json()) < 100:
+            break
+        page += 1
+    sync()
+    old = set(leftover_assets([a["name"] for a in assets], load_jobs()))
+    for a in assets:
+        if a["name"] in old:
+            log(f"[limpeza] apagando a versão que sobrou: {a['name']} ({a['size'] / 1e6:.1f} MB)")
+            github_api("DELETE", f"{api}/releases/assets/{a['id']}")
+
+
 # ---------------------------------------------------------------- main
 
-def main() -> int:
-    WORK.mkdir(parents=True, exist_ok=True)
-    if PUSH:
-        git("config", "user.name", "github-actions[bot]")
-        git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
+STATE = {"yt_blocked": False, "failures": 0}  # depois de um bloqueio, não insiste com o YouTube nesta execução
 
-    failures = 0
 
+def is_block(e: Exception, job: dict | None = None) -> bool:
     from ytdl import YouTubeBlocked
 
-    yt_blocked = False  # depois de um bloqueio, não insiste com o YouTube nesta execução
+    if job and twitch_vod_id(job.get("url", "")):
+        return False  # a Twitch não bloqueia o GitHub como o YouTube; 403 lá é VOD só para inscritos
+    return isinstance(e, YouTubeBlocked) or any(b in str(e) for b in BLOCK_HTTP)
 
-    def is_block(e: Exception, job: dict | None = None) -> bool:
-        if job and twitch_vod_id(job.get("url", "")):
-            return False  # a Twitch não bloqueia o GitHub como o YouTube; 403 lá é VOD só para inscritos
-        return isinstance(e, YouTubeBlocked) or any(b in str(e) for b in BLOCK_HTTP)
 
-    def due(obj: dict) -> bool:
-        t = obj.get("next_try_at")
-        return not t or datetime.fromisoformat(t) <= datetime.now(timezone.utc)
+def due(obj: dict) -> bool:
+    t = obj.get("next_try_at")
+    return not t or datetime.fromisoformat(t) <= datetime.now(timezone.utc)
 
-    def block_fields(obj: dict, err: Exception, what: str) -> dict:
-        """Campos para agendar nova tentativa, ou desistir depois de várias execuções bloqueadas."""
-        n = int(obj.get("yt_blocks") or 0) + 1
-        if n > YT_BLOCK_RETRIES:
-            return {"status": "error", "step": None, "next_try_at": None, "yt_blocks": 0, "run_url": RUN_URL,
-                    "error": (f"O YouTube bloqueou os servidores do GitHub em {n - 1} execuções seguidas. "
-                              "Tente de novo mais tarde ou rode no seu PC (runner self-hosted, veja o README).\n\n"
-                              + str(err))[:1500]}
-        retry = (datetime.now(timezone.utc) + YT_BLOCK_WAIT).replace(microsecond=0).isoformat()
-        return {"error": None, "yt_blocks": n, "next_try_at": retry, "run_url": RUN_URL,
-                "step": (f"O YouTube bloqueou o servidor do GitHub ao {what}; vai tentar de novo sozinho em "
-                         f"cerca de 1 hora (tentativa {n} de {YT_BLOCK_RETRIES})")}
 
+def block_fields(obj: dict, err: Exception, what: str) -> dict:
+    """Campos para agendar nova tentativa, ou desistir depois de várias execuções bloqueadas."""
+    n = int(obj.get("yt_blocks") or 0) + 1
+    if n > YT_BLOCK_RETRIES:
+        return {"status": "error", "step": None, "next_try_at": None, "yt_blocks": 0, "run_url": RUN_URL,
+                "error": (f"O YouTube bloqueou os servidores do GitHub em {n - 1} execuções seguidas. "
+                          "Tente de novo mais tarde ou rode no seu PC (runner self-hosted, veja o README).\n\n"
+                          + str(err))[:1500]}
+    retry = (datetime.now(timezone.utc) + YT_BLOCK_WAIT).replace(microsecond=0).isoformat()
+    return {"error": None, "yt_blocks": n, "next_try_at": retry, "run_url": RUN_URL,
+            "step": (f"O YouTube bloqueou o servidor do GitHub ao {what}; vai tentar de novo sozinho em "
+                     f"cerca de 1 hora (tentativa {n} de {YT_BLOCK_RETRIES})")}
+
+
+def quick_tasks() -> None:
+    """O que você pediu no site e é rápido: gerar cortes, originais, títulos e Reels. Roda também entre os blocos da transcrição."""
     # 1) Gerar os cortes aprovados primeiro (são rápidos)
-    while not out_of_time() and not yt_blocked:
+    while not out_of_time() and not STATE["yt_blocked"]:
         todo = [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []
                 if c.get("status") == "approved" and due(c)]
         if not todo:
@@ -1624,34 +1948,34 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             if is_block(e, job):
                 traceback.print_exc()
-                yt_blocked = True
+                STATE["yt_blocked"] = True
                 f = block_fields(clip, e, "baixar o trecho")
                 if "status" in f:
-                    failures += 1
+                    STATE["failures"] += 1
                 else:
                     f["status"] = "approved"
                 set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} bloqueado pelo YouTube", **f)
                 continue
             traceback.print_exc()
-            failures += 1
+            STATE["failures"] += 1
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} -> error", status="error", step=None,
                      error=str(e)[:1500], run_url=RUN_URL)
 
     # 1a) Preparar o original dos cortes prontos marcados no site
     for job, clip in [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []
                       if (c.get("original") or {}).get("status") == "pending" and due(c["original"])]:
-        if out_of_time() or yt_blocked:
+        if out_of_time() or STATE["yt_blocked"]:
             break
         try:
             render_original(job, clip)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             if is_block(e, job):
-                yt_blocked = True
+                STATE["yt_blocked"] = True
                 f = block_fields(clip["original"], e, "baixar o original")
             else:
                 f = {"status": "error", "step": None, "error": str(e)[:1500], "run_url": RUN_URL}
-            failures += f.get("status") == "error"
+            STATE["failures"] += f.get("status") == "error"
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} original não saiu", original={**clip["original"], **f})
 
     # 1b) Publicar como Reel no Facebook os cortes prontos marcados no site
@@ -1663,52 +1987,104 @@ def main() -> int:
             publish_reel(job, clip)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
-            failures += 1
+            STATE["failures"] += 1
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} reel -> error",
                      fb_reel={"status": "error", "error": str(e)[:1500], "run_url": RUN_URL})
 
-    # 1c) Procurar a câmera em vídeos analisados antes da detecção existir (botão do site)
+    # 1c) Títulos pedidos no site
+    for job in [j for j in load_jobs()["items"] if pending_titles(j)]:
+        titles_only(job)
+
+
+def has_work() -> bool:
+    """Decide, antes de instalar as dependências, se a execução tem o que fazer (python worker/shorts.py --check)."""
+    for j in load_jobs()["items"]:
+        if j.get("status") == "new" and due(j):
+            return True
+        if j.get("status") == "ready" and (j.get("cam_status") == "pending" or "cam_status" not in j or needs_upgrade(j) or wants_stills(j)):
+            return True
+        for c in j.get("clips") or []:
+            if ((c.get("status") == "approved" and due(c)) or (c.get("fb_reel") or {}).get("status") == "pending"
+                    or c.get("titles_status") == "pending"
+                    or ((c.get("original") or {}).get("status") == "pending" and due(c["original"]))):
+                return True
+    return False
+
+
+def main() -> int:
+    if "--check" in sys.argv:
+        print("work=" + ("true" if has_work() else "false"))
+        return 0
+    WORK.mkdir(parents=True, exist_ok=True)
+    if PUSH:
+        git("config", "user.name", "github-actions[bot]")
+        git("config", "user.email", "41898299+github-actions[bot]@users.noreply.github.com")
+    sync()
+
+    # 1) Primeiro o que você pediu no site
+    quick_tasks()
+    try:
+        upgrade_old()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()  # só melhora análises antigas; o resto da execução segue
+
+    # 2) Procurar a câmera em vídeos analisados antes da detecção existir (botão do site)
     # (também os já analisados que nunca passaram pela detecção)
     for job in [j for j in load_jobs()["items"] if j.get("status") == "ready"
                 and (j.get("cam_status") == "pending" or "cam_status" not in j)]:
-        if out_of_time() or yt_blocked:
+        if out_of_time() or STATE["yt_blocked"]:
             break
         try:
             find_camera_only(job)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             if is_block(e, job):
-                yt_blocked = True
+                STATE["yt_blocked"] = True
                 set_job(job["id"], f"{job['id']} camera bloqueada", cam_status="pending",
                         cam_error="O YouTube bloqueou o servidor; tento de novo na próxima execução.")
                 continue
-            failures += 1
+            STATE["failures"] += 1
             set_job(job["id"], f"{job['id']} camera -> error", cam_status="error", cam_error=str(e)[:500])
 
-    # 2) Analisar vídeos novos
+    # 3) Analisar vídeos novos
     for job in [j for j in load_jobs()["items"] if j.get("status") == "new" and due(j)]:
-        if out_of_time() or yt_blocked:
+        if out_of_time() or STATE["yt_blocked"]:
+            break
+        if datetime.now(timezone.utc) - START > ANALYZE_START_MAX:
+            log("O resto da fila fica para a próxima execução, para a live inteira caber no tempo do runner")
             break
         try:
             analyze(job)
         except Exception as e:  # noqa: BLE001
             if is_block(e, job):
                 traceback.print_exc()
-                yt_blocked = True
+                STATE["yt_blocked"] = True
                 f = block_fields(job, e, "baixar o áudio")
                 if "status" in f:
-                    failures += 1
+                    STATE["failures"] += 1
                 else:
                     f["status"] = "new"
                 set_job(job["id"], f"{job['id']} bloqueado pelo YouTube", **f)
                 continue
             traceback.print_exc()
-            failures += 1
+            STATE["failures"] += 1
             set_job(job["id"], f"{job['id']} -> error", status="error", step=None, error=str(e)[:1500],
                     run_url=RUN_URL)
 
-    # Cortes aprovados enquanto analisava ficam para a próxima execução (o push do site já disparou outra)
-    return 1 if failures else 0
+    # 4) Arrumação: imagem dos cortes antigos e arquivos que sobraram na release
+    for job in [j for j in load_jobs()["items"] if wants_stills(j)]:
+        if out_of_time():
+            break
+        stills_only(job)
+    try:
+        clean_leftovers()
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+
+    # Cortes aprovados enquanto analisava: gera agora em vez de esperar a próxima execução
+    sync()
+    quick_tasks()
+    return 1 if STATE["failures"] else 0
 
 
 if __name__ == "__main__":

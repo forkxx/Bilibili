@@ -6,3 +6,5 @@ numpy
 requests
 # Detecção da webcam (4.x: a 5.x tirou o CascadeClassifier do pacote principal)
 opencv-python-headless<5
+# Títulos dos cortes (só usado com o secret ANTHROPIC_API_KEY)
+anthropic

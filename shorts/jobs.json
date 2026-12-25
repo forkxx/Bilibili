@@ -4520,8 +4520,7 @@
         "w": 0.2052,
         "h": 0.224,
         "ar": 1.629,
-        "source": "aprendida",
-        "score": 0.972
+        "source": "aprendida"
       },
       "cam_auto": {
         "x": 0.6979,
@@ -4861,7 +4860,8 @@
           "score": 0.972
         }
       ],
-      "stills_at": "2026-12-25T07:53:11+00:00"
+      "stills_at": "2026-12-25T07:53:11+00:00",
+      "cam_ok": true
     },
     {
       "id": "mxz8d2p76icf",

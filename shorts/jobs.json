@@ -26,7 +26,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa"
+          ]
         },
         {
           "id": "c2",
@@ -43,7 +47,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -59,7 +68,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -76,7 +89,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "nomes",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -92,7 +110,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -109,7 +132,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -125,7 +153,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -141,7 +174,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -527,6 +564,22 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.8289,
+          "y": 0.5528,
+          "w": 0.1672,
+          "h": 0.1944,
+          "ar": 1.529,
+          "source": "moldura",
+          "face": [
+            0.8781,
+            0.6431,
+            0.0453,
+            0.0806
+          ]
+        }
       ]
     },
     {
@@ -555,7 +608,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -572,7 +629,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa"
+          ]
         },
         {
           "id": "c3",
@@ -588,7 +649,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -605,7 +670,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -622,7 +691,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -639,7 +712,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -656,7 +732,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -673,7 +753,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -1059,6 +1143,22 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.8305,
+          "y": 0.3667,
+          "w": 0.1656,
+          "h": 0.1917,
+          "ar": 1.536,
+          "source": "moldura",
+          "face": [
+            0.8969,
+            0.4097,
+            0.0563,
+            0.1
+          ]
+        }
       ]
     },
     {
@@ -1087,7 +1187,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -1104,7 +1208,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -1120,7 +1228,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa"
+          ]
         },
         {
           "id": "c4",
@@ -1136,7 +1247,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -1152,7 +1267,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -1167,7 +1286,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -1182,7 +1305,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -1198,7 +1325,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa"
+          ]
         }
       ],
       "auto": "twitch",
@@ -1240,32 +1370,22 @@
       "updated_at": "2026-12-14T16:11:47+00:00",
       "transcribe_sec": null,
       "cam": {
-        "x": 0.7477,
-        "y": 0.4792,
-        "w": 0.2523,
-        "h": 0.2986,
-        "ar": 1.502,
-        "source": "rosto",
-        "face": [
-          0.8703,
-          0.5306,
-          0.0742,
-          0.1319
-        ]
+        "x": 0.8229,
+        "y": 0.4833,
+        "w": 0.1771,
+        "h": 0.2018,
+        "ar": 1.56,
+        "source": "aprendida",
+        "score": 0.994
       },
       "cam_auto": {
-        "x": 0.7477,
-        "y": 0.4792,
-        "w": 0.2523,
-        "h": 0.2986,
-        "ar": 1.502,
-        "source": "rosto",
-        "face": [
-          0.8703,
-          0.5306,
-          0.0742,
-          0.1319
-        ]
+        "x": 0.8229,
+        "y": 0.4833,
+        "w": 0.1771,
+        "h": 0.2018,
+        "ar": 1.56,
+        "source": "aprendida",
+        "score": 0.994
       },
       "cam_status": "done",
       "cam_error": null,
@@ -1584,6 +1704,31 @@
       "signals": [
         "audio",
         "transcricao"
+      ],
+      "cam_options": [
+        {
+          "x": 0.8229,
+          "y": 0.4833,
+          "w": 0.1771,
+          "h": 0.2018,
+          "ar": 1.56,
+          "source": "aprendida",
+          "score": 0.994
+        },
+        {
+          "x": 0.7477,
+          "y": 0.4792,
+          "w": 0.2523,
+          "h": 0.2986,
+          "ar": 1.502,
+          "source": "rosto",
+          "face": [
+            0.8703,
+            0.5306,
+            0.0742,
+            0.1319
+          ]
+        }
       ]
     },
     {
@@ -1612,7 +1757,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -1629,7 +1778,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -1646,7 +1799,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -1657,7 +1814,7 @@
             "Pico de áudio",
             "Narração empolgada"
           ],
-          "text": "7 Claravista, Paladino Renegado, um novo herói do Orcash 3, lançado esse ano? Depois de 20 e poucos anos com um jogo morto, a Blizzard falou. Toma! Toma! Cala a boca, Max! Forcão, nunca mais reclame que eu não lanço nada para o jogo. Toma! a lançar um herói. Eu acho que o James está desconfiado numa expansão, eu não sei como",
+          "text": "7 Claravista, Paladino Renegado, um novo herói do Warcraft 3, lançado esse ano? Depois de 20 e poucos anos com um jogo morto, a Blizzard falou. Toma! Toma! Cala a boca, Max! Forcão, nunca mais reclame que eu não lanço nada para o jogo. Toma! a lançar um herói. Eu acho que o James está desconfiado numa expansão, eu não sei como",
           "title": "Toma! Toma! Cala a boca, Max!",
           "status": "done",
           "layout": "cam",
@@ -1716,7 +1873,11 @@
             "height": 1080,
             "start": 7886.0,
             "end": 7906.0
-          }
+          },
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -1733,7 +1894,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -1750,7 +1914,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -1765,7 +1933,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -1782,7 +1954,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -2168,6 +2344,22 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.8289,
+          "y": 0.5472,
+          "w": 0.1672,
+          "h": 0.1972,
+          "ar": 1.507,
+          "source": "moldura",
+          "face": [
+            0.875,
+            0.5889,
+            0.0664,
+            0.1181
+          ]
+        }
       ]
     },
     {
@@ -2196,7 +2388,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -2213,7 +2409,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -2230,7 +2430,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -2247,7 +2452,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -2264,7 +2474,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -2281,7 +2495,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -2296,7 +2514,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -2312,7 +2534,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -2698,6 +2924,22 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.7508,
+          "y": 0.5389,
+          "w": 0.2492,
+          "h": 0.2944,
+          "ar": 1.505,
+          "source": "rosto",
+          "face": [
+            0.8984,
+            0.5889,
+            0.0734,
+            0.1306
+          ]
+        }
       ]
     },
     {
@@ -2721,12 +2963,17 @@
             "Narração empolgada",
             "Falas: “vamos”"
           ],
-          "text": "Senhoras e senhores, seja muito bem-vindos para mais uma partidinha importante para o Brasil! Hoje é Off Empires 2, nós vamos acompanhar por aqui é Goku entrando em campo! Go! Go! Coim está buscando voltar para a série C no Age of Empires 2, internacional.",
+          "text": "Senhoras e senhores, seja muito bem-vindos para mais uma partidinha importante para o Brasil! Hoje é of Empires 2, nós vamos acompanhar por aqui é Goku entrando em campo! Go! Go! Coim está buscando voltar para a série C no Age of Empires 2, internacional.",
           "title": "Hoje é Off Empires 2, nós vamos acompanhar por aqui é Goku entrando em campo!",
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -2796,7 +3043,12 @@
             "height": 1080,
             "start": 473.9,
             "end": 498.2
-          }
+          },
+          "tags": [
+            "reacao",
+            "nomes",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -2813,7 +3065,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa"
+          ]
         },
         {
           "id": "c4",
@@ -2830,7 +3086,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -2847,7 +3107,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "nomes",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -2862,7 +3127,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -2878,7 +3147,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -2894,7 +3168,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -3280,6 +3559,31 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.8289,
+          "y": 0.3593,
+          "w": 0.1672,
+          "h": 0.1917,
+          "ar": 1.551,
+          "source": "aprendida",
+          "score": 0.796
+        },
+        {
+          "x": 0.7398,
+          "y": 0.35,
+          "w": 0.2602,
+          "h": 0.3083,
+          "ar": 1.5,
+          "source": "rosto",
+          "face": [
+            0.8867,
+            0.4028,
+            0.0766,
+            0.1361
+          ]
+        }
       ]
     },
     {
@@ -3308,7 +3612,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -3325,7 +3633,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "nomes",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -3342,7 +3655,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -3359,7 +3677,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao"
+          ]
         },
         {
           "id": "c5",
@@ -3376,7 +3697,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -3393,7 +3718,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -3410,7 +3739,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao"
+          ]
         },
         {
           "id": "c8",
@@ -3426,7 +3758,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -3812,6 +4147,22 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.8289,
+          "y": 0.5528,
+          "w": 0.1672,
+          "h": 0.1917,
+          "ar": 1.551,
+          "source": "moldura",
+          "face": [
+            0.9055,
+            0.5889,
+            0.0539,
+            0.0958
+          ]
+        }
       ]
     },
     {
@@ -3840,7 +4191,11 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -3857,7 +4212,11 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -3915,7 +4274,10 @@
             "height": 1080,
             "start": 9562.0,
             "end": 9582.7
-          }
+          },
+          "tags": [
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -3931,7 +4293,11 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -3947,7 +4313,8 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": []
         },
         {
           "id": "c6",
@@ -3964,7 +4331,10 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa"
+          ]
         },
         {
           "id": "c7",
@@ -3980,7 +4350,11 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -3997,7 +4371,11 @@
           "status": "rejected",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -4038,9 +4416,25 @@
       ],
       "updated_at": "2026-12-25T06:45:22+00:00",
       "transcribe_sec": 3446,
-      "cam": null,
-      "cam_auto": null,
-      "cam_status": "none",
+      "cam": {
+        "x": 0.6979,
+        "y": 0.776,
+        "w": 0.2052,
+        "h": 0.224,
+        "ar": 1.629,
+        "source": "aprendida",
+        "score": 0.972
+      },
+      "cam_auto": {
+        "x": 0.6979,
+        "y": 0.776,
+        "w": 0.2052,
+        "h": 0.224,
+        "ar": 1.629,
+        "source": "aprendida",
+        "score": 0.972
+      },
+      "cam_status": "done",
       "cam_error": null,
       "frame": "shorts/frames/mxz8d2p7ufl6.jpg",
       "frame_ar": 1.7778,
@@ -4357,6 +4751,17 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.6979,
+          "y": 0.776,
+          "w": 0.2052,
+          "h": 0.224,
+          "ar": 1.629,
+          "source": "aprendida",
+          "score": 0.972
+        }
       ]
     },
     {
@@ -4385,7 +4790,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "curto"
+          ]
         },
         {
           "id": "c2",
@@ -4402,7 +4811,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -4419,7 +4833,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -4436,7 +4854,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa"
+          ]
         },
         {
           "id": "c5",
@@ -4453,7 +4874,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -4469,7 +4894,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -4486,7 +4915,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "nomes",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -4502,7 +4936,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -4544,32 +4982,22 @@
       "updated_at": "2026-12-22T22:11:37+00:00",
       "transcribe_sec": 3372,
       "cam": {
-        "x": 0.7055,
-        "y": 0.7681,
-        "w": 0.2883,
-        "h": 0.2264,
-        "ar": 2.264,
-        "source": "moldura",
-        "face": [
-          0.7766,
-          0.8181,
-          0.0828,
-          0.1472
-        ]
+        "x": 0.6979,
+        "y": 0.776,
+        "w": 0.2052,
+        "h": 0.224,
+        "ar": 1.629,
+        "source": "aprendida",
+        "score": 0.967
       },
       "cam_auto": {
-        "x": 0.7055,
-        "y": 0.7681,
-        "w": 0.2883,
-        "h": 0.2264,
-        "ar": 2.264,
-        "source": "moldura",
-        "face": [
-          0.7766,
-          0.8181,
-          0.0828,
-          0.1472
-        ]
+        "x": 0.6979,
+        "y": 0.776,
+        "w": 0.2052,
+        "h": 0.224,
+        "ar": 1.629,
+        "source": "aprendida",
+        "score": 0.967
       },
       "cam_status": "done",
       "cam_error": null,
@@ -4888,6 +5316,17 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.6979,
+          "y": 0.776,
+          "w": 0.2052,
+          "h": 0.224,
+          "ar": 1.629,
+          "source": "aprendida",
+          "score": 0.967
+        }
       ]
     },
     {
@@ -4916,7 +5355,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa"
+          ]
         },
         {
           "id": "c2",
@@ -4933,7 +5375,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c3",
@@ -4949,7 +5395,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c4",
@@ -4965,7 +5415,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "nomes",
+            "conversa",
+            "curto"
+          ]
         },
         {
           "id": "c5",
@@ -4982,7 +5437,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "curto"
+          ]
         },
         {
           "id": "c6",
@@ -4999,7 +5457,10 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "curto"
+          ]
         },
         {
           "id": "c7",
@@ -5016,7 +5477,12 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "reacao",
+            "nomes",
+            "curto"
+          ]
         },
         {
           "id": "c8",
@@ -5033,7 +5499,11 @@
           "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "tags": [
+            "conversa",
+            "curto"
+          ]
         }
       ],
       "auto": "twitch",
@@ -5075,32 +5545,22 @@
       "updated_at": "2026-12-22T22:18:38+00:00",
       "transcribe_sec": 3412,
       "cam": {
-        "x": 0.7047,
-        "y": 0.7833,
-        "w": 0.2891,
-        "h": 0.2111,
-        "ar": 2.434,
-        "source": "moldura",
-        "face": [
-          0.7898,
-          0.8139,
-          0.0852,
-          0.1514
-        ]
+        "x": 0.6979,
+        "y": 0.776,
+        "w": 0.2052,
+        "h": 0.224,
+        "ar": 1.629,
+        "source": "aprendida",
+        "score": 0.921
       },
       "cam_auto": {
-        "x": 0.7047,
-        "y": 0.7833,
-        "w": 0.2891,
-        "h": 0.2111,
-        "ar": 2.434,
-        "source": "moldura",
-        "face": [
-          0.7898,
-          0.8139,
-          0.0852,
-          0.1514
-        ]
+        "x": 0.6979,
+        "y": 0.776,
+        "w": 0.2052,
+        "h": 0.224,
+        "ar": 1.629,
+        "source": "aprendida",
+        "score": 0.921
       },
       "cam_status": "done",
       "cam_error": null,
@@ -5419,6 +5879,17 @@
       "signals": [
         "audio",
         "transcricao_parcial"
+      ],
+      "cam_options": [
+        {
+          "x": 0.6979,
+          "y": 0.776,
+          "w": 0.2052,
+          "h": 0.224,
+          "ar": 1.629,
+          "source": "aprendida",
+          "score": 0.921
+        }
       ]
     }
   ],

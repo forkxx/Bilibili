@@ -1707,6 +1707,9 @@
                 0.1181
               ]
             }
+          },
+          "original": {
+            "status": "pending"
           }
         },
         {
@@ -2778,6 +2781,9 @@
                 0.1361
               ]
             }
+          },
+          "original": {
+            "status": "pending"
           }
         },
         {
@@ -3888,6 +3894,9 @@
             "crop_keys": null,
             "formats": null,
             "cam": null
+          },
+          "original": {
+            "status": "pending"
           }
         },
         {

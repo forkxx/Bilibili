@@ -2720,15 +2720,16 @@
           ],
           "text": "7 Claravista, Paladino Renegado, um novo herói do Orcash 3, lançado esse ano? Depois de 20 e poucos anos com um jogo morto, a Blizzard falou. Toma! Toma! Cala a boca, Max! Forcão, nunca mais reclame que eu não lanço nada para o jogo. Toma! a lançar um herói. Eu acho que o James está desconfiado numa expansão, eu não sei como",
           "title": "Toma! Toma! Cala a boca, Max!",
-          "status": "approved",
+          "status": "rendering",
           "layout": "cam",
           "crop_x": 0.5,
           "subs": true,
           "saved_at": "2026-12-25T06:28:28.873Z",
           "error": null,
-          "step": null,
+          "step": "baixando o trecho",
           "next_try_at": null,
-          "yt_blocks": 0
+          "yt_blocks": 0,
+          "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51739928608"
         },
         {
           "id": "c5",
@@ -2833,7 +2834,7 @@
           "at": "2026-12-14T16:21:54+00:00"
         }
       ],
-      "updated_at": "2026-12-14T16:21:54+00:00",
+      "updated_at": "2026-12-25T06:31:09+00:00",
       "transcribe_sec": 3368,
       "cam": {
         "x": 0.8289,

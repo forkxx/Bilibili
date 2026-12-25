@@ -189,24 +189,10 @@
    "fit": 0.969,
    "duration": 1.0
   },
-  "qx5i1-D1h2U": {
-   "views": 0.825,
-   "momentum": 0.653,
-   "engagement": 0.989,
-   "fit": 0.969,
-   "duration": 1.0
-  },
   "jvLZtxy1Ztc": {
    "views": 0.8,
    "momentum": 0.693,
    "engagement": 0.996,
-   "fit": 0.969,
-   "duration": 1.0
-  },
-  "KOY-hhHvIt0": {
-   "views": 0.89,
-   "momentum": 0.453,
-   "engagement": 0.988,
    "fit": 0.969,
    "duration": 1.0
   },
@@ -229,20 +215,6 @@
    "momentum": 0.54,
    "engagement": 0.995,
    "fit": 1.0,
-   "duration": 1.0
-  },
-  "pY3BAqf0B7Y": {
-   "views": 0.811,
-   "momentum": 0.607,
-   "engagement": 0.998,
-   "fit": 0.969,
-   "duration": 1.0
-  },
-  "HAKMU_jDdLI": {
-   "views": 0.803,
-   "momentum": 0.567,
-   "engagement": 0.999,
-   "fit": 0.969,
    "duration": 1.0
   },
   "jHwk-pHnAqM": {
@@ -308,13 +280,6 @@
    "fit": 1.0,
    "duration": 1.0
   },
-  "w2N-3H683Mo": {
-   "views": 0.813,
-   "momentum": 0.407,
-   "engagement": 0.991,
-   "fit": 0.969,
-   "duration": 1.0
-  },
   "wpzI63q_svs": {
    "views": 0.808,
    "momentum": 0.333,
@@ -334,13 +299,6 @@
    "momentum": 0.387,
    "engagement": 0.998,
    "fit": 1.0,
-   "duration": 1.0
-  },
-  "Qvma3u3m2Os": {
-   "views": 0.741,
-   "momentum": 0.767,
-   "engagement": 0.989,
-   "fit": 0.969,
    "duration": 1.0
   },
   "FRSkjioX6zM": {

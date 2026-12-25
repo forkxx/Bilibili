@@ -1,0 +1,5 @@
+# Página Postar (worker/redes.py)
+requests>=2.32
+requests-oauthlib>=2.0
+cryptography>=43
+Pillow>=10

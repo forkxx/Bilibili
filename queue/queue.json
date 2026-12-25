@@ -5836,7 +5836,7 @@
     {
       "id": "mxmssu8tk3ya",
       "url": "https://www.youtube.com/watch?v=po98dj83B8s",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-14T04:54:17.885Z",
       "title": "【魔兽争霸3】PATO E HAPPY SE ENFRENTARAM NA W3CHAMPIONS! WC3",
@@ -5859,9 +5859,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T06:47:35+00:00",
+      "updated_at": "2026-12-25T06:48:10+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "po98dj83B8s",
         "title": "WARCRAFT 3 REFORGED: PATO E HAPPY SE ENFRENTARAM NA W3CHAMPIONS! WC3 remaster replay PT-BR",
@@ -5898,7 +5898,18 @@
         "channel": "Forkxx",
         "upload_date": "20240707"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51741988414"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51741988414",
+      "uploaded_at": "2026-12-25T06:48:10+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 42,
+        "upload": 33
+      }
     },
     {
       "id": "mxmst2z9ghw4",

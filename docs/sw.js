@@ -2,7 +2,7 @@
 // Arquivos do site: saem da cópia guardada, sem esperar a rede. Depois de abrir uma página, confere no servidor se
 // algum arquivo mudou; se mudou, troca todos juntos, e a próxima página que abrir já vem na versão nova, sem aviso.
 // Chamadas à API do GitHub e imagens externas nunca passam por aqui (os dados têm cópia própria: ghFetch, em ui.js).
-const CACHE = "vitrine-v55";
+const CACHE = "vitrine-v56";
 const KEEP = [CACHE, "vitrine-dados"]; // "vitrine-dados": respostas do GitHub guardadas por ghFetch
 const CHECK_MS = 60000; // no máximo uma conferência por minuto
 const SHELL = [
@@ -13,7 +13,7 @@ const SHELL = [
   "copiar.html", "copiar.js", "copiar.css", "prefixos.js",
   "stories.html", "stories.js", "stories.css", "stories/modelo.webp", "stories/modelo-novo.webp",
   "thumbs.html", "thumbs.js", "thumbs.css", "thumbzh.js", "textzh.js",
-  "ideias.html", "ideias.js", "ideias.css",
+  "ideias.html", "ideias.js", "ideias.css", "redes.html", "redes.js", "redes.css",
   "editor.html", "editor.js", "editor.css",
   "mobile.css", "celular.css", "ui.js", "mobile.js", "fila-celular.js", "cortes-celular.js", "cortes-ajustes.js", "cortes-tela.js", "avisos.js", "envio.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg",
   "stories/icons/warcraft.png", "stories/icons/zeus.png", "stories/icons/mao.png", "stories/icons/elmo.png", "stories/icons/torre.png",

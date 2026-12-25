@@ -67,23 +67,27 @@
       <a href="./#configurar" class="btn primary"><i data-icon="gear"></i>Abrir a configuração</a>
     </section>
 
-    <section id="top10" class="card hidden" aria-labelledby="top-h"></section>
+    <!-- Primeiro o que falta fazer (todoHtml); analisar, Twitch e nomes ficam numa linha que abre um painel por vez -->
+    <section id="play-all" class="todo hidden" aria-label="O que falta fazer"></section>
+
+    <nav id="tools" class="tools hidden" aria-label="Ferramentas dos cortes">
+      <button type="button" class="ghost small" data-panel="add" aria-expanded="false" aria-controls="add"><i data-icon="plus"></i>Analisar um vídeo</button>
+      <button type="button" class="ghost small" data-panel="twitch" aria-expanded="false" aria-controls="twitch"><span>Twitch <small id="tools-tw"></small></span></button>
+      <button type="button" class="ghost small" data-panel="prefs" aria-expanded="false" aria-controls="prefs">Nomes e estilo</button>
+    </nav>
 
     <section id="add" class="card hidden" aria-labelledby="add-h">
       <h2 id="add-h">Analisar um vídeo</h2>
       <p class="muted small" data-help="Analisar um vídeo">Funciona com vídeos do YouTube e VODs da Twitch. O GitHub Actions baixa o áudio, lê o gráfico de
-        "mais assistidos" do YouTube (ou os clipes que o público fez na Twitch), mede os picos de áudio e transcreve a narração.
-        Depois sugere os melhores trechos. Um vídeo de 1 hora leva uns 15 a 25 minutos; num VOD longo (mais de 1h30) só os
-        trechos mais animados são transcritos, então um VOD de 6 horas leva mais ou menos 1 hora.</p>
+        "mais assistidos" do YouTube (ou os clipes que o público fez na Twitch), mede os picos de áudio e transcreve a live
+        inteira. Depois sugere quantos cortes ela merecer, cada um do tamanho da história. Um vídeo de 1 hora leva uns 15 a 25
+        minutos; uma live de 6 horas, umas 2 horas. Enquanto isso, os cortes que você aprovar são gerados normalmente.</p>
       <label for="add-url" class="sr-only">Link do YouTube ou da Twitch</label>
       <input id="add-url" list="queue-videos" data-ph-m="Link do YouTube ou da Twitch" placeholder="Link do YouTube, VOD da Twitch (twitch.tv/videos/…) ou um vídeo da fila">
       <datalist id="queue-videos"></datalist>
       <details class="m-opts" open>
-      <summary id="add-opts-sum">Opções: 8 cortes de 20 a 60 s</summary>
+      <summary id="add-opts-sum">Cada corte de 20 a 60 s</summary>
       <div class="grid3">
-        <label>Quantos cortes sugerir
-          <input id="add-count" type="number" min="1" max="30" value="8">
-        </label>
         <label>Duração mínima (s)
           <input id="add-min" type="number" min="5" max="180" value="20">
         </label>
@@ -98,6 +102,9 @@
     </section>
 
     <section id="twitch" class="card hidden" aria-labelledby="tw-h"></section>
+    <section id="prefs" class="card hidden" aria-labelledby="prefs-h"></section>
+
+    <section id="top10" class="card hidden" aria-label="Top 10 cortes"></section>
 
     <section id="jobs-wrap" class="hidden" aria-labelledby="jobs-h">
       <div class="row space wrap queue-head">
@@ -107,7 +114,6 @@
           <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
         </div>
       </div>
-      <div id="play-all" class="hidden"></div>
       <div id="jobs" aria-busy="true">
         <div class="card job skeleton" aria-hidden="true"><div class="job-head"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div></div>
       </div>
@@ -133,6 +139,7 @@
     <div class="tv-stage" data-tv="stage"></div>
     <div class="tv-bar" aria-hidden="true"><i data-tv="bar"></i></div>
     <p class="tv-note small hidden" data-tv="note" role="status"></p>
+    <div class="tv-why hidden" data-tv="why" role="group" aria-label="Por que descartou? (opcional)"></div>
     <div class="tv-deck"><div class="tv-card" data-tv="card"></div></div>
     <div class="tv-btns">
       <button type="button" class="ghost" data-tvact="prev" aria-label="Voltar ao corte anterior"><i data-icon="left"></i><span>Voltar</span></button>
@@ -146,6 +153,7 @@
   <script src="ui.js"></script>
   <script src="mobile.js"></script>
   <script src="cortes-celular.js"></script>
+  <script src="cortes-ajustes.js"></script>
   <script src="tocar.js"></script>
   <script src="shorts.js"></script>
   <script src="envio.js"></script>

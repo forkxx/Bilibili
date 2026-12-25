@@ -28,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # A main de agora, e não a de quando a execução entrou na fila: sem isto, um corte pronto era gerado de novo
+          ref: main
           fetch-depth: 0
 
       # Canal da Twitch vigiado (opcional, configurado na página de Cortes): põe os VODs novos na fila de análise
@@ -40,22 +42,7 @@ jobs:
 
       - name: Verificar se há algo a fazer
         id: check
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          from datetime import datetime, timezone
-          p = "shorts/jobs.json"
-          jobs = json.load(open(p, encoding="utf-8")).get("items", []) if os.path.exists(p) else []
-          now = datetime.now(timezone.utc)
-          due = lambda o: not o.get("next_try_at") or datetime.fromisoformat(o["next_try_at"]) <= now
-          work = any((j.get("status") == "new" and due(j)) or j.get("cam_status") == "pending" or
-                     (j.get("status") == "ready" and "cam_status" not in j) or any((c.get("status") == "approved" and due(c)) or
-                                                     (c.get("fb_reel") or {}).get("status") == "pending" or
-                                                     ((c.get("original") or {}).get("status") == "pending" and due(c["original"]))
-                                                     for c in j.get("clips") or [])
-                     for j in jobs)
-          print("work=" + ("true" if work else "false"))
-          PY
+        run: python3 worker/shorts.py --check >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
         if: steps.check.outputs.work == 'true'
@@ -103,6 +90,9 @@ jobs:
           # VODs da Twitch: clipes do público como sinal extra (opcional; veja o README)
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          # Títulos dos cortes (opcional; o mesmo secret dos títulos em chinês)
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
           # Reels no Facebook (opcional; veja o README)
           FACEBOOK_APP_ID: ${{ secrets.FACEBOOK_APP_ID }}
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}

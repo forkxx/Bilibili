@@ -3,7 +3,7 @@
 // com a prévia fixa e as abas Trecho, Câmera, Legenda e Formato.
 // Usa as funções e o estado de shorts.js (carregado depois) e as camadas de mobile.js.
 
-const pv = { view: null, clip: null, tab: "trecho", offView: null, offClip: null, tw: false }; // view: "top", "saved", "approved" ou id do vídeo
+const pv = { view: null, clip: null, tab: "trecho", offView: null, offClip: null }; // view: "top", "saved", "approved" ou id do vídeo
 const CLIP_TABS = [["trecho", "Trecho"], ["camera", "Câmera"], ["legenda", "Legenda"], ["formato", "Formato"]];
 
 const toReview = (job) => (job.clips || []).filter(isWaiting).length;
@@ -60,15 +60,15 @@ function phoneClipHtml() {
   const tabs = {
     trecho: () => `${rulerHtml(job, c, busy)}
         <div class="grid2e"><label>Início <input data-f="start" inputmode="numeric" value="${fmtT(c.start)}" ${dis}></label><label>Fim <input data-f="end" inputmode="numeric" value="${fmtT(c.end)}" ${dis}></label></div>
-        <label>Título (para você se organizar)<input data-f="title" value="${esc(c.title)}" ${dis}></label>
+        ${titleHtml(job, c, busy)}
         ${c.text ? `<p class="quote small">“${esc(c.text)}”</p>` : ""}`,
     camera: () => `<label>Enquadramento<select data-f="layout" ${dis}>
           <option value="cam" ${c.layout === "cam" ? "selected" : ""}>Tela cheia + câmera em cima</option>
           <option value="crop" ${c.layout === "crop" ? "selected" : ""}>Tela cheia (corta as laterais)</option>
           <option value="blur" ${!["crop", "cam"].includes(c.layout) ? "selected" : ""}>Vídeo inteiro + fundo desfocado</option></select></label>
         ${c.layout === "cam" ? camEditor(job, busy) : ""}${frameHtml(job, c, busy)}`,
-    legenda: () => `${subsHtml(c, busy)}${video ? "" : safeHtml(job, c)}`,
-    formato: () => `${postHtml(job, c)}${formatsHtml(c, busy)}`,
+    legenda: () => `${phrasesHtml(job, c, busy)}${subsHtml(c, busy)}${styleHtml(c, busy)}${video ? "" : safeHtml(job, c)}`,
+    formato: () => `${postHtml(job, c)}${formatsHtml(c, busy)}${styleHtml(c, busy)}`,
   };
   return `<article class="clip" id="clip-${esc(key)}" data-job="${esc(job.id)}" data-clip="${esc(clip.id)}">
       <div class="scr-head"><button type="button" class="ghost icon-only" data-scr="back" aria-label="Voltar para os cortes">${icon("left")}</button>
@@ -76,7 +76,7 @@ function phoneClipHtml() {
       <div class="cl-pv">${video ? `<video src="${esc(main[1].url)}" controls preload="metadata" playsinline style="aspect-ratio:${main[0].replace(":", "/")}"></video>` : previewBox(job, c)}
         <div class="cl-info">${badgeHtml(label, cls, ic)}
           <p class="cl-dur"><b>${Math.round(c.end - c.start)} s</b>${c.score != null ? ` · nota ${c.score}` : ""}</p>
-          ${(c.reasons || []).slice(0, 3).map((x) => `<p class="muted small">${esc(x)}</p>`).join("")}
+          ${[...(c.reasons || []).slice(0, 3), scoreWhy(c)].filter(Boolean).map((x) => `<p class="muted small">${esc(x)}</p>`).join("")}
           ${c.step ? `<p class="muted small">${esc(c.step)}</p>` : ""}</div></div>
       <div class="cl-tabs" role="tablist" aria-label="Partes do corte">${CLIP_TABS.map(([k, l]) => `<button type="button" role="tab" data-cltab="${k}" aria-selected="${pv.tab === k}">${l}</button>`).join("")}</div>
       <div class="scr-body" role="tabpanel">${c.status === "error" ? errorHtml(c.error, c.run_url) : ""}${tabs[pv.tab]()}</div>
@@ -100,12 +100,12 @@ function renderPhone() {
   const top = topClips();
   $("#top10").classList.toggle("hidden", !top.length);
   $("#top10").innerHTML = top.length ? `<button type="button" class="top-card" data-view="top">
-      <span class="top-ims" aria-hidden="true">${top.slice(0, 3).map(([j]) => `<img src="${esc(thumbOf(j))}" alt="">`).join("")}</span>
+      <span class="top-ims" aria-hidden="true">${top.slice(0, 3).map(([j, c]) => `<img src="${esc(stillUrl(c) || thumbOf(j))}" alt="">`).join("")}</span>
       <span class="ms-l"><b>Top 10 cortes</b><small>Notas de ${top.at(-1)[1].score} a ${top[0][1].score}, de todos os vídeos</small></span>${icon("right")}</button>` : "";
   $("#jobs").setAttribute("aria-busy", "false");
   const kept = savedClips().length;
   const okd = approvedSummary();
-  $("#jobs").innerHTML = (okd ? `<button type="button" class="job-row" data-view="approved"><span class="ms-l"><b>Cortes aprovados</b><small class="jr-m"><b class="jr-n">${okd}</b></small></span>${icon("right")}</button>` : "") + (kept ? `<button type="button" class="job-row" data-view="saved"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><b class="jr-n">${kept} para editar e gerar</b></small></span>${icon("right")}</button>` : "") + (items.length ? items.map(phoneJobRow).join("") : `<p class="muted m-none">Nenhum vídeo analisado ainda. Cole um link acima.</p>`);
+  $("#jobs").innerHTML = (okd ? `<button type="button" class="job-row" data-view="approved"><span class="ms-l"><b>Cortes aprovados</b><small class="jr-m"><b class="jr-n">${okd}</b></small></span>${icon("right")}</button>` : "") + (kept ? `<button type="button" class="job-row" data-view="saved"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><b class="jr-n">${kept} para editar e gerar</b></small></span>${icon("right")}</button>` : "") + (items.length ? rowsHtml(items, phoneJobRow) : `<p class="muted m-none">Nenhum vídeo analisado ainda. Cole um link acima.</p>`);
   $("#show-rejected").closest("label").classList.toggle("hidden", !pv.view);
   paintScreen($("#scr-view"), pv.view ? phoneViewHtml() : "");
   paintScreen($("#scr-clip"), pv.clip ? phoneClipHtml() : "");
@@ -200,7 +200,6 @@ function phoneClick(ev) {
   if ((b = q("[data-view]"))) { openView(b.dataset.view); return true; }
   if ((b = q("[data-jump]"))) { openClip(b.closest("[data-job]").dataset.job, b.dataset.jump); return true; }
   if ((b = q("[data-open]"))) { openClip(b.closest("[data-job]").dataset.job, b.dataset.open); return true; }
-  if (q("#tw-sum")) { pv.tw = !pv.tw; $("#twitch").classList.toggle("m-open", pv.tw); return true; }
   if (pv.clip && (b = q("button[data-act]"))) { phoneAction(b); return true; }
   return false;
 }

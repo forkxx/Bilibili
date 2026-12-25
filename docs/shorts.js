@@ -23,7 +23,7 @@ const CLIP_STATUS = {
 };
 
 // Campos do corte que mudam o vídeo gerado (mesma lista do worker: RENDER_KEYS em worker/shorts.py)
-const RENDER_KEYS = ["start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos", "frame_mode", "crop_keys", "formats"];
+const RENDER_KEYS = ["start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos", "frame_mode", "crop_keys", "formats", "sub_edits", "title_on"];
 const FORMATS = [
   ["9:16", "Vertical 9:16", "TikTok, Reels, Shorts, Kwai"],
   ["4:5", "4:5", "feed do Instagram e Facebook"],
@@ -44,7 +44,7 @@ const SAFE_ZONES = {
 };
 
 const $ = (s, el = document) => el.querySelector(s);
-const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {}, camEdits: {}, kt: {},
+const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {}, camEdits: {}, camTry: {}, kt: {}, hear: {}, panel: null, showReviewed: false,
   safe: localStorage.getItem("yt2bili.safe") || "", twitchEdit: null, topOpen: null, topIdx: null,
   sel: null, picked: new Set(), minScore: Number(localStorage.getItem("vitrine.cortesNota")) || 82 }; // sel: vídeo aberto ao lado da lista ("top", "saved" e "approved" juntam todos os vídeos)
 
@@ -62,6 +62,8 @@ function renderVal(c, k) {
     case "sub_pos": return v || "auto";
     case "frame_mode": return v || "fixed";
     case "crop_keys": return (c?.frame_mode === "keys") ? JSON.stringify(v || []) : "";
+    case "sub_edits": return c?.subs && v?.length ? JSON.stringify(v) : "";
+    case "title_on": return v ? `t:${c.title || ""}` : ""; // o título só muda o vídeo quando aparece na tela
     case "crop_x": return v ?? 0.5;
     case "zoom": return v ?? 1;
     default: return v ?? null;
@@ -100,23 +102,32 @@ function cropAt(c, t) {
   return keys.at(-1)[1];
 }
 
-/** Distância da legenda até a base, em fração da altura (mesma conta de subs_margin no worker). */
-function subBottom(job, c) {
-  if (SUB_POS_FRAC[c.sub_pos]) return SUB_POS_FRAC[c.sub_pos];
-  const cam = camOf(job);
-  if (c.layout === "crop") return 0.27;
-  if (c.layout === "cam" && cam) return 1 - (camTopShare(cam) + 230 / 1920);
+const HUD = 0.175; // placares e barra de recursos ficam no alto do jogo (igual ao worker)
+/** Logo abaixo do placar, em fração da altura contada do topo (mesma conta de under_hud no worker). */
+function underHud(job, c) {
+  const cam = camOf(job), top = c.layout === "cam" && cam ? camTopShare(cam) : 0;
+  return top + (1 - top) * HUD;
+}
+
+/** Onde fica a legenda: {y, top}, fração da altura; `top` conta do topo, e a segunda linha entra embaixo (subs_place no worker). */
+function subPlace(job, c) {
+  if (SUB_POS_FRAC[c.sub_pos]) return { y: SUB_POS_FRAC[c.sub_pos], top: false };
+  if (c.layout === "crop" || (c.layout === "cam" && !camOf(job))) return { y: 0.27, top: false };
+  if (c.layout === "cam") return { y: underHud(job, c), top: true };
   const zoom = Math.min(2.5, Math.max(1, Number(c.zoom || 1)));
   const videoBottom = (1920 + 1080 * 9 / 16 * zoom) / 2;
-  return Math.max(0.17, 1 - (videoBottom + 120) / 1920);
+  return { y: Math.max(0.17, 1 - (videoBottom + 120) / 1920), top: false };
 }
+
+/** Onde o título aparece nos 3 primeiros segundos, contado do topo (title_top no worker). */
+const titleTop = (job, c) => (c.subs && (subPlace(job, c).top || c.sub_pos === "high") ? 0.64 : underHud(job, c));
 
 /** Zonas largas (texto do app) que a legenda invade no app escolhido. */
 function subCovered(job, c, app) {
   const z = SAFE_ZONES[app];
   if (!z || !c.subs) return null;
-  const bottom = subBottom(job, c);
-  const y1 = 1 - bottom, y0 = y1 - 0.075; // a legenda ocupa ~7% da altura acima da margem
+  const p = subPlace(job, c);
+  const y1 = p.top ? p.y + 0.075 : 1 - p.y, y0 = y1 - 0.075; // a legenda ocupa ~7% da altura acima da margem
   return z.zones.find(([, zy, zw, zh]) => zw >= 0.5 && y0 < zy + zh && y1 > zy) || null;
 }
 
@@ -366,14 +377,15 @@ function curveSvg(job) {
     ${key ? `<div class="curve-key small" aria-label="Legenda">${key}</div>` : ""}`;
 }
 
-function previewBox(job, c) {
-  const thumb = thumbOf(job);
-  const W = PREVIEW_W, H = Math.round(W * 16 / 9);
+/** Prévia do vídeo vertical. `mini`: menor e só com imagem, para ficar ao lado do player em "Tocar os cortes". */
+function previewBox(job, c, mini = 0) {
+  const thumb = stillUrl(c) || thumbOf(job);
+  const W = mini || PREVIEW_W, H = Math.round(W * 16 / 9);
   const key = clipKey(job.id, c.id);
   const cx = cropAt(c, state.kt[key] || 0);
-  const playing = state.playing === key;
+  const playing = !mini && state.playing === key;
   let inner;
-  const src = playing ? embedSrc(job, c) : "";
+  const src = playing ? embedSrc(job, state.hear[key] ? { ...c, start: state.hear[key] } : c) : "";
   const media = (style) => playing
     ? `<iframe src="${esc(src)}" style="${style}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
     : `<img src="${esc(thumb)}" style="${style}" alt="">`;
@@ -381,7 +393,7 @@ function previewBox(job, c) {
   if (c.layout === "cam" && cam) {
     // Câmera em cima (recorte da webcam) e gameplay em tela cheia embaixo
     const far = frameAr(job);
-    const img = frameUrl(job) || thumbOf(job, "mqdefault");
+    const img = stillUrl(c) || frameUrl(job) || thumbOf(job, "mqdefault");
     const topP = Math.round(H * camTopShare(cam)), botP = H - topP;
     const s1 = Math.max(W / cam.w, (topP * far) / cam.h);
     const t = { w: s1, h: s1 / far, l: -cam.x * s1 - (cam.w * s1 - W) / 2, t: -cam.y * (s1 / far) - ((cam.h * s1) / far - topP) / 2 };
@@ -402,18 +414,21 @@ function previewBox(job, c) {
     inner = `<img class="bg" src="${esc(thumb)}" alt="">` +
       media(`position:absolute;width:${fw.toFixed(0)}px;height:${fh.toFixed(0)}px;top:${((H - fh) / 2).toFixed(0)}px;left:${(-(fw - W) * cx).toFixed(0)}px`);
   }
-  const sub = c.subs ? subPreview(job, c) : "";
-  return `<div class="preview" style="width:${W}px;height:${H}px">${inner}${playing ? "" : sub}${safeOverlay(job, c)}
-    ${playing ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho ${isTwitch(job) ? "na Twitch" : "no YouTube"}">${icon("play")}</button>`}</div>`;
+  const sub = (c.subs ? subPreview(job, c, W / PREVIEW_W) : "") + (c.title_on && c.title ? `<div class="pv-title" style="top:${(titleTop(job, c) * 100).toFixed(1)}%;font-size:${(12.4 * W / PREVIEW_W).toFixed(1)}px"><span>${esc(c.title)}</span></div>` : "");
+  return `<div class="preview${mini ? " mini" : ""}" style="width:${W}px;height:${H}px">${inner}${playing ? "" : sub}${mini ? "" : safeOverlay(job, c)}
+    ${playing || mini ? "" : `<button class="play" data-act="play" title="Ver o trecho" aria-label="Ver o trecho ${isTwitch(job) ? "na Twitch" : "no YouTube"}">${icon("play")}</button>`}</div>`;
 }
 
-/** "LEGENDA AQUI" no estilo, cor e altura escolhidos. */
-function subPreview(job, c) {
-  const style = c.sub_style || "classic", color = c.sub_color || SUB_COLORS[0][0];
-  const bottom = (subBottom(job, c) * 100).toFixed(1);
-  const txt = style === "highlight" ? `<span style="color:${esc(color)}">LEGENDA</span> AQUI`
-    : style === "box" ? `<span class="box" style="background:${esc(color)}">LEGENDA AQUI</span>` : "LEGENDA AQUI";
-  return `<div class="subline st-${esc(style)}" style="bottom:${bottom}%">${txt}</div>`;
+/** Legenda no estilo, cor e altura escolhidos, com a primeira fala do corte (ou "LEGENDA AQUI" enquanto ela não carrega). */
+function subPreview(job, c, scale = 1) {
+  const p = subPlace(job, c), size = (c.sub_style === "highlight" ? 16.8 : c.sub_style === "box" ? 14 : 15.2) * scale;
+  return `<div class="subline st-${esc(c.sub_style || "classic")}" style="${p.top ? "top" : "bottom"}:${(p.y * 100).toFixed(1)}%;${p.top ? "bottom" : "top"}:auto;font-size:${size.toFixed(1)}px">${subText(c, phrasesOf(job, c)?.[0]?.shown)}</div>`;
+}
+function subText(c, phrase) {
+  const color = esc(c.sub_color || SUB_COLORS[0][0]);
+  const words = (phrase || "Legenda aqui").toUpperCase().split(" ").slice(0, 4).map(esc);
+  if (c.sub_style === "highlight") return `<span style="color:${color}">${words[0]}</span> ${words.slice(1).join(" ")}`;
+  return c.sub_style === "box" ? `<span class="box" style="background:${color}">${words.join(" ")}</span>` : words.join(" ");
 }
 
 /** Áreas cobertas pelos botões e textos do app escolhido, por cima da prévia. */
@@ -497,12 +512,12 @@ function camEditor(job, busy) {
   const frame = frameUrl(job);
   const st = job.cam_status;
   let status = CAM_STATUS[st] || "";
-  if (st === "done" && job.cam) status = job.cam_source === "manual" ? "Área marcada por você." : "Câmera encontrada automaticamente. Confira o recorte.";
+  if (st === "done" && job.cam) status = job.cam_source === "manual" ? "Área marcada por você." : job.cam_ok ? "Câmera confirmada por você." : "Câmera encontrada automaticamente. Confira o recorte.";
   if (st === "error" && job.cam_error) status += ` ${job.cam_error}`;
   if (st === "pending" && job.cam_error) status = job.cam_error;
   const searching = ["pending", "detecting"].includes(st);
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
-  return `<div class="cam-edit">
+  return `<div class="cam-edit">${camAsk(job)}
       <p class="small"><b>Área da câmera</b> <span class="muted">(vale para todos os cortes deste vídeo)</span><br><span class="muted">${esc(status)}</span></p>
       ${frame ? `<div class="cam-pick${busy ? " disabled" : ""}" data-camjob="${esc(job.id)}" style="aspect-ratio:${frameAr(job)}">
           <img src="${esc(frame)}" alt="Frame do vídeo" draggable="false">
@@ -609,13 +624,11 @@ function clipCard(job, clip) {
           <span class="muted small">${c.score != null ? `nota ${c.score}` : ""}</span>
         </div>
         <h3>${fmtT(c.start)} – ${fmtT(c.end)} <span class="muted small">(${dur.toFixed(0)} s)</span></h3>
-        <div class="chips">${(c.reasons || []).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+        <div class="chips">${[...(c.reasons || []), scoreWhy(c)].filter(Boolean).map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
         ${c.step ? `<p class="muted small">${esc(c.step)}${c.run_url ? ` · <a href="${esc(c.run_url)}" target="_blank" rel="noopener">log</a>` : ""}</p>` : ""}
         ${c.status === "error" ? errorHtml(c.error, c.run_url) : ""}
         ${c.text ? `<p class="quote small">“${esc(c.text)}”</p>` : ""}
-        <label>Título (para você se organizar)
-          <input data-f="title" value="${esc(c.title)}" ${busy ? "disabled" : ""}>
-        </label>
+        ${titleHtml(job, c, busy)}
         ${rulerHtml(job, c, busy)}
         <div class="grid3">
           <label>Início <input data-f="start" value="${fmtT(c.start)}" ${busy ? "disabled" : ""}></label>
@@ -631,7 +644,9 @@ function clipCard(job, clip) {
         ${c.layout === "cam" ? camEditor(job, busy) : ""}
         ${frameHtml(job, c, busy)}
         ${subsHtml(c, busy)}
+        ${phrasesHtml(job, c, busy)}
         ${formatsHtml(c, busy)}
+        ${styleHtml(c, busy)}
         <div class="row wrap">
           ${c.status === "rejected" ? `<button class="ghost small" data-act="restore">Restaurar</button>` : ""}
           ${["suggested", "error"].includes(c.status) ? `<button class="primary small" data-act="approve">${icon("check")}Aprovar e gerar</button>` : ""}
@@ -656,7 +671,7 @@ function frameHtml(job, c, busy) {
   const len = Math.max(0.1, c.end - c.start);
   const kt = Math.min(len, state.kt[key] || 0);
   const x = cropAt(c, kt);
-  const img = frameUrl(job) || thumbOf(job, "mqdefault");
+  const img = stillUrl(c) || frameUrl(job) || thumbOf(job, "mqdefault");
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
   const fits = win >= 0.995;
   const keys = sortKeys(c.crop_keys);
@@ -721,7 +736,7 @@ function formatsHtml(c, busy) {
 /** Miniatura 9:16 de um corte na grade. */
 function clipTile(job, clip, open) {
   const c = view(job, clip);
-  const thumb = thumbOf(job);
+  const thumb = stillUrl(c) || thumbOf(job);
   const [label, cls, ic] = clipStatus(c);
   const pos = Math.round((c.crop_x ?? 0.5) * 100);
   const desc = c.title && !/^Corte manual/.test(c.title) ? c.title : (c.reasons || [])[0] || "";
@@ -729,7 +744,7 @@ function clipTile(job, clip, open) {
   const key = clipKey(job.id, clip.id);
   return `<div class="tile-w">${pickable ? `<label class="cpick" title="Marcar para aprovar ou descartar junto"><input type="checkbox" data-cpick="${esc(key)}"${state.picked.has(key) ? " checked" : ""}><span class="sr-only">Marcar o corte de ${fmtT(c.start)}</span></label>` : ""}<button type="button" class="clip-tile ${c.status === "rejected" ? "rejected" : ""}" data-open="${esc(clip.id)}" aria-expanded="${open}"
       aria-label="Corte de ${fmtT(c.start)} a ${fmtT(c.end)}, ${esc(label)}${c.score != null ? `, nota ${c.score}` : ""}">
-      ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" style="object-position:${pos}% center">` : ""}
+      ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" style="object-position:${pos}% center"${c.still ? ` onerror="this.onerror=null;this.src='${esc(thumbOf(job))}'"` : ""}>` : ""}
       ${c.score != null ? `<span class="t-score">${esc(c.score)}</span>` : ""}
       <span class="t-st">${badgeHtml(label, cls, ic)}</span>
       <span class="t-info"><b>${fmtT(c.start)}–${fmtT(c.end)}</b><span>${esc(desc)}</span></span>
@@ -805,7 +820,7 @@ async function savePicked(status) {
         const [job, cur] = findClip(d, j, c);
         if (!cur || cur.status === "rendering") continue;
         Object.assign(cur, state.edits[clipKey(j, c)] || {}, status === "approved" ? { status, error: null, step: null, next_try_at: null, yt_blocks: 0 } : { status });
-        if (status === "approved" && cur.layout === "cam" && state.camEdits[j]) Object.assign(job, { cam: state.camEdits[j], cam_source: "manual", cam_status: "done" });
+        if (status === "approved" && cur.layout === "cam" && state.camEdits[j]) Object.assign(job, { cam: state.camEdits[j], cam_source: "manual", cam_ok: true, cam_status: "done" });
         done++;
       }
     }, `shorts: ${status === "approved" ? "aprovar" : "descartar"} ${n} corte(s)`);
@@ -983,6 +998,7 @@ function jobCard(job) {
           </div>
         </div>
       </div>
+      ${(job.clips || []).some((c) => c.status !== "rejected") ? camAsk(job) : ""}
       ${curveSvg(job)}
       ${clipsHtml(job, clips)}
     </section>`;
@@ -1014,8 +1030,7 @@ function renderTwitch() {
   else status = "A primeira verificação acontece em até 1 hora, ou agora se clicar em Verificar agora.";
   if (on && t.last_found?.at) status += ` Último VOD novo encontrado ${timeHtml(t.last_found.at, fmtAgo(t.last_found.at))}.`;
   if (on && t.check_now) status += " Verificação pedida, começa em instantes…";
-  el.innerHTML = `<button type="button" id="tw-sum" class="m-sum"><span class="ms-l"><b>VODs da Twitch automáticos</b><small>${on ? "Ligado" : "Desligado"}</small></span>${icon("right")}</button>
-    <div class="row space wrap"><h2 id="tw-h">VODs da Twitch automáticos</h2>${on ? badgeHtml("Ligado", "done", "check") : badgeHtml("Desligado", "info", "dot")}</div>
+  el.innerHTML = `<div class="row space wrap"><h2 id="tw-h">VODs da Twitch automáticos</h2>${on ? badgeHtml("Ligado", "done", "check") : badgeHtml("Desligado", "info", "dot")}</div>
     <p class="muted small">Quando uma live sua termina, o VOD entra na lista abaixo e é analisado sozinho, com as opções de
       "Analisar um vídeo", antes de a Twitch apagar. Confere a cada hora.</p>
     <div class="grid3">
@@ -1035,7 +1050,6 @@ async function saveTwitch() {
   const channel = $("#tw-channel").value.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?twitch\.tv\//i, "").split(/[/?#]/)[0].toLowerCase();
   const enabled = $("#tw-on").checked;
   if (enabled && !/^[a-z0-9_]{3,25}$/.test(channel)) { toast("Escreva o nome do canal como aparece em twitch.tv/nome.", true); return; }
-  const count = Math.min(30, Math.max(1, Number($("#add-count").value) || 8));
   let min = Math.max(5, Number($("#add-min").value) || 20), max = Math.min(180, Number($("#add-max").value) || 60);
   if (min > max) [min, max] = [max, min];
   $("#tw-save").disabled = true;
@@ -1044,7 +1058,7 @@ async function saveTwitch() {
       const cur = d.twitch_watch || {};
       const changed = cur.channel !== channel;
       d.twitch_watch = {
-        ...cur, channel, enabled, keep_days: Number($("#tw-keep").value) || 7, options: { count, min, max },
+        ...cur, channel, enabled, keep_days: Number($("#tw-keep").value) || 7, options: { min, max },
         // Ao ligar (ou trocar de canal), só entram VODs dos últimos 3 dias, para não analisar o arquivo inteiro
         ...(enabled && (!cur.enabled || changed) ? { since: new Date(Date.now() - 3 * 86400000).toISOString(), check_now: true } : {}),
         ...(changed ? { error: null, checked_at: null, user_id: null, seen: [], last_found: null } : {}),
@@ -1084,7 +1098,7 @@ function savedClips() {
 }
 
 /** Salvos que ainda dá para gerar (o VOD continua na Twitch). */
-const savedReady = () => savedClips().filter(([j]) => { const left = vodDaysLeft(j); return left == null || left > 0; });
+const savedReady = () => savedClips().filter(([j]) => onAir(j));
 
 /** Texto e botões do topo da lista de salvos (computador e celular). */
 function savedIntro() {
@@ -1147,12 +1161,58 @@ function topHtml() {
       : `<p class="muted">Nenhum corte sugerido esperando revisão. Quando um vídeo novo for analisado, os melhores aparecem aqui.</p>`}</section>`;
 }
 
+// ------------------------------------------------------------------ o que falta fazer
+/** O VOD ainda está na Twitch (ou o vídeo é do YouTube): dá para tocar e gerar. */
+const onAir = (j) => { const left = vodDaysLeft(j); return left == null || left > 0; };
+/** Vídeo sem nada esperando você: todos os cortes julgados, ou o VOD já saiu do ar. */
+const isReviewed = (j) => j.status === "ready" && !(j.clips || []).some((c) => (isWaiting(c) && onAir(j)) || isSaved(c) || ["approved", "rendering", "error"].includes(c.status));
+
+/** Linhas dos vídeos, com os já revisados recolhidos numa linha só. */
+function rowsHtml(items, row) {
+  const done = items.filter(isReviewed), rest = items.filter((j) => !isReviewed(j));
+  if (done.length < 2) return items.map(row).join("");
+  const n = done.length, open = state.showReviewed || done.some((j) => j.id === state.sel);
+  return `${rest.map(row).join("")}<button type="button" class="rev-row" data-reviewed aria-expanded="${open}"><span>${icon("check")}${n} vídeos revisados</span><b>${open ? "Esconder" : "Mostrar"}</b></button>${open ? done.map(row).join("") : ""}`;
+}
+
+/** Topo da página: o que falta revisar; sem isso, o que falta gerar. */
+function todoHtml() {
+  const wait = state.data.items.filter(onAir)
+    .map((j) => [j, (j.clips || []).filter(isWaiting).length]).filter(([, n]) => n);
+  const n = wait.reduce((s, [, k]) => s + k, 0), saved = savedReady().length;
+  const go = (k) => (M.on() ? `data-view="${k}"` : `data-sel="${k}"`);
+  const savedBtn = saved ? `<button type="button" class="${n ? "ghost" : "primary"} small" ${go("saved")}>${icon("cut")}${saved === 1 ? "1 salvo para gerar" : `${saved} salvos para gerar`}</button>` : "";
+  const busy = state.data.items.filter((j) => ["new", "analyzing"].includes(j.status)).length;
+  if (!state.data.items.length) return "";
+  const soon = wait.map(([j]) => vodDaysLeft(j)).filter((d) => d != null && d < 3);
+  const head = n ? `${n} ${n === 1 ? "corte" : "cortes"} para revisar` : "Tudo revisado";
+  const sub = [n ? `de ${wait.length} ${wait.length === 1 ? "vídeo" : "vídeos"}` : "", busy ? `${busy} ${busy === 1 ? "vídeo sendo analisado" : "vídeos sendo analisados"}` : "",
+    !n && !saved && !busy ? "Quando uma live nova for analisada, os cortes aparecem aqui." : ""].filter(Boolean).join(" · ");
+  return `<div class="todo-t"><h2>${head}</h2>${sub ? `<p class="muted small">${sub}</p>` : ""}
+      ${soon.length ? `<p class="small vod-left soon">O primeiro VOD sai da Twitch em ${daysText(Math.min(...soon))}.</p>` : ""}</div>
+    <div class="row wrap">${TV.button("all")}${savedBtn}</div>`;
+}
+
+/** Analisar um vídeo, Twitch e Nomes e estilo: uma linha de botões que abre um painel por vez. */
+function renderTools() {
+  const p = state.panel, on = twCfg().enabled;
+  document.querySelectorAll("#tools [data-panel]").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.panel === p)));
+  $("#tools-tw").textContent = twCfg().error ? "com erro" : on ? "ligada" : "desligada";
+  for (const id of ["add", "twitch", "prefs"]) $(`#${id}`).classList.toggle("hidden", id !== p);
+}
+function openPanel(id) {
+  state.panel = state.panel === id ? null : id;
+  renderTools();
+  if (state.panel === "add") $("#add-url").focus({ preventScroll: true });
+}
+
 function render() {
+  rescore();
   renderTwitch();
-  M.setCuts(state.data.items.reduce((n, j) => n + (j.clips || []).filter(isWaiting).length, 0));
-  const playAll = TV.button("all");
-  $("#play-all").classList.toggle("hidden", !playAll);
-  $("#play-all").innerHTML = playAll;
+  renderPrefs();
+  renderTools();
+  M.setCuts(state.data.items.filter(onAir).reduce((n, j) => n + (j.clips || []).filter(isWaiting).length, 0));
+  $("#play-all").innerHTML = todoHtml();
   if (M.on()) { renderPhone(); renderPickBar(); return; }
   $("#top10").classList.add("hidden");
   const items = [...state.data.items].reverse();
@@ -1176,12 +1236,12 @@ function render() {
   const saved = savedClips();
   const approved = approvedClips();
   if ((state.sel === "saved" && !saved.length) || (state.sel === "approved" && !approved.length)) state.sel = null;
-  if (!MIXED.includes(state.sel) && !items.some((j) => j.id === state.sel)) state.sel = top.length ? "top" : items[0].id;
+  if (!MIXED.includes(state.sel) && !items.some((j) => j.id === state.sel)) state.sel = top.length ? "top" : saved.length ? "saved" : approved.length ? "approved" : items[0].id;
   // Lista de um lado, um vídeo do outro; a rolagem da lista fica onde estava
   if (!box.querySelector(".cuts-list")) box.innerHTML = `<div class="cuts"><nav class="cuts-list" aria-label="Vídeos analisados"></nav><div class="cuts-pane"></div></div>`;
   const list = box.querySelector(".cuts-list");
   const html = `${approved.length ? `<button type="button" class="job-row" data-sel="approved" aria-current="${state.sel === "approved"}"><span class="ms-l"><b>Cortes aprovados</b><small class="jr-m"><span>${approvedSummary()}</span></small></span></button>` : ""}${top.length ? `<button type="button" class="job-row" data-sel="top" aria-current="${state.sel === "top"}"><span class="ms-l"><b>Top ${TOP_N} cortes</b><small class="jr-m"><span>notas de ${top.at(-1)[1].score} a ${top[0][1].score}, de todos os vídeos</span></small></span></button>` : ""}${saved.length ? `<button type="button" class="job-row" data-sel="saved" aria-current="${state.sel === "saved"}"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><span>${saved.length} para editar e gerar</span></small></span></button>` : ""}`
-    + items.map((j) => phoneJobRow(j).replace(`data-view="${esc(j.id)}" id="job-${esc(j.id)}"`, `data-sel="${esc(j.id)}" aria-current="${state.sel === j.id}"`)).join("");
+    + rowsHtml(items, (j) => phoneJobRow(j).replace(`data-view="${esc(j.id)}" id="job-${esc(j.id)}"`, `data-sel="${esc(j.id)}" aria-current="${state.sel === j.id}"`));
   if (list.dataset.sig !== html) {
     const f = list.contains(document.activeElement) ? document.activeElement.dataset.sel : null;
     list.innerHTML = html;
@@ -1230,14 +1290,13 @@ async function addJob() {
     toast(/twitch\.tv/i.test(url) ? "Use o link de um VOD da Twitch (twitch.tv/videos/…). Links de canal ou de clipe não servem." : "Link do YouTube ou da Twitch inválido.", true);
     return;
   }
-  const count = Math.min(30, Math.max(1, Number($("#add-count").value) || 8));
   let min = Math.max(5, Number($("#add-min").value) || 20);
   let max = Math.min(180, Number($("#add-max").value) || 60);
   if (min > max) [min, max] = [max, min];
   $("#add-btn").disabled = true;
   try {
     await mutate((d) => {
-      d.items.push({ id: newId(), url, status: "new", options: { count, min, max }, created_at: new Date().toISOString(), clips: [] });
+      d.items.push({ id: newId(), url, status: "new", options: { min, max }, created_at: new Date().toISOString(), clips: [] });
     }, "shorts: analisar vídeo");
     $("#add-url").value = "";
     toast("Adicionado. O GitHub Actions começa em ~1 minuto.");
@@ -1270,21 +1329,25 @@ async function saveClip(jobId, clipId, extra, message) {
     const err = validateEdits(job, clip);
     if (err && (extra.status === "approved" || Object.keys(edits).length)) { toast(err, true); return; }
   }
+  const phrases = edits.sub_edits ? phrasesOf(job, view(job, clip)) || [] : [];
+  let names = [];
   try {
     await mutate((d) => {
       const [, cur] = findClip(d, jobId, clipId);
       if (!cur) throw new Error("Esse corte foi removido.");
+      if (edits.sub_edits) names = learnNames(d, edits.sub_edits, phrases);
       if (cur.status === "rendering") throw new Error("Esse corte está sendo gerado agora; espere terminar.");
       Object.assign(cur, edits, extra);
       const camEdit = state.camEdits[jobId];
       if (camEdit && (cur.layout === "cam")) {
         const j = d.items.find((x) => x.id === jobId);
-        Object.assign(j, { cam: camEdit, cam_source: "manual", cam_status: "done" });
+        Object.assign(j, { cam: camEdit, cam_source: "manual", cam_ok: true, cam_status: "done" });
       }
     }, message);
     delete state.edits[key];
     if (findClip(state.data, jobId, clipId)[1]?.layout === "cam") delete state.camEdits[jobId];
     render();
+    if (names.length) setTimeout(() => toast(`${names.join(", ")} ${names.length === 1 ? "entrou" : "entraram"} na sua lista de nomes.`), 1800);
   } catch (e) {
     toast(e.message, true);
   }
@@ -1299,9 +1362,48 @@ async function onAction(btn) {
   const key = clipId ? clipKey(jobId, clipId) : null;
   switch (act) {
     case "play":
+      delete state.hear[key];
       state.playing = state.playing === key ? null : key;
       render();
       break;
+    case "hear":
+      state.hear[key] = Number(btn.dataset.t);
+      state.playing = key;
+      render();
+      break;
+    case "cam-yes":
+      try { await camYes(state.data.items.find((x) => x.id === jobId)); } catch (e) { toast(e.message, true); }
+      break;
+    case "cam-no":
+      state.camTry[jobId] = (state.camTry[jobId] || 0) + 1;
+      render();
+      break;
+    case "cam-again":
+      delete state.camTry[jobId];
+      render();
+      break;
+    case "title-pick":
+      editClip(key, { title: btn.dataset.title });
+      break;
+    case "titles":
+      try {
+        await mutate((d) => {
+          const [, cur] = findClip(d, jobId, clipId);
+          if (!cur) throw new Error("Esse corte foi removido.");
+          Object.assign(cur, { titles_status: "pending", titles_error: null });
+        }, `shorts: títulos ${jobId}/${clipId}`);
+        toast("Pedi três títulos. Chegam em uns 2 minutos.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    case "style-save": {
+      const [job, clip] = findClip(state.data, jobId, clipId);
+      if (!clip) break;
+      try {
+        await saveStyle(styleOf(view(job, clip)));
+        toast("Guardado. Os próximos cortes já vêm assim, e os que faltam revisar também.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    }
     case "nudge": {
       const job = state.data.items.find((x) => x.id === jobId);
       const clip = job?.clips.find((x) => x.id === clipId);
@@ -1391,8 +1493,9 @@ async function onAction(btn) {
           j.clips ||= [];
           let n = j.clips.length + 1;
           while (j.clips.some((c) => c.id === `m${n}`)) n++;
-          j.clips.push({ id: `m${n}`, start: 0, end: 30, status: "suggested", manual: true, title: `Corte manual ${n}`,
-            layout: j.cam ? "cam" : "crop", crop_x: 0.5, subs: true, reasons: ["Adicionado por você"] });
+          const c = { id: `m${n}`, start: 0, end: 30, status: "suggested", manual: true, title: `Corte manual ${n}`, crop_x: 0.5, reasons: ["Adicionado por você"], tags: [] };
+          dress(c, curStyle(d), !!j.cam);
+          j.clips.push(c);
         }, `shorts: corte manual ${jobId}`);
         toast("Corte manual adicionado. Ajuste início e fim e aprove.");
       } catch (e) { toast(e.message, true); }
@@ -1405,7 +1508,7 @@ async function onAction(btn) {
       try {
         await mutate((d) => {
           const j = d.items.find((x) => x.id === jobId);
-          if (j) Object.assign(j, { cam, cam_source: act === "save-cam" ? "manual" : "auto", cam_status: "done" });
+          if (j) Object.assign(j, { cam, cam_source: act === "save-cam" ? "manual" : "auto", cam_ok: act === "save-cam", cam_status: "done" });
         }, `shorts: camera ${jobId}`);
         delete state.camEdits[jobId];
         render();
@@ -1427,6 +1530,7 @@ async function onAction(btn) {
       } catch (e) { toast(e.message, true); }
       break;
     case "focus-add":
+      if (state.panel !== "add") openPanel("add");
       $("#add-url").focus();
       break;
     case "caption": {
@@ -1480,17 +1584,21 @@ async function onAction(btn) {
     }
     case "delete-job": {
       // Exclui na hora e oferece "Desfazer"
-      let removed = null, index = -1;
+      let removed = null, index = -1, past = [];
       try {
         await mutate((d) => {
           index = d.items.findIndex((x) => x.id === jobId);
-          if (index >= 0) [removed] = d.items.splice(index, 1);
+          if (index < 0) return;
+          past = structuredClone(d.prefs?.past || []);
+          keepLessons(d, d.items[index]);
+          [removed] = d.items.splice(index, 1);
         }, `shorts: excluir ${jobId}`);
         if (removed) {
           toast("Análise excluída.", {
             action: {
               label: "Desfazer",
               fn: () => mutate((d) => {
+                if (d.prefs) d.prefs.past = past;
                 if (!d.items.some((x) => x.id === removed.id)) d.items.splice(Math.min(index, d.items.length), 0, removed);
               }, `shorts: desfazer exclusão ${removed.id}`)
                 .then(() => toast("Exclusão desfeita."))
@@ -1532,7 +1640,7 @@ function onFieldChange(input) {
     v = Math.round(v * 10) / 10;
   } else if (f === "crop_x") v = Number(input.value) / 100;
   else if (f === "zoom") v = Number(input.value) / 100;
-  else if (f === "subs") v = input.checked;
+  else if (f === "subs" || f === "title_on") v = input.checked;
   else v = input.value;
   const extra = f === "layout" ? { layout_set: true } : {};
   if (f === "frame_mode" && v === "keys") {
@@ -1552,16 +1660,21 @@ function init() {
   state.token = localStorage.getItem("yt2bili.token") || "";
   const ok = !!(state.repo && state.token);
   $("#need-token").classList.toggle("hidden", ok);
-  $("#add").classList.toggle("hidden", !ok);
+  $("#play-all").classList.toggle("hidden", !ok);
+  $("#tools").classList.toggle("hidden", !ok);
   $("#jobs-wrap").classList.toggle("hidden", !ok);
-  $("#twitch").classList.toggle("hidden", !ok);
   $("#top10").classList.toggle("hidden", true);
   $("#link-actions").href = `https://github.com/${state.repo}/actions/workflows/${WORKFLOW}`;
   if (!ok) return;
 
   $("#add-btn").onclick = addJob;
-  const optSum = () => { $("#add-opts-sum").textContent = `Opções: ${$("#add-count").value || 8} cortes de ${$("#add-min").value || 20} a ${$("#add-max").value || 60} s`; };
-  ["#add-count", "#add-min", "#add-max"].forEach((id) => $(id).addEventListener("input", optSum));
+  const optSum = () => { $("#add-opts-sum").textContent = `Cada corte de ${$("#add-min").value || 20} a ${$("#add-max").value || 60} s`; };
+  ["#add-min", "#add-max"].forEach((id) => $(id).addEventListener("input", optSum));
+  $("#tools").addEventListener("click", (ev) => { const b = ev.target.closest("[data-panel]"); if (b) openPanel(b.dataset.panel); });
+  $("#prefs").addEventListener("click", prefsClick);
+  document.addEventListener("cortes:fala", (ev) => {
+    if (state.data.items.some((j) => j.id === ev.detail) && !document.activeElement?.matches?.("#jobs input, #scr-clip input, #jobs select, #scr-clip select, #jobs textarea") && !TV.isOpen()) render();
+  });
   const twDirty = () => { state.twitchEdit = true; $("#tw-save").classList.remove("hidden"); };
   $("#twitch").addEventListener("input", (ev) => { if (ev.target.matches("input, select")) twDirty(); });
   $("#twitch").addEventListener("change", (ev) => { if (ev.target.matches("input, select")) twDirty(); });
@@ -1587,6 +1700,7 @@ function init() {
   const area = $("#main"); // a lista de vídeos e o Top 10 usam os mesmos controles
   area.addEventListener("click", (ev) => {
     if (pickClick(ev)) return;
+    if (ev.target.closest("[data-reviewed]")) { state.showReviewed = ev.target.closest("[data-reviewed]").getAttribute("aria-expanded") !== "true"; if (!state.showReviewed && isReviewed(state.data.items.find((j) => j.id === state.sel) || {})) state.sel = null; render(); return; }
     if (phoneClick(ev)) return;
     const row = ev.target.closest("[data-sel]");
     if (row) { selectJob(row.dataset.sel); return; }
@@ -1776,6 +1890,7 @@ function init() {
   });
   area.addEventListener("change", (ev) => {
     if (ev.target.matches("[data-f]")) onFieldChange(ev.target);
+    else if (ev.target.matches("[data-phr]")) editPhrase(ev.target);
     else if (ev.target.matches("[data-kt]")) render();
     else if (ev.target.matches("[data-fmt]")) {
       const card = ev.target.closest(".clip");
@@ -1806,7 +1921,7 @@ function init() {
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||
       (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||
-        ["pending", "uploading"].includes(c.fb_reel?.status) || c.original?.status === "pending"));
+        ["pending", "uploading"].includes(c.fb_reel?.status) || c.titles_status === "pending" || c.original?.status === "pending"));
     if (busy || state.data.twitch_watch?.check_now) refresh(false);
   }, 20000);
 }

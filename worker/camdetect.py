@@ -179,3 +179,103 @@ def detect(frames_bgr) -> dict | None:
     return {"x": round(x0 / W, 4), "y": round(y0 / H, 4), "w": round(w / W, 4), "h": round(h / H, 4),
             "ar": round(w / max(1, h), 3), "source": source,
             "face": [round(fx / W, 4), round(fy / H, 4), round(fw / W, 4), round(fh / H, 4)]}
+
+
+# ---------------------------------------------------------------- a sua câmera, pelas que você já confirmou
+
+def _crop(img, box):
+    h, w = img.shape[:2]
+    x, y = int(round(box["x"] * w)), int(round(box["y"] * h))
+    return img[y:y + int(round(box["h"] * h)), x:x + int(round(box["w"] * w))]
+
+
+def _border(frames, x: float, y: float, w: float, h: float) -> float:
+    """0 a 1: quanto o contorno da área é mesmo uma borda (a webcam termina e o jogo começa), na média dos frames."""
+    import numpy as np
+
+    H, W = frames[0].shape[:2]
+    x0, x1, y0, y1 = int(round(x * W)), int(round((x + w) * W)), int(round(y * H)), int(round((y + h) * H))
+    out = []
+    for f in frames:
+        g = f.astype(np.int16)
+        for p, size, line in ((x0, W, lambda q: g[y0:y1, q]), (x1, W, lambda q: g[y0:y1, q]),
+                              (y0, H, lambda q: g[q, x0:x1]), (y1, H, lambda q: g[q, x0:x1])):
+            if p < 4 or p > size - 4:
+                continue  # encostada na borda da tela
+            out.append(float((np.abs(line(p - 3) - line(p + 2)).max(axis=1) > 24).mean()))
+    return sum(out) / len(out) if out else 0.0
+
+
+def match(frames_bgr, refs, width: int = 480) -> list[dict]:
+    """Procura nos frames o fundo da sua webcam (parede, estante, cadeira), a partir de câmeras já conhecidas.
+
+    refs: lista de (imagem, área) com a câmera certa. O miolo, onde fica o rosto, não conta na comparação.
+    Devolve as áreas possíveis da mais parecida para a menos, com "score" de 0 a 1.
+    """
+    import cv2
+    import numpy as np
+
+    shrink = lambda im: cv2.resize(im, (width, int(width * im.shape[0] / im.shape[1])), interpolation=cv2.INTER_AREA)  # noqa: E731
+    frames = [shrink(f) for f in frames_bgr[:: max(1, len(frames_bgr) // 4)][:4]]
+    if not frames:
+        return []
+    H, W = frames[0].shape[:2]
+    found = []
+    for img, box in refs:
+        base = _crop(shrink(img), box)
+        if min(base.shape[:2]) < 16:
+            continue
+        for scale in (0.9, 1.0, 1.12):
+            t = cv2.resize(base, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+            h, w = t.shape[:2]
+            if h >= H or w >= W:
+                continue
+            m = np.full((h, w), 255, np.uint8)
+            m[int(h * 0.3):, int(w * 0.2):int(w * 0.8)] = 0
+            acc = None
+            for f in frames:
+                r = cv2.matchTemplate(f, t, cv2.TM_CCOEFF_NORMED, mask=m)
+                r[~np.isfinite(r)] = 0
+                acc = r if acc is None else acc + r
+            _, v, _, (x, y) = cv2.minMaxLoc(acc / len(frames))
+            # As cenas do OBS mudam pouco: o mesmo tamanho e a mesma coluna de uma câmera conhecida valem mais
+            same_x = abs(x / W - box["x"]) < 0.02
+            v = min(1.0, v + (0.08 if same_x else 0) - (0 if scale == 1.0 else 0.08))
+            if same_x and scale == 1.0:
+                x = box["x"] * W
+                if abs(y / H - box["y"]) < 0.01:
+                    y = box["y"] * H
+            bw, bh = box["w"] * scale, box["h"] * scale
+            v = float(v) * 0.85 + 0.15 * _border(frames, x / W, y / H, bw, bh)
+            found.append({"x": min(1 - bw, x / W), "y": min(1 - bh, y / H), "w": bw, "h": bh, "ar": box.get("ar") or bw * W / (bh * H),
+                          "source": "aprendida", "score": round(float(v), 3)})
+    return distinct(sorted(found, key=lambda c: -c["score"]))[:3]
+
+
+def overlap(a: dict, b: dict) -> float:
+    """Quanto duas áreas coincidem (interseção sobre união)."""
+    iw = min(a["x"] + a["w"], b["x"] + b["w"]) - max(a["x"], b["x"])
+    ih = min(a["y"] + a["h"], b["y"] + b["h"]) - max(a["y"], b["y"])
+    if iw <= 0 or ih <= 0:
+        return 0.0
+    return iw * ih / (a["w"] * a["h"] + b["w"] * b["h"] - iw * ih)
+
+
+def distinct(cands: list[dict]) -> list[dict]:
+    out: list[dict] = []
+    for c in cands:
+        if all(overlap(c, o) < 0.6 for o in out):
+            out.append({**c, **{k: round(max(0.0, c[k]), 4) for k in ("x", "y", "w", "h")}, "ar": round(c["ar"], 3)})
+    return out
+
+
+def options(frames_bgr, refs, found: dict | None = None) -> list[dict]:
+    """Recortes prováveis, do melhor para o pior: a câmera aprendida, a moldura detectada e o rosto."""
+    learned = match(frames_bgr, refs) if refs else []
+    good = [c for c in learned if c["score"] >= 0.75]
+    found = found or None
+    solid = [found] if found and found.get("source") == "moldura" and 1.2 <= found["ar"] <= 2 else []
+    rest = [found] if found and not solid else []
+    # A moldura só passa na frente quando a câmera aprendida concorda com ela (o recorte dela é mais justo)
+    first = solid if solid and (not good or any(overlap(solid[0], c) >= 0.5 for c in good[:1])) else []
+    return distinct(first + good + solid + rest)[:4]

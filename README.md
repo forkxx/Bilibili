@@ -253,21 +253,25 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
      suficientes; sem ele, os outros sinais ganham mais peso);
    - **Áudio:** volume alto e subidas bruscas (batalhas, gritos, narração empolgada);
    - **Transcrição:** feita com o Whisper (`faster-whisper`) na própria CPU do runner, sem chave de API.
-     Conta ritmo da fala, exclamações e expressões como "nossa", "olha isso", "não acredito".
+     Conta ritmo da fala e reações como "que isso", "não acredito", "inacreditável". Cada expressão vale menos quanto
+     mais você a repete nas suas lives, e "vamos" não conta (lista em `worker/shortspick.py`).
    - **Chat da live:** quando o vídeo foi uma live no YouTube com o chat salvo, o worker baixa o replay do
      chat e conta mensagens por segundo e reações ("KKKK", "GG", "!!!", 😂, 🔥). Super Chats contam mais.
      Como o chat reage alguns segundos depois do lance, o sinal é adiantado 6 s (variável `CHAT_DELAY_SEC`).
      O corte mostra o motivo ("Chat: 84 mensagens em 10 s · “kkk”, “gg”") e o gráfico ganha uma linha rosa
      com o chat. Lives com menos de 50 mensagens ignoram o chat. Download do chat limitado a 20 min
      (`CHAT_TIMEOUT_MIN`). Vídeos enviados (não lives) e VODs da Twitch/Kick não têm chat no YouTube.
-3. O site mostra os melhores trechos com nota, motivos, a fala transcrita e um gráfico do vídeo inteiro.
-   A prévia toca o trecho do YouTube já no enquadramento vertical escolhido.
+   Cada corte tem o tamanho da sua história: começa na frase que prepara o momento e termina quando o assunto fecha,
+   dentro da duração mínima e máxima. A quantidade não é fixa: entram os trechos com nota 60 ou mais, de 2 (live fraca) a 15.
+3. O site mostra os melhores trechos com uma imagem do momento, nota, motivos, a fala transcrita e um gráfico do vídeo
+   inteiro. A prévia toca o trecho já no enquadramento vertical escolhido.
 4. Ajuste início/fim e o formato, e clique em **Aprovar e gerar**. Formatos:
    - **Tela cheia + câmera em cima** (padrão quando o vídeo tem webcam): a sua câmera em cima e o
      gameplay em tela cheia embaixo, como os clipes da Twitch. Na análise, o worker procura a webcam
      (rosto parado no mesmo lugar + a moldura ao redor) e recorta só o conteúdo dela, sem a moldura.
-     Se errar, arraste sobre o frame no editor para marcar a área certa; vale para todos os cortes
-     do vídeo. Vídeos analisados antes disso passam pela detecção sozinhos (ou em **Procurar minha câmera**).
+     O site pergunta **É esta a sua câmera?** com o recorte: **Sim** confirma e ensina a achar nos próximos vídeos (o worker
+     procura o mesmo fundo da webcam), **Não** mostra o próximo recorte provável. Se nenhum servir, arraste sobre o frame
+     no editor. A área vale para todos os cortes do vídeo.
    - **Tela cheia**: corta as laterais (padrão quando não há webcam).
    - **Vídeo inteiro com fundo desfocado**: bom quando a ação está espalhada pela tela.
 
@@ -281,7 +285,15 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
 
    **Legenda:** estilo **Clássica** (branca com contorno), **Destaque** (a palavra falada fica colorida) ou
    **Caixa** (texto escuro numa caixa colorida), quatro cores e a altura (automática, em cima, no meio ou embaixo).
-   A prévia mostra o estilo e a altura escolhidos.
+   A posição automática fica abaixo do placar do jogo, e a segunda linha entra embaixo da primeira. Em **Texto da legenda**
+   dá para ouvir e corrigir cada frase antes de gerar; apague a frase para tirá-la.
+
+   **Título:** com o secret `ANTHROPIC_API_KEY` (o mesmo dos títulos em chinês), cada corte vem com três opções curtas. A
+   escolhida vai para o texto do post e, se você marcar, aparece na tela nos 3 primeiros segundos. Em cortes antigos, use
+   **Sugerir títulos**. Sem o secret, o título é a frase mais forte do trecho.
+
+   **Usar este estilo nos próximos cortes** guarda enquadramento, legenda, formatos e título na tela como padrão, e já
+   aplica aos cortes que faltam revisar.
 
    **O que o app cobre:** embaixo da prévia, escolha TikTok, Reels ou Shorts para ver, listradas em vermelho,
    as áreas que os botões e textos do app cobrem (valores aproximados dos guias de "zona segura"). Se a
@@ -290,9 +302,17 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
    **Formatos:** marque quais gerar de uma vez: **9:16** (TikTok, Reels, Shorts, Kwai), **4:5** e **1:1**
    (feed do Instagram e Facebook) e **16:9** (o vídeo inteiro na horizontal, com a legenda se estiver ligada). Os
    formatos verticais usam o mesmo enquadramento. Cada formato ganha o seu botão de download.
-5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional) aparece com o botão **Baixar editado**,
+5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional, volume em −14 LUFS, o nível das redes) aparece com o
+   botão **Baixar editado**,
    junto com **Baixar original**: o mesmo trecho na horizontal, sem recorte nem legenda.
    Os arquivos ficam na release `shorts` do repositório (Releases), que pode ser limpa quando quiser.
+
+**Nomes e estilo**, na linha de botões do topo, guarda os nomes das suas lives (jogos, heróis, jogadores), que a
+transcrição passa a reconhecer. Um nome corrigido no texto da legenda entra na lista, e o erro vira uma correção automática.
+
+**A nota aprende com você:** cada corte salvo, aprovado ou descartado muda a nota dos outros conforme o que eles têm em comum
+(reação, voz alta, conversa sem reação, corte curto…), e o corte mostra quanto e por quê. A conta está em
+`worker/shortspick.py`, com uma cópia em `docs/cortes-ajustes.js`. Tudo isso fica em `prefs`, em `shorts/jobs.json`.
 
 Um vídeo de 1 hora leva uns 15 a 25 minutos para analisar. Usa o mesmo secret `YOUTUBE_COOKIES`.
 Variáveis opcionais: `WHISPER_MODEL` (`small` por padrão; `base` é mais rápido, `medium` mais preciso)
@@ -306,10 +326,10 @@ não servem: tem que ser o VOD. O VOD precisa estar público (não só para insc
 apaga os VODs depois de alguns dias (de 7 a 60, conforme o tipo de conta). Se quiser guardar, transforme o VOD
 em destaque na Twitch.
 
-- O áudio do VOD inteiro é baixado e medido. Até 1h30 tudo é transcrito, como no YouTube. Acima disso, só os
-  trechos mais animados (pelo áudio) são transcritos, somando até 60 minutos, para caber no tempo do runner
-  (um VOD de 6 horas leva mais ou menos 1 hora). Mude com as variáveis `FULL_TRANSCRIBE_MAX_MIN` e `TRANSCRIBE_MAX_MIN`.
-  Se você aprovar um corte fora desses trechos, ele é transcrito na hora de gerar o vídeo.
+- A live inteira é transcrita, em blocos de 10 minutos, dos mais animados para os menos (uma live de 6 horas leva uns 45
+  minutos). Entre um bloco e outro, os cortes que você aprovou são gerados. Se o tempo do runner estiver acabando, a análise
+  segue com os blocos já lidos, e um corte aprovado fora deles é transcrito na hora de gerar o vídeo. Depois de 2h30 de
+  execução, o próximo vídeo da fila fica para a execução seguinte.
 - Não há gráfico de "mais assistidos" na Twitch, e o chat do VOD não é baixado (a Twitch bloqueia o download
   automático dele). No lugar, dá para usar os **clipes que o público fez** do VOD como sinal extra, pela API
   oficial da Twitch: crie um app em [dev.twitch.tv/console](https://dev.twitch.tv/console/apps) (categoria
@@ -317,7 +337,7 @@ em destaque na Twitch.
   `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET`. Sem eles, a análise usa só o áudio e a transcrição.
 - A prévia do corte no site abre o player da Twitch no começo do trecho (ele não para sozinho no fim).
 
-**Analisar sozinho os VODs novos:** no cartão **VODs da Twitch automáticos** da página de cortes, escreva o seu
+**Analisar sozinho os VODs novos:** em **Twitch**, na linha de botões da página de cortes, escreva o seu
 canal, diga por quantos dias a Twitch guarda os seus VODs (7 no padrão, 14 para Afiliados, 60 para Parceiros) e
 ligue **Analisar sozinho**. A cada execução do workflow (no mínimo de hora em hora) o passo
 `worker/twitch_watch.py` pergunta à API da Twitch se há VOD novo e o coloca na lista com as opções de
@@ -338,10 +358,14 @@ com erro. Abra um para assistir, baixar ou descartar. Eles também continuam den
 
 ### Tocar os cortes em sequência (salvar ou descartar)
 
-**Tocar os N cortes**, acima da lista de vídeos, toca um depois do outro todos os cortes que faltam revisar (também há o
+**Tocar os N cortes**, no topo da página, toca um depois do outro todos os cortes que faltam revisar (também há o
 botão em cada vídeo, no Top 10 e nos salvos). Com o corte tocando, arraste o cartão para a direita para **Salvar** ou para a
 esquerda para **Descartar**, ou use os botões ou as setas do teclado; o próximo começa na hora. Quem termina sem decisão
 continua para revisar. **Voltar** reabre o anterior, e repetir a mesma escolha desfaz.
+
+Ao lado, uma miniatura mostra como o corte vai ficar na vertical, com a câmera e a legenda no lugar. **+5 s antes** e **+5 s
+depois** esticam o corte sem sair dali. Depois de descartar, um toque opcional diz o motivo: **Sem graça** e **Só conversa**
+pesam mais na nota; **Começou no meio** e **Acabou antes** fazem os próximos cortes nascerem com mais folga.
 
 Os salvos ficam em **Cortes salvos**, no topo da lista, para editar e gerar quando quiser (**Gerar os N salvos** faz todos).
 Salvar não gera o vídeo: o VOD precisa continuar na Twitch até você gerar, e a lista mostra quantos dias faltam. No
@@ -665,7 +689,7 @@ O código tem o endereço do aparelho e a chave que assina os avisos, por isso s
 | `PUSH_DEVICE` | secret | não | Aparelhos que recebem os avisos (código gerado em Mais → Avisos no celular) |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
 | `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API no painel de Desempenho |
-| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês e Ideias | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
+| `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês, Ideias e Títulos dos cortes | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
 | `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
 | `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês (o `CLAUDE_MODEL` vale também para Ideias) |
 
@@ -680,6 +704,8 @@ worker/run.py             download + upload, catálogo antigo e análise da Bili
 worker/notify.py          avisos no celular (Web Push)
 worker/due.py             decide se a execução de hora em hora tem algo a fazer
 worker/shorts.py          análise e geração dos cortes para Shorts (e Reels no Facebook)
+worker/shortspick.py      escolha dos trechos: reações, tamanho do corte e nota que aprende
+worker/shortstext.py      nomes, correções da legenda e títulos dos cortes
 worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números
 worker/stats.py           coleta diária para a página Desempenho
 worker/stats_hourly.py    coleta de hora em hora (ranking "Ganhando views agora")

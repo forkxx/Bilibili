@@ -39,14 +39,14 @@
 .preview .bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px);
   filter: blur(10px) brightness(.8); }
 .preview .play {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 84%; transform: translate(-50%, -50%);
   width: 56px; height: 56px; min-height: 56px; border-radius: 50%; border: 0;
   background: rgba(0, 0, 0, .6); color: #fff; padding: 0;
 }
 .preview .play .ic { width: 22px; height: 22px; margin-left: 3px; }
 .preview .play:hover { background: var(--accent); }
 .preview .subline {
-  position: absolute; left: 0; right: 0; bottom: 28%; text-align: center; pointer-events: none;
+  position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
   color: #fff; font-weight: 800; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000;
 }
 
@@ -144,8 +144,7 @@ input[type=range] { width: 100%; }
 @media (pointer: coarse) { .ruler .h { width: 24px; height: 44px; margin: -22px 0 0 -12px; } .ruler .h::after { left: 9px; top: 15px; } }
 
 /* ---------- legenda na prévia (estilo, cor e altura) */
-.preview .subline { bottom: 28%; line-height: 1.2; padding: 0 8%; }
-.preview .subline.st-highlight { font-size: 14px; }
+.preview .subline { line-height: 1.2; padding: 0 6%; }
 .preview .subline.st-box { text-shadow: none; }
 .preview .subline .box { display: inline-block; color: #111; padding: 2px 6px; border-radius: 3px; }
 
@@ -205,6 +204,7 @@ input[type=range] { width: 100%; }
 
 /* ---------- VODs da Twitch automáticos */
 #twitch h2 { margin: 0; }
+#twitch .tw-status { margin: 6px 0; }
 .tw-status { margin: 6px 0; }
 .tw-err { color: var(--red); }
 .tw-err .ic, .tw-status .ic { margin-right: 4px; }
@@ -252,7 +252,6 @@ body.has-cpick .updock { display: none; }
 .cpick-tools label.inline input[type=number][data-cpt-min] { flex: none; width: 70px; max-width: 70px; }
 
 /* ---------- tocar os cortes em sequência (tocar.js) */
-#play-all { margin: 0 0 12px; }
 #tv { width: min(820px, 96vw); max-width: none; max-height: 96dvh; padding: 0; overflow: hidden; }
 .tv-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; flex: none; }
 .tv-head > b { flex: 1; font-variant-numeric: tabular-nums; }
@@ -262,7 +261,7 @@ body.has-cpick .updock { display: none; }
 .tv-ok { color: var(--green); }
 .tv-no { color: var(--red); }
 /* A Twitch pede pelo menos 400 × 300 para o player tocar sozinho */
-.tv-stage { background: #000; color: #fff; flex: none; width: 100%; height: clamp(300px, calc(96dvh - 340px), 461px); }
+.tv-stage { background: #000; color: #fff; flex: none; width: 100%; height: clamp(300px, calc(96dvh - 440px), 461px); }
 .tv-stage > div, .tv-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
 .tv-stage .tv-fail { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; }
 .tv-fail p { margin: 0; max-width: 40ch; }
@@ -304,6 +303,72 @@ body.has-cpick .updock { display: none; }
   .tv-btns .ghost { width: 48px; padding: 0; flex: none; }
   .tv-btns .ghost span { display: none; }
   .tv-b { flex: 1; min-width: 0; padding: 4px 8px; }
-  #play-all button { width: 100%; min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .tv-ghost { display: none; } .tv-card { transition: none !important; } }
+
+/* ---------- o que falta fazer e a linha de ferramentas */
+.todo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 4px 0 12px; }
+.todo:empty { display: none; }
+.todo h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.todo p { margin: 2px 0 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tools button small { color: var(--muted); font-weight: 400; }
+.tools button[aria-expanded="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.rev-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; background: none; color: var(--muted); font-weight: 400; font-size: 13.5px; }
+.rev-row .ic { color: var(--green); margin-right: 6px; }
+.rev-row b { color: var(--link); font-weight: 600; }
+
+/* ---------- câmera: "É esta a sua?" */
+.cam-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin: 12px 0; padding: 12px; border: 1px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.cam-ask > div { flex: 1 1 200px; min-width: 0; }
+.cam-ask p { margin: 0 0 8px; }
+.cam-crop { position: relative; display: block; overflow: hidden; flex: none; border-radius: 6px; background: #000; }
+.cam-crop img { position: absolute; max-width: none; }
+
+/* ---------- título */
+.ttl { margin: 6px 0 10px; }
+.ttl-opts { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.ttl-o { justify-content: flex-start; min-height: 40px; padding: 8px 12px; text-align: left; white-space: normal; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font-weight: 400; }
+.ttl-o[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.ttl label.inline { margin-top: 10px; }
+.preview .pv-title { position: absolute; left: 0; right: 0; padding: 0 7%; text-align: center; pointer-events: none; line-height: 1.5; font-weight: 700; color: #111; }
+.preview .pv-title span { background: #fff; padding: 2px 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.preview .pv-title.off { display: none; }
+
+/* ---------- texto da legenda */
+.phr-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.phr { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.phr li { display: flex; gap: 6px; }
+.phr input { flex: 1; min-width: 0; margin: 0; }
+.phr input.edited { border-color: var(--accent); }
+.phr .icon-only { flex: none; }
+
+/* ---------- nomes e estilo */
+#prefs h2 { margin: 0 0 8px; }
+#prefs h3 { margin: 18px 0 6px; font-size: 15px; }
+#prefs textarea { width: 100%; }
+.pf-fix { list-style: none; margin: 0; padding: 0; }
+.pf-fix li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); min-height: 44px; }
+
+/* ---------- tocar: miniatura vertical, esticar e motivo */
+.tv-cols { display: flex; gap: 14px; align-items: flex-start; }
+.tv-info { flex: 1; min-width: 0; }
+.tv-mini { flex: none; margin: 0; text-align: center; }
+.tv-mini figcaption { margin-top: 4px; }
+.tv-trim { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tv-why { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 8px 16px 0; flex: none; }
+.tv-why button { min-height: 36px; }
+@media (max-width: 760px) {
+  .todo { align-items: stretch; flex-direction: column; }
+  .todo .row button { flex: 1; min-height: 48px; }
+  .tools { flex-wrap: nowrap; gap: 6px; }
+  .tools button { flex: 1 1 auto; min-height: 44px; padding: 4px 8px; font-size: 13px; }
+  .rev-row { border-radius: 14px; margin: 0 0 8px; }
+  .tv-deck { padding: 8px 10px; }
+  .tv-card { padding: 10px 12px; }
+  .tv-tip { display: none; }
+  .tv-why { padding: 8px 10px 0; flex-wrap: nowrap; overflow-x: auto; }
+  .tv-why > * { flex: none; }
+}
+.tv-info > .row.space > :last-child { white-space: nowrap; }
+.tv-info > .row.space { flex-wrap: wrap; gap: 0 10px; }

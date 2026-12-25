@@ -31,7 +31,7 @@
     {
       "id": "mxmsscos8v4r",
       "url": "https://www.youtube.com/watch?v=3ZRPR_t_Wt8",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-14T04:53:55.132Z",
       "title": "【魔兽争霸3】PaTo e LawLiet vs. Jens e Scars | 2v2 WC3 Mundial Raraland",
@@ -54,9 +54,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T16:48:49+00:00",
+      "updated_at": "2026-12-25T16:49:46+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "3ZRPR_t_Wt8",
         "title": "WARCRAFT 3 REFORGED: PaTo e LawLiet vs. Jens e Scars | 2v2 WC3 Mundial Raraland Rodada 2",
@@ -101,7 +101,18 @@
         "channel": "Forkxx",
         "upload_date": "20240813"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51816802452"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51816802452",
+      "uploaded_at": "2026-12-25T16:49:46+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 106,
+        "upload": 54
+      }
     },
     {
       "id": "my34m4xq0up6",

@@ -1,22 +1,22 @@
 {
- "checked_at": "2026-12-24T21:57:15+00:00",
+ "checked_at": "2026-12-25T02:40:47+00:00",
  "count": 191,
  "videos": [
-  {
-   "bv": "BV1MQShzkENf",
-   "title": "【魔兽争霸3】Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
-   "n": "fly100orcsvscolorfulelfosw3champions",
-   "yt": [],
-   "ctime": 1798149400,
-   "duration": null
-  },
   {
    "bv": "BV1N9Shz3E8J",
    "title": "【帝国时代2】Gabi vs. Dr. Kozmonot | TTL 5: Silver League",
    "n": "gabivsdrkozmonotttl5silverleague",
    "yt": [],
    "ctime": 1798149322,
-   "duration": null
+   "duration": 4012
+  },
+  {
+   "bv": "BV1MQShzkENf",
+   "title": "【魔兽争霸3】Fly100% (Orcs) vs. Colorful (Elfos) | W3Champions Season 11 J2",
+   "n": "fly100orcsvscolorfulelfosw3champions",
+   "yt": [],
+   "ctime": 1798149400,
+   "duration": 1818
   },
   {
    "bv": "BV17TS8z9EvT",

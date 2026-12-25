@@ -127,12 +127,11 @@ const M = (() => {
   // ---------------------------------------------------------------- páginas
   const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
   const NAMES = { index: "Fila", shorts: "Cortes", editor: "Editor de vídeo", stories: "Stories", ideias: "Ideias",
-    stats: "Números", copiar: "Copiar", thumbs: "Thumb em chinês", redes: "Postar nas redes" };
+    stats: "Números", copiar: "Copiar", thumbs: "Thumb em chinês" };
   const CREATE = [
     { label: "Editor de vídeo", sub: "Montar um vídeo com os seus arquivos", icon: "film", href: "editor.html", p: "editor" },
     { label: "Stories", sub: "Gerar a imagem para divulgar", icon: "image", href: "stories.html", p: "stories" },
     { label: "Thumb em chinês", sub: "Traduzir o texto da thumb", icon: "translate", href: "thumbs.html", p: "thumbs" },
-    { label: "Postar nas redes", sub: "Um post para várias redes de uma vez", icon: "send", href: "redes.html", p: "redes" },
   ];
   const TABS5 = [
     ["index", "Fila", "list", "./"], ["shorts", "Cortes", "cut", "shorts.html"], ["criar", "Criar", "plus", null],

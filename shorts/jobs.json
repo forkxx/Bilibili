@@ -1816,9 +1816,9 @@
           ],
           "text": "7 Claravista, Paladino Renegado, um novo herói do Warcraft 3, lançado esse ano? Depois de 20 e poucos anos com um jogo morto, a Blizzard falou. Toma! Toma! Cala a boca, Max! Forcão, nunca mais reclame que eu não lanço nada para o jogo. Toma! a lançar um herói. Eu acho que o James está desconfiado numa expansão, eu não sei como",
           "title": "Toma! Toma! Cala a boca, Max!",
-          "status": "done",
+          "status": "approved",
           "layout": "cam",
-          "crop_x": 0.5,
+          "crop_x": 0.473,
           "subs": true,
           "saved_at": "2026-12-25T06:28:28.873Z",
           "error": null,
@@ -1878,7 +1878,8 @@
             "reacao",
             "curto"
           ],
-          "still": "shorts/frames/cortes/mxnfgxeux46r-7896.jpg"
+          "still": "shorts/frames/cortes/mxnfgxeux46r-7896.jpg",
+          "sub_style": "mark"
         },
         {
           "id": "c5",

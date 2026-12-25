@@ -1,8 +1,8 @@
 // Service worker: permite instalar o site como aplicativo, abre as páginas na hora e funciona sem internet.
 // Arquivos do site: saem da cópia guardada, sem esperar a rede. Depois de abrir uma página, confere no servidor se
-// algum arquivo mudou; se mudou, troca todos juntos e avisa a página ("Versão nova do site", em pwa.js).
+// algum arquivo mudou; se mudou, troca todos juntos, e a próxima página que abrir já vem na versão nova, sem aviso.
 // Chamadas à API do GitHub e imagens externas nunca passam por aqui (os dados têm cópia própria: ghFetch, em ui.js).
-const CACHE = "vitrine-v52";
+const CACHE = "vitrine-v53";
 const KEEP = [CACHE, "vitrine-dados"]; // "vitrine-dados": respostas do GitHub guardadas por ghFetch
 const CHECK_MS = 60000; // no máximo uma conferência por minuto
 const SHELL = [
@@ -14,7 +14,7 @@ const SHELL = [
   "thumbs.html", "thumbs.js", "thumbs.css", "thumbzh.js", "textzh.js",
   "ideias.html", "ideias.js", "ideias.css",
   "editor.html", "editor.js", "editor.css",
-  "mobile.css", "celular.css", "ui.js", "mobile.js", "fila-celular.js", "cortes-celular.js", "cortes-ajustes.js", "avisos.js", "envio.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg",
+  "mobile.css", "celular.css", "ui.js", "mobile.js", "fila-celular.js", "cortes-celular.js", "cortes-ajustes.js", "cortes-tela.js", "avisos.js", "envio.js", "pwa.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg",
   "stories/icons/warcraft.png", "stories/icons/zeus.png", "stories/icons/mao.png", "stories/icons/elmo.png", "stories/icons/torre.png",
 ];
 
@@ -54,7 +54,6 @@ async function checkUpdate() {
   for (const [u, res] of files) if (mark(res) !== mark(await c.match(u))) changed.push([u, res]);
   if (!changed.length) return;
   await Promise.all(changed.map(([u, res]) => c.put(u, res)));
-  (await self.clients.matchAll({ type: "window" })).forEach((w) => w.postMessage("vitrine:versao-nova"));
 }
 
 self.addEventListener("fetch", (event) => {

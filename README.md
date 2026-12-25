@@ -265,7 +265,8 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
    dentro da duração mínima e máxima. A quantidade não é fixa: entram os trechos com nota 60 ou mais, de 2 (live fraca) a 15.
 3. O site mostra os melhores trechos com uma imagem do momento, nota, motivos, a fala transcrita e um gráfico do vídeo
    inteiro. A prévia toca o trecho já no enquadramento vertical escolhido.
-4. Ajuste início/fim e o formato, e clique em **Aprovar e gerar**. Formatos:
+4. Ajuste início/fim e o formato, e clique em **Gerar**. No editor, a prévia e os botões ficam sempre à vista, e as opções se dividem em
+   **Trecho**, **Câmera**, **Legenda** e **Tamanho**. Em **Trecho**, dá para cortar tocando na primeira e na última palavra. Enquadramentos:
    - **Tela cheia + câmera em cima** (padrão quando o vídeo tem webcam): a sua câmera em cima e o
      gameplay em tela cheia embaixo, como os clipes da Twitch. Na análise, o worker procura a webcam
      (rosto parado no mesmo lugar + a moldura ao redor) e recorta só o conteúdo dela, sem a moldura.
@@ -275,7 +276,7 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
    - **Tela cheia**: corta as laterais (padrão quando não há webcam).
    - **Vídeo inteiro com fundo desfocado**: bom quando a ação está espalhada pela tela.
 
-   **Enquadramento** (o que aparece do vídeo horizontal no vertical), em três modos:
+   **Área que aparece** (o que se vê do vídeo horizontal no vertical), em três modos:
    - **Fixo:** arraste a moldura rosa sobre o frame do vídeo (ou use o controle de posição).
    - **Segue a ação:** na hora de gerar, o worker mede onde há movimento na tela (sem contar a área da câmera)
      e o corte acompanha. Para não tremer, só muda de lugar quando a ação fica mais de 1 s longe e desliza em
@@ -299,12 +300,12 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
    as áreas que os botões e textos do app cobrem (valores aproximados dos guias de "zona segura"). Se a
    legenda cair embaixo do nome e da descrição, aparece um aviso com o botão **Subir a legenda**.
 
-   **Formatos:** marque quais gerar de uma vez: **9:16** (TikTok, Reels, Shorts, Kwai), **4:5** e **1:1**
+   **Tamanhos:** marque quais gerar de uma vez: **9:16** (TikTok, Reels, Shorts, Kwai), **4:5** e **1:1**
    (feed do Instagram e Facebook) e **16:9** (o vídeo inteiro na horizontal, com a legenda se estiver ligada). Os
    formatos verticais usam o mesmo enquadramento. Cada formato ganha o seu botão de download.
 5. Em poucos minutos o MP4 (1080×1920, legenda queimada opcional, volume em −14 LUFS, o nível das redes) aparece com o
-   botão **Baixar editado**,
-   junto com **Baixar original**: o mesmo trecho na horizontal, sem recorte nem legenda.
+   botão **Baixar**. O corte pronto abre para assistir, e a chave **Editado** / **Original** troca o vídeo e o que é baixado
+   (o original é o mesmo trecho na horizontal, sem recorte nem legenda). **Editar** volta às opções.
    Os arquivos ficam na release `shorts` do repositório (Releases), que pode ser limpa quando quiser.
 
 **Nomes e estilo**, na linha de botões do topo, guarda os nomes das suas lives (jogos, heróis, jogadores), que a
@@ -351,23 +352,29 @@ disso não dá mais para gerar cortes novos dele (os que já estão prontos cont
 No computador os vídeos ficam numa coluna e os cortes do vídeo escolhido ao lado. Marque os cortes pelas caixinhas, ou
 escolha uma nota e clique em **Marcar nota**, e use **Gerar os N** ou **Descartar**: tudo vai numa gravação só.
 
-### Cortes aprovados
+### Abas, busca e fila de geração
 
-**Cortes aprovados**, no topo da lista de vídeos, junta os cortes que você já aprovou em todos os vídeos: prontos, gerando e
-com erro. Abra um para assistir, baixar ou descartar. Eles também continuam dentro de cada vídeo.
+As abas **Revisar**, **Salvos**, **Prontos** e **Descartados** separam os cortes de todas as lives. Em Descartados, **Restaurar**
+devolve o corte para a revisão. **Buscar pelo que você falou** procura nas transcrições de todas as lives analisadas: dá para
+ouvir o momento e criar um corte dali. Tocar no gráfico de uma live faz o mesmo.
+
+Enquanto há cortes gerando, o topo mostra a fila, a posição e o tempo previsto (`GEN_MIN` em `docs/cortes-tela.js`), e um aviso
+aparece na página quando um corte fica pronto. Mudanças ainda não gravadas ficam guardadas no aparelho (`vitrine.cortesEdicoes`,
+no `localStorage`) até você salvar ou desfazer. As telas estão em `docs/cortes-tela.js` e, no celular, em `docs/cortes-celular.js`.
 
 ### Tocar os cortes em sequência (salvar ou descartar)
 
 **Tocar os N cortes**, no topo da página, toca um depois do outro todos os cortes que faltam revisar (também há o
 botão em cada vídeo, no Top 10 e nos salvos). Com o corte tocando, arraste o cartão para a direita para **Salvar** ou para a
-esquerda para **Descartar**, ou use os botões ou as setas do teclado; o próximo começa na hora. Quem termina sem decisão
-continua para revisar. **Voltar** reabre o anterior, e repetir a mesma escolha desfaz.
+esquerda para **Descartar**, ou use os botões ou as setas do teclado; o próximo começa na hora. O corte repete até
+você decidir; marque **Passar sozinho no fim** para seguir sem decidir. A fala acompanha o vídeo, o topo mostra quanto falta, e há uma
+pausa entre uma live e outra. **Voltar** reabre o anterior, e repetir a mesma escolha desfaz.
 
 Ao lado, uma miniatura mostra como o corte vai ficar na vertical, com a câmera e a legenda no lugar. **+5 s antes** e **+5 s
 depois** esticam o corte sem sair dali. Depois de descartar, um toque opcional diz o motivo: **Sem graça** e **Só conversa**
 pesam mais na nota; **Começou no meio** e **Acabou antes** fazem os próximos cortes nascerem com mais folga.
 
-Os salvos ficam em **Cortes salvos**, no topo da lista, para editar e gerar quando quiser (**Gerar os N salvos** faz todos).
+Os salvos ficam na aba **Salvos**, para editar e gerar quando quiser (**Gerar os N salvos** faz todos).
 Salvar não gera o vídeo: o VOD precisa continuar na Twitch até você gerar, e a lista mostra quantos dias faltam. No
 `shorts/jobs.json` o corte salvo continua `suggested`, com `saved_at`. As escolhas são gravadas em lotes, sem ligar o servidor.
 
@@ -442,20 +449,20 @@ Uma falha numa plataforma não afeta as outras e tem o próprio botão **Tentar 
 4. Opcional: `FACEBOOK_USER_TOKEN` com o token de usuário de longa duração, usado só se o Facebook recusar
    o token da Página para abrir o upload.
 
-Os cortes prontos ganham o botão **Publicar como Reel** na página de cortes. O Facebook aceita Reels de 3 a
+Os cortes prontos ganham o botão **Publicar Reel** na página de cortes. O Facebook aceita Reels de 3 a
 90 segundos e no máximo 30 publicações pela API a cada 24 horas.
 
 ## Cortes: baixar e postar no TikTok, Reels e Kwai
 
-Cada corte pronto mostra **Baixar editado** (1080×1920, o formato que TikTok, Reels, Kwai e Shorts pedem),
-**Baixar original** (o trecho horizontal do vídeo, até 1080p, sem recorte nem legenda),
-**Copiar legenda** (título do corte e link do vídeo completo) e **Publicar como Reel**. No topo de cada
+Cada corte pronto abre com o vídeo, a chave **Editado** (1080×1920, o formato que TikTok, Reels, Kwai e Shorts pedem) ou
+**Original** (o trecho horizontal do vídeo, até 1080p, sem recorte nem legenda) e os botões **Baixar**, **Texto do post**
+(título do corte e link do vídeo completo) e **Publicar Reel**. No topo de cada
 vídeo, **Baixar os N editados** e **Baixar os N originais** baixam todos de uma vez (o navegador pode pedir permissão para vários
 downloads). A postagem automática no TikTok e no Kwai fica para depois: o TikTok só libera posts públicos
 pela API depois de aprovar o app, e o Kwai não tem API aberta.
 
-Quando o corte foi gerado em mais de um formato, aparece um botão por formato (**Baixar editado 9:16**, **Baixar editado 4:5**…)
-e **Baixar os N editados** baixa todos os arquivos. **Publicar como Reel** só aparece quando há o 9:16.
+Quando o corte foi gerado em mais de um formato, a chave mostra um botão por tamanho (**Editado 9:16**, **Editado 4:5**…)
+e **Baixar os N editados** baixa todos os arquivos. **Publicar Reel** só aparece quando há o 9:16.
 
 O original é gerado junto com o editado em todo corte aprovado. Nos cortes prontos antes disso aparece **Preparar original**,
 que baixa só o trecho (o VOD precisa ainda estar na Twitch). No `shorts/jobs.json` ele fica em `original` (link, tamanho e resolução).
@@ -641,7 +648,7 @@ execução, então não há o que reaproveitar.
 - **Dados:** `ghFetch` (`docs/ui.js`) guarda cada arquivo do repositório e só baixa de novo o que mudou (ETag). As
   análises de títulos e thumbs das sugestões ficam em `data/suggestions-analysis.json`, que o site não precisa baixar.
 - **Páginas:** `docs/sw.js` abre tudo da cópia guardada e depois confere se há arquivo novo. Quando há, troca todos
-  juntos e a página mostra "Tem uma versão nova do site". Arquivo novo em `docs/` precisa entrar na lista `SHELL`.
+  juntos em silêncio, e a versão nova entra na próxima vez que você abrir uma página. Arquivo novo em `docs/` precisa entrar na lista `SHELL`.
 - **Envios:** enquanto um vídeo sobe, o próximo já é baixado (`Prefetch`, em `worker/run.py`). O tempo de cada etapa
   fica em `took` na fila e alimenta a hora prevista mostrada no site. O ffmpeg fica no cache do Actions.
 - **Barra do envio:** `docs/envio.js` mostra o que está subindo em todas as páginas fora da Fila.

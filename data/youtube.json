@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-25T14:56:43+00:00",
+ "checked_at": "2026-12-25T20:42:54+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "WbJS82EqzQI",
+   "title": "AGE OF EMPIRES 2: Goku vs. Nervkeks | AOE2 TTL 6: Bronze League",
+   "published": "2026-12-25T19:16:03+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "YZchIxYQBPs",
    "title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Jens (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -100,13 +107,6 @@
    "published": "2026-12-19T14:31:23+00:00",
    "short": false,
    "live": false
-  },
-  {
-   "id": "5cKXTWQOOz8",
-   "title": "WARCRAFT 3 REFORGED: MUNDIAL DE WARCRAFT 3, SELETIVA DA ÁSIA! WC3 português PT-BR",
-   "published": "2026-12-19T01:11:16+00:00",
-   "short": false,
-   "live": true
   }
  ]
 }

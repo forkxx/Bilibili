@@ -128,18 +128,34 @@
     {
       "id": "my39mzza325a",
       "url": "https://www.youtube.com/watch?v=E0DIuT4_dBQ",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-25T17:29:57.670Z",
       "title": "【魔兽争霸3】PaTo (Elfos) vs. Chaemiko (Humanos) | WC3 Tennisi Zug-Zug Grupos",
       "desc": "【魔兽争霸3】PaTo (Elfos) vs. Chaemiko (Humanos) | WC3 Tennisi Zug-Zug Grupos",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Chaemiko (Humanos) | WC3 Tennisi Zug-Zug Grupos",
-      "dur": 1650
+      "dur": 1650,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-25T17:30:16.662Z",
+      "error": null,
+      "step": null
     }
   ]
 }

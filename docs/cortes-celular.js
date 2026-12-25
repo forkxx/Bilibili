@@ -3,7 +3,7 @@
 // com a prévia fixa e as abas Trecho, Câmera, Legenda e Formato.
 // Usa as funções e o estado de shorts.js (carregado depois) e as camadas de mobile.js.
 
-const pv = { view: null, clip: null, tab: "trecho", offView: null, offClip: null, tw: false }; // view: "top" ou id do vídeo
+const pv = { view: null, clip: null, tab: "trecho", offView: null, offClip: null, tw: false }; // view: "top", "saved", "approved" ou id do vídeo
 const CLIP_TABS = [["trecho", "Trecho"], ["camera", "Câmera"], ["legenda", "Legenda"], ["formato", "Formato"]];
 
 const toReview = (job) => (job.clips || []).filter(isWaiting).length;
@@ -31,11 +31,11 @@ function phoneJobRow(job) {
 
 /** Grade de cortes de um vídeo (ou o Top 10), sem editor dentro. */
 function phoneViewHtml() {
-  if (pv.view === "top" || pv.view === "saved") {
-    const saved = pv.view === "saved", top = saved ? savedClips() : topClips();
-    return `${screenHead(saved ? "Cortes salvos" : "Top 10 cortes")}<div class="scr-body">${saved ? (top.length ? savedIntro() : "") : `<p class="muted small">As notas mais altas entre os cortes que faltam revisar.</p>${TV.button("top", "Tocar o Top 10")}`}
+  if (MIXED.includes(pv.view)) {
+    const saved = pv.view === "saved", approved = pv.view === "approved", top = mixedClips(pv.view);
+    return `${screenHead(mixedTitle(pv.view))}<div class="scr-body">${approved ? (top.length ? approvedIntro() : "") : saved ? (top.length ? savedIntro() : "") : `<p class="muted small">As notas mais altas entre os cortes que faltam revisar.</p>${TV.button("top", "Tocar o Top 10")}`}
       ${pickTools(top)}${top.length ? `<div class="clip-grid">${top.map(([job, clip]) => `<div class="top-item" data-job="${esc(job.id)}">${clipTile(job, clip, false)}${clipSource(job, saved)}</div>`).join("")}</div>`
-        : `<p class="muted">${saved ? "Nenhum corte salvo." : "Nenhum corte esperando revisão."}</p>`}</div>`;
+        : `<p class="muted">${approved ? "Nenhum corte aprovado." : saved ? "Nenhum corte salvo." : "Nenhum corte esperando revisão."}</p>`}</div>`;
   }
   const job = state.data.items.find((j) => j.id === pv.view);
   return job ? `${screenHead(job.yt?.title || "Cortes")}<div class="scr-body">${jobCard(job)}</div>` : "";
@@ -95,7 +95,7 @@ function paintScreen(el, html) {
 /** Tudo o que a página mostra no celular (no lugar dos cards abertos do computador). */
 function renderPhone() {
   const items = [...state.data.items].reverse();
-  if (pv.view && !["top", "saved"].includes(pv.view) && !items.some((j) => j.id === pv.view)) closeView();
+  if (pv.view && !MIXED.includes(pv.view) && !items.some((j) => j.id === pv.view)) closeView();
   if (pv.clip && !findClip(state.data, ...pv.clip)[1]) closeClip();
   const top = topClips();
   $("#top10").classList.toggle("hidden", !top.length);
@@ -104,7 +104,8 @@ function renderPhone() {
       <span class="ms-l"><b>Top 10 cortes</b><small>Notas de ${top.at(-1)[1].score} a ${top[0][1].score}, de todos os vídeos</small></span>${icon("right")}</button>` : "";
   $("#jobs").setAttribute("aria-busy", "false");
   const kept = savedClips().length;
-  $("#jobs").innerHTML = (kept ? `<button type="button" class="job-row" data-view="saved"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><b class="jr-n">${kept} para editar e gerar</b></small></span>${icon("right")}</button>` : "") + (items.length ? items.map(phoneJobRow).join("") : `<p class="muted m-none">Nenhum vídeo analisado ainda. Cole um link acima.</p>`);
+  const okd = approvedSummary();
+  $("#jobs").innerHTML = (okd ? `<button type="button" class="job-row" data-view="approved"><span class="ms-l"><b>Cortes aprovados</b><small class="jr-m"><b class="jr-n">${okd}</b></small></span>${icon("right")}</button>` : "") + (kept ? `<button type="button" class="job-row" data-view="saved"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><b class="jr-n">${kept} para editar e gerar</b></small></span>${icon("right")}</button>` : "") + (items.length ? items.map(phoneJobRow).join("") : `<p class="muted m-none">Nenhum vídeo analisado ainda. Cole um link acima.</p>`);
   $("#show-rejected").closest("label").classList.toggle("hidden", !pv.view);
   paintScreen($("#scr-view"), pv.view ? phoneViewHtml() : "");
   paintScreen($("#scr-clip"), pv.clip ? phoneClipHtml() : "");
@@ -144,13 +145,17 @@ function closeClip() {
 
 /** Depois de aprovar ou descartar: abre o próximo corte que falta revisar na mesma lista, ou volta para ela. */
 function nextClip(list, at) {
+  if (pv.view === "approved") { // aqui nada sai por ter sido visto: segue só para a frente, sem voltar ao começo
+    const n = list.slice(at + 1).find(([j, c]) => findClip(state.data, j, c)[1]?.status === "done");
+    if (n) openClip(...n); else closeClip();
+    return;
+  }
   const rest = [...list.slice(at + 1), ...list.slice(0, at)];
   const n = rest.find(([j, c]) => { const x = findClip(state.data, j, c)[1]; return x && (pv.view === "saved" ? isSaved(x) : isWaiting(x)); });
   if (n) openClip(...n); else closeClip();
 }
 function reviewList() {
-  if (pv.view === "saved") return savedClips().map(([j, c]) => [j.id, c.id]);
-  if (pv.view === "top") return topClips().map(([j, c]) => [j.id, c.id]);
+  if (MIXED.includes(pv.view)) return mixedClips(pv.view).map(([j, c]) => [j.id, c.id]);
   const job = state.data.items.find((j) => j.id === pv.clip?.[0]);
   return sortClips(job?.clips || []).map((c) => [job.id, c.id]);
 }
@@ -177,10 +182,11 @@ async function phoneAction(btn) {
   const act = btn.dataset.act, cur = pv.clip;
   if (!cur || !["approve", "reject"].includes(act)) { onAction(btn); return; }
   const list = reviewList(), at = list.findIndex(([j, c]) => j === cur[0] && c === cur[1]);
+  const was = findClip(state.data, ...cur)[1]?.status;
   await onAction(btn);
   const st = findClip(state.data, ...cur)[1]?.status;
   if (st !== (act === "approve" ? "approved" : "rejected")) return; // não gravou: continua no mesmo corte
-  if (act === "reject") toast("Corte descartado.", { action: { label: "Desfazer", fn: () => saveClip(cur[0], cur[1], { status: "suggested" }, `shorts: restaurar ${cur.join("/")}`) } });
+  if (act === "reject") toast("Corte descartado.", { action: { label: "Desfazer", fn: () => saveClip(cur[0], cur[1], { status: was }, `shorts: restaurar ${cur.join("/")}`) } });
   if (pv.clip === cur) nextClip(list, Math.max(0, at));
 }
 

@@ -2988,7 +2988,7 @@
           ],
           "text": "Sério vai ser melhor de cinco. Eu mostro aí os pixipãs do intervalo, a situação da tabela também. Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra tocar isso aqui! Eu toquei a música errada, Goku, muito desculpa! Não vou zicar, não vou zicar ele. Goku é inzicável. vamos lá rapaziada vamos lá com isso assim não vai não vai vai dar tudo certo confia",
           "title": "Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra toca",
-          "status": "done",
+          "status": "approved",
           "layout": "cam",
           "crop_x": 0.495,
           "subs": true,
@@ -3105,6 +3105,16 @@
               "Toquei a música errada"
             ],
             [
+              490.29,
+              491.89,
+              "Eu toquei a música errada"
+            ],
+            [
+              492.07,
+              492.95,
+              "Goku, me desculpa"
+            ],
+            [
               493.61,
               496.13,
               "Não vou zicar, não vou zicar ele"
@@ -3113,10 +3123,15 @@
               496.75,
               497.83,
               "Goku é inzicável"
+            ],
+            [
+              497.83,
+              498.91,
+              ""
             ]
           ],
-          "sub_style": "highlight",
-          "sub_color": "#4cc8f5"
+          "sub_style": "mark",
+          "sub_color": "#ffd43b"
         },
         {
           "id": "c3",

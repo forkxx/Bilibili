@@ -284,8 +284,11 @@ para virar Shorts e gera o vídeo vertical 9:16 pronto para postar.
    - **Por pontos:** escolha um momento na linha do tempo do corte e arraste a moldura; cada ajuste vira um
      ponto, e entre os pontos o corte desliza sozinho. A prévia mostra a posição no momento escolhido.
 
-   **Legenda:** estilo **Clássica** (branca com contorno), **Destaque** (a palavra falada fica colorida) ou
-   **Caixa** (texto escuro numa caixa colorida), quatro cores e a altura (automática, em cima, no meio ou embaixo).
+   **Legenda:** nove estilos: **Clássica** (branca com contorno), **Colorida** (toda na cor), **Destaque** (a palavra falada
+   fica colorida), **Marcador** (caixa colorida na palavra falada), **Caixa** (o texto todo numa caixa), **Salto** (uma palavra
+   por vez, grande), **Digitada** (as palavras aparecem conforme a fala), **Neon** (brilho colorido) e **Filme** (faixa escura).
+   Dá para escolher sete cores ou qualquer outra, cinco letras, três tamanhos, maiúsculas ou não e a altura (automática, em
+   cima, no meio ou embaixo). As letras ficam em `worker/fonts` (vídeo) e `docs/fonts` (prévia).
    A posição automática fica abaixo do placar do jogo, e a segunda linha entra embaixo da primeira. Em **Texto da legenda**
    dá para ouvir e corrigir cada frase antes de gerar; apague a frase para tirá-la.
 

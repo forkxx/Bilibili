@@ -177,9 +177,12 @@ const TV = (() => {
       else if (since > 3 && !paused) { asked = Date.now(); player.seek(c.start); }
       if (!arrived) return;
     }
-    const said = phrasesOf(job, c)?.find((p) => t >= p.t0 - 0.1 && t <= p.t1 + 0.4)?.shown;
+    const p = phrasesOf(job, c)?.find((x) => t >= x.t0 - 0.1 && t <= x.t1 + 0.4), said = p?.shown;
+    // A palavra da vez é estimada pelo tempo da frase; no vídeo gerado, vale o tempo de cada palavra
+    const n = said ? said.split(" ").length : 0, at = n ? Math.min(n - 1, Math.max(0, Math.floor(((t - p.t0) / Math.max(0.1, p.t1 - p.t0)) * n))) : 0;
     const line = el("card").querySelector(".subline");
-    if (line && (said || "") !== line.dataset.t) { line.dataset.t = said || ""; line.innerHTML = said ? subText(c, said) : ""; }
+    const shown = said ? `${at}|${said}` : "";
+    if (line && shown !== line.dataset.t) { line.dataset.t = shown; line.innerHTML = said ? subText(c, said, at) : ""; }
     el("card").querySelector(".pv-title")?.classList.toggle("off", t - c.start > 3);
     el("bar").style.width = `${Math.min(100, Math.max(0, ((t - c.start) / (c.end - c.start)) * 100))}%`;
     followSpeech(t);

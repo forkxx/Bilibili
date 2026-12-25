@@ -4914,15 +4914,16 @@
           ],
           "text": "eu já vai vencer e eu entendo vender sei lá o itensiclone a vender poção 15 Nossa, veio o Paladino. Tobias? Paladino, Tobias! Salve, Paladino, Tobias!",
           "title": "Nossa, veio o Paladino. Tobias? Paladino, Tobias! Salve, Paladino, Tobias!",
-          "status": "approved",
+          "status": "rendering",
           "layout": "crop",
           "crop_x": 0.5,
           "subs": true,
           "saved_at": "2026-12-25T06:21:59.045Z",
           "error": null,
-          "step": null,
+          "step": "baixando o trecho",
           "next_try_at": null,
-          "yt_blocks": 0
+          "yt_blocks": 0,
+          "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51739928608"
         },
         {
           "id": "c4",
@@ -5043,7 +5044,7 @@
           "at": "2026-12-22T22:04:03+00:00"
         }
       ],
-      "updated_at": "2026-12-22T22:04:03+00:00",
+      "updated_at": "2026-12-25T06:33:19+00:00",
       "transcribe_sec": 3446,
       "cam": null,
       "cam_auto": null,

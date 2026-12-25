@@ -933,7 +933,7 @@ def save_camera(job_id: str, found: dict, message: str, extra=None) -> None:
 def apply_style(clip: dict, style: dict | None, has_cam: bool) -> None:
     """Estilo que você guardou no site como padrão. "Câmera em cima" só vale quando o vídeo tem câmera."""
     style = style or {}
-    for k in ("subs", "sub_style", "sub_color", "sub_pos", "formats", "title_on"):
+    for k in ("subs", "sub_style", "sub_color", "sub_pos", "sub_font", "sub_size", "sub_upper", "formats", "title_on"):
         if style.get(k) is not None:
             clip[k] = style[k]
     clip["layout"] = "cam" if has_cam else "crop"
@@ -1117,8 +1117,23 @@ FORMATS = {"9:16": (1080, 1920), "4:5": (1080, 1350), "1:1": (1080, 1080), "16:9
 FORMAT_ORDER = ["9:16", "4:5", "1:1", "16:9"]
 
 # Estilos da legenda queimada
-SUB_STYLES = ("classic", "highlight", "box")
+SUB_STYLES = ("classic", "color", "highlight", "mark", "box", "pop", "type", "neon", "film")
 SUB_DEFAULT_COLOR = "#ffd43b"
+SUB_SIZES = {"small": 0.8, "medium": 1.0, "large": 1.25}
+# Tamanho da letra de cada estilo (na letra padrão, em 1080 de largura) e quantas palavras entram por vez.
+# O site usa os mesmos números na prévia (SUB_BASE e SUB_WORDS em docs/shorts.js)
+SUB_BASE = {"classic": 76, "color": 76, "highlight": 84, "mark": 80, "box": 70, "pop": 124, "type": 80, "neon": 80, "film": 54}
+SUB_WORDS = {"pop": 1, "film": 7}
+# Letras: nome dentro do arquivo, negrito, tamanho em relação à padrão e largura média de uma maiúscula (fração do corpo).
+# O libass mede a letra pela altura total do arquivo, por isso o terceiro número junta essa altura e o ajuste visual (SUB_FONTS no site)
+FONTS_DIR = Path(__file__).resolve().parent / "fonts"
+SUB_FONTS = {
+    "default": ("DejaVu Sans", True, 1.0, 0.78),
+    "montserrat": ("Montserrat Black", False, 1.0 * 1.113 / 1.164, 0.78),
+    "anton": ("Anton", False, 1.3 * 1.366 / 1.164, 0.64),
+    "bangers": ("Bangers", False, 1.35 * 1.146 / 1.164, 0.6),
+    "luckiest": ("Luckiest Guy", False, 1.2 * 1.105 / 1.164, 0.72),
+}
 
 
 def clip_formats(clip: dict) -> list[str]:
@@ -1134,35 +1149,59 @@ def ass_color(hex_color: str, alpha: int = 0) -> str:
     return f"&H{alpha:02X}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
 
 
+def ink_on(hex_color: str) -> str:
+    """Letra escura ou branca, a que se lê melhor em cima da cor (inkOn no site)."""
+    c = ass_color(hex_color)
+    b, g, r = (int(c[i:i + 2], 16) for i in (4, 6, 8))
+    return "&H00101010" if 0.299 * r + 0.587 * g + 0.114 * b > 110 else "&H00FFFFFF"
+
+
 def ass_text(t: str) -> str:
     return t.replace("\\", "").replace("{", "(").replace("}", ")")
 
 
 def build_ass(words: list, start: float, end: float, margin_v: int = 520, style: str = "classic",
               color: str = SUB_DEFAULT_COLOR, size: tuple[int, int] = (OUT_W, OUT_H), top: bool = False,
-              title: tuple[str, int] | None = None) -> str:
+              title: tuple[str, int] | None = None, font: str = "default", scale: str = "medium", upper: bool = True) -> str:
     """Legenda estilo Shorts: poucas palavras por vez, grandes.
 
     classic   -> branca com contorno preto
+    color     -> toda na cor escolhida, com contorno preto
     highlight -> a palavra que está sendo falada muda de cor (estilo dos clipes virais)
-    box       -> texto preto numa caixa colorida
+    mark      -> a palavra que está sendo falada ganha uma caixa colorida
+    box       -> texto numa caixa colorida
+    pop       -> uma palavra por vez, grande, entrando com um salto
+    type      -> as palavras aparecem conforme são faladas, a mais nova na cor
+    neon      -> branca com brilho colorido em volta
+    film      -> menor, numa faixa escura, sem passar para maiúsculas
 
     `top`: margin_v conta a partir do topo, e a segunda linha entra embaixo da primeira em vez de subir.
     `title`: (texto, distância do topo) que aparece nos 3 primeiros segundos.
+    `font`, `scale`, `upper`: chave de SUB_FONTS, chave de SUB_SIZES e se o texto vai todo em maiúsculas.
     """
     W, H = size
     k = min(W, H) / 1080
+    per = SUB_WORDS.get(style, 4)
+    family, bold, font_k, char_w = SUB_FONTS.get(font) or SUB_FONTS["default"]
+    body = SUB_BASE[style] * SUB_SIZES.get(scale, 1.0) * k
+    fs = round(body * font_k)
+    side = round({"box": 80, "highlight": 60, "mark": 60, "pop": 50}.get(style, 70) * k)
+    upper = upper and style != "film"
     ws = [(w0 - start, w1 - start, txt) for w0, w1, txt in words if w0 >= start - 0.05 and w0 < end]
     chunks: list[list] = []
     for w in ws:
         cur = chunks[-1] if chunks else None
-        if (cur is None or len(cur) >= 4 or w[0] - cur[0][0] > 1.6 or w[0] - cur[-1][1] > 0.6
+        if (cur is None or len(cur) >= per or w[0] - cur[0][0] > (3 if style == "film" else 1.6) or w[0] - cur[-1][1] > 0.6
                 or cur[-1][2].endswith((".", "!", "?", ","))):
             chunks.append([w])
         else:
             cur.append(w)
-    hl = ass_color(color)
+    hl, white, hide = ass_color(color), "&H00FFFFFF", "{\\alpha&HFF&}"
     lines = []
+
+    def say(t0: float, t1: float, text: str, layer: int = 1, name: str = "Main") -> None:
+        lines.append(f"Dialogue: {layer},{ass_time(t0)},{ass_time(t1)},{name},,0,0,0,,{text}")
+
     for i, ch in enumerate(chunks):
         a = ch[0][0]
         b = max(ch[-1][1], a + 0.5)
@@ -1171,38 +1210,66 @@ def build_ass(words: list, start: float, end: float, margin_v: int = 520, style:
         b = min(b, end - start)
         if b <= a:
             continue
-        words_up = [ass_text(w[2]).upper().strip() for w in ch]
-        if style == "highlight" and len(ch) > 1:
-            # Um evento por palavra: a falada aparece na cor de destaque, as outras em branco
+        shown = [ass_text(w[2]).strip() for w in ch]
+        if upper:
+            shown = [t.upper() for t in shown]
+        # Palavra comprida demais para a largura da tela: encolhe só esta fala
+        longest = max(len(t) for t in shown) * body / 1.164 * char_w
+        pct = min(100, int(100 * (W - 2 * side) / longest)) if longest else 100
+        fit = f"{{\\fscx{pct}\\fscy{pct}}}" if pct < 100 else ""
+        if style in ("highlight", "mark", "type"):
+            # Um evento por palavra: a que está sendo falada aparece diferente das outras
             for j in range(len(ch)):
                 wa = a if j == 0 else max(a, ch[j][0])
                 wb = b if j + 1 == len(ch) else min(b, max(wa + 0.05, ch[j + 1][0]))
                 if wb <= wa:
                     continue
-                text = " ".join(f"{{\\c{hl}}}{t}{{\\c&H00FFFFFF&}}" if n == j else t for n, t in enumerate(words_up))
-                lines.append(f"Dialogue: 0,{ass_time(wa)},{ass_time(wb)},Main,,0,0,0,,{text}")
+                if style == "mark":
+                    # A caixa vai numa camada embaixo, com o mesmo texto invisível para cair no lugar certo
+                    say(wa, wb, fit + " ".join(f"{{\\3a&H00&}}{t}{{\\3a&HFF&}}" if n == j else t for n, t in enumerate(shown)), 0, "Mark")
+                    say(wa, wb, fit + " ".join(f"{{\\c{ink_on(color)}\\bord0\\shad0}}{t}{{\\r}}{fit}" if n == j else t for n, t in enumerate(shown)))
+                elif style == "type":
+                    say(wa, wb, fit + " ".join([*shown[:j], f"{{\\c{hl}}}{shown[j]}"]) + (hide + " " + " ".join(shown[j + 1:]) if j + 1 < len(ch) else ""))
+                else:
+                    say(wa, wb, fit + " ".join(f"{{\\c{hl}}}{t}{{\\c{white}&}}" if n == j else t for n, t in enumerate(shown)))
             continue
-        if style == "highlight":
-            text = f"{{\\c{hl}}}{words_up[0]}"
+        text = " ".join(shown)
+        if style == "pop":
+            text = f"{{\\fscx{pct * 0.7:.0f}\\fscy{pct * 0.7:.0f}\\t(0,70,\\fscx{pct * 1.08:.0f}\\fscy{pct * 1.08:.0f})\\t(70,130,\\fscx{pct}\\fscy{pct})}}{text}"
+        elif style == "neon":
+            say(a, b, f"{{\\blur{12 * k:.1f}}}{fit}{text}", 0, "Glow")
+            text = fit + text
         else:
-            text = " ".join(words_up)
-        lines.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Main,,0,0,0,,{text}")
+            text = fit + text
+        say(a, b, text)
     align = 8 if top else 2
+
+    def style_line(name: str, fill: str, line: str, back: str, border: int, outline: float, shadow: float) -> str:
+        return (f"Style: {name},{family},{fs},{fill},{fill},{line},{back},{-1 if bold else 0},0,0,0,100,100,0,0,{border},"
+                f"{round(outline * k)},{round(shadow * k)},{align},{side},{side},{margin_v},1")
+
+    black, soft = "&H00000000", "&H96000000"
     if style == "box":
         # BorderStyle 3 = caixa opaca atrás do texto (a cor da caixa vem do contorno)
-        st = (f"Style: Main,DejaVu Sans,{round(70 * k)},&H00101010,&H00101010,{hl},{hl},-1,0,0,0,100,100,0,0,3,"
-              f"{round(14 * k)},0,{align},{round(80 * k)},{round(80 * k)},{margin_v},1")
+        st = style_line("Main", ink_on(color), hl, hl, 3, 14, 0)
+    elif style == "film":
+        # BorderStyle 4 = uma faixa só para todas as linhas, na cor de fundo; assim a transparência não dobra entre elas
+        st = style_line("Main", white, black, "&H50000000", 4, 0, 16)
     elif style == "highlight":
-        st = (f"Style: Main,DejaVu Sans,{round(84 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,"
-              f"{round(7 * k)},{round(3 * k)},{align},{round(60 * k)},{round(60 * k)},{margin_v},1")
+        st = style_line("Main", white, black, soft, 1, 7, 3)
+    elif style == "mark":
+        st = style_line("Main", white, black, soft, 1, 6, 2) + "\n" + style_line("Mark", "&HFF000000", ass_color(color, 255), "&HFF000000", 3, 12, 0)
+    elif style == "pop":
+        st = style_line("Main", hl, black, soft, 1, 9, 4)
+    elif style == "neon":
+        st = style_line("Main", white, black, soft, 1, 3, 0) + "\n" + style_line("Glow", hl, hl, hl, 1, 14, 0)
     else:
-        st = (f"Style: Main,DejaVu Sans,{round(76 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,"
-              f"{round(6 * k)},{round(2 * k)},{align},{round(70 * k)},{round(70 * k)},{margin_v},1")
+        st = style_line("Main", hl if style == "color" else white, black, soft, 1, 6, 2)
     if title:
         # Branco com letra preta, para não se confundir com a legenda
         st += (f"\nStyle: Title,DejaVu Sans,{round(62 * k)},&H00101010,&H00101010,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,"
                f"{round(18 * k)},0,8,{round(90 * k)},{round(90 * k)},{title[1]},1")
-        lines.insert(0, f"Dialogue: 1,{ass_time(0)},{ass_time(min(TITLE_SEC, end - start))},Title,,0,0,0,,{{\\fad(0,250)}}{ass_text(title[0])}")
+        lines.insert(0, f"Dialogue: 2,{ass_time(0)},{ass_time(min(TITLE_SEC, end - start))},Title,,0,0,0,,{{\\fad(0,250)}}{ass_text(title[0])}")
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -1448,7 +1515,7 @@ def video_filter(clip: dict, subs: bool, size: tuple[int, int] = (OUT_W, OUT_H),
              f"[b]scale={fw}:-2,crop={W}:ih:'(iw-{W})*({cx})':0[fg];"
              f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]")
     if subs:
-        f = f[:-3] + "[v0];[v0]subtitles=subs.ass[v]"
+        f = f[:-3] + "[v0];[v0]subtitles=subs.ass:fontsdir=fonts[v]"
     return f
 
 
@@ -1460,9 +1527,11 @@ def render_file(src: Path, clip: dict, words: list | None, dest: Path, fmt: str 
     if subs:
         margin, top = subs_place(clip, size)
         style = clip.get("sub_style") if clip.get("sub_style") in SUB_STYLES else "classic"
+        shutil.copytree(FONTS_DIR, dest / "fonts", dirs_exist_ok=True)
         (dest / "subs.ass").write_text(build_ass(
             words if clip.get("subs") and words else [], float(clip["start"]), float(clip["end"]), margin, style,
-            clip.get("sub_color") or SUB_DEFAULT_COLOR, size, top, (title, title_top(clip, size)) if title else None), "utf-8")
+            clip.get("sub_color") or SUB_DEFAULT_COLOR, size, top, (title, title_top(clip, size)) if title else None,
+            clip.get("sub_font") or "default", clip.get("sub_size") or "medium", clip.get("sub_upper") is not False), "utf-8")
     sw, sh = probe_size(src)
     win = window_frac(clip, size, sw / sh)
     cx = x_for(clip, path, win)
@@ -1706,7 +1775,7 @@ def render(job: dict, clip: dict) -> None:
 
 # Campos do corte que mudam o vídeo gerado (o site compara com "rendered" para oferecer "Gerar de novo")
 RENDER_KEYS = ("start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos",
-               "frame_mode", "crop_keys", "formats", "sub_edits", "title_on")
+               "sub_font", "sub_size", "sub_upper", "frame_mode", "crop_keys", "formats", "sub_edits", "title_on")
 
 
 # ---------------------------------------------------------------- Reels

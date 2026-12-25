@@ -143,7 +143,23 @@ input[type=range] { width: 100%; }
 /* ---------- legenda na prévia (estilo, cor e altura) */
 .preview .subline { line-height: 1.2; padding: 0 6%; }
 .preview .subline.st-box { text-shadow: none; }
-.preview .subline .box { display: inline-block; color: #111; padding: 2px 6px; border-radius: 3px; }
+.subline .box, .sx .box, .film-bg { display: inline-block; padding: .05em .22em; text-shadow: none; }
+.film-bg { background: rgba(0, 0, 0, .69); padding: .25em .4em; }
+.later { visibility: hidden; }
+.st-color, .st-pop { color: var(--sc) !important; }
+.st-neon { text-shadow: 0 0 1px #000, 0 0 2px #000, 0 0 .3em var(--sc), 0 0 .45em var(--sc), 0 0 .6em var(--sc) !important; }
+
+/* ---------- letras da legenda (as mesmas de worker/fonts) */
+@font-face { font-family: "Leg default"; src: url("fonts/dejavu.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Leg montserrat"; src: url("fonts/montserrat.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Leg anton"; src: url("fonts/anton.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Leg bangers"; src: url("fonts/bangers.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Leg luckiest"; src: url("fonts/luckiest.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+.sf-default { font-family: "Leg default", sans-serif; }
+.sf-montserrat { font-family: "Leg montserrat", sans-serif; }
+.sf-anton { font-family: "Leg anton", sans-serif; }
+.sf-bangers { font-family: "Leg bangers", sans-serif; }
+.sf-luckiest { font-family: "Leg luckiest", sans-serif; }
 
 /* ---------- áreas cobertas pelo app (TikTok, Reels, Shorts) */
 .preview .safe { position: absolute; inset: 0; pointer-events: none; }
@@ -182,12 +198,14 @@ input[type=range] { width: 100%; }
 .key-chip .icon-only { min-height: 26px; width: 26px; padding: 0; }
 
 /* ---------- legenda: cores */
-.swatches { border: 0; margin: 0; padding: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.swatches { border: 0; margin: 0 0 14px; padding: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .swatches legend { font-size: var(--t-sm); padding: 0; margin-bottom: 4px; width: 100%; }
 .swatches .sw { margin: 0; position: relative; cursor: pointer; }
 .swatches .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; }
 .swatches .sw i { display: block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); }
-.swatches .sw input:checked + i { outline: 3px solid var(--accent); outline-offset: 2px; }
+.swatches .own i { background: conic-gradient(#ff5252, #ffd43b, #69db7c, #4cc8f5, #b197fc, #ff5252); }
+.swatches .own input { width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; }
+.swatches .own.on i, .swatches .sw input:checked + i { outline: 3px solid var(--accent); outline-offset: 2px; }
 .swatches .sw input:focus-visible + i { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* ---------- formatos */
@@ -459,8 +477,15 @@ body.has-cpick .updock { display: none; }
 .ps.high i { top: 26%; } .ps.middle i { top: 52%; } .ps.low i { top: 74%; }
 .ps.auto i { background: var(--accent); box-shadow: 0 9px 0 -1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .sx { display: grid; place-items: center; width: 100%; min-height: 46px; padding: 6px 4px; border-radius: 6px; background: #3b5a34; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.25; text-shadow: 0 0 3px #000, 0 0 3px #000; overflow-wrap: anywhere; }
-.sx.st-highlight { display: block; align-content: center; }
-.sx .box { padding: 2px 5px; border-radius: 3px; color: #111; text-shadow: none; }
+.sx.st-highlight, .sx.st-mark, .sx.st-type { display: block; align-content: center; }
+.sx.st-pop { font-size: 18px; }
+.sx.st-film { font-size: 11px; }
+.opts.fonts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.fx { font-size: 17px; line-height: 1.3; }
+.fx.sf-anton, .fx.sf-bangers { font-size: 21px; }
+.fx.sf-luckiest { font-size: 19px; }
+.opts.sizes .opt { min-height: 44px; padding: 6px 4px; justify-content: center; }
+.sub-up { margin: 0 0 14px; }
 
 /* ---------- cortar pelas palavras */
 .wp { margin-bottom: 14px; }

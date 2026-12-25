@@ -290,11 +290,16 @@ function layoutHtml(c, busy) {
 }
 function subsHtml(job, c, busy) {
   const style = c.sub_style || "classic", dis = busy ? "disabled" : "";
+  const font = c.sub_font || "default", color = c.sub_color || SUB_COLORS[0][0], own = !SUB_COLORS.some(([v]) => v === color);
   const said = (phrasesOf(job, c) || []).map((p) => p.shown).find((s) => s.length > 4)?.split(" ").slice(0, 3).join(" ");
   return `<div class="subs-edit"><label class="inline"><input type="checkbox" data-f="subs" ${c.subs ? "checked" : ""} ${dis}> <b class="small">Legenda automática</b></label>
-      ${c.subs ? `<fieldset class="opts"><legend>Estilo</legend>${SUB_STYLES.map(([v, l]) => pickBtn("sub_style", v, style === v, busy, `<span class="sx st-${v}">${subText({ ...c, sub_style: v }, said)}</span>${esc(l.split(" ")[0])}`)).join("")}</fieldset>
-        ${style !== "classic" ? `<fieldset class="swatches"><legend>Cor</legend>${SUB_COLORS.map(([v, l]) => `<label class="sw" title="${l}"><input type="radio" name="subc-${esc(c.id)}" data-f="sub_color" value="${v}" ${(c.sub_color || SUB_COLORS[0][0]) === v ? "checked" : ""} ${dis}>
-            <i style="background:${v}"></i><span class="sr-only">${l}</span></label>`).join("")}</fieldset>` : ""}
+      ${c.subs ? `<fieldset class="opts"><legend>Estilo</legend>${SUB_STYLES.map(([v, l]) => pickBtn("sub_style", v, style === v, busy, `<span class="sx st-${v} sf-${esc(font)}" style="--sc:${esc(color)}">${subText({ ...c, sub_style: v }, v === "pop" ? "Boa!" : said, v === "type" ? 1 : 0)}</span>${esc(l.split(" ")[0])}`)).join("")}</fieldset>
+        ${!SUB_PLAIN.includes(style) ? `<fieldset class="swatches"><legend>Cor</legend>${SUB_COLORS.map(([v, l]) => `<label class="sw" title="${l}"><input type="radio" name="subc-${esc(c.id)}" data-f="sub_color" value="${v}" ${(c.sub_color || SUB_COLORS[0][0]) === v ? "checked" : ""} ${dis}>
+            <i style="background:${v}"></i><span class="sr-only">${l}</span></label>`).join("")}
+            <label class="sw own${own ? " on" : ""}" title="outra cor"><input type="color" data-f="sub_color" value="${esc(color)}" ${dis}><i${own ? ` style="background:${esc(color)}"` : ""}></i><span class="sr-only">outra cor</span></label></fieldset>` : ""}
+        <fieldset class="opts fonts"><legend>Letra</legend>${SUB_FONTS.map(([v, l]) => pickBtn("sub_font", v, font === v, busy, `<span class="fx sf-${v}" aria-hidden="true">Ação</span>${l}`)).join("")}</fieldset>
+        <fieldset class="opts sizes"><legend>Tamanho da letra</legend>${SUB_SIZES.map(([v, l]) => pickBtn("sub_size", v, (c.sub_size || "medium") === v, busy, l)).join("")}</fieldset>
+        ${style !== "film" ? `<label class="inline small sub-up"><input type="checkbox" data-f="sub_upper" ${c.sub_upper !== false ? "checked" : ""} ${dis}> Tudo em maiúsculas</label>` : ""}
         <fieldset class="opts four"><legend>Posição</legend>${SUB_POS.map(([v, l]) => pickBtn("sub_pos", v, (c.sub_pos || "auto") === v, busy, `<span class="ps ${v}" aria-hidden="true"><i></i></span>${l}`)).join("")}</fieldset>` : ""}</div>`;
 }
 

@@ -214,17 +214,17 @@ function titleHtml(job, c, busy) {
 }
 
 // ------------------------------------------------------------------ o seu estilo
-const STYLE_KEYS = ["layout", "subs", "sub_style", "sub_color", "sub_pos", "formats", "title_on"];
+const STYLE_KEYS = ["layout", "subs", "sub_style", "sub_color", "sub_pos", "sub_font", "sub_size", "sub_upper", "formats", "title_on"];
 const styleOf = (c) => ({ layout: c.layout, subs: c.subs !== false, sub_style: c.sub_style || "classic", sub_color: c.sub_color || SUB_COLORS[0][0],
-  sub_pos: c.sub_pos || "auto", formats: clipFormats(c), title_on: !!c.title_on });
-const BASE_STYLE = { layout: "cam", subs: true, sub_style: "classic", sub_color: "#ffd43b", sub_pos: "auto", formats: ["9:16"], title_on: false };
+  sub_pos: c.sub_pos || "auto", sub_font: c.sub_font || "default", sub_size: c.sub_size || "medium", sub_upper: c.sub_upper !== false, formats: clipFormats(c), title_on: !!c.title_on });
+const BASE_STYLE = { layout: "cam", subs: true, sub_style: "classic", sub_color: "#ffd43b", sub_pos: "auto", sub_font: "default", sub_size: "medium", sub_upper: true, formats: ["9:16"], title_on: false };
 const curStyle = (d = state.data) => ({ ...BASE_STYLE, ...(d.prefs?.style || {}) });
 const sameStyle = (a, b) => STYLE_KEYS.every((k) => String(a[k]) === String(b[k]));
 
 function styleText(s) {
   const name = (list, v) => (list.find((x) => x[0] === v) || [])[1] || v;
   const layout = { cam: "câmera em cima", crop: "tela cheia", blur: "vídeo inteiro com fundo desfocado" }[s.layout] || s.layout;
-  const sub = s.subs ? `legenda ${name(SUB_STYLES, s.sub_style).toLowerCase()}${s.sub_style === "classic" ? "" : ` em ${name(SUB_COLORS, s.sub_color)}`}, posição ${name(SUB_POS, s.sub_pos).toLowerCase()}` : "sem legenda";
+  const sub = s.subs ? `legenda ${name(SUB_STYLES, s.sub_style).toLowerCase()}${SUB_PLAIN.includes(s.sub_style) ? "" : ` em ${name(SUB_COLORS, s.sub_color)}`}, letra ${name(SUB_FONTS, s.sub_font).toLowerCase()} ${name(SUB_SIZES, s.sub_size).toLowerCase()}${s.sub_upper || s.sub_style === "film" ? "" : " sem maiúsculas"}, posição ${name(SUB_POS, s.sub_pos).toLowerCase()}` : "sem legenda";
   return `${layout}, ${sub}, ${s.formats.join(" + ")}${s.title_on ? ", título na tela" : ""}`;
 }
 

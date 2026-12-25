@@ -23,7 +23,7 @@ const CLIP_STATUS = {
 };
 
 // Campos do corte que mudam o vídeo gerado (mesma lista do worker: RENDER_KEYS em worker/shorts.py)
-const RENDER_KEYS = ["start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos", "frame_mode", "crop_keys", "formats", "sub_edits", "title_on"];
+const RENDER_KEYS = ["start", "end", "layout", "crop_x", "zoom", "subs", "sub_style", "sub_color", "sub_pos", "sub_font", "sub_size", "sub_upper", "frame_mode", "crop_keys", "formats", "sub_edits", "title_on"];
 const FORMATS = [
   ["9:16", "Vertical 9:16", "TikTok, Reels, Shorts, Kwai"],
   ["4:5", "4:5", "feed do Instagram e Facebook"],
@@ -31,8 +31,18 @@ const FORMATS = [
   ["16:9", "Horizontal 16:9", "vídeo inteiro, com a legenda se estiver ligada"],
 ];
 const FORMAT_ORDER = FORMATS.map((f) => f[0]);
-const SUB_STYLES = [["classic", "Clássica (branca com contorno)"], ["highlight", "Destaque (palavra falada colorida)"], ["box", "Caixa colorida"]];
-const SUB_COLORS = [["#ffd43b", "amarelo"], ["#fb7299", "rosa"], ["#4cc8f5", "azul"], ["#69db7c", "verde"]];
+const SUB_STYLES = [["classic", "Clássica (branca com contorno)"], ["color", "Colorida (toda na cor, com contorno)"], ["highlight", "Destaque (palavra falada colorida)"],
+  ["mark", "Marcador (caixa na palavra falada)"], ["box", "Caixa colorida"], ["pop", "Salto (uma palavra por vez, grande)"],
+  ["type", "Digitada (aparece conforme a fala)"], ["neon", "Neon (brilho colorido)"], ["film", "Filme (faixa escura)"]];
+const SUB_PLAIN = ["classic", "film"]; // estilos que não usam a cor
+const SUB_COLORS = [["#ffd43b", "amarelo"], ["#fb7299", "rosa"], ["#4cc8f5", "azul"], ["#69db7c", "verde"], ["#ff922b", "laranja"], ["#ff5252", "vermelho"], ["#b197fc", "roxo"]];
+const SUB_SIZES = [["small", "Pequena"], ["medium", "Média"], ["large", "Grande"]];
+const SUB_SCALE = { small: 0.8, medium: 1, large: 1.25 };
+// Tamanho de cada estilo em 1080 de largura e palavras por vez (iguais a SUB_BASE e SUB_WORDS no worker)
+const SUB_BASE = { classic: 76, color: 76, highlight: 84, mark: 80, box: 70, pop: 124, type: 80, neon: 80, film: 54 };
+const SUB_WORDS = { pop: 1, film: 7 };
+// Letras: [chave, nome, tamanho em relação à padrão]. Os arquivos são os mesmos do worker (docs/fonts e worker/fonts)
+const SUB_FONTS = [["default", "Padrão", 1], ["montserrat", "Forte", 1], ["anton", "Alta", 1.3], ["bangers", "Gibi", 1.35], ["luckiest", "Divertida", 1.2]];
 const SUB_POS = [["auto", "Automática"], ["high", "Em cima"], ["middle", "No meio"], ["low", "Embaixo"]];
 const SUB_POS_FRAC = { high: 0.62, middle: 0.42, low: 0.25 }; // distância até a base (igual ao worker)
 const FRAME_MODES = [["fixed", "Fixo (você escolhe a posição)"], ["track", "Segue a ação (automático)"], ["keys", "Por pontos (você marca no tempo)"]];
@@ -60,6 +70,9 @@ function renderVal(c, k) {
     case "sub_style": return v || "classic";
     case "sub_color": return v || SUB_COLORS[0][0];
     case "sub_pos": return v || "auto";
+    case "sub_font": return v || "default";
+    case "sub_size": return v || "medium";
+    case "sub_upper": return v !== false;
     case "frame_mode": return v || "fixed";
     case "crop_keys": return (c?.frame_mode === "keys") ? JSON.stringify(v || []) : "";
     case "sub_edits": return c?.subs && v?.length ? JSON.stringify(v) : "";
@@ -422,14 +435,36 @@ function previewBox(job, c, mini = 0) {
 
 /** Legenda no estilo, cor e altura escolhidos, com a primeira fala do corte (ou "LEGENDA AQUI" enquanto ela não carrega). */
 function subPreview(job, c, scale = 1) {
-  const p = subPlace(job, c), size = (c.sub_style === "highlight" ? 16.8 : c.sub_style === "box" ? 14 : 15.2) * scale;
-  return `<div class="subline st-${esc(c.sub_style || "classic")}" style="${p.top ? "top" : "bottom"}:${(p.y * 100).toFixed(1)}%;${p.top ? "bottom" : "top"}:auto;font-size:${size.toFixed(1)}px">${subText(c, phrasesOf(job, c)?.[0]?.shown)}</div>`;
+  const p = subPlace(job, c), style = c.sub_style || "classic";
+  const said = phrasesOf(job, c)?.[0]?.shown, size = subEm(c) * PREVIEW_W / 1080 * scale * subFit(c, said);
+  return `<div class="subline st-${esc(style)} sf-${esc(c.sub_font || "default")}" style="--sc:${esc(c.sub_color || SUB_COLORS[0][0])};${p.top ? "top" : "bottom"}:${(p.y * 100).toFixed(1)}%;${p.top ? "bottom" : "top"}:auto;font-size:${size.toFixed(1)}px">${subText(c, said)}</div>`;
 }
-function subText(c, phrase) {
-  const color = esc(c.sub_color || SUB_COLORS[0][0]);
-  const words = (phrase || "Legenda aqui").toUpperCase().split(" ").slice(0, 4).map(esc);
-  if (c.sub_style === "highlight") return `<span style="color:${color}">${words[0]}</span> ${words.slice(1).join(" ")}`;
-  return c.sub_style === "box" ? `<span class="box" style="background:${color}">${words.join(" ")}</span>` : words.join(" ");
+/** Corpo da letra em 1080 de largura (o worker converte para a medida do libass: 1,164 é a altura da letra padrão). */
+const subEm = (c) => (SUB_BASE[c.sub_style] || SUB_BASE.classic) / 1.164 * (SUB_SCALE[c.sub_size] || 1) * (SUB_FONTS.find((f) => f[0] === c.sub_font)?.[2] || 1);
+/** "Salto" com palavra comprida: encolhe para caber na tela, como no vídeo. */
+function subFit(c, phrase) {
+  if (c.sub_style !== "pop") return 1;
+  const wide = { anton: 0.49, bangers: 0.44, luckiest: 0.6 }[c.sub_font] || 0.78;
+  return Math.min(1, 980 / ((phrase || "Legenda").split(" ")[0].length * subEm(c) * wide));
+}
+/** Letra escura ou branca, a que se lê melhor em cima da cor (ink_on no worker). */
+function inkOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 110 ? "#101010" : "#fff";
+}
+/** As palavras que estão na tela quando a de número `at` é falada, no estilo escolhido. */
+function subText(c, phrase, at = 0) {
+  const raw = c.sub_color || SUB_COLORS[0][0], color = esc(raw), style = c.sub_style || "classic", per = SUB_WORDS[style] || 4;
+  const all = (phrase || "Legenda aqui").split(" "), from = Math.floor(Math.min(at, all.length - 1) / per) * per, on = Math.min(at, all.length - 1) - from;
+  const words = all.slice(from, from + per).map((w) => esc(style === "film" || c.sub_upper === false ? w : w.toUpperCase()));
+  const box = (t) => `<span class="box" style="background:${color};color:${inkOn(raw)}">${t}</span>`;
+  const each = (fn) => words.map((w, i) => (i === on ? fn(w) : w)).join(" ");
+  if (style === "highlight") return each((w) => `<span style="color:${color}">${w}</span>`);
+  if (style === "mark") return each(box);
+  if (style === "type") return words.map((w, i) => (i === on ? `<span style="color:${color}">${w}</span>` : i > on ? `<span class="later">${w}</span>` : w)).join(" ");
+  if (style === "box") return box(words.join(" "));
+  if (style === "film") return `<span class="film-bg">${words.join(" ")}</span>`;
+  return words.join(" ");
 }
 
 /** Áreas cobertas pelos botões e textos do app escolhido, por cima da prévia. */
@@ -1603,7 +1638,7 @@ function onFieldChange(input) {
     v = Math.round(v * 10) / 10;
   } else if (f === "crop_x") v = Number(input.value) / 100;
   else if (f === "zoom") v = Number(input.value) / 100;
-  else if (f === "subs" || f === "title_on") v = input.checked;
+  else if (["subs", "title_on", "sub_upper"].includes(f)) v = input.checked;
   else v = input.value;
   const extra = f === "layout" ? { layout_set: true } : {};
   if (f === "frame_mode" && v === "keys") {

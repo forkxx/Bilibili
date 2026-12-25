@@ -11030,18 +11030,34 @@
     {
       "id": "my2duu6mds4l",
       "url": "https://www.youtube.com/watch?v=pBCIGCUTE8A",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-25T02:40:15.694Z",
       "title": "【魔兽争霸3】Foggy (Elfos) vs. iNSUPERABLE (Mortos-Vivos) | W3Champions Season 10 J2",
       "desc": "【魔兽争霸3】Foggy (Elfos) vs. iNSUPERABLE (Mortos-Vivos) | W3Champions Season 10 J2",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. iNSUPERABLE (Mortos-Vivos) | W3Champions Season 10 J2",
-      "dur": 749
+      "dur": 749,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-25T02:40:22.436Z",
+      "error": null,
+      "step": null
     }
   ]
 }

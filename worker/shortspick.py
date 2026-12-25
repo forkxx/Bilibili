@@ -1,7 +1,7 @@
 """Escolha dos trechos: palavras que valem ponto, tamanho do corte pela história e a nota que aprende com as escolhas.
 
 Só usa numpy dentro das funções, para poder ser importado antes de instalar as dependências.
-O aprendizado (`learn` e `learned_points`) tem uma cópia em docs/shorts.js, que recalcula a nota na hora em que você
+O aprendizado (`learn` e `learned_points`) tem uma cópia em docs/cortes-ajustes.js, que recalcula a nota na hora em que você
 salva ou descarta: mudou aqui, mude lá.
 """
 
@@ -20,6 +20,8 @@ HYPE_WORDS = [
     "desgraça", "merda", "porra", "caralho", "cacete", "eita", "vixe", "que susto", "tá doido", "tá louco", "ladrão",
     "kkk", "haha", "hahaha", "wow", "omg", "oh my god", "insane", "let's go",
 ]
+# Também aparecem em explicação calma ("deu uma posição errada", "o erro que virou"): valem menos da metade
+MILD_WORDS = {"errado", "errada", "virou", "cuidado", "perfeito", "perfeita", "toma", "corre", "morreu", "let's go"}
 HYPE_RE = re.compile(r"(?<!\w)(" + "|".join(re.escape(w) for w in sorted(HYPE_WORDS, key=len, reverse=True)) + r")(?!\w)",
                      re.IGNORECASE)
 
@@ -44,7 +46,7 @@ def hype_points(text: str, weights: dict[str, float]) -> float:
     seen: dict[str, float] = {}
     for m in HYPE_RE.findall(text):
         w = m.lower()
-        seen[w] = max(seen.get(w, 0), weights.get(w, 1.0))
+        seen[w] = weights.get(w, 1.0) * (0.4 if w in MILD_WORDS else 1)
     return sum(seen.values()) + 0.2 * min(2, text.count("!"))
 
 

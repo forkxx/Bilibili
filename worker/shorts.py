@@ -1071,6 +1071,8 @@ def analyze(job: dict) -> None:
                 pr = data.setdefault("prefs", {})
                 pr["past"] = (pr.get("past") or [])[-400:] + [list(v) for v in gone if v]
             used = {c["id"] for c in keep}
+            # O momento já está num corte que você salvou ou aprovou: não sugere de novo
+            clips[:] = [c for c in clips if not any(o["start"] <= c["moment"] <= o["end"] for o in keep)]
             for c in clips:
                 k = 1
                 while c["id"] in used:

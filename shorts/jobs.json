@@ -2789,7 +2789,13 @@
             }
           },
           "original": {
-            "status": "pending"
+            "status": "done",
+            "url": "https://github.com/forkxx/Bilibili/releases/download/shorts/mxsab6x3id3w-c2-original-1798181089.mp4",
+            "size": 27365257,
+            "width": 1920,
+            "height": 1080,
+            "start": 473.9,
+            "end": 498.2
           }
         },
         {
@@ -2927,7 +2933,7 @@
           "at": "2026-12-18T01:10:10+00:00"
         }
       ],
-      "updated_at": "2026-12-25T06:36:31+00:00",
+      "updated_at": "2026-12-25T06:44:52+00:00",
       "transcribe_sec": 3162,
       "cam": {
         "x": 0.7398,

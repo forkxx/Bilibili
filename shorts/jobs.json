@@ -2726,7 +2726,7 @@
           "subs": true,
           "saved_at": "2026-12-25T06:28:28.873Z",
           "error": null,
-          "step": "baixando o trecho",
+          "step": "gerando o vídeo 9:16",
           "next_try_at": null,
           "yt_blocks": 0,
           "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51739928608"
@@ -2834,7 +2834,7 @@
           "at": "2026-12-14T16:21:54+00:00"
         }
       ],
-      "updated_at": "2026-12-25T06:31:09+00:00",
+      "updated_at": "2026-12-25T06:31:37+00:00",
       "transcribe_sec": 3368,
       "cam": {
         "x": 0.8289,

@@ -11030,7 +11030,7 @@
     {
       "id": "my2duu6mds4l",
       "url": "https://www.youtube.com/watch?v=pBCIGCUTE8A",
-      "status": "uploading",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-25T02:40:15.694Z",
       "title": "【魔兽争霸3】Foggy (Elfos) vs. iNSUPERABLE (Mortos-Vivos) | W3Champions Season 10 J2",
@@ -11055,9 +11055,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T02:41:17+00:00",
+      "updated_at": "2026-12-25T02:48:52+00:00",
       "error": null,
-      "step": "baixando do YouTube",
+      "step": "O YouTube bloqueou o servidor do GitHub; vai tentar de novo sozinho em cerca de 1 hora (tentativa 1 de 6).",
       "yt": {
         "id": "pBCIGCUTE8A",
         "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. iNSUPERABLE (Mortos-Vivos) | W3Champions Season 10 J2",
@@ -11098,7 +11098,9 @@
         "channel": "Forkxx",
         "upload_date": "20220419"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51711072045"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51711072045",
+      "yt_blocks": 1,
+      "next_try_at": "2026-12-25T03:28:52+00:00"
     },
     {
       "id": "my2dwegdfa3z",

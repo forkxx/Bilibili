@@ -327,8 +327,8 @@ não servem: tem que ser o VOD. O VOD precisa estar público (não só para insc
 apaga os VODs depois de alguns dias (de 7 a 60, conforme o tipo de conta). Se quiser guardar, transforme o VOD
 em destaque na Twitch.
 
-- A live inteira é transcrita, em blocos de 10 minutos, dos mais animados para os menos (uma live de 6 horas leva uns 45
-  minutos). Entre um bloco e outro, os cortes que você aprovou são gerados. Se o tempo do runner estiver acabando, a análise
+- A live inteira é transcrita, em blocos de 10 minutos, dos mais animados para os menos (uma live de 6 horas leva cerca de
+  1 hora). Entre um bloco e outro, os cortes que você aprovou são gerados. Se o tempo do runner estiver acabando, a análise
   segue com os blocos já lidos, e um corte aprovado fora deles é transcrito na hora de gerar o vídeo. Depois de 2h30 de
   execução, o próximo vídeo da fila fica para a execução seguinte.
 - Não há gráfico de "mais assistidos" na Twitch, e o chat do VOD não é baixado (a Twitch bloqueia o download

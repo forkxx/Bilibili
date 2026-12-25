@@ -11105,7 +11105,7 @@
     {
       "id": "my2dwegdfa3z",
       "url": "https://www.youtube.com/watch?v=aQ9JkwIarc0",
-      "status": "new",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-25T02:41:28.621Z",
       "title": "【神话时代】GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
@@ -11131,9 +11131,42 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T02:45:04.031Z",
+      "updated_at": "2026-12-25T02:50:21+00:00",
       "error": null,
-      "step": null
+      "step": null,
+      "yt": {
+        "id": "aQ9JkwIarc0",
+        "title": "AGE OF MYTHOLOGY RETOLD: GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
+        "description": "AGE OF MYTHOLOGY RETOLD: GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR\n\n---\n\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nSite brasileiro de Warcraft 3: https://warcraft3.com.br/\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ\nGrupo do WhatsApp: https://chat.whatsapp.com/Jt4uUgXFdPqCw69pzJYhEK",
+        "tags": [
+          "age of mythology definitive",
+          "age of mythology definitive edition",
+          "age of mythology definitive edition gameplay",
+          "age of mythology remastered",
+          "age of mythology",
+          "aom",
+          "age of mythology retold",
+          "age of empires",
+          "age of mythology retold trailer",
+          "age",
+          "aom de",
+          "aoe de",
+          "aom definitive edition",
+          "age of mythology trailer",
+          "age of mythology trailer hd",
+          "age of mythology trailer gameplay",
+          "age of mythology 2 trailer",
+          "retold",
+          "retold gameplay",
+          "age of mythology retold gameplay"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi/aQ9JkwIarc0/maxresdefault.jpg",
+        "duration": 1899,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20240827"
+      }
     }
   ]
 }

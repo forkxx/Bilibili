@@ -11103,18 +11103,35 @@
     {
       "id": "my2dwegdfa3z",
       "url": "https://www.youtube.com/watch?v=aQ9JkwIarc0",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-25T02:41:28.621Z",
       "title": "【神话时代】GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
       "desc": "【神话时代】GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
-      "tags": [],
+      "tags": [
+        "Age of Mythology",
+        "AOM",
+        "AOE",
+        "Age of Empires",
+        "RTS",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
-      "cover": "youtube",
+      "cover": "queue/covers/my2dwegdfa3z-my2e10vp.png",
       "publish_at": null,
       "full_title": "AGE OF MYTHOLOGY RETOLD: GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
-      "dur": 1899
+      "dur": 1899,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-25T02:45:04.031Z",
+      "error": null,
+      "step": null
     }
   ]
 }

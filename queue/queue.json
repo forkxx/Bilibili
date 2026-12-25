@@ -11274,6 +11274,21 @@
         "recheck": false,
         "changed_at": "2026-12-25T03:32:40+00:00"
       }
+    },
+    {
+      "id": "my34m4xq0up6",
+      "url": "https://www.youtube.com/watch?v=YZchIxYQBPs",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-25T15:09:19.358Z",
+      "title": "【魔兽争霸3】Dise (Elfos) vs. Jens (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
+      "desc": "【魔兽争霸3】Dise (Elfos) vs. Jens (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null,
+      "full_title": "WARCRAFT 3 REFORGED: Dise (Elfos) vs. Jens (Elfos) | WC3 Raraland 2027 West Closed Qualifier"
     }
   ]
 }

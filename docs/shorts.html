@@ -81,7 +81,7 @@
       <p class="muted small" data-help="Analisar um vídeo">Funciona com vídeos do YouTube e VODs da Twitch. O GitHub Actions baixa o áudio, lê o gráfico de
         "mais assistidos" do YouTube (ou os clipes que o público fez na Twitch), mede os picos de áudio e transcreve a live
         inteira. Depois sugere quantos cortes ela merecer, cada um do tamanho da história. Um vídeo de 1 hora leva uns 15 a 25
-        minutos; uma live de 6 horas, umas 2 horas. Enquanto isso, os cortes que você aprovar são gerados normalmente.</p>
+        minutos; uma live de 6 horas, umas 2 horas. Enquanto isso, os cortes que você mandar gerar saem normalmente.</p>
       <label for="add-url" class="sr-only">Link do YouTube ou da Twitch</label>
       <input id="add-url" list="queue-videos" data-ph-m="Link do YouTube ou da Twitch" placeholder="Link do YouTube, VOD da Twitch (twitch.tv/videos/…) ou um vídeo da fila">
       <datalist id="queue-videos"></datalist>
@@ -108,12 +108,15 @@
 
     <section id="jobs-wrap" class="hidden" aria-labelledby="jobs-h">
       <div class="row space wrap queue-head">
-        <h2 id="jobs-h">Vídeos analisados</h2>
+        <h2 id="jobs-h" class="sr-only">Cortes por situação</h2>
+        <label class="cut-q"><i data-icon="search"></i><span class="sr-only">Buscar pelo que você falou nas lives</span>
+          <input id="cut-q" type="search" placeholder="Buscar pelo que você falou" autocomplete="off" enterkeyhint="search"></label>
         <div class="row">
-          <label class="inline small"><input type="checkbox" id="show-rejected"> Mostrar descartados</label>
           <button id="btn-refresh" class="ghost icon-only" aria-label="Atualizar" title="Atualizar"><i data-icon="refresh"></i></button>
         </div>
       </div>
+      <nav id="cut-tabs" class="cut-tabs" aria-label="Cortes por situação"></nav>
+      <div id="cut-r" class="hidden"></div>
       <div id="jobs" aria-busy="true">
         <div class="card job skeleton" aria-hidden="true"><div class="job-head"><div class="thumb sk"></div><div class="body"><div class="sk sk-line w60"></div><div class="sk sk-line"></div><div class="sk sk-line w40"></div></div></div></div>
       </div>
@@ -134,9 +137,10 @@
 
   <!-- Tocar os cortes em sequência, salvando ou descartando (tocar.js) -->
   <dialog id="tv" aria-label="Tocar os cortes em sequência">
-    <div class="tv-head"><b data-tv="count" aria-live="polite"></b><span class="tv-tally" data-tv="tally"></span>
+    <div class="tv-head"><div class="tv-where"><b data-tv="count" aria-live="polite"></b><small class="muted" data-tv="left"></small></div><span class="tv-tally" data-tv="tally"></span>
       <button type="button" class="ghost icon-only" data-tvact="close" aria-label="Fechar"><i data-icon="x"></i></button></div>
     <div class="tv-stage" data-tv="stage"></div>
+    <div class="tv-segs" data-tv="segs" aria-hidden="true"></div>
     <div class="tv-bar" aria-hidden="true"><i data-tv="bar"></i></div>
     <p class="tv-note small hidden" data-tv="note" role="status"></p>
     <div class="tv-why hidden" data-tv="why" role="group" aria-label="Por que descartou? (opcional)"></div>
@@ -149,11 +153,25 @@
     </div>
   </dialog>
 
+  <!-- Ouvir um momento da live e criar um corte a partir dele (cortes-tela.js) -->
+  <dialog id="listen" aria-labelledby="listen-h">
+    <div class="tv-head"><b id="listen-h"></b><button type="button" class="ghost icon-only" data-lis="close" aria-label="Fechar"><i data-icon="x"></i></button></div>
+    <div id="listen-p" class="tv-stage"></div>
+    <div class="lis-in">
+      <div class="row lis-t"><button type="button" class="ghost" data-lis="-10">−10 s</button>
+        <label><span class="sr-only">Começo do corte</span><input id="listen-t" inputmode="numeric" autocomplete="off"></label>
+        <button type="button" class="ghost" data-lis="10">+10 s</button></div>
+      <p id="listen-s" class="quote small"></p>
+      <button type="button" class="primary" data-lis="make"><i data-icon="cut"></i>Criar corte daqui</button>
+    </div>
+  </dialog>
+
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
   <script src="mobile.js"></script>
   <script src="cortes-celular.js"></script>
   <script src="cortes-ajustes.js"></script>
+  <script src="cortes-tela.js"></script>
   <script src="tocar.js"></script>
   <script src="shorts.js"></script>
   <script src="envio.js"></script>

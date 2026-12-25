@@ -83,7 +83,7 @@ input[type=range] { width: 100%; }
 .clip-tile:hover { border-color: var(--brand); }
 /* ---------- Top 10 de todos os vídeos */
 .top-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.top-grid .t-st { display: none; } /* aqui todos são "Sugerido" */
+.top-grid:not(.with-st) .t-st { display: none; } /* aqui todos são "Sugerido" */
 .top-src { font-size: 11px; line-height: 1.3; color: var(--muted); -webkit-line-clamp: 2; }
 .clip-open-head a { color: inherit; text-decoration: underline; }
 @media (max-width: 640px) {

@@ -46,7 +46,7 @@ const SAFE_ZONES = {
 const $ = (s, el = document) => el.querySelector(s);
 const state = { repo: "", token: "", data: { items: [] }, sha: null, edits: {}, playing: null, open: {}, camEdits: {}, kt: {},
   safe: localStorage.getItem("yt2bili.safe") || "", twitchEdit: null, topOpen: null, topIdx: null,
-  sel: null, picked: new Set(), minScore: Number(localStorage.getItem("vitrine.cortesNota")) || 82 }; // sel: vídeo aberto ao lado da lista ("top" = Top 10)
+  sel: null, picked: new Set(), minScore: Number(localStorage.getItem("vitrine.cortesNota")) || 82 }; // sel: vídeo aberto ao lado da lista ("top", "saved" e "approved" juntam todos os vídeos)
 
 // ------------------------------------------------------------------ formatos, legenda e enquadramento
 const clipFormats = (c) => FORMAT_ORDER.filter((f) => (c.formats || []).includes(f)).length
@@ -740,6 +740,7 @@ function shownClips() {
   const v = M.on() ? pv.view : state.sel;
   if (v === "top") return topClips();
   if (v === "saved") return savedClips();
+  if (v === "approved") return approvedClips();
   const job = state.data.items.find((j) => j.id === v);
   return (job?.clips || []).map((c) => [job, c]);
 }
@@ -1077,6 +1078,26 @@ function savedIntro() {
       ${TV.button("saved").replace("primary", "ghost")}</div>`;
 }
 
+const APPROVED_ORDER = { error: 0, done: 1, rendering: 2, approved: 3 };
+/** Cortes que você já aprovou, de todos os vídeos: os que falharam, os prontos (mais novos antes) e os que ainda vão ser gerados. */
+function approvedClips() {
+  return state.data.items.flatMap((j) => (j.clips || []).filter((c) => c.status in APPROVED_ORDER).map((c) => [j, c]))
+    .sort(([, a], [, b]) => APPROVED_ORDER[a.status] - APPROVED_ORDER[b.status] || String(b.rendered_at || "").localeCompare(String(a.rendered_at || "")));
+}
+
+/** "3 prontos · 1 gerando · 1 com erro" */
+function approvedSummary() {
+  const list = approvedClips(), n = (...st) => list.filter(([, c]) => st.includes(c.status)).length;
+  const done = n("done"), busy = n("approved", "rendering"), bad = n("error");
+  return [done && `${done} pronto${done === 1 ? "" : "s"}`, busy && `${busy} gerando`, bad && `${bad} com erro`].filter(Boolean).join(" · ");
+}
+
+/** Listas que juntam cortes de todos os vídeos, abertas no lugar de um vídeo (computador e celular). */
+const MIXED = ["top", "saved", "approved"];
+const mixedClips = (k) => (k === "approved" ? approvedClips() : k === "saved" ? savedClips() : topClips());
+const mixedTitle = (k) => (k === "approved" ? "Cortes aprovados" : k === "saved" ? "Cortes salvos" : `Top ${TOP_N} cortes`);
+const approvedIntro = () => `<p class="muted small">Os cortes que você aprovou, de todos os vídeos. Abra um para assistir, baixar ou descartar.</p>`;
+
 /** Vídeo de onde o corte saiu e, nos salvos, quanto tempo o VOD ainda fica no ar. */
 function clipSource(job, saved) {
   const left = saved ? vodDaysLeft(job) : null;
@@ -1085,26 +1106,26 @@ function clipSource(job, saved) {
 }
 
 function topHtml() {
-  const saved = state.sel === "saved";
-  const top = saved ? savedClips() : topClips();
+  const saved = state.sel === "saved", approved = state.sel === "approved";
+  const top = mixedClips(state.sel);
   let idx = top.findIndex(([j, c]) => clipKey(j.id, c.id) === state.topOpen);
   // O corte aberto saiu (descartado ou aprovado): abre o próximo, que subiu para o mesmo lugar
   if (idx < 0 && state.topOpen && state.topIdx != null && top.length) idx = Math.min(state.topIdx, top.length - 1);
   state.topOpen = idx >= 0 ? clipKey(top[idx][0].id, top[idx][1].id) : null;
   state.topIdx = idx >= 0 ? idx : null;
   const open = idx >= 0 ? top[idx] : null;
-  return `<section class="card cuts-top" aria-labelledby="top-h"><div class="row space wrap"><h2 id="top-h">${saved ? "Cortes salvos" : `Top ${TOP_N} cortes`}</h2>
-      <span class="muted small">${!saved && top.length ? `nota ${top[0][1].score} a ${top.at(-1)[1].score}` : ""}</span></div>
-    ${saved ? savedIntro() : `<p class="muted small">Os cortes sugeridos com nota mais alta de todos os vídeos analisados. Ao aprovar, salvar ou descartar um, ele sai daqui e o próximo melhor entra.</p>
+  return `<section class="card cuts-top" aria-labelledby="top-h"><div class="row space wrap"><h2 id="top-h">${mixedTitle(state.sel)}</h2>
+      <span class="muted small">${approved ? approvedSummary() : !saved && top.length ? `nota ${top[0][1].score} a ${top.at(-1)[1].score}` : ""}</span></div>
+    ${approved ? approvedIntro() : saved ? savedIntro() : `<p class="muted small">Os cortes sugeridos com nota mais alta de todos os vídeos analisados. Ao aprovar, salvar ou descartar um, ele sai daqui e o próximo melhor entra.</p>
     ${TV.button("top", `Tocar o Top ${TOP_N}`)}`}
-    ${pickTools(top)}${top.length ? `<div class="clip-grid top-grid">${top.map(([job, clip], i) => `<div class="top-item" data-job="${esc(job.id)}">
+    ${pickTools(top)}${top.length ? `<div class="clip-grid top-grid${approved ? " with-st" : ""}">${top.map(([job, clip], i) => `<div class="top-item" data-job="${esc(job.id)}">
         ${clipTile(job, clip, i === idx)}
         ${clipSource(job, saved)}
       </div>`).join("")}</div>
       ${open ? `<div class="clip-open"><div class="clip-open-head"><span>Editando ${fmtT(view(open[0], open[1]).start)}–${fmtT(view(open[0], open[1]).end)}
           de <a href="#job-${esc(open[0].id)}" data-goto="${esc(open[0].id)}">${esc(open[0].yt?.title || open[0].url)}</a></span>
         <button type="button" class="ghost small" data-open="" data-top="1">Fechar</button></div>${clipCard(open[0], open[1])}</div>`
-        : `<p class="muted small" style="margin-top:8px">Toque num corte para ver, aprovar ou descartar.</p>`}`
+        : `<p class="muted small" style="margin-top:8px">Toque num corte para ${approved ? "assistir, baixar" : "ver, aprovar"} ou descartar.</p>`}`
       : `<p class="muted">Nenhum corte sugerido esperando revisão. Quando um vídeo novo for analisado, os melhores aparecem aqui.</p>`}</section>`;
 }
 
@@ -1135,12 +1156,13 @@ function render() {
   }
   const top = topClips();
   const saved = savedClips();
-  if (state.sel === "saved" && !saved.length) state.sel = null;
-  if (!["top", "saved"].includes(state.sel) && !items.some((j) => j.id === state.sel)) state.sel = top.length ? "top" : items[0].id;
+  const approved = approvedClips();
+  if ((state.sel === "saved" && !saved.length) || (state.sel === "approved" && !approved.length)) state.sel = null;
+  if (!MIXED.includes(state.sel) && !items.some((j) => j.id === state.sel)) state.sel = top.length ? "top" : items[0].id;
   // Lista de um lado, um vídeo do outro; a rolagem da lista fica onde estava
   if (!box.querySelector(".cuts-list")) box.innerHTML = `<div class="cuts"><nav class="cuts-list" aria-label="Vídeos analisados"></nav><div class="cuts-pane"></div></div>`;
   const list = box.querySelector(".cuts-list");
-  const html = `${top.length ? `<button type="button" class="job-row" data-sel="top" aria-current="${state.sel === "top"}"><span class="ms-l"><b>Top ${TOP_N} cortes</b><small class="jr-m"><span>notas de ${top.at(-1)[1].score} a ${top[0][1].score}, de todos os vídeos</span></small></span></button>` : ""}${saved.length ? `<button type="button" class="job-row" data-sel="saved" aria-current="${state.sel === "saved"}"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><span>${saved.length} para editar e gerar</span></small></span></button>` : ""}`
+  const html = `${approved.length ? `<button type="button" class="job-row" data-sel="approved" aria-current="${state.sel === "approved"}"><span class="ms-l"><b>Cortes aprovados</b><small class="jr-m"><span>${approvedSummary()}</span></small></span></button>` : ""}${top.length ? `<button type="button" class="job-row" data-sel="top" aria-current="${state.sel === "top"}"><span class="ms-l"><b>Top ${TOP_N} cortes</b><small class="jr-m"><span>notas de ${top.at(-1)[1].score} a ${top[0][1].score}, de todos os vídeos</span></small></span></button>` : ""}${saved.length ? `<button type="button" class="job-row" data-sel="saved" aria-current="${state.sel === "saved"}"><span class="ms-l"><b>Cortes salvos</b><small class="jr-m"><span>${saved.length} para editar e gerar</span></small></span></button>` : ""}`
     + items.map((j) => phoneJobRow(j).replace(`data-view="${esc(j.id)}" id="job-${esc(j.id)}"`, `data-sel="${esc(j.id)}" aria-current="${state.sel === j.id}"`)).join("");
   if (list.dataset.sig !== html) {
     const f = list.contains(document.activeElement) ? document.activeElement.dataset.sel : null;
@@ -1148,7 +1170,7 @@ function render() {
     list.dataset.sig = html;
     if (f) list.querySelector(`[data-sel="${CSS.escape(f)}"]`)?.focus({ preventScroll: true });
   }
-  box.querySelector(".cuts-pane").innerHTML = ["top", "saved"].includes(state.sel) ? topHtml() : jobCard(items.find((j) => j.id === state.sel));
+  box.querySelector(".cuts-pane").innerHTML = MIXED.includes(state.sel) ? topHtml() : jobCard(items.find((j) => j.id === state.sel));
   renderPickBar();
   if (jump) {
     list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
@@ -1297,7 +1319,7 @@ async function onAction(btn) {
     }
     case "approve":
       await saveClip(jobId, clipId, { status: "approved", error: null, step: null, next_try_at: null, yt_blocks: 0 }, `shorts: aprovar ${jobId}/${clipId}`);
-      toast("Aprovado. O vídeo fica pronto em alguns minutos.");
+      toast("Aprovado. Fica pronto em alguns minutos, em Cortes aprovados.");
       break;
     case "save":
       await saveClip(jobId, clipId, {}, `shorts: editar ${jobId}/${clipId}`);
@@ -1749,6 +1771,7 @@ function init() {
   // Atualiza sozinho enquanto algo estiver em andamento, sem atrapalhar edição ou prévia tocando
   setInterval(() => {
     if (document.visibilityState !== "visible" || state.playing || TV.isOpen() || rdrag || cdrag || state.twitchEdit) return;
+    if ([...document.querySelectorAll("#main video")].some((v) => !v.paused && !v.ended)) return; // assistindo a um corte pronto
     if (document.activeElement?.matches?.("#jobs input:not([type=checkbox]), #jobs select, #top10 input, #top10 select, #scr-clip input, #scr-clip select")) return;
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||

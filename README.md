@@ -330,6 +330,11 @@ disso não dá mais para gerar cortes novos dele (os que já estão prontos cont
 No computador os vídeos ficam numa coluna e os cortes do vídeo escolhido ao lado. Marque os cortes pelas caixinhas, ou
 escolha uma nota e clique em **Marcar nota**, e use **Gerar os N** ou **Descartar**: tudo vai numa gravação só.
 
+### Cortes aprovados
+
+**Cortes aprovados**, no topo da lista de vídeos, junta os cortes que você já aprovou em todos os vídeos: prontos, gerando e
+com erro. Abra um para assistir, baixar ou descartar. Eles também continuam dentro de cada vídeo.
+
 ### Tocar os cortes em sequência (salvar ou descartar)
 
 **Tocar os N cortes**, acima da lista de vídeos, toca um depois do outro todos os cortes que faltam revisar (também há o

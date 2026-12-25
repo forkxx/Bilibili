@@ -118,39 +118,6 @@ const fmtDur = (s) => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}` : `${m}:${String(ss).padStart(2, "0")}`;
 };
 
-function sugThumbBadge(v) {
-  const t = v.thumb;
-  if (!t) return `<span class="wbadge sug-unk" title="A thumb ainda não foi analisada">thumb não analisada</span>`;
-  const words = t.words?.length ? ` · lido: “${t.words.join(" ")}”` : "";
-  if (t.clean) return `<span class="wbadge sug-clean" title="${esc(`Texto em ${t.text_pct}% da thumb${words}`)}">${icon("image")}thumb limpa</span>`;
-  return `<span class="wbadge old" title="${esc(`Texto em ${t.text_pct}% da thumb${words}`)}">texto na thumb</span>`;
-}
-
-function sugTile(v, rank) {
-  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`;
-  const yt = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
-  const reasons = v.reasons || [];
-  const nums = [`${fmtCount(v.views)} views`, v.likes != null ? `${fmtCount(v.likes)} curtidas` : "", v.published ? fmtAgo(v.published) : ""]
-    .filter(Boolean).join(" · ");
-  return `<article class="item tile rtile stile" data-vid="${esc(v.id)}" aria-labelledby="st-${esc(v.id)}">
-      <div class="tile-cover"><a class="thumb" href="${esc(yt)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')">
-      </a>
-      ${pickBox("suggest", v)}<span class="sug-rank" aria-label="${rank}º lugar">#${rank}</span>
-      <span class="sug-score" title="Nota de 0 a 100 (números do YouTube + encaixe na Bilibili)">${esc(v.score)}</span>
-      ${v.duration ? `<span class="sug-dur">${fmtDur(v.duration)}</span>` : ""}
-      <div class="tile-acts">
-        <button class="primary bili small" data-sact="start">${icon("up")}Subir</button>
-        <button class="ghost small" data-sact="wait" aria-label="Pôr na lista de espera" title="Pôr na lista de espera">${icon("plus")}<span class="tile-lbl">Espera</span></button>
-        <button class="ghost small sug-hide" data-sact="hide" aria-label="Tirar das sugestões" title="Tirar das sugestões (não volta mais)">${icon("x")}<span class="tile-lbl">Tirar</span></button>
-      </div></div>
-      <h3 id="st-${esc(v.id)}" class="clamp" title="${esc(v.title)}"><a href="${esc(yt)}" target="_blank" rel="noopener">${esc(v.title)}</a></h3>
-      <span class="muted small">${esc(nums)}</span>
-      ${reasons.length ? `<ul class="sug-why" title="${esc(reasons.join("\n"))}">${reasons.slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-      ${sugThumbBadge(v)}
-    </article>`;
-}
-
 function renderSuggest(force = false) {
   const box = $("#suggest");
   if (!box) return;
@@ -177,33 +144,24 @@ function renderSuggest(force = false) {
   const show = pool.slice(0, SUG_SHOW);
   const when = d?.checked_at ? `atualizado ${timeHtml(d.checked_at, fmtAgo(d.checked_at))}` : "";
   const sub = [d?.channel ? `${esc(d.channel)} no YouTube` : "", d?.catalog ? `${d.catalog} vídeos analisados` : "", when].filter(Boolean).join(" · ");
+  const gameN2 = (g) => (g === "all" ? freeAll.length : gameN[g] || 0);
+  const opt = (v, label, n, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}${n == null ? "" : ` (${n})`}</option>`;
   const head = `<div class="row space wrap recent-head">
-      <div>
-        <h2 id="suggest-h">Sugestões para a Bilibili</h2>
-        <p class="muted small">${sub || "Os 50 vídeos do canal com mais chance de ir bem na Bilibili"}</p>
+      <h2 id="suggest-h" class="sr-only">Sugestões para a Bilibili</h2>
+      <div class="row wrap side-filters">
+        <select class="mini-sel" data-ssel="game" aria-label="Filtrar pelo jogo">${opt("all", "Todos os jogos", null, sug.game)}${games.map(([g, label]) => opt(g, label, gameN2(g), sug.game)).join("")}</select>
+        <select class="mini-sel" data-ssel="filter" aria-label="Filtrar pela thumb">${[["all", "Qualquer thumb"], ["clean", "Thumb limpa"], ["text", "Com texto na thumb"]]
+          .map(([f, label]) => opt(f, label, f === "all" ? null : pools[f].length, sug.filter)).join("")}</select>
       </div>
-      <div class="row wrap recent-tools">
-        <div class="seg sug-game" role="group" aria-label="Filtrar pelo jogo">
-          ${[["all", "Todos"], ...games]
-            .map(([g, label]) => `<button type="button" data-sact="game" data-g="${esc(g)}" aria-pressed="${sug.game === g}" title="${esc(g === "all" ? "Vídeos de todos os jogos" : g === "Outros" ? "Vídeos de outros jogos" : `Só vídeos de ${g}`)}">${esc(label)} <b>${Math.min(SUG_SHOW, g === "all" ? freeAll.length : gameN[g] || 0)}</b></button>`).join("")}
-        </div>
-        <div class="seg sug-filter" role="group" aria-label="Filtrar pela thumb">
-          ${[["all", "Todas", "Vídeos com e sem thumb limpa"], ["clean", "Thumb limpa", "Só vídeos com pouco ou nenhum texto na thumb"],
-            ["text", "Com texto", "Só vídeos com texto na thumb (ou ainda não analisada)"]]
-            .map(([f, label, tip, n = Math.min(SUG_SHOW, pools[f].length)]) => `<button type="button" data-sact="filter" data-f="${f}" aria-pressed="${sug.filter === f}" title="${esc(tip)}">${label} <b>${n}</b></button>`).join("")}
-        </div>
-        ${sug.refreshing
-          ? `<button type="button" class="ghost small recent-refresh loading" aria-disabled="true" title="Analisando o canal (leva alguns minutos)">${icon("refresh")}Atualizando…</button>`
-          : `<button type="button" class="ghost small recent-refresh" data-sact="refresh" title="Analisa de novo o canal: números, vídeos já enviados e texto das thumbs">${icon("refresh")}Atualizar</button>`}
-      </div>
+      <div class="row wrap recent-tools">${refreshBtn("data-sact", sug.refreshing, "Analisar o canal de novo: números, vídeos já enviados e texto das thumbs (leva alguns minutos)")}</div>
     </div>`;
   if (!d) {
-    box.innerHTML = head + `<p class="muted small recent-empty">A primeira lista aparece depois que o workflow <b>Sugestões para a Bilibili</b> rodar. Clique em <b>Atualizar</b> para rodar agora (leva alguns minutos).</p>`;
+    box.innerHTML = head + `<p class="muted small recent-empty">A primeira lista aparece depois que o workflow <b>Sugestões para a Bilibili</b> rodar. Clique no botão de atualizar para rodar agora (leva alguns minutos).</p>`;
     return;
   }
   const mine = all.filter((v) => sugIsHidden(v.id)).length;
   const skipped = all.length - freeAll.length - mine;
-  const notes = [];
+  const notes = sub ? [`${sub}.`] : [];
   if (skipped) notes.push(`${skipped === 1 ? "1 sugestão já está" : `${skipped} sugestões já estão`} na fila ou na Bilibili e ${skipped === 1 ? "foi pulada" : "foram puladas"}.`);
   if (sugHidden.list.length) notes.push(`${sugHidden.list.length === 1 ? "1 vídeo tirado" : `${sugHidden.list.length} vídeos tirados`} por você não ${sugHidden.list.length === 1 ? "aparece" : "aparecem"} mais.`);
   if (sug.filter !== "all" && pool.length && pool.length < SUG_SHOW)
@@ -212,10 +170,10 @@ function renderSuggest(force = false) {
     notes.push(`Só ${free.length === 1 ? "1 candidato é" : `${free.length} candidatos são`} de ${gameLabel === "Outros" ? "outros jogos" : gameLabel}.`);
   notes.push(`A nota junta views, curtidas e comentários no YouTube, o quanto o jogo e o formato rendem na sua Bilibili, jogadores conhecidos na China e a duração.`);
   let body;
-  if (show.length) body = `<div class="recent-row sug-row">${show.map((v, i) => sugTile(v, i + 1)).join("")}</div>`;
+  if (show.length) body = `<div class="side-list">${show.map((v) => sideRow("suggest", v)).join("")}</div>`;
   else if (sug.game !== "all" && !free.length && freeAll.length)
-    body = `<p class="muted small recent-empty">Nenhum candidato ${gameLabel === "Outros" ? "de outros jogos" : `de ${esc(gameLabel)}`} agora. Escolha <b>Todos</b> para ver os outros jogos.</p>`;
-  else if (sug.filter !== "all" && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos ${sug.filter === "clean" ? "tem thumb limpa" : "tem texto na thumb"}. Escolha <b>Todas</b> para ver todos.</p>`;
+    body = `<p class="muted small recent-empty">Nenhum candidato ${gameLabel === "Outros" ? "de outros jogos" : `de ${esc(gameLabel)}`} agora. Escolha <b>Todos os jogos</b> para ver os outros.</p>`;
+  else if (sug.filter !== "all" && free.length) body = `<p class="muted small recent-empty">Nenhum dos candidatos ${sug.filter === "clean" ? "tem thumb limpa" : "tem texto na thumb"}. Escolha <b>Qualquer thumb</b> para ver todos.</p>`;
   else body = `<div class="recent-empty recent-alldone">${icon("check")}<div><b>Nada a sugerir agora.</b><br><span class="muted small">Os vídeos mais promissores do canal já estão na fila ou na Bilibili. Clique em Atualizar para buscar mais.</span></div></div>`;
   box.innerHTML = head + body + `<p class="muted small recent-note">${notes.join(" ")}</p>`;
   renderPickBar();
@@ -256,23 +214,14 @@ function initSuggest() {
     const btn = e.target.closest("button[data-sact]");
     if (!btn) return;
     const act = btn.dataset.sact;
-    if (act === "refresh") { refreshSuggest(); return; }
-    if (act === "filter") {
-      sug.filter = SUG_FILTERS[btn.dataset.f] ? btn.dataset.f : "all";
-      localStorage.setItem(SUG_FILTER_KEY, sug.filter);
-      renderSuggest(true);
-      return;
-    }
-    if (act === "game") {
-      sug.game = btn.dataset.g || "all";
-      localStorage.setItem(SUG_GAME_KEY, sug.game);
-      renderSuggest(true);
-      return;
-    }
-    const vid = btn.closest("[data-vid]")?.dataset.vid;
-    const v = (sug.data?.videos || []).find((x) => x.id === vid);
-    if (!v) return;
-    if (act === "hide") sugHide([v]);
-    else waitVideos([v], { open: act === "start" });
+    if (act === "refresh") refreshSuggest();
+  });
+  box.addEventListener("change", (e) => {
+    const k = e.target.dataset.ssel;
+    if (!k) return;
+    sug[k] = e.target.value;
+    localStorage.setItem(k === "game" ? SUG_GAME_KEY : SUG_FILTER_KEY, sug[k]);
+    renderSuggest(true);
+    box.querySelector(`[data-ssel="${k}"]`)?.focus({ preventScroll: true });
   });
 }

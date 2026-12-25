@@ -44,6 +44,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import game_prefix
+import queue_store
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_REL = "data/suggestions.json"
@@ -52,7 +53,6 @@ DATA_PATH = ROOT / DATA_REL
 EXTRA_REL = "data/suggestions-analysis.json"
 EXTRA_PATH = ROOT / EXTRA_REL
 EXTRA_KEYS = ("thumbs", "cache")
-QUEUE_PATH = ROOT / "queue" / "queue.json"
 BILI_PATH = ROOT / "data" / "bilibili.json"
 RECENT_PATH = ROOT / "data" / "youtube.json"
 STATS_PATH = ROOT / "stats" / "stats.json"
@@ -327,7 +327,7 @@ def known_on_bilibili() -> tuple[set[str], dict[str, list], dict[str, list]]:
     titles: dict[str, list] = {}  # título normalizado -> durações na Bilibili (None se desconhecida)
     cores: dict[str, list] = {}
     by_dur: list = []
-    for it in read_json(QUEUE_PATH).get("items") or []:
+    for it in queue_store.load(ROOT)["items"]:
         vid = (it.get("yt") or {}).get("id") or next(iter(YT_RE.findall(it.get("url") or "")), None)
         if vid:
             ids.add(vid)

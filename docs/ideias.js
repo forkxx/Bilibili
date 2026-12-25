@@ -222,7 +222,7 @@ async function submit() {
     resetForm();
     poll();
   } catch (e) {
-    toast(e.message, true);
+    failToast(e, submit);
   } finally {
     btn.disabled = false;
   }
@@ -364,13 +364,14 @@ async function onAction(btn) {
     } else if (act === "remove") {
       const before = JSON.parse(JSON.stringify(item));
       await mutate((d) => { d.items = d.items.filter((j) => j.id !== id); }, `ideias: remover ${id}`);
-      toast("Referência removida.", { action: { label: "Desfazer", fn: () => mutate((d) => { d.items.push(before); }, `ideias: desfazer remoção ${id}`).catch((e) => toast(e.message, true)) } });
+      const undo = () => mutate((d) => { d.items.push(before); }, `ideias: desfazer remoção ${id}`).then(render).catch((e) => failToast(e, undo));
+      toast("Referência removida.", { action: { label: "Desfazer", fn: undo } });
     } else if (act === "copy") {
       await navigator.clipboard.writeText(btn.dataset.text);
       toast("Legenda copiada.");
     }
   } catch (e) {
-    toast(e.message, true);
+    failToast(e, () => onAction(btn));
     btn.disabled = false;
   }
 }
@@ -379,7 +380,9 @@ async function onAction(btn) {
 async function attachShot(input) {
   const id = input.closest("[data-ref]")?.dataset.ref;
   const file = input.files[0];
-  if (!id || !file) return;
+  if (id && file) sendShot(id, file);
+}
+async function sendShot(id, file) {
   try {
     const img = await createImageBitmap(file);
     const f = Math.min(1, MAX_UPLOAD_EDGE / Math.max(img.width, img.height));
@@ -396,7 +399,7 @@ async function attachShot(input) {
     delete state.imgs[path];
     await mutate((d) => { const j = d.items.find((x) => x.id === id); if (j) { j.image = path; j.meta_error = null; } }, `ideias: print ${id}`);
     toast("Print guardado.");
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { failToast(e, () => sendShot(id, file)); }
 }
 
 // ------------------------------------------------------------------ atualização
@@ -404,7 +407,7 @@ async function refresh() {
   try {
     if (await loadData()) { cachePut("ideias", state.data); render(); }
   } catch (e) {
-    toast(e.message, true);
+    failToast(e, refresh);
   }
 }
 
@@ -448,7 +451,7 @@ async function init() {
       await gh(`/actions/workflows/${WORKFLOW}/dispatches`, { method: "POST", body: JSON.stringify({ ref: BRANCH }) });
       toast("Processamento disparado. Começa em alguns segundos.");
       poll();
-    } catch (e) { toast(e.message, true); }
+    } catch (e) { failToast(e, () => $("#btn-run").click()); }
   };
   $("#refs").addEventListener("click", (ev) => { const b = ev.target.closest("[data-act]"); if (b) onAction(b); });
   $("#refs").addEventListener("change", (ev) => { if (ev.target.matches("[data-shot]")) attachShot(ev.target); });

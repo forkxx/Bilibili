@@ -62,6 +62,14 @@ jobs:
           YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
         run: python3 worker/yt_recent.py
 
+      # Enviados que já se resolveram saem de queue/queue.json para queue/sent.json, e a fila que o site grava a
+      # cada ação fica leve. Só biblioteca padrão.
+      - name: Guardar os enviados à parte
+        continue-on-error: true
+        env:
+          BRANCH: main
+        run: python3 worker/queue_store.py
+
       - name: Verificar se há algo a fazer
         id: check
         run: |

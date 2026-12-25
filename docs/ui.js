@@ -57,30 +57,96 @@ function badgeHtml(label, cls, iconName) {
 // ------------------------------------------------------------------ aviso (toast)
 /**
  * toast("mensagem") · toast("erro", true) · toast("Excluído", { action: { label: "Desfazer", fn } })
- * Fica numa região role="status", então leitores de tela anunciam.
+ * Fica numa região role="status", então leitores de tela anunciam. Avisos com "Desfazer" ganham uma linha cada um e
+ * convivem: o segundo não tira o primeiro. Os outros avisos aparecem um por vez, sem apagar as linhas de Desfazer.
  */
 function toast(msg, opts = {}) {
   if (typeof opts === "boolean") opts = { error: opts };
   const box = document.getElementById("toast");
   if (!box) return;
   if (isOffline(msg)) { msg = OFFLINE_MSG; opts = { ...opts, error: true }; }
+  else if (opts.error) msg = plainError(msg);
   if (typeof M !== "undefined") M.toastHost();
   const ms = opts.ms || (opts.action ? 8000 : 0) || Math.min(12000, Math.max(opts.error ? 7000 : 4000, String(msg).length * 70));
-  box.innerHTML = `<div class="toast-card${opts.error ? " error" : ""}">
+  if (opts.action?.label === "Desfazer") { toastUndo(box, msg, opts.action.fn, ms); return; }
+  box.querySelector(".toast-one")?.remove();
+  box.insertAdjacentHTML("beforeend", `<div class="toast-card toast-one${opts.error ? " error" : ""}">
       ${icon(opts.error ? "alert" : "check")}<span class="toast-msg"></span>
       ${opts.action ? `<button type="button" class="toast-action"></button>` : ""}
       <button type="button" class="toast-close" aria-label="Fechar aviso">${icon("x")}</button>
-    </div>`;
-  box.querySelector(".toast-msg").textContent = msg;
-  const close = () => { clearTimeout(toast._t); box.innerHTML = ""; };
-  box.querySelector(".toast-close").onclick = close;
+    </div>`);
+  const card = box.lastElementChild;
+  card.querySelector(".toast-msg").textContent = msg;
+  const close = () => { clearTimeout(toast._t); card.remove(); };
+  card.querySelector(".toast-close").onclick = close;
   if (opts.action) {
-    const a = box.querySelector(".toast-action");
+    const a = card.querySelector(".toast-action");
     a.textContent = opts.action.label;
     a.onclick = () => { close(); opts.action.fn(); };
   }
   clearTimeout(toast._t);
   toast._t = setTimeout(close, ms);
+}
+
+const undoRows = []; // { el, fn, timer }, do mais antigo para o mais novo
+function toastUndo(box, msg, fn, ms) {
+  let card = box.querySelector(".toast-undo");
+  if (!card) {
+    undoRows.length = 0;
+    box.insertAdjacentHTML("afterbegin", `<div class="toast-card toast-undo"><div class="undo-rows"></div>
+      <button type="button" class="toast-action undo-all" hidden></button></div>`);
+    card = box.firstElementChild;
+    card.querySelector(".undo-all").onclick = () => {
+      const list = undoRows.splice(0).reverse(); // a última ação primeiro
+      list.forEach((r) => clearTimeout(r.timer));
+      card.remove();
+      list.forEach((r) => r.fn());
+      toast(`${list.length} ações desfeitas.`);
+    };
+  }
+  const sync = () => {
+    const all = card.querySelector(".undo-all");
+    all.hidden = undoRows.length < 2;
+    all.textContent = `Desfazer as ${undoRows.length}`;
+    if (!undoRows.length) card.remove();
+  };
+  const el = document.createElement("div");
+  el.className = "undo-row";
+  el.innerHTML = `${icon("check")}<span class="toast-msg"></span><button type="button" class="toast-action">Desfazer</button>
+    <button type="button" class="toast-close" aria-label="Fechar aviso">${icon("x")}</button>`;
+  el.querySelector(".toast-msg").textContent = msg;
+  const row = { el, fn };
+  const drop = () => {
+    const i = undoRows.indexOf(row);
+    if (i < 0) return;
+    undoRows.splice(i, 1);
+    clearTimeout(row.timer);
+    el.remove();
+    sync();
+  };
+  el.querySelector(".toast-close").onclick = drop;
+  el.querySelector(".toast-action").onclick = () => { drop(); fn(); };
+  row.timer = setTimeout(drop, ms);
+  undoRows.push(row);
+  card.querySelector(".undo-rows").appendChild(el);
+  sync();
+}
+
+/** "GitHub 502: Server Error" e parecidos viram uma frase em português; o que já está em português fica igual. */
+function plainError(msg) {
+  const text = String(msg ?? "");
+  const m = text.match(/GitHub \d{3}\b.*$/s);
+  if (!m) return text;
+  const { title, hint } = friendlyError(m[0]);
+  const lead = text.slice(0, m.index).replace(/[:\s]+$/, "");
+  return `${lead ? `${lead}. ` : ""}${title === "Algo deu errado" ? "O GitHub recusou o pedido. Tente de novo em instantes" : title}. ${title === "Algo deu errado" ? "" : hint}`.trim();
+}
+
+/** Uma ação falhou: diz o que houve em português e oferece repetir. `lead` = o que não deu certo. */
+function failToast(e, retry, lead = "") {
+  const text = `${lead ? `${lead}: ` : ""}${e?.message ?? e}`;
+  const can = retry && ![401, 403].includes(e?.status); // token errado não passa repetindo
+  toast(isOffline(e) ? "Sem internet: nada foi gravado." : text, { error: true, ...(can ? { ms: 20000, action: { label: "Tentar de novo", fn: retry } } : {}) });
 }
 
 // ------------------------------------------------------------------ datas
@@ -161,6 +227,8 @@ const ERROR_RULES = [
   [/GitHub 401|Bad credentials/i, "O token do GitHub não vale mais", "Abra Configurar e cole um token novo."],
   [/GitHub 403|Resource not accessible/i, "O token do GitHub não tem permissão",
     "O token precisa de Contents e Actions com leitura e escrita neste repositório."],
+  [/GitHub 5\d\d/i, "O GitHub não respondeu direito", "Costuma ser passageiro. Espere um instante e tente de novo."],
+  [/GitHub 409|GitHub 422|Conflito ao/i, "Outra gravação aconteceu ao mesmo tempo", "Tente de novo: a versão mais nova é lida antes de gravar."],
   [/GitHub 404/i, "Repositório não encontrado", "Confira o nome do repositório em Configurar e se o token tem acesso a ele."],
 ];
 
@@ -208,6 +276,17 @@ function cacheClear() {
 const GH_STORE = "vitrine-dados"; // sw.js não apaga este cache quando a versão do site muda
 const ghKept = new Map(); // endereço -> { etag, body }
 
+/** Arquivo de mais de 1 MB: o GitHub responde sem o conteúdo ("encoding": "none"). Busca o conteúdo à parte e completa. */
+async function wholeFile(url, opts, body) {
+  if (!/"encoding":\s*"none"/.test(body)) return body;
+  let f;
+  try { f = JSON.parse(body); } catch (_) { return body; }
+  if (f?.encoding !== "none" || !f.sha) return body;
+  const r = await fetch(url.replace(/\/contents\/.*$/, `/git/blobs/${f.sha}`), opts);
+  if (!r.ok) return body;
+  return JSON.stringify({ ...f, content: (await r.json()).content, encoding: "base64" });
+}
+
 async function ghFetch(url, opts = {}) {
   const get = !opts.method || opts.method === "GET";
   if (!get || !url.includes("/contents/")) return fetch(url, opts);
@@ -224,14 +303,54 @@ async function ghFetch(url, opts = {}) {
     ghKept.set(key, kept);
     return new Response(kept.body, { status: 200 });
   }
-  const etag = res.ok && res.headers.get("ETag");
-  if (!etag) return res;
-  const body = await res.text();
+  if (!res.ok) return res;
+  const etag = res.headers.get("ETag");
+  const body = await wholeFile(url, opts, await res.text());
+  if (!etag) return new Response(body, { status: 200 });
   ghKept.set(key, { etag, body });
   try {
     caches.open(GH_STORE).then((c) => c.put(key.replace("#", "%23"), new Response(body, { headers: { "x-etag": etag } }))).catch(() => {});
   } catch (_) { /* sem cache neste navegador: fica só na memória */ }
   return new Response(body, { status: 200 });
+}
+
+// ------------------------------------------------------------------ a fila, em dois arquivos
+// queue/queue.json tem o que ainda dá trabalho (leve: é o que o site grava a cada ação) e queue/sent.json os enviados
+// já resolvidos, que só mudam quando mais um termina (o worker passa de um para o outro: worker/queue_store.py).
+const SENT_PATH = "queue/sent.json";
+/** Junta os dois. Se um vídeo estiver nos dois (uma gravação que parou no meio), vale o da fila. */
+function joinQueue(q, sent) {
+  const ids = new Set(q.items.map((i) => i.id));
+  return { ...q, items: [...(sent?.items || []).filter((i) => !ids.has(i.id)), ...q.items] };
+}
+/** Os enviados, lidos com o `gh` da página. Sem o arquivo ainda: lista vazia. */
+async function readSent(gh, branch) {
+  try {
+    const f = await gh(`/contents/${SENT_PATH}?ref=${branch}`);
+    const bin = Uint8Array.from(atob(f.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bin));
+    data.items ||= [];
+    return { data, sha: f.sha, size: f.size || bin.length };
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    return { data: { items: [] }, sha: null, size: 0 };
+  }
+}
+
+// ------------------------------------------------------------------ copiar
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    // Sem permissão de área de transferência (http, navegador antigo): copia pelo campo escondido
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
 }
 
 // ------------------------------------------------------------------ mudanças feitas sem internet
@@ -310,10 +429,10 @@ const OUTBOX_MSG = "Sem internet. Guardei a mudança neste aparelho e mando sozi
 function markHealth(level) {
   if (level) { try { localStorage.setItem("vitrine.health", level); } catch (_) { /* bloqueado */ } }
   else { try { level = localStorage.getItem("vitrine.health") || "ok"; } catch (_) { level = "ok"; } }
-  document.querySelectorAll('#btn-settings, .more a[href$="#configurar"], #btn-menu').forEach((el) => {
+  document.querySelectorAll('.pages #btn-settings, .pages a[href$="#configurar"], .nav-more > summary').forEach((el) => {
     el.classList.toggle("alert-dot", level === "warn" || level === "bad");
     el.classList.toggle("bad", level === "bad");
-    if (el.id !== "btn-menu") el.title = level === "bad" ? "Uma conexão parou de funcionar" : level === "warn" ? "Uma conexão pede atenção" : "";
+    el.title = level === "bad" ? "Uma conexão parou de funcionar" : level === "warn" ? "Uma conexão pede atenção" : "";
   });
 }
 
@@ -321,20 +440,19 @@ function initHeader() {
   hydrateIcons();
   markHealth();
   // Traço da aba atual: um elemento próprio, para deslizar até a aba nova ao trocar de página
-  const cur = document.querySelector('.pages a[aria-current="page"]');
+  // (página de dentro de Criar ou Mais: o traço fica no nome do menu)
+  const page = document.querySelector('.pages a[aria-current="page"]');
+  const menus = [...document.querySelectorAll(".pages .nav-menu")];
+  const cur = page?.closest(".nav-menu")?.querySelector("summary") || page;
   if (cur && !cur.querySelector(".tab-ul")) cur.insertAdjacentHTML("beforeend", '<span class="tab-ul" aria-hidden="true"></span>');
-  const btn = document.getElementById("btn-menu");
-  const more = document.getElementById("more");
-  if (!btn || !more) return;
-  const set = (open) => {
-    btn.setAttribute("aria-expanded", String(open));
-    more.classList.toggle("open", open);
-  };
-  btn.addEventListener("click", (e) => { e.stopPropagation(); set(btn.getAttribute("aria-expanded") !== "true"); });
-  more.addEventListener("click", () => set(false));
-  document.addEventListener("click", (e) => { if (!more.contains(e.target)) set(false); });
+  cur?.classList.add("cur");
+  // Criar e Mais: um aberto por vez; tocar fora, escolher ou Esc fecha
+  document.addEventListener("click", (e) => {
+    for (const d of menus) if (d.open && (!d.contains(e.target) || e.target.closest(".nav-pop a, .nav-pop button"))) d.open = false;
+  });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && more.classList.contains("open")) { set(false); btn.focus(); }
+    const d = e.key === "Escape" && menus.find((x) => x.open);
+    if (d) { d.open = false; d.querySelector("summary").focus(); }
   });
 }
 

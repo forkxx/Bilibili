@@ -7,11 +7,28 @@
 .copy-title { font-weight: 500; overflow-wrap: anywhere; }
 .copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
 .copy-btn.done { color: var(--green, #16a34a); border-color: currentColor; }
-button.copy-bv { background: none; border: 0; padding: 0; min-height: 0; color: var(--link); font: inherit; cursor: pointer; text-decoration: underline; }
+#todo-h:focus { outline: none; }
+.one-bar { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
+.one-bar .track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.one-bar .track b { display: block; height: 100%; background: var(--green); border-radius: 3px; }
+.one-old { margin: 14px 0 4px; overflow-wrap: anywhere; }
+.one-new { margin: 0 0 14px; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+.one-back { display: flex; gap: 6px; align-items: flex-start; margin: 12px 0 0; }
+.one-back .ic { color: var(--amber); margin-top: 2px; flex: none; }
+.one-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.one-steps button { justify-content: center; min-height: 46px; }
+.one-foot { margin: 10px 0 0; }
+.one-list { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.one-list summary { cursor: pointer; font-weight: 500; }
+button.one-pick { display: inline; border: 0; background: none; padding: 0; min-height: 0; color: inherit; font: inherit; font-weight: 500; text-align: left; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+button.one-pick:hover { text-decoration: underline; }
+.copy-row[aria-current] .one-pick { color: var(--link); font-weight: 600; }
 @media (max-width: 560px) {
-  .copy-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .copy-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+  .copy-row .copy-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .copy-row .copy-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
   .copy-big { font-size: 1.1rem; }
+  .one-steps { grid-template-columns: 1fr 1fr; }
+  .one-steps .primary { grid-column: 1 / -1; min-height: 50px; }
 }
 
 /* Notas criptografadas (PC ↔ celular) */

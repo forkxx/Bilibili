@@ -47,12 +47,6 @@
   .vid .val a { display: none; }
 }
 
-/* ---------- menu com 3 páginas: no celular estreito mostra só os ícones */
-@media (max-width: 560px) {
-  .pages a { padding: 8px 9px; }
-  .pages .nav-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .pages a .ic { width: 20px; height: 20px; }
-}
 .pf-row .val small { white-space: normal; }
 @media (max-width: 640px) {
   .vid .pf-row, .pf-row { grid-template-columns: 96px minmax(0, 1fr) 112px; }
@@ -141,3 +135,11 @@ html[data-page="stats"] .vt-wrap { overflow-x: auto; }
 .vt-v .clamp { white-space: normal; min-width: 0; }
 .vt thead th:first-child { width: 100%; }
 
+
+/* "4,9 vezes a média": o vídeo contra a média do canal na plataforma à mostra */
+.vs { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.vs.hi { color: var(--green); font-weight: 600; }
+.vid-sum { margin: 0 0 10px; }
+.vid-sum .up { color: var(--green); }
+.vid-acts { gap: 6px; margin-top: 12px; }
+@media (max-width: 760px) { .vid-acts > * { flex: 1 1 100%; justify-content: center; } }

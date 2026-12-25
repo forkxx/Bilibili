@@ -4827,7 +4827,8 @@
           "status": "suggested",
           "layout": "crop",
           "crop_x": 0.5,
-          "subs": true
+          "subs": true,
+          "saved_at": "2026-12-25T06:21:59.045Z"
         },
         {
           "id": "c4",

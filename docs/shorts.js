@@ -28,7 +28,7 @@ const FORMATS = [
   ["9:16", "Vertical 9:16", "TikTok, Reels, Shorts, Kwai"],
   ["4:5", "4:5", "feed do Instagram e Facebook"],
   ["1:1", "Quadrado 1:1", "feed e anúncios"],
-  ["16:9", "Horizontal 16:9", "YouTube, Bilibili, X (vídeo inteiro)"],
+  ["16:9", "Horizontal 16:9", "vídeo inteiro, com a legenda se estiver ligada"],
 ];
 const FORMAT_ORDER = FORMATS.map((f) => f[0]);
 const SUB_STYLES = [["classic", "Clássica (branca com contorno)"], ["highlight", "Destaque (palavra falada colorida)"], ["box", "Caixa colorida"]];
@@ -73,6 +73,8 @@ function clipFiles(c) {
   if (c.files && Object.keys(c.files).length) return FORMAT_ORDER.filter((f) => c.files[f]?.url).map((f) => [f, c.files[f]]);
   return c.file_url ? [[c.file_format || "9:16", { url: c.file_url, size: c.file_size }]] : [];
 }
+
+const originalsOf = (job) => (job?.clips || []).filter((c) => c.status === "done" && c.original?.status === "done" && c.original.url).map((c) => c.original.url);
 
 /** Fração da largura do vídeo original que aparece no 9:16 (mesma conta de window_frac no worker). */
 function windowFrac(job, c) {
@@ -447,8 +449,19 @@ const REEL_STATUS = {
   error: ["Reel: erro", "error", "alert"],
 };
 
-/** Baixar (um botão por formato), copiar legenda e publicar como Reel: só para cortes prontos. */
-function postHtml(c) {
+/** Corte original: o trecho horizontal do vídeo, sem recorte nem legenda (o worker gera junto com o editado). */
+function originalHtml(job, c, sz) {
+  const o = c.original || {};
+  if (o.status === "pending") return `<p class="muted small">${icon("spinner")} ${esc(o.step || "Preparando o corte original…")}</p>`;
+  if (o.url && o.status !== "error") return `<a class="btn ghost small" href="${esc(o.url)}" download title="Horizontal${o.height ? ` ${o.width}×${o.height}` : ""}, sem recorte nem legenda">${icon("download")}Baixar original${sz(o)}</a>`;
+  const left = vodDaysLeft(job);
+  if (left != null && left <= 0) return `<p class="muted small">Sem o original: o VOD já saiu da Twitch.</p>`;
+  return `${o.status === "error" ? errorHtml(`Original: ${o.error || ""}`, o.run_url) : ""}
+    <button class="ghost small" data-act="original" title="Horizontal, sem recorte nem legenda">${icon(o.status === "error" ? "refresh" : "download")}${o.status === "error" ? "Tentar o original de novo" : "Preparar original"}</button>`;
+}
+
+/** Baixar (editado, um botão por formato, e original), copiar legenda e publicar como Reel: só para cortes prontos. */
+function postHtml(job, c) {
   const files = clipFiles(c);
   if (c.status !== "done" || !files.length) return "";
   const has916 = files.some(([f]) => f === "9:16");
@@ -459,10 +472,11 @@ function postHtml(c) {
   else if (r.status) reel = `${badgeHtml(label, cls, ic)}${r.status === "done" && r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">Ver no Facebook</a>` : ""}`;
   const sz = (f) => f.size ? ` <span class="sz">${(f.size / 1e6).toFixed(0)} MB</span>` : "";
   const dl = files.map(([fmt, f], i) => `<a class="btn ${i === 0 ? "primary" : "ghost"} small" href="${esc(f.url)}" download
-      title="${esc(FORMATS.find((x) => x[0] === fmt)?.[2] || "")}">${icon("download")}${files.length > 1 ? `Baixar ${esc(fmt)}` : "Baixar MP4"}${sz(f)}</a>`).join("");
+      title="${esc(FORMATS.find((x) => x[0] === fmt)?.[2] || "")}">${icon("download")}Baixar editado${files.length > 1 || fmt !== "9:16" ? ` ${esc(fmt)}` : ""}${sz(f)}</a>`).join("");
   return `<div class="post-box">
       <p class="muted small">${has916 ? "Pronto para TikTok, Reels, Kwai e Shorts" : "Pronto para baixar"}</p>
       <div class="dl-list">${dl}</div>
+      <div class="dl-list">${originalHtml(job, c, sz)}</div>
       <button class="ghost small" data-act="caption">${icon("copy")}Copiar legenda</button>
       ${has916 ? `<div class="reel">${reel}</div>` : ""}
       ${r.status === "error" ? errorHtml(`Facebook: ${r.error || ""}`, r.run_url) : ""}
@@ -586,7 +600,7 @@ function clipCard(job, clip) {
       <div class="clip-media">
         ${showVideo ? `<video src="${esc(main[1].url)}" controls preload="metadata" playsinline style="width:${main[0] === "16:9" ? 300 : PREVIEW_W}px;aspect-ratio:${vAr}"></video>` : previewBox(job, c)}
         ${showVideo ? "" : safeHtml(job, c)}
-        ${postHtml(c)}
+        ${postHtml(job, c)}
         ${showVideo ? `<button class="ghost small" data-act="play">Ver ${isTwitch(job) ? "na Twitch" : "no YouTube"} (prévia da edição)</button>` : ""}
       </div>
       <div class="clip-body">
@@ -958,7 +972,11 @@ function jobCard(job) {
             ${job.yt?.duration ? `<button class="ghost small" data-act="manual">${icon("plus")}Corte manual</button>` : ""}
             ${(() => {
               const n = (job.clips || []).filter((c) => c.status === "done" && clipFiles(c).length).length;
-              return n > 1 ? `<button class="ghost small" data-act="download-all">${icon("download")}Baixar os ${n} cortes prontos</button>` : "";
+              return n > 1 ? `<button class="ghost small" data-act="download-all">${icon("download")}Baixar os ${n} editados</button>` : "";
+            })()}
+            ${(() => {
+              const n = originalsOf(job).length;
+              return n > 1 ? `<button class="ghost small" data-act="download-originals">${icon("download")}Baixar os ${n} originais</button>` : "";
             })()}
             <button class="ghost small danger" data-act="delete-job">${icon("trash")}Excluir</button>
           </div>
@@ -1411,9 +1429,21 @@ async function onAction(btn) {
         toast("Na fila. O Reel sai na sua Página do Facebook em alguns minutos.");
       } catch (e) { toast(e.message, true); }
       break;
+    case "original":
+      try {
+        await mutate((d) => {
+          const [, cur] = findClip(d, jobId, clipId);
+          if (!cur) throw new Error("Esse corte foi removido.");
+          if (cur.status !== "done") throw new Error("Gere o corte: o original sai junto.");
+          cur.original = { ...(cur.original?.url ? { url: cur.original.url } : {}), status: "pending" }; // url: o arquivo antigo sai quando o novo subir
+        }, `shorts: original ${jobId}/${clipId}`);
+        toast("Preparando o original. Fica pronto em alguns minutos.");
+      } catch (e) { toast(e.message, true); }
+      break;
+    case "download-originals":
     case "download-all": {
       const job = state.data.items.find((x) => x.id === jobId);
-      const files = (job?.clips || []).filter((c) => c.status === "done").flatMap((c) => clipFiles(c).map(([, f]) => f.url));
+      const files = act === "download-originals" ? originalsOf(job) : (job?.clips || []).filter((c) => c.status === "done").flatMap((c) => clipFiles(c).map(([, f]) => f.url));
       toast(`Baixando ${files.length} arquivos. Se o navegador perguntar, permita vários downloads.`);
       for (const url of files) {
         const a = document.createElement("a");
@@ -1753,7 +1783,7 @@ function init() {
     if (Object.keys(state.camEdits).length) return;
     const busy = state.data.items.some((j) => ["new", "analyzing"].includes(j.status) || ["pending", "detecting"].includes(j.cam_status) ||
       (j.clips || []).some((c) => ["approved", "rendering"].includes(c.status) ||
-        ["pending", "uploading"].includes(c.fb_reel?.status)));
+        ["pending", "uploading"].includes(c.fb_reel?.status) || c.original?.status === "pending"));
     if (busy || state.data.twitch_watch?.check_now) refresh(false);
   }, 20000);
 }

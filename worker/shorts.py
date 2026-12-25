@@ -261,6 +261,10 @@ def download_section(url: str, start: float, end: float, dest: Path) -> Path:
         "outtmpl": str(dest / "section.%(ext)s"),
         "download_ranges": download_range_func(None, [(start, end)]),
         "force_keyframes_at_cuts": True,
+        # O corte exato recodifica o trecho. Sem isto o ffmpeg usa a qualidade padrão (e VP9 quando a fonte é webm);
+        # em H.264 de alta qualidade o "original" fica fiel e abre em qualquer celular ou editor.
+        "external_downloader_args": {"ffmpeg_o": ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p",
+                                                  "-c:a", "aac", "-b:a", "192k", "-f", "mp4"]},
     })
     def dl(o: dict) -> None:
         with yt_dlp.YoutubeDL(o) as ydl:
@@ -1334,6 +1338,14 @@ def render_file(src: Path, clip: dict, words: list | None, dest: Path, fmt: str 
     return out
 
 
+def original_file(src: Path, dest: Path) -> Path:
+    """O trecho como veio do vídeo (horizontal, sem recorte nem legenda), só reempacotado em MP4."""
+    out = dest / "original.mp4"
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?",
+                    "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
+    return out
+
+
 def github_api(method: str, url: str, **kw):
     import requests
 
@@ -1406,6 +1418,51 @@ def clip_words(job: dict, start: float, end: float, src: Path) -> list:
         [[round(start + w0, 2), round(start + w1, 2), t] for s in part["segments"] for w0, w1, t in s[3]]
 
 
+def fetch_section(job: dict, start: float, end: float, dest: Path) -> Path:
+    local = os.environ.get("SHORTS_LOCAL_VIDEO")
+    if not local:
+        return download_section(job["url"], start, end, dest)
+    src = dest / "section.mp4"
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", str(start), "-to", str(end),
+                    "-i", local, "-c:v", "libx264", "-c:a", "aac", str(src)], check=True)
+    return src
+
+
+def publish_file(out: Path, name: str, old_url: str | None) -> str:
+    if PUSH:
+        return upload_release_asset(out, name, old_url)
+    keep = WORK / name
+    shutil.copy(out, keep)
+    return str(keep)
+
+
+def save_original(job: dict, clip: dict, src: Path, start: float, end: float, dest: Path) -> dict:
+    """Publica o corte original e devolve o campo "original" do corte."""
+    out = original_file(src, dest)
+    w, h = probe_size(out)
+    size = out.stat().st_size
+    log(f"[original] {w}x{h} {size / 1e6:.1f} MB")
+    url = publish_file(out, f"{job['id']}-{clip['id']}-original-{int(time.time())}.mp4", (clip.get("original") or {}).get("url"))
+    out.unlink(missing_ok=True)
+    return {"status": "done", "url": url, "size": size, "width": w, "height": h, "start": start, "end": end}
+
+
+def render_original(job: dict, clip: dict) -> None:
+    """Só o original, para cortes que ficaram prontos antes de ele existir (botão "Preparar original")."""
+    job_id, clip_id = job["id"], clip["id"]
+    # O mesmo trecho do vídeo pronto, mesmo que início e fim tenham sido editados depois
+    ref = clip.get("rendered") or clip
+    start, end = float(ref["start"]), float(ref["end"])
+    dest = WORK / f"{job_id}-{clip_id}-original"
+    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        src = fetch_section(job, start, end, dest)
+        original = save_original(job, clip, src, start, end, dest)
+        set_clip(job_id, clip_id, f"{job_id}/{clip_id} original -> done", original=original)
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+
+
 def render(job: dict, clip: dict) -> None:
     job_id, clip_id = job["id"], clip["id"]
     dest = WORK / f"{job_id}-{clip_id}"
@@ -1416,13 +1473,13 @@ def render(job: dict, clip: dict) -> None:
         start, end = float(clip["start"]), float(clip["end"])
         if end - start < 1:
             raise RuntimeError("O corte precisa ter pelo menos 1 segundo")
-        local = os.environ.get("SHORTS_LOCAL_VIDEO")
-        if local:
-            src = dest / "section.mp4"
-            subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", str(start), "-to", str(end),
-                            "-i", local, "-c:v", "libx264", "-c:a", "aac", str(src)], check=True)
-        else:
-            src = download_section(job["url"], start, end, dest)
+        src = fetch_section(job, start, end, dest)
+        # O original sai junto com o editado; se falhar, o editado continua e o site oferece tentar de novo
+        try:
+            original = save_original(job, clip, src, start, end, dest)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            original = {**(clip.get("original") or {}), "status": "error", "error": str(e)[:500], "run_url": RUN_URL}
         fmts = clip_formats(clip)
         cam = clip.get("cam") or job.get("cam")
         if clip.get("layout") == "cam" and not cam:
@@ -1446,12 +1503,7 @@ def render(job: dict, clip: dict) -> None:
             log(f"[render] {fmt} {out} {size / 1e6:.1f} MB")
             name = f"{job_id}-{clip_id}-{fmt.replace(':', 'x')}-{int(time.time())}.mp4"
             old_url = (old_files.get(fmt) or {}).get("url") or (clip.get("file_url") if fmt == "9:16" else None)
-            if PUSH:
-                url = upload_release_asset(out, name, old_url)
-            else:
-                keep = WORK / name
-                shutil.copy(out, keep)
-                url = str(keep)
+            url = publish_file(out, name, old_url)
             files[fmt] = {"url": url, "size": size}
             out.unlink(missing_ok=True)
         # Formatos que você desmarcou: o arquivo antigo sai da release
@@ -1468,7 +1520,7 @@ def render(job: dict, clip: dict) -> None:
             track = {"mode": clip.get("frame_mode"), "moves": sum(1 for a, b in zip(path, path[1:]) if abs(a[1] - b[1]) > 0.01),
                      "path": [[round(t, 2), round(center_to_offset(c, ref_win), 3)] for t, c in path]}
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
-                 file_url=url, file_size=size, files=files, file_format=main_fmt, track=track,
+                 file_url=url, file_size=size, files=files, file_format=main_fmt, original=original, track=track,
                  rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
                  rendered={**{k: clip.get(k) for k in RENDER_KEYS},
                            "cam": cam if clip.get("layout") == "cam" else None})
@@ -1584,6 +1636,23 @@ def main() -> int:
             failures += 1
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} -> error", status="error", step=None,
                      error=str(e)[:1500], run_url=RUN_URL)
+
+    # 1a) Preparar o original dos cortes prontos marcados no site
+    for job, clip in [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []
+                      if (c.get("original") or {}).get("status") == "pending" and due(c["original"])]:
+        if out_of_time() or yt_blocked:
+            break
+        try:
+            render_original(job, clip)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            if is_block(e, job):
+                yt_blocked = True
+                f = block_fields(clip["original"], e, "baixar o original")
+            else:
+                f = {"status": "error", "step": None, "error": str(e)[:1500], "run_url": RUN_URL}
+            failures += f.get("status") == "error"
+            set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} original não saiu", original={**clip["original"], **f})
 
     # 1b) Publicar como Reel no Facebook os cortes prontos marcados no site
     for job, clip in [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []

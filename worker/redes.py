@@ -689,7 +689,20 @@ def run_posts() -> None:
     cleanup(sync())
 
 
+def test_storage(work: Path) -> None:
+    """Confere o caminho do arquivo: guardar em refs/redes e ler pelo link público (a limpeza apaga depois)."""
+    f = work / "teste.txt"
+    f.write_text(now().isoformat())
+    url = raw_url({"sha": publish_files("teste", [f]), "file": f.name})
+    r = requests.get(url, timeout=30)
+    if not r.ok or r.text != f.read_text():
+        raise fail(r, "O arquivo de teste não abriu pelo link público")
+    log("[arquivos] guardar e ler pelo link público: ok")
+
+
 def test_connections() -> None:
+    with tempfile.TemporaryDirectory() as t:
+        test_storage(Path(t))
     res = {}
     for net in WHO:
         if not configured(net):

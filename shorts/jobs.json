@@ -659,7 +659,7 @@
         {
           "id": "c8",
           "start": 3865.5,
-          "end": 3886.0,
+          "end": 3886,
           "score": 72,
           "reasons": [
             "Pico de áudio",
@@ -710,7 +710,7 @@
         }
       ],
       "updated_at": "2026-12-14T15:37:40+00:00",
-      "transcribe_sec": 3272.0,
+      "transcribe_sec": 3272,
       "cam": {
         "x": 0.7344,
         "y": 0.5236,
@@ -1104,7 +1104,7 @@
         },
         {
           "id": "c3",
-          "start": 5920.0,
+          "start": 5920,
           "end": 5940,
           "score": 85,
           "reasons": [
@@ -1190,7 +1190,7 @@
         {
           "id": "c8",
           "start": 7150.9,
-          "end": 7170.0,
+          "end": 7170,
           "score": 80,
           "reasons": [
             "Pico de áudio",
@@ -1242,7 +1242,7 @@
         }
       ],
       "updated_at": "2026-12-14T15:47:56+00:00",
-      "transcribe_sec": 3516.0,
+      "transcribe_sec": 3516,
       "cam": {
         "x": 0.8289,
         "y": 0.5528,
@@ -1774,7 +1774,7 @@
         }
       ],
       "updated_at": "2026-12-14T16:03:22+00:00",
-      "transcribe_sec": 3328.0,
+      "transcribe_sec": 3328,
       "cam": {
         "x": 0.8305,
         "y": 0.3667,
@@ -2712,7 +2712,7 @@
         {
           "id": "c4",
           "start": 7886,
-          "end": 7906.0,
+          "end": 7906,
           "score": 79,
           "reasons": [
             "Pico de áudio",
@@ -2761,8 +2761,8 @@
         },
         {
           "id": "c7",
-          "start": 6009.0,
-          "end": 6029.0,
+          "start": 6009,
+          "end": 6029,
           "score": 76,
           "reasons": [
             "Pico de áudio"
@@ -2829,7 +2829,7 @@
         }
       ],
       "updated_at": "2026-12-14T16:21:54+00:00",
-      "transcribe_sec": 3368.0,
+      "transcribe_sec": 3368,
       "cam": {
         "x": 0.8289,
         "y": 0.5472,
@@ -3359,7 +3359,7 @@
         }
       ],
       "updated_at": "2026-12-14T16:31:53+00:00",
-      "transcribe_sec": 3416.0,
+      "transcribe_sec": 3416,
       "cam": {
         "x": 0.7508,
         "y": 0.5389,
@@ -3721,7 +3721,7 @@
         {
           "id": "c1",
           "start": 433.5,
-          "end": 458.0,
+          "end": 458,
           "score": 81,
           "reasons": [
             "Pico de áudio",
@@ -3771,7 +3771,7 @@
         {
           "id": "c4",
           "start": 5444.7,
-          "end": 5467.0,
+          "end": 5467,
           "score": 78,
           "reasons": [
             "Pico de áudio",
@@ -3819,7 +3819,7 @@
         },
         {
           "id": "c7",
-          "start": 5721.0,
+          "start": 5721,
           "end": 5744.3,
           "score": 75,
           "reasons": [
@@ -3887,7 +3887,7 @@
         }
       ],
       "updated_at": "2026-12-18T01:10:10+00:00",
-      "transcribe_sec": 3162.0,
+      "transcribe_sec": 3162,
       "cam": {
         "x": 0.7398,
         "y": 0.35,
@@ -4300,7 +4300,7 @@
         {
           "id": "c4",
           "start": 7409.8,
-          "end": 7436.0,
+          "end": 7436,
           "score": 81,
           "reasons": [
             "Pico de áudio",
@@ -4419,7 +4419,7 @@
         }
       ],
       "updated_at": "2026-12-22T21:57:21+00:00",
-      "transcribe_sec": 3378.0,
+      "transcribe_sec": 3378,
       "cam": {
         "x": 0.8289,
         "y": 0.5528,
@@ -4847,7 +4847,7 @@
         },
         {
           "id": "c5",
-          "start": 10135.0,
+          "start": 10135,
           "end": 10161.8,
           "score": 77,
           "reasons": [
@@ -4880,7 +4880,7 @@
         },
         {
           "id": "c7",
-          "start": 2299.0,
+          "start": 2299,
           "end": 2318.1,
           "score": 76,
           "reasons": [
@@ -4949,7 +4949,7 @@
         }
       ],
       "updated_at": "2026-12-22T22:04:03+00:00",
-      "transcribe_sec": 3446.0,
+      "transcribe_sec": 3446,
       "cam": null,
       "cam_auto": null,
       "cam_status": "none",
@@ -5285,7 +5285,7 @@
         {
           "id": "c1",
           "start": 9992.1,
-          "end": 10017.0,
+          "end": 10017,
           "score": 83,
           "reasons": [
             "Pico de áudio",
@@ -5352,7 +5352,7 @@
         },
         {
           "id": "c5",
-          "start": 3415.0,
+          "start": 3415,
           "end": 3439.6,
           "score": 77,
           "reasons": [
@@ -5454,7 +5454,7 @@
         }
       ],
       "updated_at": "2026-12-22T22:11:37+00:00",
-      "transcribe_sec": 3372.0,
+      "transcribe_sec": 3372,
       "cam": {
         "x": 0.7055,
         "y": 0.7681,
@@ -5825,7 +5825,7 @@
           ],
           "text": "pra dizer se ele tem condições de sustentar sem prêmio de campeonato, mas eu acho que ele tem condições. Pra falar a verdade ele já deve ter bancado grana pra caramba do Warcraft 3, só aquele, aquela de um enreque que ele pegou lá, foram 50 mil dólares mano. A maior diferença entre jogadores orientais ou incidentais, os caras sabem muito mais de tudo do arcrash. Quando atacar, porque atacar, como neutralizar, como fazer rota, na parte teórica do arcrash",
           "title": "condições. Pra falar a verdade ele já deve ter bancado grana pra caramba do Warcraft 3, só",
-          "status": "suggested",
+          "status": "rejected",
           "layout": "cam",
           "crop_x": 0.5,
           "subs": true
@@ -5865,7 +5865,7 @@
         },
         {
           "id": "c4",
-          "start": 15880.0,
+          "start": 15880,
           "end": 15899.9,
           "score": 81,
           "reasons": [
@@ -5985,7 +5985,7 @@
         }
       ],
       "updated_at": "2026-12-22T22:18:38+00:00",
-      "transcribe_sec": 3412.0,
+      "transcribe_sec": 3412,
       "cam": {
         "x": 0.7047,
         "y": 0.7833,

@@ -162,7 +162,7 @@
     {
       "id": "my3ixp40xs3f",
       "url": "https://www.youtube.com/watch?v=w2N-3H683Mo",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-25T21:50:13.344Z",
       "title": "【魔兽争霸3】COPA FOCS, Happy (Gilgamesh) vs. Mogu (Ishida) | WC3 Fight of Characters",
@@ -187,9 +187,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T21:51:21+00:00",
+      "updated_at": "2026-12-25T21:51:26+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "w2N-3H683Mo",
         "title": "WARCRAFT 3: COPA FOCS, Happy (Gilgamesh) vs. Mogu (Ishida) | WC3 Fight of Characters",
@@ -226,7 +226,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20230509"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51853148639"
     },
     {
       "id": "my3iya9nu55s",

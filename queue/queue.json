@@ -11105,7 +11105,7 @@
     {
       "id": "my2dwegdfa3z",
       "url": "https://www.youtube.com/watch?v=aQ9JkwIarc0",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-25T02:41:28.621Z",
       "title": "【神话时代】GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
@@ -11131,9 +11131,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-25T02:50:21+00:00",
+      "updated_at": "2026-12-25T02:50:22+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "aQ9JkwIarc0",
         "title": "AGE OF MYTHOLOGY RETOLD: GAMEPLAY CAMPANHA, O INÍCIO! AOM remake em português PT-BR",
@@ -11166,7 +11166,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20240827"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51711665210"
     }
   ]
 }

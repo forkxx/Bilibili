@@ -1064,7 +1064,8 @@ async function sendToQueue(key) {
     for (let attempt = 0; attempt < 6; attempt++) {
       let q = { items: [] }, sha = "";
       try {
-        const f = await gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+        const [f, sent] = await Promise.all([gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}&t=${Date.now()}`), readSent(gh, BRANCH)]);
+        if (sent.data.items.some((i) => i.file_url === out.url)) throw new Error("Esse vídeo já foi enviado para a Bilibili.");
         q = JSON.parse(f.content ? b64decodeUtf8(f.content) : b64decodeUtf8((await gh(`/git/blobs/${f.sha}`)).content));
         sha = f.sha;
       } catch (e) { if (e.status !== 404) throw e; }

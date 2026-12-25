@@ -1,4 +1,4 @@
-"""Processa a fila em queue/queue.json.
+"""Processa a fila em queue/queue.json (os enviados já resolvidos ficam em queue/sent.json).
 
 Etapas por item (campo "status"):
   new        -> busca informações no YouTube (título, descrição, tags, thumb) -> draft
@@ -30,11 +30,10 @@ from pathlib import Path
 
 import game_prefix
 import notify
+import queue_store
 from watchdog import Stalled, YdlLogger, beat, run_watched
 
 ROOT = Path(__file__).resolve().parent.parent
-QUEUE_REL = "queue/queue.json"
-QUEUE_PATH = ROOT / QUEUE_REL
 CATALOG_REL = "queue/catalog.json"
 CATALOG_PATH = ROOT / CATALOG_REL
 # Quantos vídeos listar por aba de canal/playlist no "Catálogo antigo"
@@ -102,13 +101,12 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 
 def load_queue() -> dict:
-    data = json.loads(QUEUE_PATH.read_text("utf-8"))
-    data.setdefault("items", [])
-    return data
+    """A fila inteira: o que falta (queue.json) e os enviados (sent.json)."""
+    return queue_store.load(ROOT)
 
 
 def write_queue(data: dict) -> None:
-    QUEUE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    queue_store.write(data, ROOT)
 
 
 def sync_queue() -> None:
@@ -150,7 +148,7 @@ def update_item(item_id: str, expect: tuple[str, ...] | None = None, **fields) -
         write_queue(data)
         if not push:
             return item
-        git("add", QUEUE_REL)
+        git("add", queue_store.QUEUE_REL, queue_store.SENT_REL)
         if git("diff", "--cached", "--quiet", check=False).returncode == 0:
             return item
         git("commit", "--quiet", "-m", f"fila: {item_id} -> {item.get('status')}")

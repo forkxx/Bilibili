@@ -225,11 +225,35 @@ async function gh(path, opts = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+/** A fila inteira, juntando o que falta (queue.json) e os enviados (sent.json). `live` e `sent` = o que está em cada arquivo. */
 async function fetchQueue() {
-  const data = await gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}&t=${Date.now()}`);
-  const q = JSON.parse(b64decodeUtf8(data.content));
-  q.items ||= [];
-  return { q, sha: data.sha };
+  const [data, sent] = await Promise.all([gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}&t=${Date.now()}`), readSent(gh, BRANCH)]);
+  const live = JSON.parse(b64decodeUtf8(data.content));
+  live.items ||= [];
+  state.sizes = { fila: data.size || 0, enviados: sent.size };
+  return { q: joinQueue(live, sent.data), sha: data.sha, live, sent: sent.data };
+}
+
+/** O enviado voltou a dar trabalho (enviar de novo, conferir a análise, outra plataforma): sai de sent.json. */
+const needsWork = (i) => i.status !== "done" || !!i.review?.recheck || Object.values(i.targets || {}).some((t) => ["pending", "uploading"].includes(t?.status));
+
+/** Grava em sent.json só o que mudou nele, sobre a versão mais nova. */
+async function saveSent(set, drop, message) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, sha } = await readSent(gh, BRANCH);
+    if (!sha) return;
+    const items = data.items.filter((i) => !drop.has(i.id)).map((i) => set.get(i.id) || i);
+    if (same(items, data.items)) return;
+    try {
+      await gh(`/contents/${SENT_PATH}`, { method: "PUT", body: JSON.stringify({ message: message.replace(SKIP_RX, "") + NO_RUN, branch: BRANCH, sha,
+        content: b64encodeUtf8(JSON.stringify({ ...data, items }, null, 2) + "\n") }) });
+      return;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
+  }
+  throw new Error("Conflito ao salvar os enviados. Tente de novo.");
 }
 
 const outbox = makeOutbox("fila"); // mudanças feitas sem internet
@@ -285,20 +309,30 @@ async function flushOutbox() {
 /** Lê a fila mais recente, aplica `fn` e grava. Repete em caso de conflito. */
 async function mutateQueueNow(fn, message, onSaved) {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const { q, sha } = await fetchQueue();
+    const { q, sha, live, sent } = await fetchQueue();
+    const was = JSON.stringify(live);
+    const liveIds = new Set(live.items.map((i) => i.id));
+    const old = new Map(sent.items.filter((i) => !liveIds.has(i.id)).map((i) => [i.id, JSON.stringify(i)])); // só em sent.json
     fn(q);
+    // Quem só existe em sent.json continua lá, a não ser que volte a dar trabalho
+    const stays = (i) => old.has(i.id) && !needsWork(i);
+    const rest = { ...q, items: q.items.filter((i) => !stays(i)) };
+    const kept = q.items.filter(stays), keptIds = new Set(kept.map((i) => i.id));
+    const set = new Map(kept.filter((i) => JSON.stringify(i) !== old.get(i.id)).map((i) => [i.id, i]));
+    const all = new Set(q.items.map((i) => i.id));
+    const drop = new Set(sent.items.map((i) => i.id).filter((id) => (old.has(id) ? !keptIds.has(id) : !all.has(id))));
+    const onlySent = (set.size || drop.size) && JSON.stringify(rest) === was;
     try {
-      const res = await gh(`/contents/${QUEUE_PATH}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          message,
-          branch: BRANCH,
-          sha,
-          content: b64encodeUtf8(JSON.stringify(q, null, 2) + "\n"),
-        }),
-      });
+      // A fila primeiro: se parar no meio, o vídeo fica nos dois arquivos (vale o da fila), nunca em nenhum
+      if (!onlySent) {
+        const res = await gh(`/contents/${QUEUE_PATH}`, {
+          method: "PUT",
+          body: JSON.stringify({ message, branch: BRANCH, sha, content: b64encodeUtf8(JSON.stringify(rest, null, 2) + "\n") }),
+        });
+        state.sha = res.content.sha;
+      }
+      if (set.size || drop.size) await saveSent(set, drop, message);
       state.raw = q;
-      state.sha = res.content.sha;
       onSaved?.();
       state.queue = withPending(q);
       render();
@@ -2696,6 +2730,11 @@ function healthRows() {
       rows.push({ name: "Download do YouTube", lvl: "warn", text: `O YouTube recusou o download ${fmtAgo(blockAt)}. Costuma passar sozinho; se repetir, renove o secret YOUTUBE_COOKIES.`, act: secrets });
     } else if (okAt) rows.push({ name: "Download do YouTube", lvl: "ok", text: `Download aceito ${fmtAgo(okAt)}` });
     else rows.push({ name: "Download do YouTube", lvl: "info", text: "Ainda não houve download para conferir." });
+  }
+  // Arquivos da fila: o GitHub só devolve o conteúdo direto até 1 MB; acima disso cada leitura fica mais lenta
+  {
+    const kb = Math.round(Math.max(state.sizes?.fila || 0, state.sizes?.enviados || 0) / 1024);
+    if (kb > 5000) rows.push({ name: "Tamanho da fila", lvl: "warn", text: `Um dos arquivos da fila já tem ${(kb / 1024).toFixed(1).replace(".", ",")} MB e o site vai ficando lento. Tire da lista os enviados mais antigos.` });
   }
   // Execuções automáticas
   {

@@ -323,15 +323,21 @@ async function share() {
 }
 
 // ------------------------------------------------------------------ fila (opcional, precisa do token)
+/** Um arquivo JSON do repositório. */
+async function ghJson(path) {
+  const res = await fetch(`https://api.github.com/repos/${state.repo}/contents/${path}?ref=${BRANCH}`, {
+    cache: "no-store",
+    headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${state.token}`, "X-GitHub-Api-Version": "2022-11-28" },
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  return res.json();
+}
+
 async function loadQueue() {
   if (!state.repo || !state.token) return;
   try {
-    const res = await fetch(`https://api.github.com/repos/${state.repo}/contents/${QUEUE_PATH}?ref=${BRANCH}`, {
-      cache: "no-store",
-      headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${state.token}`, "X-GitHub-Api-Version": "2022-11-28" },
-    });
-    if (!res.ok) return;
-    const items = (await res.json()).items || [];
+    const [q, sent] = await Promise.all([ghJson(QUEUE_PATH), ghJson("queue/sent.json").catch(() => null)]);
+    const items = joinQueue({ items: q?.items || [] }, sent).items;
     const seen = new Set();
     $("#st-queue").innerHTML = [...items].reverse().filter((i) => youtubeId(i.url || "") && !seen.has(i.url) && seen.add(i.url))
       .map((i) => `<option value="${uiEsc(i.url)}">${uiEsc(i.yt?.title || i.title || i.url)}</option>`).join("");

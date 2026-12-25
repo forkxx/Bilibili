@@ -161,6 +161,8 @@ const ERROR_RULES = [
   [/GitHub 401|Bad credentials/i, "O token do GitHub não vale mais", "Abra Configurar e cole um token novo."],
   [/GitHub 403|Resource not accessible/i, "O token do GitHub não tem permissão",
     "O token precisa de Contents e Actions com leitura e escrita neste repositório."],
+  [/GitHub 5\d\d/i, "O GitHub não respondeu direito", "Costuma ser passageiro. Espere um instante e tente de novo."],
+  [/GitHub 409|GitHub 422|Conflito ao/i, "Outra gravação aconteceu ao mesmo tempo", "Tente de novo: a versão mais nova é lida antes de gravar."],
   [/GitHub 404/i, "Repositório não encontrado", "Confira o nome do repositório em Configurar e se o token tem acesso a ele."],
 ];
 
@@ -208,6 +210,17 @@ function cacheClear() {
 const GH_STORE = "vitrine-dados"; // sw.js não apaga este cache quando a versão do site muda
 const ghKept = new Map(); // endereço -> { etag, body }
 
+/** Arquivo de mais de 1 MB: o GitHub responde sem o conteúdo ("encoding": "none"). Busca o conteúdo à parte e completa. */
+async function wholeFile(url, opts, body) {
+  if (!/"encoding":\s*"none"/.test(body)) return body;
+  let f;
+  try { f = JSON.parse(body); } catch (_) { return body; }
+  if (f?.encoding !== "none" || !f.sha) return body;
+  const r = await fetch(url.replace(/\/contents\/.*$/, `/git/blobs/${f.sha}`), opts);
+  if (!r.ok) return body;
+  return JSON.stringify({ ...f, content: (await r.json()).content, encoding: "base64" });
+}
+
 async function ghFetch(url, opts = {}) {
   const get = !opts.method || opts.method === "GET";
   if (!get || !url.includes("/contents/")) return fetch(url, opts);
@@ -224,14 +237,38 @@ async function ghFetch(url, opts = {}) {
     ghKept.set(key, kept);
     return new Response(kept.body, { status: 200 });
   }
-  const etag = res.ok && res.headers.get("ETag");
-  if (!etag) return res;
-  const body = await res.text();
+  if (!res.ok) return res;
+  const etag = res.headers.get("ETag");
+  const body = await wholeFile(url, opts, await res.text());
+  if (!etag) return new Response(body, { status: 200 });
   ghKept.set(key, { etag, body });
   try {
     caches.open(GH_STORE).then((c) => c.put(key.replace("#", "%23"), new Response(body, { headers: { "x-etag": etag } }))).catch(() => {});
   } catch (_) { /* sem cache neste navegador: fica só na memória */ }
   return new Response(body, { status: 200 });
+}
+
+// ------------------------------------------------------------------ a fila, em dois arquivos
+// queue/queue.json tem o que ainda dá trabalho (leve: é o que o site grava a cada ação) e queue/sent.json os enviados
+// já resolvidos, que só mudam quando mais um termina (o worker passa de um para o outro: worker/queue_store.py).
+const SENT_PATH = "queue/sent.json";
+/** Junta os dois. Se um vídeo estiver nos dois (uma gravação que parou no meio), vale o da fila. */
+function joinQueue(q, sent) {
+  const ids = new Set(q.items.map((i) => i.id));
+  return { ...q, items: [...(sent?.items || []).filter((i) => !ids.has(i.id)), ...q.items] };
+}
+/** Os enviados, lidos com o `gh` da página. Sem o arquivo ainda: lista vazia. */
+async function readSent(gh, branch) {
+  try {
+    const f = await gh(`/contents/${SENT_PATH}?ref=${branch}`);
+    const bin = Uint8Array.from(atob(f.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bin));
+    data.items ||= [];
+    return { data, sha: f.sha, size: f.size || bin.length };
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    return { data: { items: [] }, sha: null, size: 0 };
+  }
 }
 
 // ------------------------------------------------------------------ mudanças feitas sem internet

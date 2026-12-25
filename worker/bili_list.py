@@ -32,11 +32,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import game_prefix
+import queue_store
 
 ROOT = Path(__file__).resolve().parent.parent
 LIST_REL = "data/bilibili.json"
 LIST_PATH = ROOT / LIST_REL
-QUEUE_PATH = ROOT / "queue" / "queue.json"
 BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 TITLE_MAX = 80
@@ -129,7 +129,7 @@ def needs_refresh(old: dict) -> str:
     if now() - checked > MAX_AGE:
         return f"mais de {MAX_AGE.total_seconds() / 3600:g}h"
     try:
-        items = json.loads(QUEUE_PATH.read_text("utf-8")).get("items", [])
+        items = queue_store.load(ROOT)["items"]
     except (OSError, ValueError):
         items = []
     if any((parse_dt(i.get("created_at")) or checked) > checked for i in items):

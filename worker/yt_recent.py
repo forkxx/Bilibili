@@ -36,10 +36,11 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import queue_store
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_REL = "data/youtube.json"
 DATA_PATH = ROOT / DATA_REL
-QUEUE_PATH = ROOT / "queue" / "queue.json"
 BRANCH = os.environ.get("BRANCH", "main")
 PUSH = os.environ.get("NO_PUSH") != "1"
 MAX_AGE = timedelta(hours=float(os.environ.get("YT_RECENT_HOURS", "6")))
@@ -75,7 +76,7 @@ def channel_id(old: dict) -> str:
             return m.group(0)
         log(f"[youtube] YOUTUBE_CHANNEL_ID não parece um ID de canal (UC...): {env!r}")
     try:
-        items = json.loads(QUEUE_PATH.read_text("utf-8")).get("items", [])
+        items = queue_store.load(ROOT)["items"]
     except (OSError, ValueError):
         items = []
     seen = collections.Counter()

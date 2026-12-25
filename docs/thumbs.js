@@ -134,8 +134,8 @@ async function repoImg(path, version) {
 // ------------------------------------------------------------------ escolher a thumb
 async function loadQueue() {
   try {
-    const f = await gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}`);
-    const items = JSON.parse(b64decodeUtf8(f.content)).items || [];
+    const [f, sent] = await Promise.all([gh(`/contents/${QUEUE_PATH}?ref=${BRANCH}`), readSent(gh, BRANCH)]);
+    const items = joinQueue({ items: JSON.parse(b64decodeUtf8(f.content)).items || [] }, sent.data).items;
     $("#th-queue").innerHTML = [...items].reverse()
       .map((i) => `<option value="${esc(i.url)}">${esc(i.yt?.title || i.title || i.url)}</option>`).join("");
   } catch (_) { /* sem fila */ }

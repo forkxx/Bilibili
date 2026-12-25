@@ -1,7 +1,23 @@
 {
- "checked_at": "2026-12-25T21:50:51+00:00",
- "count": 198,
+ "checked_at": "2026-12-25T21:56:50+00:00",
+ "count": 200,
  "videos": [
+  {
+   "bv": "BV1faSGzkEZx",
+   "title": "【魔兽争霸3】FoCus (Orcs) vs. Colorful (Elfos) | W3Champions Season 10 J3",
+   "n": "focusorcsvscolorfulelfosw3championsse",
+   "yt": [],
+   "ctime": 1798235774,
+   "duration": null
+  },
+  {
+   "bv": "BV1FaSGzCEh2",
+   "title": "【魔兽争霸3】COPA FOCS, Happy (Gilgamesh) vs. Mogu (Ishida) | WC3 Fight of Characters",
+   "n": "copafocshappygilgameshvsmoguishidaw",
+   "yt": [],
+   "ctime": 1798235682,
+   "duration": 1529
+  },
   {
    "bv": "BV1zMS3zgEoh",
    "title": "【魔兽争霸3】PaTo (Elfos) vs. Chaemiko (Humanos) | WC3 Tennisi Zug-Zug Grupos",

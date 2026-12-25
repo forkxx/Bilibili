@@ -2720,11 +2720,15 @@
           ],
           "text": "7 Claravista, Paladino Renegado, um novo herói do Orcash 3, lançado esse ano? Depois de 20 e poucos anos com um jogo morto, a Blizzard falou. Toma! Toma! Cala a boca, Max! Forcão, nunca mais reclame que eu não lanço nada para o jogo. Toma! a lançar um herói. Eu acho que o James está desconfiado numa expansão, eu não sei como",
           "title": "Toma! Toma! Cala a boca, Max!",
-          "status": "suggested",
+          "status": "approved",
           "layout": "cam",
           "crop_x": 0.5,
           "subs": true,
-          "saved_at": "2026-12-25T06:28:28.873Z"
+          "saved_at": "2026-12-25T06:28:28.873Z",
+          "error": null,
+          "step": null,
+          "next_try_at": null,
+          "yt_blocks": 0
         },
         {
           "id": "c5",
@@ -3747,11 +3751,15 @@
           ],
           "text": "Sério vai ser melhor de cinco. Eu mostro aí os pixipãs do intervalo, a situação da tabela também. Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra tocar isso aqui! Eu toquei a música errada, Goku, muito desculpa! Não vou zicar, não vou zicar ele. Goku é inzicável. vamos lá rapaziada vamos lá com isso assim não vai não vai vai dar tudo certo confia",
           "title": "Vamos lá torcer para o nosso grande... Toquei a música errada, Goku! Foi mal! Era pra toca",
-          "status": "suggested",
+          "status": "approved",
           "layout": "cam",
           "crop_x": 0.5,
           "subs": true,
-          "saved_at": "2026-12-25T06:24:24.982Z"
+          "saved_at": "2026-12-25T06:24:24.982Z",
+          "error": null,
+          "step": null,
+          "next_try_at": null,
+          "yt_blocks": 0
         },
         {
           "id": "c3",
@@ -4826,11 +4834,15 @@
           ],
           "text": "eu já vai vencer e eu entendo vender sei lá o itensiclone a vender poção 15 Nossa, veio o Paladino. Tobias? Paladino, Tobias! Salve, Paladino, Tobias!",
           "title": "Nossa, veio o Paladino. Tobias? Paladino, Tobias! Salve, Paladino, Tobias!",
-          "status": "suggested",
+          "status": "approved",
           "layout": "crop",
           "crop_x": 0.5,
           "subs": true,
-          "saved_at": "2026-12-25T06:21:59.045Z"
+          "saved_at": "2026-12-25T06:21:59.045Z",
+          "error": null,
+          "step": null,
+          "next_try_at": null,
+          "yt_blocks": 0
         },
         {
           "id": "c4",

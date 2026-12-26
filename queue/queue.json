@@ -127,7 +127,7 @@
     {
       "id": "my3iya9nu55s",
       "url": "https://www.youtube.com/watch?v=qx5i1-D1h2U",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-25T21:50:40.763Z",
       "title": "【魔兽争霸3】Happy (Mortos-Vivos) vs. Soin (Orcs) | BetBoom WC3 Season 2 Grupo B",
@@ -152,9 +152,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-26T06:54:55+00:00",
+      "updated_at": "2026-12-26T06:56:17+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "qx5i1-D1h2U",
         "title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. Soin (Orcs) | BetBoom WC3 Season 2 Grupo B Losers",
@@ -199,7 +199,18 @@
         "channel": "Forkxx",
         "upload_date": "20241007"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51911800631"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51911800631",
+      "uploaded_at": "2026-12-26T06:56:17+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 76,
+        "upload": 81
+      }
     },
     {
       "id": "my3iyh5yh9h5",

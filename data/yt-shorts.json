@@ -1,10 +1,19 @@
 {
- "checked_at": "2026-12-25T16:36:31+00:00",
+ "checked_at": "2026-12-26T15:42:47+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "source": "yt-dlp",
- "total": 258,
+ "total": 259,
  "videos": [
+  {
+   "id": "Bx0JLrlpCQg",
+   "title": "FOI MAL GOKU 🤣🤣",
+   "published": "2026-12-25T21:24:56+00:00",
+   "duration": 33,
+   "views": 0,
+   "likes": 14,
+   "sent": false
+  },
   {
    "id": "UExT5FHDRKE",
    "title": "RTS NO BRASIL EM 1 MINUTO 🤯🇧🇷",
@@ -3616,6 +3625,11 @@
    "published": "2026-12-24T20:43:18+00:00",
    "duration": 60,
    "likes": 24
+  },
+  "Bx0JLrlpCQg": {
+   "published": "2026-12-25T21:24:56+00:00",
+   "duration": 33,
+   "likes": 14
   }
  }
 }

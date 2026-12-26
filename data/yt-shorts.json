@@ -1,10 +1,19 @@
 {
- "checked_at": "2026-12-26T15:42:47+00:00",
+ "checked_at": "2026-12-26T23:35:10+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "source": "yt-dlp",
- "total": 259,
+ "total": 260,
  "videos": [
+  {
+   "id": "_tjGNvrHex4",
+   "title": "DOTA DA PRÉ-HISTÓRIA 🤯",
+   "published": "2026-12-26T23:10:13+00:00",
+   "duration": 60,
+   "views": 0,
+   "likes": 3,
+   "sent": false
+  },
   {
    "id": "Bx0JLrlpCQg",
    "title": "FOI MAL GOKU 🤣🤣",
@@ -3630,6 +3639,11 @@
    "published": "2026-12-25T21:24:56+00:00",
    "duration": 33,
    "likes": 14
+  },
+  "_tjGNvrHex4": {
+   "published": "2026-12-26T23:10:13+00:00",
+   "duration": 60,
+   "likes": 3
   }
  }
 }

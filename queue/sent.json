@@ -11794,6 +11794,93 @@
         "recheck": false,
         "changed_at": "2026-12-25T22:38:09+00:00"
       }
+    },
+    {
+      "id": "my3iw5gsk0yz",
+      "url": "https://www.youtube.com/watch?v=WbJS82EqzQI",
+      "status": "done",
+      "auto_approve": true,
+      "created_at": "2026-12-25T21:49:01.228Z",
+      "title": "【帝国时代2】Goku vs. Nervkeks | AOE2 TTL 6: Bronze League",
+      "desc": "【帝国时代2】Goku vs. Nervkeks | AOE2 TTL 6: Bronze League",
+      "tags": [
+        "Age of Empires 2",
+        "AOE2",
+        "RTS",
+        "AOE",
+        "Age of Empires",
+        "PC",
+        "Games"
+      ],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null,
+      "full_title": "AGE OF EMPIRES 2: Goku vs. Nervkeks | AOE2 TTL 6: Bronze League",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-26T01:25:25+00:00",
+      "error": null,
+      "step": null,
+      "yt_blocks": 0,
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51857858791",
+      "next_try_at": null,
+      "yt": {
+        "id": "WbJS82EqzQI",
+        "title": "AGE OF EMPIRES 2: Goku vs. Nervkeks | AOE2 TTL 6: Bronze League",
+        "description": "AGE OF EMPIRES 2: Goku vs. Nervkeks | AOE2 TTL 6: Bronze League\n\n---\nAcompanhe os grupos e redes!\nTwitch: https://www.twitch.tv/forkxx\nSeja membro do canal: https://www.youtube.com/channel/UC1jG6PqikmZL1k1rgPkJApQ/join\nKick: https://kick.com/forkxx\nTwitter: https://twitter.com/forkxx\nInstagram: https://www.instagram.com/forkxx_/\nTikTok: https://www.tiktok.com/@forkxx\nMais redes aqui: https://linktr.ee/forkxx\nGrupo do Facebook: https://www.facebook.com/groups/1103861329657965/\nGrupo do Discord: https://discord.gg/4ZtRqkJ",
+        "tags": [
+          "age of empires 2",
+          "age of empires ii",
+          "age of empires 2 definitive",
+          "aoe2",
+          "forkxx",
+          "age of empires 2 pt br",
+          "age 2 br",
+          "age of empires",
+          "aoe 2",
+          "aoe 2 the garrison",
+          "dogao",
+          "kingstone",
+          "age of empires dogao",
+          "aoe2 dogao",
+          "age of empires 2 dogao",
+          "age of empires 2 gabi",
+          "aoe2 gabi"
+        ],
+        "thumbnail": "https://i.ytimg.com/vi/WbJS82EqzQI/maxresdefault.jpg",
+        "duration": 5296,
+        "height": 1080,
+        "width": 1920,
+        "channel": "Forkxx",
+        "upload_date": "20261225"
+      },
+      "uploaded_at": "2026-12-25T22:37:59+00:00",
+      "bvid": "BV1ugSGzZEbY",
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 202,
+        "upload": 130
+      },
+      "review": {
+        "kind": "live",
+        "label": "No ar",
+        "code": 0,
+        "reason": null,
+        "state_desc": "开放浏览",
+        "aid": 117849339200583,
+        "checked_at": "2026-12-26T01:25:25+00:00",
+        "recheck": false,
+        "changed_at": "2026-12-26T01:25:25+00:00"
+      }
     }
   ]
 }

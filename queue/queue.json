@@ -127,17 +127,33 @@
     {
       "id": "my4yxldb7vam",
       "url": "https://www.youtube.com/watch?v=PAZ5cSO3BQA",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-26T22:05:48.527Z",
-      "title": "【魔兽争霸3】Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed",
-      "desc": "【魔兽争霸3】Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed",
-      "tags": [],
+      "title": "【魔兽争霸3】Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027",
+      "desc": "【魔兽争霸3】Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 ",
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "full_title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed Qualifier"
+      "full_title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-26T22:06:02.412Z",
+      "error": null,
+      "step": null
     }
   ]
 }

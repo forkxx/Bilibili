@@ -47,7 +47,7 @@
     {
       "id": "my3iwy3e7gch",
       "url": "https://www.youtube.com/watch?v=pIBFzCRX7UM",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-25T21:49:38.330Z",
       "title": "【魔兽争霸3】Happy (Aleatório) vs. Hitman (Orcs) | Back2Warcraft Weekly #24 Finals J4",
@@ -72,9 +72,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-26T22:47:35+00:00",
+      "updated_at": "2026-12-26T22:47:47+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "pIBFzCRX7UM",
         "title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Hitman (Orcs) | Back2Warcraft Weekly #24 Finals J4",
@@ -116,7 +116,18 @@
         "channel": "Forkxx",
         "upload_date": "20220720"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52020181343"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52020181343",
+      "uploaded_at": "2026-12-26T22:47:47+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 24,
+        "upload": 11
+      }
     },
     {
       "id": "my3ix6q6due9",

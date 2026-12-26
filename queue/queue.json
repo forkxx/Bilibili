@@ -159,7 +159,7 @@
     {
       "id": "my3qrd4fnrjp",
       "url": "https://www.youtube.com/watch?v=eWQTj3ySRAI",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-26T01:29:14.799Z",
       "title": "【魔兽争霸3】Jens (Elfos) vs. Foggy (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -183,9 +183,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-26T01:31:29+00:00",
+      "updated_at": "2026-12-26T01:32:15+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "eWQTj3ySRAI",
         "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Foggy (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
@@ -220,7 +220,18 @@
         "channel": "Forkxx",
         "upload_date": "20261225"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51877676951"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/51877676951",
+      "uploaded_at": "2026-12-26T01:32:15+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 75,
+        "upload": 44
+      }
     }
   ]
 }

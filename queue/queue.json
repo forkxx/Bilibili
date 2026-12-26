@@ -63,18 +63,34 @@
     {
       "id": "my3ix3idayun",
       "url": "https://www.youtube.com/watch?v=Qvma3u3m2Os",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-25T21:49:45.349Z",
       "title": "【魔兽争霸3】PaTo e Starbuck vs. Soin e Lawliet | WC3 2v2 Friend Cup Final Winners",
       "desc": "【魔兽争霸3】PaTo e Starbuck vs. Soin e Lawliet | WC3 2v2 Friend Cup Final Winners",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: PaTo e Starbuck vs. Soin e Lawliet | WC3 2v2 Friend Cup Final Winners",
-      "dur": 1958
+      "dur": 1958,
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-26T15:10:45.135Z",
+      "error": null,
+      "step": null
     },
     {
       "id": "my3ix6q6due9",

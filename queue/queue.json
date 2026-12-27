@@ -111,7 +111,7 @@
     {
       "id": "my533h3rkfi2",
       "url": "https://www.youtube.com/watch?v=_tjGNvrHex4",
-      "status": "uploading",
+      "status": "done",
       "auto_approve": true,
       "created_at": "2026-12-27T00:02:21.399Z",
       "title": "【DOTA】OLD SCHOOL DOTA 🤯",
@@ -137,9 +137,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-27T00:05:32+00:00",
+      "updated_at": "2026-12-27T00:05:45+00:00",
       "error": null,
-      "step": "enviando para a Bilibili",
+      "step": null,
       "yt": {
         "id": "_tjGNvrHex4",
         "title": "DOTA DA PRÉ-HISTÓRIA 🤯",
@@ -178,7 +178,18 @@
         "channel": "Forkxx",
         "upload_date": "20261226"
       },
-      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52028928606"
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52028928606",
+      "uploaded_at": "2026-12-27T00:05:45+00:00",
+      "bvid": null,
+      "scheduled_dtime": null,
+      "force_reupload": false,
+      "stale_retries": null,
+      "resumed": null,
+      "cached_bytes": null,
+      "took": {
+        "download": 28,
+        "upload": 10
+      }
     }
   ]
 }

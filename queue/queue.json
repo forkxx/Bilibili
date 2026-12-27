@@ -111,19 +111,35 @@
     {
       "id": "my533h3rkfi2",
       "url": "https://www.youtube.com/watch?v=_tjGNvrHex4",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-27T00:02:21.399Z",
-      "title": "DOTA DA PRÉ-HISTÓRIA 🤯",
-      "desc": "DOTA DA PRÉ-HISTÓRIA 🤯",
-      "tags": [],
-      "tid": 171,
+      "title": "【DOTA】OLD SCHOOL DOTA 🤯",
+      "desc": "【DOTA】OLD SCHOOL DOTA 🤯",
+      "tags": [
+        "DotA",
+        "DotA 1",
+        "Warcraft 3",
+        "WC3",
+        "Pc",
+        "Games"
+      ],
+      "tid": 65,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
       "full_title": "DOTA DA PRÉ-HISTÓRIA 🤯",
       "dur": 60,
-      "kind": "short"
+      "kind": "short",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-27T00:04:10.781Z",
+      "error": null,
+      "step": null
     }
   ]
 }

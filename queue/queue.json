@@ -139,6 +139,38 @@
       "publish_at": null,
       "full_title": "WARCRAFT 3 REFORGED: Happy (Aleatório) vs. Dise (Elfos) | Back2Warcraft Weekly #26 Finals J4",
       "dur": 1171
+    },
+    {
+      "id": "my5z86c36ifl",
+      "url": "https://www.youtube.com/watch?v=ZspwC3nxvjs",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-27T15:01:48.435Z",
+      "title": "【魔兽争霸3】Happy (Mortos-Vivos) vs. FoCuS (Orcs)! WC3 Super Liga Chinesa S2",
+      "desc": "【魔兽争霸3】Happy (Mortos-Vivos) vs. FoCuS (Orcs)! WC3 Super Liga Chinesa S2",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null,
+      "full_title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. FoCuS (Orcs)! WC3 Super Liga Chinesa S2 Semifinal",
+      "dur": 3348
+    },
+    {
+      "id": "my5z88clw7mj",
+      "url": "https://www.youtube.com/watch?v=ixoxU0MGjnc",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-27T15:01:51.045Z",
+      "title": "【魔兽争霸3】Happy (Mortos-Vivos) vs. LawLiet (Elfos) | RCADIA GRAND FINALS J4",
+      "desc": "【魔兽争霸3】Happy (Mortos-Vivos) vs. LawLiet (Elfos) | RCADIA GRAND FINALS J4",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null,
+      "full_title": "WARCRAFT 3 REFORGED: Happy (Mortos-Vivos) vs. LawLiet (Elfos) | RCADIA GRAND FINALS; MUNDIAL WC3 J4",
+      "dur": 1481
     }
   ]
 }

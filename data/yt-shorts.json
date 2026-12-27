@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-26T23:35:10+00:00",
+ "checked_at": "2026-12-27T16:11:44+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "source": "yt-dlp",
@@ -7,12 +7,12 @@
  "videos": [
   {
    "id": "_tjGNvrHex4",
-   "title": "DOTA DA PRÉ-HISTÓRIA 🤯",
+   "title": "DOTA OLD SCHOOL 🤯",
    "published": "2026-12-26T23:10:13+00:00",
    "duration": 60,
    "views": 0,
    "likes": 3,
-   "sent": false
+   "sent": true
   },
   {
    "id": "Bx0JLrlpCQg",
@@ -1145,7 +1145,7 @@
    "duration": 57,
    "views": 0,
    "likes": 161,
-   "sent": false
+   "sent": true
   },
   {
    "id": "0dpWuSFlgds",
@@ -1927,7 +1927,7 @@
    "duration": 59,
    "views": 0,
    "likes": 92,
-   "sent": false
+   "sent": true
   },
   {
    "id": "9XJfiwlNpWg",
@@ -2098,7 +2098,7 @@
    "duration": 59,
    "views": 0,
    "likes": 300,
-   "sent": false
+   "sent": true
   },
   {
    "id": "x8JwaiFacdA",
@@ -2197,7 +2197,7 @@
    "duration": 58,
    "views": 0,
    "likes": 1174,
-   "sent": false
+   "sent": true
   },
   {
    "id": "sV-aK_30VZs",

@@ -576,7 +576,7 @@
     {
       "id": "my671imddd73",
       "url": "https://www.youtube.com/watch?v=7zjl_aXu7d0",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-27T18:40:34.693Z",
       "title": "【魔兽争霸3】Soin (Orcs) vs. FoCuS (Orcs) | Ancient of Wonders #2 Playoffs",
@@ -600,9 +600,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-27T18:41:40+00:00",
+      "updated_at": "2026-12-27T18:41:42+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "7zjl_aXu7d0",
         "title": "WARCRAFT 3 REFORGED: Soin (Orcs) vs. FoCuS (Orcs) | Ancient of Wonders #2 Playoffs",
@@ -636,7 +636,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20261227"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52154016166"
     }
   ]
 }

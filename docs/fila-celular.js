@@ -270,6 +270,7 @@ function phoneSec(sec) {
   $("#ed-sec-t").textContent = SECS[sec] || "";
   $(".ed-scroll").scrollTop = 0;
   if (!sec) commitTagInput();
+  if (sec === "tags") renderProfiles(); // o título pode ter mudado: o perfil do jogo vem primeiro
   phoneChecklist();
   growTitle();
 }
@@ -280,7 +281,11 @@ function profileForTitle() {
   const raw = `${state.editing?.yt?.title || ""} `;
   const byTitle = titleGame();
   const other = byTitle && !GAME_PREFIX_RULES.some(([, prefix]) => prefix === byTitle[1]);
-  if (other) return profiles.list.findIndex((p) => p.name.trim().toLowerCase() === byTitle[0].toLowerCase());
+  if (other) {
+    // O perfil do DOTA antigo se chama "DotA1"
+    const names = byTitle[0] === "DOTA" ? ["dota", "dota1", "dota 1"] : [byTitle[0].toLowerCase()];
+    return profiles.list.findIndex((p) => names.includes(p.name.trim().toLowerCase()));
+  }
   // O que está no título vale mais que o título original do YouTube: você pode ter trocado o jogo
   const rule = byTitle ? GAME_PREFIX_RULES.findIndex(([, prefix]) => prefix === byTitle[1])
     : GAME_PREFIX_RULES.findIndex((_, n) => GAME_PREFIXES[n][0].test(t) || GAME_PREFIXES[n][0].test(raw));

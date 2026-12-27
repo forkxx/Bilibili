@@ -2253,7 +2253,7 @@ function applyGame(key) {
   renderRows();
   phoneChecklist();
   toggleGamePanel(false);
-  toast(!g ? "Tirei o jogo do título." : p ? `${gameName(g)}: título e ${p.tags.length} tags trocados.` : `${gameName(g)} no título. Ainda não há tags salvas para ele: escreva as tags e salve em Jogo.`, { action: { label: "Desfazer", fn: () => {
+  toast(!g ? "Tirei o jogo do título." : p ? `${gameName(g)}: título e ${p.tags.length} tags trocados.` : `${gameName(g)} no título. Ainda não há tags salvas para ele: escreva as tags e salve em Tags.`, { action: { label: "Desfazer", fn: () => {
     putTitle(before.title);
     $("#ed-desc").value = before.desc;
     setEditorTags(before.tags);
@@ -2476,6 +2476,7 @@ function openEditor(id, fresh = false) {
   renderProfiles();
   state.autoProf = null;
   state.tagsMine = false;
+  $("#ed-profs").open = M.on(); // no celular os perfis já aparecem abertos na tela Tags
   if (!profiles.loaded) loadProfiles().then(() => { renderProfiles(); if (state.editing === it) autoTags(); }).catch(() => { profiles.loaded = true; renderProfiles(); });
   const tid = Number(it.tid || 171);
   const known = CATEGORIES.some(([, opts]) => opts.some(([v]) => v === tid));

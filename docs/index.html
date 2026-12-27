@@ -235,7 +235,18 @@
           <div id="ed-game-panel" class="ed-game-panel">
             <p class="muted small">Escolher o jogo põe o nome dele em chinês no título e as tags salvas para ele.</p>
           <div id="ed-game-tags" class="game-tags" role="group" aria-label="Inserir o jogo no começo do título"></div>
-            <details class="prof-manage">
+          </div>
+          </div>
+          <div class="ed-sec" data-sec="tags">
+          <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
+          <div class="tagbox" id="ed-tagbox">
+            <span id="ed-tag-pills" class="row wrap" style="gap:6px"></span>
+            <input id="ed-tag-new" placeholder="digite e aperte Enter" maxlength="20" autocomplete="off" aria-describedby="ed-tags-help">
+          </div>
+          <input type="hidden" id="ed-tags">
+          <p id="ed-autotags" class="small ed-autotags hidden"></p>
+          <p id="ed-tags-help" data-help="Tags" data-help-at="label[for=ed-tag-new]" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
+          <details class="prof-manage" id="ed-profs">
               <summary>Tags salvas de cada jogo</summary>
           <div class="tag-profiles-wrap">
             <div class="row space wrap">
@@ -249,18 +260,7 @@
             </div>
             <div id="tag-profiles" class="tag-profiles" aria-label="Perfis salvos"></div>
           </div>
-            </details>
-          </div>
-          </div>
-          <div class="ed-sec" data-sec="tags">
-          <label for="ed-tag-new">Tags (opcional, até 12) <span id="ed-tags-count" class="counter"></span></label>
-          <div class="tagbox" id="ed-tagbox">
-            <span id="ed-tag-pills" class="row wrap" style="gap:6px"></span>
-            <input id="ed-tag-new" placeholder="digite e aperte Enter" maxlength="20" autocomplete="off" aria-describedby="ed-tags-help">
-          </div>
-          <input type="hidden" id="ed-tags">
-          <p id="ed-autotags" class="small ed-autotags hidden"></p>
-          <p id="ed-tags-help" data-help="Tags" data-help-at="label[for=ed-tag-new]" class="muted small help" style="margin-top:6px">Enter ou vírgula cria a etiqueta. A Bilibili exige ao menos uma tag: se ficar vazio, vai só a tag padrão "YouTube" (dá para trocar na variável BILIBILI_DEFAULT_TAG).</p>
+          </details>
           </div>
           <h3 class="ed-more-h d-only">Mais opções</h3>
           <button type="button" class="ed-row d-only" data-row="desc" aria-expanded="false" aria-controls="box-desc"><b>Descrição</b><span class="muted small" id="row-desc"></span><i data-icon="down"></i></button>

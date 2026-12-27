@@ -2,7 +2,7 @@
 // Arquivos do site: saem da cópia guardada, sem esperar a rede. Depois de abrir uma página, confere no servidor se
 // algum arquivo mudou; se mudou, troca todos juntos, e a próxima página que abrir já vem na versão nova, sem aviso.
 // Chamadas à API do GitHub e imagens externas nunca passam por aqui (os dados têm cópia própria: ghFetch, em ui.js).
-const CACHE = "vitrine-v57";
+const CACHE = "vitrine-v58";
 const KEEP = [CACHE, "vitrine-dados"]; // "vitrine-dados": respostas do GitHub guardadas por ghFetch
 const CHECK_MS = 60000; // no máximo uma conferência por minuto
 const SHELL = [

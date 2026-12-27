@@ -191,7 +191,7 @@
     {
       "id": "my5z8mtkmzv5",
       "url": "https://www.youtube.com/watch?v=deJAsFs1v5A",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-27T15:02:09.800Z",
       "title": "【魔兽争霸3】PaTo (Elfos) vs. Hawk (Humanos) | B2W NA Season 4 Semifinal",
@@ -216,9 +216,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-27T15:03:18+00:00",
+      "updated_at": "2026-12-27T15:03:20+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "deJAsFs1v5A",
         "title": "WARCRAFT 3 REFORGED: PaTo (Elfos) vs. Hawk (Humanos) | B2W NA Season 4 Semifinal",
@@ -260,7 +260,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20231112"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52126977965"
     },
     {
       "id": "my5z90g7l89r",

@@ -111,7 +111,7 @@
     {
       "id": "my533h3rkfi2",
       "url": "https://www.youtube.com/watch?v=_tjGNvrHex4",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-27T00:02:21.399Z",
       "title": "【DOTA】OLD SCHOOL DOTA 🤯",
@@ -137,9 +137,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-27T00:04:59+00:00",
+      "updated_at": "2026-12-27T00:05:01+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "_tjGNvrHex4",
         "title": "DOTA DA PRÉ-HISTÓRIA 🤯",
@@ -177,7 +177,8 @@
         "width": 720,
         "channel": "Forkxx",
         "upload_date": "20261226"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52028928606"
     }
   ]
 }

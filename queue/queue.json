@@ -431,7 +431,7 @@
     {
       "id": "my7o1gztgysu",
       "url": "https://www.youtube.com/watch?v=9zTeS3mpkvQ",
-      "status": "error",
+      "status": "ready",
       "auto_approve": true,
       "created_at": "2026-12-28T19:24:12.233Z",
       "title": "【神话时代】BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM",
@@ -456,8 +456,8 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-28T19:27:47+00:00",
-      "error": "Unknown Error: ResponseData { code: 603, data: Some(Object {}), message: \"系统检测到异常行为，相关操作失败，请稍后再试\", ttl: Some(1) }",
+      "updated_at": "2026-12-28T23:02:23.440Z",
+      "error": null,
       "step": null,
       "yt": {
         "id": "9zTeS3mpkvQ",
@@ -491,6 +491,21 @@
       },
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52368233627",
       "failed_status": "ready"
+    },
+    {
+      "id": "my7vu1qr3ymn",
+      "url": "https://www.youtube.com/watch?v=GZ9PpJFeqig",
+      "status": "waiting",
+      "auto_approve": false,
+      "created_at": "2026-12-28T23:02:22.803Z",
+      "title": "【魔兽争霸3】Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs",
+      "desc": "【魔兽争霸3】Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs",
+      "tags": [],
+      "tid": 171,
+      "copyright": 1,
+      "cover": "youtube",
+      "publish_at": null,
+      "full_title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs"
     }
   ]
 }

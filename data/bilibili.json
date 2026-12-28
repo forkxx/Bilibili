@@ -1,14 +1,22 @@
 {
- "checked_at": "2026-12-28T01:32:30+00:00",
- "count": 211,
+ "checked_at": "2026-12-28T11:57:53+00:00",
+ "count": 212,
  "videos": [
+  {
+   "bv": "BV17D2pz8E6G",
+   "title": "【魔兽争霸3】PaTo (Elfos) vs. LawLiet (Elfos) | 1v1 WC3 Mundial Raraland Open Bracket",
+   "n": "patoelfosvslawlietelfos1v1wc3mundial",
+   "yt": [],
+   "ctime": 1798437381,
+   "duration": 2341
+  },
   {
    "bv": "BV1uA2HzCELG",
    "title": "【魔兽争霸3】Chaemiko (Humanos) vs. Sheik (Mortos-Vivos) | WC3 B2W Weekly Cup #184",
    "n": "chaemikohumanosvssheikmortosvivoswc3",
    "yt": [],
    "ctime": 1798421517,
-   "duration": null
+   "duration": 1221
   },
   {
    "bv": "BV1N32HzMEFT",
@@ -16,7 +24,7 @@
    "n": "lawlietelfosvsfoggyelfosw3championsse",
    "yt": [],
    "ctime": 1798421456,
-   "duration": null
+   "duration": 1032
   },
   {
    "bv": "BV1Y52nzjEj2",

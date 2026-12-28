@@ -447,7 +447,7 @@
     {
       "id": "my5za2e7dfpj",
       "url": "https://www.youtube.com/watch?v=03bf1jMTh9A",
-      "status": "ready",
+      "status": "uploading",
       "auto_approve": true,
       "created_at": "2026-12-27T15:03:16.639Z",
       "title": "【魔兽争霸3】LawLiet (Elfos) vs. Foggy (Elfos) | W3Champions Season 11 J3",
@@ -472,9 +472,9 @@
       "close_reply": false,
       "close_danmu": false,
       "source": "",
-      "updated_at": "2026-12-28T01:28:32+00:00",
+      "updated_at": "2026-12-28T01:28:38+00:00",
       "error": null,
-      "step": null,
+      "step": "baixando do YouTube",
       "yt": {
         "id": "03bf1jMTh9A",
         "title": "WARCRAFT 3 REFORGED: LawLiet (Elfos) vs. Foggy (Elfos) | W3Champions Season 11 J3",
@@ -515,7 +515,8 @@
         "width": 1920,
         "channel": "Forkxx",
         "upload_date": "20220817"
-      }
+      },
+      "run_url": "https://github.com/forkxx/Bilibili/actions/runs/52202362181"
     },
     {
       "id": "my5za4gh9sg9",

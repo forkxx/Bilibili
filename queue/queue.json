@@ -431,17 +431,34 @@
     {
       "id": "my7o1gztgysu",
       "url": "https://www.youtube.com/watch?v=9zTeS3mpkvQ",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-28T19:24:12.233Z",
-      "title": "【神话时代】BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM gameplay PT-BR",
-      "desc": "【神话时代】BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM gameplay PT-BR",
-      "tags": [],
+      "title": "【神话时代】BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM",
+      "desc": "【神话时代】BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM",
+      "tags": [
+        "Age of Mythology",
+        "AOM",
+        "AOE",
+        "Age of Empires",
+        "RTS",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "full_title": "AGE OF MYTHOLOGY RETOLD: BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM gameplay PT-BR"
+      "full_title": "AGE OF MYTHOLOGY RETOLD: BOTANDO O TERROR DE POSEIDON?! Ranked 1v1 AOM gameplay PT-BR",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-28T19:24:25.055Z",
+      "error": null,
+      "step": null
     }
   ]
 }

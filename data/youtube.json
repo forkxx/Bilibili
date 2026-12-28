@@ -1,8 +1,22 @@
 {
- "checked_at": "2026-12-28T11:57:56+00:00",
+ "checked_at": "2026-12-28T19:25:29+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "GZ9PpJFeqig",
+   "title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs",
+   "published": "2026-12-28T19:23:09+00:00",
+   "short": false,
+   "live": false
+  },
+  {
+   "id": "xO0ZqCBSNQo",
+   "title": "WARCRAFT 3 REFORGED: eer0 (Mortos-Vivos) vs. LabyRinth (Mortos-Vivos) | AOW #2 Playoffs",
+   "published": "2026-12-28T14:31:22+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "xZYSmjDKNhM",
    "title": "AGE 2 FEZ HISTÓRIA NO BRASIL 🇧🇷",
@@ -91,20 +105,6 @@
    "id": "FWsoXtUHZ8o",
    "title": "DOTA 1: ROLOU ALGO SINISTRO AQUI!!!! WC3 DotA gameplay em português PT-BR",
    "published": "2026-12-23T19:16:00+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "UETGZqh8sUE",
-   "title": "WARCRAFT 3 REFORGED: Leon (Humanos) vs. Commander (Humanos) | WC3 Raraland 2027 West Qualifier",
-   "published": "2026-12-23T14:31:34+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "c9ZMtR2nTl0",
-   "title": "A VOLTA DO WARCRAFT RTS?! Blizzard está dando vários indícios quentes sobre isso!",
-   "published": "2026-12-22T20:16:08+00:00",
    "short": false,
    "live": false
   }

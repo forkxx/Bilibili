@@ -495,17 +495,33 @@
     {
       "id": "my7vu1qr3ymn",
       "url": "https://www.youtube.com/watch?v=GZ9PpJFeqig",
-      "status": "waiting",
-      "auto_approve": false,
+      "status": "new",
+      "auto_approve": true,
       "created_at": "2026-12-28T23:02:22.803Z",
       "title": "【魔兽争霸3】Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs",
       "desc": "【魔兽争霸3】Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs",
-      "tags": [],
+      "tags": [
+        "Warcraft 3",
+        "WC3",
+        "RTS",
+        "Warcraft",
+        "PC",
+        "Games"
+      ],
       "tid": 171,
       "copyright": 1,
       "cover": "youtube",
       "publish_at": null,
-      "full_title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs"
+      "full_title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. Kaho (Elfos) | Ancient of Wonders #2 Playoffs",
+      "tid_v2": null,
+      "dynamic": "",
+      "no_reprint": false,
+      "close_reply": false,
+      "close_danmu": false,
+      "source": "",
+      "updated_at": "2026-12-28T23:02:31.745Z",
+      "error": null,
+      "step": null
     }
   ]
 }

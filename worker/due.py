@@ -12,6 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Envio para a Bilibili pausado: a fila fica guardada, mas nada é buscado, baixado nem enviado, nem o que está
+# aprovado ou agendado. Para voltar: False aqui e BILI_OFF = false em docs/pausa.js.
+BILIBILI_PAUSED = True
+
 # A Bilibili aceita publicação agendada até 15 dias depois do envio: antes disso não há o que enviar
 SCHEDULE_WINDOW = timedelta(days=15)
 # Por quanto tempo depois do envio acompanhar a análise (审核) da Bilibili
@@ -93,6 +97,9 @@ def has_work() -> bool:
     except (OSError, ValueError):
         items = []
     # "uploading" aqui é sempre de uma execução que morreu no meio (só uma roda por vez): o worker destrava
+    if BILIBILI_PAUSED:
+        # Só o que já está na Bilibili: outras plataformas pendentes e o resultado da análise
+        return any(targets_pending(i) or review_due(i) for i in items)
     if any(i.get("status") in ("new", "uploading") or ready_due(i) or targets_pending(i) or review_due(i) for i in items):
         return True
     return any(r.get("status") == "new" for r in catalog_requests())
@@ -100,6 +107,8 @@ def has_work() -> bool:
 
 def next_retry() -> datetime | None:
     """Horário da próxima nova tentativa marcada (vídeo novo ou aprovado esperando o YouTube liberar)."""
+    if BILIBILI_PAUSED:
+        return None
     try:
         items = json.loads((ROOT / "queue" / "queue.json").read_text("utf-8")).get("items", [])
     except (OSError, ValueError):

@@ -2824,7 +2824,7 @@ function healthRows() {
   }
   const secrets = `<a class="btn ghost" href="https://github.com/${esc(state.repo)}/settings/secrets/actions" target="_blank" rel="noopener">Abrir os secrets</a>`;
   // Login da Bilibili: o último envio deu certo, ou falhou por login?
-  {
+  if (!BILI_OFF) {
     const lastUp = newestBy(items, "uploaded_at");
     const loginErr = items.filter((i) => i.status === "error" && /login da Bilibili/i.test(friendlyError(i.error).title))
       .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))[0];
@@ -2889,7 +2889,11 @@ function guessRepo() {
   return "";
 }
 
+/** Com a Fila pausada não há o que mostrar atrás da Configuração: fechar leva aos Cortes. */
+function leaveSettings() { if (BILI_OFF && state.token) M.go("shorts.html"); }
+
 function showSettings(show) {
+  if (!show && BILI_OFF) { leaveSettings(); return; }
   $("#settings").classList.toggle("hidden", !show);
   $("#btn-settings").setAttribute("aria-expanded", String(show));
   state.cfgOff?.();
@@ -2940,10 +2944,10 @@ async function testAndSave() {
     }
     state.tokenBad = false;
     const n = state.queue.items.length;
-    cfgStatus(true, `Conectado a ${repo} · fila com ${n} vídeo${n === 1 ? "" : "s"}.`);
+    cfgStatus(true, `Conectado a ${repo}${BILI_OFF ? "" : ` · fila com ${n} vídeo${n === 1 ? "" : "s"}`}.`);
     showApp();
     refresh();
-    setTimeout(() => { if ($("#cfg-status").classList.contains("ok")) $("#settings").classList.add("hidden"); }, 2500);
+    setTimeout(() => { if ($("#cfg-status").classList.contains("ok")) { $("#settings").classList.add("hidden"); leaveSettings(); } }, 2500);
   } catch (e) {
     Object.assign(state, prev);
     const msg = e.status === 401 ? "O GitHub recusou o token: ele está errado ou expirou."

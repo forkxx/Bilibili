@@ -28,6 +28,7 @@ import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import due
 import game_prefix
 import notify
 import queue_store
@@ -1084,6 +1085,8 @@ def prune_video_cache() -> None:
 
 def upload(item: dict, dtime: int | None) -> None:
     item_id = item["id"]
+    if due.BILIBILI_PAUSED:
+        raise RuntimeError("O envio para a Bilibili está pausado (BILIBILI_PAUSED em worker/due.py).")
     dest = video_dir(item_id)
     dest.mkdir(parents=True, exist_ok=True)
     ok = False
@@ -1332,8 +1335,6 @@ def bili_match(yt_id: str | None, title: str | None, duration: int | None = None
 
 def check_reviews() -> None:
     """Consulta na Bilibili a análise dos vídeos enviados recentemente e grava no card."""
-    import due
-
     items = [i for i in load_queue()["items"] if due.review_due(i)]
     if not items:
         return
@@ -1655,13 +1656,15 @@ def main() -> int:
                           f"Vai tentar de novo sozinho em cerca de {mins} min (tentativa {n} de {BILI_RATE_RETRIES})."))
 
     # 0) Listar playlists/canais pedidos no "Catálogo antigo"
+    # Com o envio pausado (due.BILIBILI_PAUSED), pula 0, 1 e 2: a fila fica como está
     try:
-        process_catalog()
+        if not due.BILIBILI_PAUSED:
+            process_catalog()
     except Exception:  # noqa: BLE001
         traceback.print_exc()
 
     # 1) Buscar informações dos links novos
-    for item in [i for i in load_queue()["items"] if i.get("status") == "new"]:
+    for item in [i for i in load_queue()["items"] if i.get("status") == "new" and not due.BILIBILI_PAUSED]:
         retry_at = parse_dt(item.get("next_try_at"))
         if yt_blocked or (retry_at and retry_at > datetime.now(timezone.utc)):
             continue
@@ -1680,7 +1683,7 @@ def main() -> int:
 
     # 2) Enviar os aprovados
     bili_limited = False  # depois de um 21566, não envia mais nada nesta execução
-    while not yt_blocked and not bili_limited and datetime.now(timezone.utc) - START < TIME_BUDGET:
+    while not due.BILIBILI_PAUSED and not yt_blocked and not bili_limited and datetime.now(timezone.utc) - START < TIME_BUDGET:
         sync_queue()
         candidates = []
         for item in load_queue()["items"]:

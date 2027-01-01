@@ -2,6 +2,7 @@
 // Barra do envio em andamento nas outras páginas (Cortes, Stories, Desempenho, Editor…): o que está subindo,
 // quanto falta e um aviso quando termina. Na Fila quem desenha a barra é o app.js (renderDock).
 (function () {
+  if (BILI_OFF) return;
   const repo = localStorage.getItem("yt2bili.repo"), token = localStorage.getItem("yt2bili.token");
   if (!repo || !token) return;
   const el = document.createElement("div");

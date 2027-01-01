@@ -38,6 +38,7 @@ h3 { font-size: var(--t-base); font-weight: 600; margin: 0; word-break: break-wo
 a { color: var(--link); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; scroll-margin-top: 80px; }
 .hidden { display: none !important; }
+.bili-off [data-bili] { display: none !important; } /* envio para a Bilibili pausado: pausa.js */
 .muted { color: var(--muted); }
 .small { font-size: var(--t-sm); }
 .row { display: flex; align-items: center; gap: 8px; }

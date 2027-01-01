@@ -17,6 +17,19 @@ Site (Pages) ──grava──▶ queue/queue.json ──dispara──▶ Action
      └──────────────── status / erros / BV ◀──────────────┘
 ```
 
+## Envio para a Bilibili pausado
+
+O envio para a Bilibili está **desligado por enquanto**. A Fila e a Thumb em chinês saíram dos menus, o site abre nos
+Cortes e o workflow não busca, baixa nem envia nada da fila, nem o que estiver aprovado ou agendado. A fila, os enviados,
+os secrets e os números continuam guardados. O que já está na Bilibili segue com a análise e as outras plataformas.
+
+Para voltar:
+1. `BILI_OFF = false` em `docs/pausa.js` (menus e telas);
+2. `BILIBILI_PAUSED = False` em `worker/due.py` (envio);
+3. em `docs/manifest.webmanifest`, recoloque o `share_target` e o atalho da Fila (estão no histórico do arquivo).
+
+O resto deste README descreve o site com o envio ligado.
+
 ## Como funciona a fila
 
 | Status | O que significa |

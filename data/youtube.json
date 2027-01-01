@@ -1,8 +1,22 @@
 {
- "checked_at": "2027-01-01T12:59:33+00:00",
+ "checked_at": "2027-01-01T20:56:31+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "WtLY4gNFeEA",
+   "title": "AGE OF MYTHOLOGY RETOLD: RANKED E GAMEPLAY AO VIVO!! AOM em português PT-BR",
+   "published": "2027-01-01T20:22:11+00:00",
+   "short": false,
+   "live": true
+  },
+  {
+   "id": "cC4Jw_Z-HF0",
+   "title": "WARCRAFT 3 REFORGED: Fortitude (Humanos) vs. LabyRinth (Mortos-Vivos) | AOW #2 Playoffs",
+   "published": "2027-01-01T14:31:16+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "TKEKheLaMkQ",
    "title": "WARCRAFT 3 REFORGED: Starbuck (Humanos) vs. FoCuS (Orcs) | Ancient of Wonders #2 Playoffs",
@@ -91,20 +105,6 @@
    "id": "PAZ5cSO3BQA",
    "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
    "published": "2026-12-26T19:03:06+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "8meKLeKvSVc",
-   "title": "WARCRAFT 3 REFORGED: PATO DEIXA A GENTE MALUCO! PaTo (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027",
-   "published": "2026-12-26T14:31:20+00:00",
-   "short": false,
-   "live": false
-  },
-  {
-   "id": "eWQTj3ySRAI",
-   "title": "WARCRAFT 3 REFORGED: Jens (Elfos) vs. Foggy (Elfos) | WC3 Raraland 2027 West Closed Qualifier",
-   "published": "2026-12-25T23:01:17+00:00",
    "short": false,
    "live": false
   }

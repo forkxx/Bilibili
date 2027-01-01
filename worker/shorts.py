@@ -77,6 +77,9 @@ BLOCK_HTTP = ("HTTP Error 429", "HTTP Error 403", "Too Many Requests", "403: For
 # Saída vertical
 OUT_W, OUT_H = 1080, 1920
 
+# Nenhum arquivo para baixar (editado ou original) passa deste tamanho
+MAX_BYTES = 30_000_000
+
 # Reações típicas no chat de live (pt/en), incluindo os atalhos de emoji do YouTube
 REACT_RE = re.compile(
     r"(?<!\w)(k{3,}|(?:ha){2,}h?|(?:rs){2,}|g{2,}|gg\s?wp|pog\w*|lul|lol|lmao|wtf|omg|nossa|caraca|caramba|"
@@ -1580,6 +1583,36 @@ def original_file(src: Path, dest: Path) -> Path:
     return out
 
 
+def fit_size(path: Path) -> Path:
+    """Recomprime o vídeo, no mesmo lugar, quando ele passa de MAX_BYTES. Os menores ficam como estão."""
+    size = path.stat().st_size
+    if size <= MAX_BYTES:
+        return path
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       check=True, capture_output=True, text=True)
+    length = float(r.stdout.strip())
+    out = path.with_name(f"{path.stem}-menor.mp4")
+    passlog = str(path.with_name(f"{path.stem}-passes"))
+    for share in (0.96, 0.88, 0.78):  # a folga cobre o MP4 em si e o erro do codificador
+        audio = 128_000
+        video = int(MAX_BYTES * share * 8 / length - audio)
+        if video < 100_000:
+            break
+        # Com poucos bits por segundo (cortes de mais de 1 min e meio), 720p limpo fica melhor que 1080p cheio de blocos
+        scale = ["-vf", "scale='if(gt(iw,ih),-2,min(iw,720))':'if(gt(iw,ih),min(ih,720),-2)'"] if video < 2_500_000 else []
+        base = ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(path), "-map", "0:v:0", *scale, "-c:v", "libx264",
+                "-preset", "medium", "-b:v", str(video), "-maxrate", str(video * 2), "-bufsize", str(video * 4),
+                "-pix_fmt", "yuv420p", "-passlogfile", passlog]
+        # "-f mp4" também na 1ª passada: com "-f null" a contagem de quadros muda e a 2ª quebra
+        subprocess.run([*base, "-pass", "1", "-an", "-f", "mp4", os.devnull], check=True)
+        subprocess.run([*base, "-pass", "2", "-map", "0:a:0?", "-c:a", "aac", "-b:a", str(audio),
+                        "-movflags", "+faststart", str(out)], check=True)
+        if out.stat().st_size <= MAX_BYTES:
+            log(f"[tamanho] {path.name}: {size / 1e6:.1f} MB -> {out.stat().st_size / 1e6:.1f} MB")
+            return out.replace(path)
+    raise RuntimeError(f"Não consegui deixar o vídeo com menos de {MAX_BYTES / 1e6:.0f} MB")
+
+
 def github_api(method: str, url: str, **kw):
     import requests
 
@@ -1669,7 +1702,7 @@ def publish_file(out: Path, name: str, old_url: str | None) -> str:
 
 def save_original(job: dict, clip: dict, src: Path, start: float, end: float, dest: Path) -> dict:
     """Publica o corte original e devolve o campo "original" do corte."""
-    out = original_file(src, dest)
+    out = fit_size(original_file(src, dest))
     w, h = probe_size(out)
     size = out.stat().st_size
     log(f"[original] {w}x{h} {size / 1e6:.1f} MB")
@@ -1690,6 +1723,55 @@ def render_original(job: dict, clip: dict) -> None:
         src = fetch_section(job, start, end, dest)
         original = save_original(job, clip, src, start, end, dest)
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} original -> done", original=original)
+    finally:
+        shutil.rmtree(dest, ignore_errors=True)
+
+
+def oversized(clip: dict) -> list[tuple[str, dict]]:
+    """Arquivos de um corte pronto que passam do limite (gerados antes de ele existir)."""
+    if clip.get("status") != "done" or clip.get("shrink_error"):
+        return []
+    o = clip.get("original") or {}
+    found = [*(clip.get("files") or {}).items(), *([("original", o)] if o.get("status") == "done" else [])]
+    return [(k, f) for k, f in found if f and f.get("url") and (f.get("size") or 0) > MAX_BYTES]
+
+
+def shrink_ready(job: dict, clip: dict) -> None:
+    """Troca os arquivos grandes de um corte pronto por versões dentro do limite, sem gerar o corte de novo.
+
+    O arquivo antigo sai da release na arrumação do fim da execução (clean_leftovers), depois que o novo já está no lugar.
+    """
+    import requests
+
+    job_id, clip_id = job["id"], clip["id"]
+    dest = WORK / f"{job_id}-{clip_id}-menor"
+    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        for kind, f in oversized(clip):
+            path = dest / f"{kind.replace(':', 'x')}.mp4"
+            with requests.get(f["url"], stream=True, timeout=120) as r:
+                r.raise_for_status()
+                with open(path, "wb") as fh:
+                    shutil.copyfileobj(r.raw, fh)
+            if path.stat().st_size != f["size"]:
+                raise RuntimeError(f"O arquivo chegou incompleto ({path.stat().st_size} de {f['size']} bytes)")
+            fit_size(path)
+            w, h = probe_size(path)
+            size = path.stat().st_size
+            url = publish_file(path, f"{job_id}-{clip_id}-{path.stem}-{int(time.time())}.mp4", None)
+            path.unlink(missing_ok=True)
+
+            def swap(j, kind=kind, old=f["url"], url=url, size=size, w=w, h=h):
+                c = next((c for c in j.get("clips") or [] if c.get("id") == clip_id), {})
+                cur = c.get("original") if kind == "original" else (c.get("files") or {}).get(kind)
+                if not cur or cur.get("url") != old:
+                    return  # o corte mudou enquanto isso
+                cur.update(url=url, size=size)
+                if kind == "original":
+                    cur.update(width=w, height=h)
+                if c.get("file_url") == old:
+                    c.update(file_url=url, file_size=size)
+            update_job(job_id, swap, f"{job_id}/{clip_id} {kind} com menos de {MAX_BYTES / 1e6:.0f} MB")
     finally:
         shutil.rmtree(dest, ignore_errors=True)
 
@@ -1742,7 +1824,7 @@ def render(job: dict, clip: dict) -> None:
         for n, fmt in enumerate(fmts, 1):
             set_clip(job_id, clip_id, f"{job_id}/{clip_id} gerando {fmt}",
                      step=f"gerando o vídeo {fmt}" + (f" ({n} de {len(fmts)})" if len(fmts) > 1 else ""))
-            out = render_file(src, full, words, dest, fmt, path, sound)
+            out = fit_size(render_file(src, full, words, dest, fmt, path, sound))
             size = out.stat().st_size
             log(f"[render] {fmt} {out} {size / 1e6:.1f} MB")
             name = f"{job_id}-{clip_id}-{fmt.replace(':', 'x')}-{int(time.time())}.mp4"
@@ -1765,7 +1847,7 @@ def render(job: dict, clip: dict) -> None:
                      "path": [[round(t, 2), round(center_to_offset(c, ref_win), 3)] for t, c in path]}
         set_clip(job_id, clip_id, f"{job_id}/{clip_id} -> done", status="done", step=None, error=None,
                  file_url=url, file_size=size, files=files, file_format=main_fmt, original=original, track=track,
-                 rendered_at=now_iso(), yt_blocks=0, next_try_at=None,
+                 rendered_at=now_iso(), yt_blocks=0, next_try_at=None, shrink_error=None,
                  rendered={**{k: clip.get(k) for k in RENDER_KEYS}, "title": clip.get("title") if clip.get("title_on") else None,
                            "cam": cam if clip.get("layout") == "cam" else None})
         log(f"[ok] {job_id}/{clip_id}: {url}")
@@ -2049,6 +2131,16 @@ def quick_tasks() -> None:
             STATE["failures"] += f.get("status") == "error"
             set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} original não saiu", original={**clip["original"], **f})
 
+    # 1a2) Diminuir os cortes prontos que passam do limite de tamanho
+    for job, clip in [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or [] if oversized(c)]:
+        if out_of_time():
+            break
+        try:
+            shrink_ready(job, clip)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()  # o arquivo grande continua valendo; não insiste a cada execução
+            set_clip(job["id"], clip["id"], f"{job['id']}/{clip['id']} não diminuiu", shrink_error=str(e)[:500])
+
     # 1b) Publicar como Reel no Facebook os cortes prontos marcados no site
     for job, clip in [(j, c) for j in load_jobs()["items"] for c in j.get("clips") or []
                       if (c.get("fb_reel") or {}).get("status") == "pending"]:
@@ -2076,7 +2168,7 @@ def has_work() -> bool:
             return True
         for c in j.get("clips") or []:
             if ((c.get("status") == "approved" and due(c)) or (c.get("fb_reel") or {}).get("status") == "pending"
-                    or c.get("titles_status") == "pending"
+                    or c.get("titles_status") == "pending" or oversized(c)
                     or ((c.get("original") or {}).get("status") == "pending" and due(c["original"]))):
                 return True
     return False

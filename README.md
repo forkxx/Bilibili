@@ -496,6 +496,11 @@ e **Baixar os N editados** baixa todos os arquivos. **Publicar Reel** só aparec
 O original é gerado junto com o editado em todo corte aprovado. Nos cortes prontos antes disso aparece **Preparar original**,
 que baixa só o trecho (o VOD precisa ainda estar na Twitch). No `shorts/jobs.json` ele fica em `original` (link, tamanho e resolução).
 
+Nenhum arquivo para baixar passa de **30 MB**: quando o editado ou o original sai maior, o worker recomprime em duas passadas
+até caber (`MAX_BYTES` e `fit_size` em `worker/shorts.py`). Os menores ficam como estão. Em cortes de mais de 1 minuto e meio,
+o que passar do limite sai em 720p, que fica mais limpo que 1080p nesse tamanho. Os cortes prontos antes do limite são
+diminuídos sozinhos na execução seguinte.
+
 ## Imagem para stories
 
 A página **Stories** (`docs/stories.html`) monta a arte "Estamos ao vivo" ou "Novo vídeo no canal" do modelo `shorts.psd`, direto no navegador

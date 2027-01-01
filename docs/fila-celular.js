@@ -7,12 +7,13 @@ const PAGE_SIZE = 30;
 
 // ------------------------------------------------------------------ situação no topo e números
 function phoneStatus(kind, run, attn) {
+  if (BILI_OFF) attn = 0;
   const waiting = outbox.size();
   const rows = healthRows().map(({ name, lvl, text }) => ({ name, lvl, text }));
   const lvl = rows.some((r) => r.lvl === "bad") ? "bad" : rows.some((r) => r.lvl === "warn") ? "warn" : "ok";
   const pubs = state.queue.items.filter((i) => i.publish_at && new Date(i.publish_at).getTime() > Date.now() && ["ready", "done"].includes(i.status))
     .map((i) => i.publish_at).sort();
-  const next = `Próxima execução automática por volta das ${hhmm(nextCron())}.${pubs.length ? ` Próxima publicação ${fmtAhead(pubs[0])}.` : ""}`
+  const next = BILI_OFF ? "O envio para a Bilibili está pausado." : `Próxima execução automática por volta das ${hhmm(nextCron())}.${pubs.length ? ` Próxima publicação ${fmtAhead(pubs[0])}.` : ""}`
     + (waiting ? ` ${waiting === 1 ? "1 mudança espera" : `${waiting} mudanças esperam`} a internet para ser enviada${waiting === 1 ? "" : "s"}.` : "");
   const base = { next, rows };
   if (state.offline) M.setStatus({ ...base, level: "warn", label: "Sem internet" });

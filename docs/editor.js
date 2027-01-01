@@ -845,8 +845,8 @@ function renderOut() {
         <div class="row wrap">
           <a class="btn ghost small" href="${esc(out.url)}" download>${icon("download")}Baixar MP4</a>
           <button class="ghost small icon-only danger" type="button" data-act="out-del" data-key="${esc(key)}" aria-label="Apagar este vídeo do GitHub" title="Apagar este vídeo do GitHub">${icon("trash")}</button>
-          ${q[key] ? `<a class="btn ghost small" href="./">${icon("check")}Na fila da Bilibili</a>`
-            : `<button class="primary bili small" type="button" data-act="queue" data-key="${esc(key)}">${icon("up")}${vertical ? "Mandar para a fila" : "Mandar para a fila da Bilibili"}</button>`}
+          ${q[key] ? `<a data-bili class="btn ghost small" href="./">${icon("check")}Na fila da Bilibili</a>`
+            : `<button data-bili class="primary bili small" type="button" data-act="queue" data-key="${esc(key)}">${icon("up")}${vertical ? "Mandar para a fila" : "Mandar para a fila da Bilibili"}</button>`}
         </div></div></article>`;
   const vs = (o.v || []).map((out) => {
     const i = (state.plan?.v || []).findIndex((s) => s.id === out.id);

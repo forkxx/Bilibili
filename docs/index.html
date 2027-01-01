@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="pausa.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
   <link rel="stylesheet" href="fila.css">
@@ -35,17 +36,17 @@
     <div class="topbar-inner">
       <a class="brand" href="./">
         <img src="icons/icon.svg" alt="" width="32" height="32">
-        <span class="brand-text"><b>Vitrine</b><small>Fila de envio</small></span>
+        <span class="brand-text"><b>Vitrine</b><small data-bili>Fila de envio</small></span>
       </a>
       <nav class="pages" aria-label="Páginas">
-        <a href="./" aria-current="page"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
+        <a data-bili href="./" aria-current="page"><i data-icon="list"></i><span class="nav-lbl">Fila</span></a>
         <a href="shorts.html"><i data-icon="cut"></i><span class="nav-lbl">Cortes</span></a>
         <details class="nav-menu">
           <summary><i data-icon="plus"></i><span class="nav-lbl">Criar</span><i data-icon="down"></i></summary>
           <div class="nav-pop">
             <a href="editor.html"><i data-icon="film"></i><span class="nav-lbl">Editor de vídeo</span></a>
             <a href="stories.html"><i data-icon="image"></i><span class="nav-lbl">Stories</span></a>
-            <a href="thumbs.html"><i data-icon="translate"></i><span class="nav-lbl">Thumb em chinês</span></a>
+            <a data-bili href="thumbs.html"><i data-icon="translate"></i><span class="nav-lbl">Thumb em chinês</span></a>
           </div>
         </details>
         <a href="stats.html"><i data-icon="chart"></i><span class="nav-lbl">Números</span></a>
@@ -60,13 +61,13 @@
         </details>
       </nav>
       <div class="actions">
-        <button id="btn-run" class="ghost" title="Dispara o processamento da fila agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
+        <button data-bili id="btn-run" class="ghost" title="Dispara o processamento da fila agora"><i data-icon="play"></i><span class="lbl">Processar agora</span></button>
       </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <h1 class="sr-only">Fila de vídeos do YouTube para a Bilibili</h1>
+    <h1 data-bili class="sr-only">Fila de vídeos do YouTube para a Bilibili</h1>
 
     <!-- Configuração -->
     <section id="settings" class="card hidden" aria-labelledby="cfg-h">
@@ -112,7 +113,7 @@
     </section>
 
     <!-- No computador são duas colunas: a fila à esquerda e o que dá para subir à direita. No celular, uma só (celular.css) -->
-    <div class="cols">
+    <div class="cols" data-bili>
     <div class="col-l">
     <!-- Adicionar -->
     <section id="add" class="card hidden" aria-labelledby="add-h">
@@ -180,7 +181,7 @@
     </div>
     </div>
   </main>
-  <div id="updock" class="updock hidden" role="region" aria-label="Envio em andamento"></div>
+  <div data-bili id="updock" class="updock hidden" role="region" aria-label="Envio em andamento"></div>
 
   <!-- Editor -->
   <dialog id="editor" aria-labelledby="ed-heading">
@@ -409,13 +410,13 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span class="muted small">Vitrine · <a href="./">Fila</a> · <a href="shorts.html">Cortes</a> · <a href="editor.html">Editor de vídeo</a> · <a href="stories.html">Stories</a> · <a href="thumbs.html">Thumb em chinês</a> · <a href="stats.html">Números</a> · <a href="ideias.html">Ideias</a> · <a href="copiar.html">Copiar</a></span>
+      <span class="muted small">Vitrine · <span data-bili><a href="./">Fila</a> · </span><a href="shorts.html">Cortes</a> · <a href="editor.html">Editor de vídeo</a> · <a href="stories.html">Stories</a> · <span data-bili><a href="thumbs.html">Thumb em chinês</a> · </span><a href="stats.html">Números</a> · <a href="ideias.html">Ideias</a> · <a href="copiar.html">Copiar</a></span>
       <button id="btn-install" class="primary small" type="button"><i data-icon="download"></i>Instalar como aplicativo</button>
     </div>
     <p id="install-help" class="muted small hidden"></p>
   </footer>
 
-  <button id="fab-add" type="button" class="hidden" aria-label="Adicionar vídeos" aria-controls="add" aria-expanded="false"><i data-icon="plus"></i></button>
+  <button data-bili id="fab-add" type="button" class="hidden" aria-label="Adicionar vídeos" aria-controls="add" aria-expanded="false"><i data-icon="plus"></i></button>
   <div id="bulk" class="bulk hidden" role="region" aria-label="Ações para os vídeos selecionados"></div>
   <div id="run-pop" class="run-pop hidden" role="dialog" aria-labelledby="run-pop-t"></div>
   <div id="toast" role="status" aria-live="polite"></div>

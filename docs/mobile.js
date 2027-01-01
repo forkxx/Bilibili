@@ -126,18 +126,18 @@ const M = (() => {
 
   // ---------------------------------------------------------------- páginas
   const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
-  const NAMES = { index: "Fila", shorts: "Cortes", editor: "Editor de vídeo", stories: "Stories", ideias: "Ideias",
+  const NAMES = { index: BILI_OFF ? "Configurar" : "Fila", shorts: "Cortes", editor: "Editor de vídeo", stories: "Stories", ideias: "Ideias",
     stats: "Números", copiar: "Copiar", thumbs: "Thumb em chinês" };
   const CREATE = [
     { label: "Editor de vídeo", sub: "Montar um vídeo com os seus arquivos", icon: "film", href: "editor.html", p: "editor" },
     { label: "Stories", sub: "Gerar a imagem para divulgar", icon: "image", href: "stories.html", p: "stories" },
-    { label: "Thumb em chinês", sub: "Traduzir o texto da thumb", icon: "translate", href: "thumbs.html", p: "thumbs" },
-  ];
+    { label: "Thumb em chinês", sub: "Traduzir o texto da thumb", icon: "translate", href: "thumbs.html", p: "thumbs", bili: true },
+  ].filter((c) => !(BILI_OFF && c.bili));
   const TABS5 = [
     ["index", "Fila", "list", "./"], ["shorts", "Cortes", "cut", "shorts.html"], ["criar", "Criar", "plus", null],
     ["stats", "Números", "chart", "stats.html"], ["mais", "Mais", "dots", null],
-  ];
-  const tabOf = CREATE.some((c) => c.p === page) ? "criar" : ["ideias", "copiar"].includes(page) ? "mais" : page;
+  ].filter(([k]) => !(BILI_OFF && k === "index"));
+  const tabOf = CREATE.some((c) => c.p === page) ? "criar" : ["ideias", "copiar"].includes(page) || (BILI_OFF && page === "index") ? "mais" : page;
 
   function openCreate() { sheet({ title: "Criar", items: CREATE.map((c) => ({ ...c, on: c.p === page })) }); }
   function openMore() {
@@ -145,7 +145,7 @@ const M = (() => {
     sheet({ title: "Mais", items: [
       { label: "Ideias", sub: "Posts para as redes sociais", icon: "bulb", href: "ideias.html", on: page === "ideias" },
       { label: "Copiar", sub: "Prefixos e títulos prontos", icon: "copy", href: "copiar.html", on: page === "copiar" },
-      { v: "push", label: "Avisos no celular", sub: "Quando um envio termina ou falha", icon: "bell" },
+      !BILI_OFF && { v: "push", label: "Avisos no celular", sub: "Quando um envio termina ou falha", icon: "bell" },
       page === "editor" && { label: "Apagar arquivos", icon: "trash", href: "editor.html#arquivos" },
       runs && { label: "Execuções", sub: "Abre no GitHub", icon: "external", href: runs, blank: true },
       { v: "cfg", label: "Configurar", sub: "Token e conexões", icon: "gear" },
@@ -170,6 +170,7 @@ const M = (() => {
   const ST_KEY = "vitrine.situacao";
   let status = null;
   try { status = JSON.parse(localStorage.getItem(ST_KEY) || "null"); } catch (_) { /* bloqueado */ }
+  if (BILI_OFF && page !== "index") status = null; // a guardada é da Fila, que está pausada
   /** { level: ok|run|warn|bad, label, next, rows: [{ name, lvl, text }] }; as outras páginas mostram a última guardada. */
   function setStatus(s) {
     status = { ...s, at: Date.now() };
@@ -194,7 +195,7 @@ const M = (() => {
     const rows = (s.rows || []).map((r) => `<div class="hrow ${r.lvl}"><span class="hdot" aria-hidden="true"></span><div><b>${uiEsc(r.name)}</b><p class="muted small">${uiEsc(r.text)}</p></div></div>`).join("");
     sheet({ title: s.label || "Situação", sub: s.at ? `Conferido ${fmtAgo(new Date(s.at).toISOString())}` : "",
       html: `${s.next ? `<p class="ms-next">${icon("clock")}<span>${uiEsc(s.next)}</span></p>` : ""}
-        ${rows ? `<div class="health">${rows}</div>` : `<p class="muted">Abra a Fila para conferir as conexões.</p>`}
+        ${rows ? `<div class="health">${rows}</div>` : `<p class="muted">Abra ${BILI_OFF ? "Configurar" : "a Fila"} para conferir as conexões.</p>`}
         <div class="ms-btns">
           ${run ? `<button type="button" class="primary" data-v="run"${busy ? " disabled" : ""}>${icon(page === "stats" ? "refresh" : "play")}${uiEsc(label)}</button>` : ""}
           ${runs ? `<a class="btn ghost" href="${uiEsc(runs)}" target="_blank" rel="noopener">${icon("external")}Ver execuções</a>` : ""}

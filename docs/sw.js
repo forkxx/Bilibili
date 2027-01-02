@@ -2,14 +2,14 @@
 // Arquivos do site: saem da cópia guardada, sem esperar a rede. Depois de abrir uma página, confere no servidor se
 // algum arquivo mudou; se mudou, troca todos juntos, e a próxima página que abrir já vem na versão nova, sem aviso.
 // Chamadas à API do GitHub e imagens externas nunca passam por aqui (os dados têm cópia própria: ghFetch, em ui.js).
-const CACHE = "vitrine-v59";
+const CACHE = "vitrine-v60";
 const KEEP = [CACHE, "vitrine-dados"]; // "vitrine-dados": respostas do GitHub guardadas por ghFetch
 const CHECK_MS = 60000; // no máximo uma conferência por minuto
 const SHELL = [
   "./", "index.html", "pausa.js", "app.js", "fila-lista.js", "fila.css", "catalog.js", "recent.js", "suggest.js", "ytshorts.js", "style.css",
   "shorts.html", "shorts.js", "tocar.js", "shorts.css",
   "fonts/dejavu.woff2", "fonts/montserrat.woff2", "fonts/anton.woff2", "fonts/bangers.woff2", "fonts/luckiest.woff2",
-  "stats.html", "stats.js", "plataformas.css",
+  "stats.html", "stats.js", "canal.js", "canal.css", "plataformas.css",
   "copiar.html", "copiar.js", "copiar.css", "prefixos.js",
   "stories.html", "stories.js", "stories.css", "stories/modelo.webp", "stories/modelo-novo.webp",
   "thumbs.html", "thumbs.js", "thumbs.css", "thumbzh.js", "textzh.js",
@@ -77,11 +77,13 @@ self.addEventListener("push", (event) => {
   try { m = event.data.json(); } catch (_) { /* sem conteúdo */ }
   event.waitUntil(self.registration.showNotification(m.title || "Vitrine", {
     body: m.body || "", tag: m.tag || "vitrine", icon: "icons/icon-192.png", badge: "icons/icon-192.png", lang: "pt-BR",
+    data: { url: m.url || "" },
   }));
 });
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+  const page = event.notification.data?.url; // página do aviso ("stats.html#acordaram"); sem ela, a tela inicial
+  event.waitUntil(page ? self.clients.openWindow(new URL(page, self.registration.scope).href) : self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
     const home = new URL("./", self.registration.scope).href;
     const open = list.find((c) => c.url.split(/[?#]/)[0].replace(/index\.html$/, "") === home);
     return open ? open.focus() : self.clients.openWindow(home);

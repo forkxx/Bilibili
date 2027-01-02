@@ -911,7 +911,7 @@ function jobCard(job) {
   if (left != null) meta.push(left <= 0 ? `<span class="vod-gone">o VOD já saiu da Twitch</span>` : `<span class="vod-left${left < 2 ? " soon" : ""}">sai da Twitch em ${daysText(left)}</span>`);
   if (job.step && !(job.status === "analyzing" && job.stages?.length)) meta.push(esc(job.step));
   if (job.run_url && job.status === "analyzing") meta.push(`<a href="${esc(job.run_url)}" target="_blank" rel="noopener">log</a>`);
-  const info = [job.signals && `Sinais: ${job.signals.map((x) => signals[x] || x).join(", ")}`, job.auto === "twitch" && "Entrou sozinho da Twitch"].filter(Boolean).join(". ");
+  const info = [job.signals && `Sinais: ${job.signals.map((x) => signals[x] || x).join(", ")}`, job.auto === "twitch" && "Entrou sozinho da Twitch", job.auto === "acervo" && "Entrou sozinho do seu acervo no YouTube"].filter(Boolean).join(". ");
   const nDone = (job.clips || []).filter((c) => c.status === "done" && clipFiles(c).length).length, nOrig = originalsOf(job).length;
   const menu = `<details class="lv-menu"><summary class="btn ghost icon-only" aria-label="Mais opções da live">${icon("dots")}</summary><div>
       <a class="btn ghost" href="${esc(job.url)}" target="_blank" rel="noopener">${icon("external")}Abrir ${isTwitch(job) ? "na Twitch" : "no YouTube"}</a>
@@ -1006,6 +1006,37 @@ async function saveTwitch() {
     toast(e.message, true);
     $("#tw-save").disabled = false;
   }
+}
+
+// ------------------------------------------------------------------ acervo do YouTube (worker/acervo.py)
+const acCfg = () => state.data.acervo || {};
+
+function renderAcervo() {
+  const a = acCfg(), on = !a.off, mine = state.data.items.filter((j) => j.auto === "acervo");
+  const open = mine.filter((j) => (j.clips || []).some(isWaiting)).length;
+  const status = !on ? "Desligado. Os vídeos que já entraram continuam na lista."
+    : a.now ? "Pedido feito. O próximo vídeo entra assim que a fila de análise esvaziar."
+    : open >= 2 ? `${open} vídeos do acervo esperam você revisar. O próximo entra depois disso.`
+    : a.added_at ? `Último: ${esc(a.last || "")}, ${timeHtml(a.added_at, fmtAgo(a.added_at))}.`
+    : "O primeiro vídeo entra quando não houver live esperando análise.";
+  $("#acervo").innerHTML = `<div class="row space wrap"><h2 id="ac-h">Cortes do acervo</h2>${on ? badgeHtml("Ligado", "done", "check") : badgeHtml("Desligado", "info", "dot")}</div>
+    <p class="muted small">Um vídeo antigo do YouTube por dia vira até 3 cortes para você revisar. Primeiro os que voltaram a crescer, depois os mais vistos, de 3 minutos a 2 horas. As lives da Twitch sempre passam na frente.</p>
+    <p class="small">${status}</p>
+    <div class="row wrap">${on ? `<button type="button" class="ghost small" data-ac="now" ${a.now ? "disabled" : ""}>${icon("plus")}Trazer um agora</button>` : ""}
+      <button type="button" class="ghost small" data-ac="${on ? "off" : "on"}">${on ? "Desligar" : "Ligar"}</button></div>`;
+}
+
+async function acervoClick(ev) {
+  const b = ev.target.closest("[data-ac]");
+  if (!b) return;
+  const k = b.dataset.ac;
+  b.disabled = true;
+  try {
+    await mutate((d) => { const a = (d.acervo ||= {}); if (k === "now") a.now = true; else a.off = k === "off"; },
+      { now: "shorts: trazer um vídeo do acervo", on: "shorts: ligar o acervo", off: "shorts: desligar o acervo" }[k]);
+    render();
+    toast({ now: "Pedido. O vídeo entra quando a fila de análise esvaziar.", on: "Acervo ligado.", off: "Acervo desligado." }[k]);
+  } catch (e) { b.disabled = false; toast(e.message, true); }
 }
 
 // ------------------------------------------------------------------ top 10 de todos os vídeos
@@ -1137,7 +1168,8 @@ function renderTools() {
   const p = state.panel, on = twCfg().enabled;
   document.querySelectorAll("#tools [data-panel]").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.panel === p)));
   $("#tools-tw").textContent = twCfg().error ? "com erro" : on ? "ligada" : "desligada";
-  for (const id of ["add", "twitch", "prefs"]) $(`#${id}`).classList.toggle("hidden", id !== p);
+  $("#tools-ac").textContent = acCfg().off ? "desligado" : "ligado";
+  for (const id of ["add", "twitch", "acervo", "prefs"]) $(`#${id}`).classList.toggle("hidden", id !== p);
 }
 function openPanel(id) {
   state.panel = state.panel === id ? null : id;
@@ -1149,6 +1181,7 @@ function render() {
   keepDrafts();
   rescore();
   renderTwitch();
+  renderAcervo();
   renderPrefs();
   renderTools();
   M.setCuts(state.data.items.filter(onAir).reduce((n, j) => n + (j.clips || []).filter(isWaiting).length, 0));
@@ -1690,6 +1723,7 @@ function init() {
       } catch (e) { toast(e.message, true); }
     }
   });
+  $("#acervo").addEventListener("click", acervoClick);
   $("#btn-refresh").onclick = () => refresh(true);
   $("#btn-run").onclick = async () => {
     try {

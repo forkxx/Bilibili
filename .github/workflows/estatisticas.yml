@@ -8,13 +8,35 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # gravar stats/stats.json
+  contents: write # gravar stats/stats.json e a branch "canal"
 
 concurrency:
   group: estatisticas
   cancel-in-progress: false
 
 jobs:
+  # O canal inteiro (vídeos, lives e Shorts): branch "canal". Leva ~1 minuto e não depende da outra coleta
+  canal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar o aviso no celular
+        run: pip install -q requests pywebpush
+
+      - name: Ler o canal
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          PUSH_DEVICE: ${{ secrets.PUSH_DEVICE }}
+        run: python worker/canal.py
+
   estatisticas:
     runs-on: ubuntu-latest
     timeout-minutes: 30

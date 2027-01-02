@@ -40,6 +40,13 @@ jobs:
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         run: python3 worker/twitch_watch.py
 
+      # Acervo do YouTube (ligado na página de Cortes): com a fila vazia, põe um vídeo antigo por dia para analisar
+      - name: Escolher um vídeo do acervo
+        continue-on-error: true
+        env:
+          BRANCH: main
+        run: python3 worker/acervo.py
+
       - name: Verificar se há algo a fazer
         id: check
         run: python3 worker/shorts.py --check >> "$GITHUB_OUTPUT"

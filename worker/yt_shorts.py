@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yt_suggest as ys  # noqa: E402  (catálogo, cookies do yt-dlp e "já está na Bilibili")
+import yt_tabs  # noqa: E402
 
 ROOT = ys.ROOT
 DATA_REL = "data/yt-shorts.json"
@@ -82,6 +83,12 @@ def shorts_ytdlp(cid: str, cache: dict) -> tuple[str, list[dict]]:
         out.append({"id": e["id"], "title": e.get("title") or "", "views": int(e.get("view_count") or 0),
                     "duration": int(e.get("duration") or 0), "likes": None,
                     "published": datetime.fromtimestamp(e["timestamp"], timezone.utc).isoformat() if e.get("timestamp") else ""})
+    try:  # o yt-dlp não lê as views dessa aba (vinham todas 0)
+        views = {v["id"]: v["views"] for v in yt_tabs.tab(cid, "shorts", SHORTS_MAX) if v["views"] is not None}
+        for v in out:
+            v["views"] = views.get(v["id"], v["views"])
+    except Exception as e:  # noqa: BLE001
+        log(f"[shorts] views da aba: {e}")
     # A aba "Shorts" não traz data nem duração: lê a página de cada Short ainda não visto (não mudam)
     todo = [v for v in out if v["id"] not in cache and not (v["published"] and v["duration"])]
     fails = 0

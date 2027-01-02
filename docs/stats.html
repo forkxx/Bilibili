@@ -11,6 +11,7 @@
   <script src="pausa.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="plataformas.css">
+  <link rel="stylesheet" href="canal.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="celular.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -75,13 +76,21 @@
     </section>
 
     <div id="pf-filter" class="pf-filter hidden">
-      <span class="muted small" id="pf-lbl">Mostrar views de</span>
+      <span class="muted small" id="pf-lbl">Mostrar</span>
       <div class="seg" role="group" aria-labelledby="pf-lbl">
-        <button type="button" data-pf="bilibili" aria-pressed="true"><i class="dot" style="background:var(--pf-bilibili)"></i>Bilibili</button>
-        <button type="button" data-pf="youtube" aria-pressed="false"><i class="dot" style="background:var(--pf-youtube)"></i>YouTube</button>
+        <button type="button" data-pf="canal" aria-pressed="true"><i class="dot" style="background:var(--pf-youtube)"></i>Meu canal</button>
+        <button type="button" data-pf="bilibili" aria-pressed="false"><i class="dot" style="background:var(--pf-bilibili)"></i>Bilibili</button>
         <button type="button" data-pf="all" aria-pressed="false">Todas</button>
       </div>
     </div>
+    </div>
+
+    <!-- Meu canal: tudo que saiu no YouTube, sem depender da fila (canal.js) -->
+    <div id="canal" class="hidden">
+      <section id="cn-head" class="card" aria-labelledby="cn-h"></section>
+      <section id="cn-list" class="card" aria-labelledby="cn-list-h"></section>
+      <section id="acordaram" class="card" aria-labelledby="cn-woke-h"></section>
+      <section id="cn-rank" class="card" aria-labelledby="cn-rank-h"></section>
     </div>
 
     <section id="videos" class="card hidden" aria-labelledby="vid-h">
@@ -133,6 +142,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="ui.js"></script>
   <script src="mobile.js"></script>
+  <script src="canal.js"></script>
   <script src="stats.js"></script>
   <script src="envio.js"></script>
   <script src="pwa.js"></script>

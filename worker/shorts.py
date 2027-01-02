@@ -784,8 +784,9 @@ def suggest_clips(job: dict, info: dict, db, transcript: dict, chat: dict | None
     cands.sort(key=lambda c: -c["score"])
     log("[nota] melhores momentos: " + ", ".join(f"{fmt_t(c['start'])} {c['base']}→{c['score']}" for c in cands[:25]))
     chosen: list[dict] = []
+    top = int((job.get("options") or {}).get("top") or pick.MAX_CLIPS)  # acervo: só os melhores momentos de cada vídeo
     for c in cands:
-        if len(chosen) >= pick.MAX_CLIPS or (len(chosen) >= pick.MIN_CLIPS and c["score"] < pick.MIN_SCORE):
+        if len(chosen) >= min(top, pick.MAX_CLIPS) or (len(chosen) >= pick.MIN_CLIPS and c["score"] < pick.MIN_SCORE):
             break
         # Um respiro entre os cortes: dois pedaços do mesmo lance não viram duas sugestões
         if all(c["start"] >= o["end"] + 5 or c["end"] <= o["start"] - 5 for o in chosen):

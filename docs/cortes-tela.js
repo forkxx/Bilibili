@@ -22,7 +22,7 @@ function liveWhen(job) {
   const day = d && !Number.isNaN(+d) ? `${d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}, ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : "";
   const min = Math.round((job.yt?.duration || 0) / 60);
   const long = !min ? "" : min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : `${min} min`;
-  return [day, long].filter(Boolean).join(" · ");
+  return [job.auto === "acervo" ? "do acervo" : day, long].filter(Boolean).join(" · ");
 }
 const clipName = (c) => (c.title && !/^Corte manual/.test(c.title) ? c.title : c.manual ? `Corte de ${fmtT(c.start)}` : (c.reasons || [])[0] || `Corte de ${fmtT(c.start)}`);
 

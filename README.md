@@ -375,6 +375,14 @@ entram VODs dos últimos 3 dias. Uma live que ainda está no ar espera terminar.
 ou só para inscritos ficam de fora. Cada vídeo da Twitch mostra em quantos dias o VOD some, porque depois
 disso não dá mais para gerar cortes novos dele (os que já estão prontos continuam).
 
+### Acervo do YouTube
+
+Em **Acervo**, na linha de botões, fica ligado o passo `worker/acervo.py`: um vídeo antigo por dia entra sozinho na análise e
+rende até 3 cortes. Vêm primeiro os que voltaram a crescer e depois os mais vistos, de 3 minutos a 2 horas. Ele só entra com a
+fila de análise vazia (o VOD da Twitch some, o acervo não) e espera enquanto houver 2 vídeos do acervo sem revisar. **Trazer um
+agora** pula a espera de um dia; **Desligar** para tudo. O gráfico de "mais assistidos" do YouTube entra na nota quando o vídeo
+tem um; os vídeos deste canal testados em janeiro de 2027 não tinham, então os picos vêm do áudio, da fala e do chat.
+
 ### Aprovar vários cortes de uma vez
 
 No computador os vídeos ficam numa coluna e os cortes do vídeo escolhido ao lado. Marque os cortes pelas caixinhas, ou
@@ -606,9 +614,25 @@ Precisa do secret `ANTHROPIC_API_KEY` (o mesmo das Thumbs em chinês). Leva de 1
 
 ## Números
 
-A página **Números** (`docs/stats.html`) abre na Bilibili: a tabela dos vídeos vem no alto, dos mais vistos para os menos
+A página **Números** (`docs/stats.html`) abre em **Meu canal**: tudo que saiu no YouTube (vídeos, lives e Shorts), sem
+depender da fila.
+
+- **Seu canal no YouTube:** views ganhas desde ontem e em 7 dias, e o vídeo, a live e o Short típicos (a mediana dos
+  últimos 30 de cada tipo com pelo menos 3 dias no ar).
+- **Últimos envios:** por ordem de chegada, dos que mais crescem ou dos mais vistos, com filtro por tipo.
+- **Antigos que voltaram a crescer:** vídeos com mais de 30 dias que ganharam ao menos 40 views na semana e 2,5 vezes o
+  ritmo de antes. Com os avisos no celular ligados, os novos da lista chegam como aviso.
+- **Quem puxa views:** jogadores, torneios, raças do Warcraft 3 e formatos de título, tirados dos títulos e comparados pela
+  mediana de views (`worker/titulos.py`). Grupos com menos de 5 vídeos ficam no fim, mais claros.
+
+Quem coleta é `worker/canal.py`, no workflow **Estatísticas**: lê as três abas do canal (~1 minuto) e grava `canal.json` (o
+site) e `historico.json` (um ponto por vídeo quando o número muda, 70 dias) na branch `canal`, sempre em um commit só. Sem
+`YOUTUBE_API_KEY` o YouTube arredonda as views a partir de mil nos vídeos que não estão entre os 15 mais novos de cada tipo;
+com ela, todas vêm exatas (~170 unidades por dia, de 10.000 grátis), e os antigos que voltam a crescer aparecem mais cedo.
+
+**Bilibili** e **Todas** mostram os vídeos enviados pela fila: a tabela vem no alto, dos mais vistos para os menos
 vistos, com cada um comparado à média do canal ("4,6 vezes a média"; vídeo com menos de 3 dias fica fora da conta).
-**YouTube** e **Todas** ficam a um toque. Tocar num vídeo mostra todos os números e os botões **Fazer story**, **Procurar
+Tocar num vídeo mostra todos os números e os botões **Fazer story**, **Procurar
 cortes** e **Copiar link**. Os Reels dos cortes aparecem numa lista à parte, em **Todas**.
 
 O workflow **Estatísticas** (`.github/workflows/estatisticas.yml`) coleta os números todo dia às 06:17
@@ -704,7 +728,8 @@ Até 760px de largura o site muda de cara (no computador continua igual):
 
 ### Avisos no celular
 
-O celular avisa quando um vídeo é enviado, quando o envio falha ou quando a Bilibili recusa na análise.
+O celular avisa quando um vídeo antigo do canal volta a crescer, quando um vídeo é enviado, quando o envio falha ou quando a
+Bilibili recusa na análise.
 
 1. No celular, abra **Mais → Avisos no celular → Ativar neste aparelho** e toque em **Copiar código**.
 2. Toque em **Abrir os secrets** e crie o secret `PUSH_DEVICE` com o código. Para mais de um aparelho, um código por linha.
@@ -730,7 +755,7 @@ O código tem o endereço do aparelho e a chave que assina os avisos, por isso s
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | secret | não | Clipes do público como sinal extra nos cortes de VODs da Twitch e VODs novos analisados sozinhos |
 | `PUSH_DEVICE` | secret | não | Aparelhos que recebem os avisos (código gerado em Mais → Avisos no celular) |
 | `VIDEO_CACHE_DIR` | variável | não | Pasta onde o runner self-hosted guarda o vídeo baixado até o envio dar certo |
-| `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API na página Números |
+| `YOUTUBE_API_KEY` | secret | não | Números do YouTube pela Data API na página Números (views exatas do canal inteiro) |
 | `ANTHROPIC_API_KEY` | secret | para Thumbs em chinês, Títulos em chinês, Ideias e Títulos dos cortes | Claude: escolhe a tradução, explica e confere a imagem; sugere título, descrição e tags em chinês; gera as ideias da aba Ideias |
 | `GEMINI_API_KEY` | secret | não (recomendado) | Google Gemini: troca o texto da thumb reconstruindo o fundo |
 | `CLAUDE_MODEL` / `GEMINI_IMAGE_MODEL` | variável | não | Trocar os modelos usados em Thumbs em chinês (o `CLAUDE_MODEL` vale também para Ideias) |
@@ -751,6 +776,10 @@ worker/shorts.py          análise e geração dos cortes para Shorts (e Reels n
 worker/shortspick.py      escolha dos trechos: reações, tamanho do corte e nota que aprende
 worker/shortstext.py      nomes, correções da legenda e títulos dos cortes
 worker/platforms.py       envio para Dailymotion e Facebook, e leitura dos números
+worker/canal.py           o canal inteiro do YouTube, todo dia (Números > Meu canal)
+worker/yt_tabs.py         abas e feeds públicos do canal, sem chave de API
+worker/titulos.py         jogadores, torneios, raças e formato tirados dos títulos
+worker/acervo.py          põe um vídeo antigo por dia na análise dos cortes
 worker/stats.py           coleta diária para a página Números
 worker/stats_hourly.py    coleta de hora em hora (ranking "Ganhando views agora")
 stats/stats.json          números de cada vídeo por plataforma (criado pelo workflow)

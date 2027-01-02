@@ -1,5 +1,5 @@
 "use strict";
-// Página Números: visualizações de cada vídeo em cada plataforma. Abre sempre na Bilibili, com a tabela em cima.
+// Página Números. Abre em "Meu canal" (canal.js: tudo que saiu no YouTube). Bilibili e Todas mostram os vídeos enviados pela fila.
 // Os números vêm de stats/stats.json, gravado uma vez por dia pelo workflow estatisticas.yml.
 
 const STATS_PATH = "stats/stats.json";
@@ -17,7 +17,7 @@ const state = {
   repo: localStorage.getItem("yt2bili.repo") || "", token: localStorage.getItem("yt2bili.token") || "",
   data: null, sort: "views", // "views" = as da plataforma à mostra
   hourly: null, win: [0, 1, 12, 24].includes(Number(localStorage.getItem("vitrine.stats.win") ?? 24)) ? Number(localStorage.getItem("vitrine.stats.win") ?? 24) : 24,
-  pf: "bilibili",
+  pf: "canal",
 };
 /** Filtro do topo: mostra só as views de uma plataforma, ou de todas. */
 const shown = (p) => state.pf === "all" || p === state.pf;
@@ -192,8 +192,7 @@ function vidActions(id, v) {
 }
 
 /** Abre a análise de cortes do vídeo em Cortes; se ainda não existe, cria. */
-async function openCuts(id, btn) {
-  const v = state.data.videos[id];
+async function openCuts(v, btn) {
   const url = ytUrl(v), key = (u) => String(u || "").match(/(?:v=|youtu\.be\/|\/(?:shorts|live|embed)\/)([\w-]{11})/)?.[1];
   btn.disabled = true;
   try {
@@ -223,7 +222,7 @@ async function openCuts(id, btn) {
     M.go(`shorts.html#job-${encodeURIComponent(job.id)}`);
   } catch (e) {
     btn.disabled = false;
-    failToast(e, () => openCuts(id, btn), "Não deu para abrir os cortes");
+    failToast(e, () => openCuts(v, btn), "Não deu para abrir os cortes");
   }
 }
 
@@ -484,7 +483,8 @@ async function loadHourly() {
 }
 
 function render() {
-  document.querySelectorAll("[data-pf]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pf === state.pf)));
+  $("#main").dataset.pf = state.pf; // em "Meu canal", o CSS esconde as seções da fila
+  document.querySelectorAll("button[data-pf]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pf === state.pf)));
   const d = state.data;
   if (!d) return;
   const entries = Object.entries(d.videos || {});
@@ -535,6 +535,7 @@ async function load() {
     if (e.status === 404) renderEmpty();
     else failToast(e, load);
   }
+  CANAL.load();
   loadHourly();
   loadRuns();
 }
@@ -572,14 +573,14 @@ function init() {
     if (ev.target.closest("[data-act=run]")) runNow();
     if (ev.target.closest("[data-more]")) { state.rows += ROWS; render(); return; }
     const row = ev.target.closest(".m-vid[data-vid]");
-    if (row) { M.sheet({ title: "Números do vídeo", html: videoHtml(row.dataset.vid, state.data.videos[row.dataset.vid]) }); return; }
+    if (row && state.data?.videos?.[row.dataset.vid]) { M.sheet({ title: "Números do vídeo", html: videoHtml(row.dataset.vid, state.data.videos[row.dataset.vid]) }); return; }
     const w = ev.target.closest("[data-win]");
     if (w) {
       state.win = Number(w.dataset.win);
       localStorage.setItem("vitrine.stats.win", String(state.win));
       renderTrend();
     }
-    const f = ev.target.closest("[data-pf]");
+    const f = ev.target.closest("button[data-pf]");
     if (f) {
       state.pf = f.dataset.pf;
       if (PF[state.sort] || state.sort === "against") { state.sort = "views"; state.asc = false; }
@@ -603,7 +604,7 @@ function init() {
     }
     if (ev.target.closest("#vid-csv")) downloadCsv();
     const cuts = ev.target.closest("[data-cuts]"), link = ev.target.closest("[data-link]");
-    if (cuts) openCuts(cuts.dataset.cuts, cuts);
+    if (cuts) openCuts(state.data?.videos?.[cuts.dataset.cuts] || { yt_id: cuts.dataset.cuts }, cuts);
     if (link) copyText(link.dataset.link).then(() => toast("Link copiado."));
     const s = ev.target.closest("[data-sort]");
     if (s) {
@@ -616,6 +617,7 @@ function init() {
   let qt;
   $("#vid-q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim(); state.rows = ROWS; render(); }, 150); });
   // Volta de outra página: mostra os números da última visita na hora e atualiza em seguida
+  CANAL.init();
   const cached = cacheGet("desempenho");
   state.hourly = cacheGet("desempenho-hora");
   if (cached) {

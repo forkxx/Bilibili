@@ -6027,23 +6027,29 @@
       "auto": "twitch",
       "vod_created_at": "2026-12-28T23:47:12+00:00",
       "yt": {
-        "source": "twitch",
-        "id": "2971663142",
+        "id": "v2971663142",
         "title": "2027 MOTIVOS PARA WARCRAFT 4 | Se inscreva no !youtube",
         "duration": 18956,
-        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/aab0202e11a7fabf61f0_forkxx_319990063477_1798501624//thumb/thumb0-320x180.jpg",
+        "has_heatmap": false,
+        "source": "twitch",
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/aab0202e11a7fabf61f0_forkxx_319990063477_1798501624//thumb/thumb0-0x0.jpg",
         "channel": "Forkxx"
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/53325507203",
-      "step": "baixando o áudio do VOD da Twitch",
+      "step": "procurando a sua câmera no vídeo",
       "stages": [
         {
           "k": "audio",
           "at": "2027-01-02T16:35:35+00:00"
+        },
+        {
+          "k": "camera",
+          "at": "2027-01-02T16:36:42+00:00"
         }
       ],
-      "updated_at": "2027-01-02T16:35:35+00:00"
+      "updated_at": "2027-01-02T16:36:42+00:00",
+      "transcribe_sec": 18956
     },
     {
       "id": "myen6m9x0ir0",

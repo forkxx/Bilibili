@@ -6785,23 +6785,29 @@
       "auto": "twitch",
       "vod_created_at": "2027-01-01T20:23:48+00:00",
       "yt": {
-        "source": "twitch",
-        "id": "2975200492",
+        "id": "v2975200492",
         "title": "2027 MANEIRAS DE PERDER ELO | Se inscreva no !youtube",
         "duration": 36941,
-        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/e4695449fc2933a820b5_forkxx_320066218996_1798835020//thumb/thumb0-320x180.jpg",
+        "has_heatmap": false,
+        "source": "twitch",
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/e4695449fc2933a820b5_forkxx_320066218996_1798835020//thumb/thumb0-0x0.jpg",
         "channel": "Forkxx"
       },
       "error": null,
       "run_url": "https://github.com/forkxx/Bilibili/actions/runs/53325507203",
-      "step": "baixando o áudio do VOD da Twitch",
+      "step": "procurando a sua câmera no vídeo",
       "stages": [
         {
           "k": "audio",
           "at": "2027-01-02T17:42:58+00:00"
+        },
+        {
+          "k": "camera",
+          "at": "2027-01-02T17:45:00+00:00"
         }
       ],
-      "updated_at": "2027-01-02T17:42:59+00:00"
+      "updated_at": "2027-01-02T17:45:00+00:00",
+      "transcribe_sec": 36941
     }
   ],
   "twitch_watch": {

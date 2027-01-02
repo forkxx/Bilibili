@@ -1,8 +1,15 @@
 {
- "checked_at": "2027-01-02T09:23:10+00:00",
+ "checked_at": "2027-01-02T16:29:41+00:00",
  "channel_id": "UC1jG6PqikmZL1k1rgPkJApQ",
  "channel": "Forkxx",
  "videos": [
+  {
+   "id": "qJomHRaz9dQ",
+   "title": "WARCRAFT 3 REFORGED: Kaho (Elfos) vs. Life (Elfos) | Ancient of Wonders #2 Playoffs Final Winners",
+   "published": "2027-01-02T14:31:25+00:00",
+   "short": false,
+   "live": false
+  },
   {
    "id": "WtLY4gNFeEA",
    "title": "AGE OF MYTHOLOGY RETOLD: RANKED E GAMEPLAY AO VIVO!! AOM em português PT-BR",
@@ -99,13 +106,6 @@
    "title": "DOTA OLD SCHOOL 🤯",
    "published": "2026-12-26T23:10:13+00:00",
    "short": true,
-   "live": false
-  },
-  {
-   "id": "PAZ5cSO3BQA",
-   "title": "WARCRAFT 3 REFORGED: Foggy (Elfos) vs. Leon (Humanos) | WC3 Raraland 2027 West Closed Qualifier",
-   "published": "2026-12-26T19:03:06+00:00",
-   "short": false,
    "live": false
   }
  ]

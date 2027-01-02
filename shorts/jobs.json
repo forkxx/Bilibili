@@ -6012,6 +6012,50 @@
           "score": 0.921
         }
       ]
+    },
+    {
+      "id": "myen6m9xh2f2",
+      "url": "https://www.twitch.tv/videos/2971663142",
+      "status": "new",
+      "options": {
+        "count": 8,
+        "min": 20,
+        "max": 60
+      },
+      "created_at": "2027-01-02T16:34:35+00:00",
+      "clips": [],
+      "auto": "twitch",
+      "vod_created_at": "2026-12-28T23:47:12+00:00",
+      "yt": {
+        "source": "twitch",
+        "id": "2971663142",
+        "title": "2027 MOTIVOS PARA WARCRAFT 4 | Se inscreva no !youtube",
+        "duration": 18956,
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/aab0202e11a7fabf61f0_forkxx_319990063477_1798501624//thumb/thumb0-320x180.jpg",
+        "channel": "Forkxx"
+      }
+    },
+    {
+      "id": "myen6m9x0ir0",
+      "url": "https://www.twitch.tv/videos/2975200492",
+      "status": "new",
+      "options": {
+        "count": 8,
+        "min": 20,
+        "max": 60
+      },
+      "created_at": "2027-01-02T16:34:35+00:00",
+      "clips": [],
+      "auto": "twitch",
+      "vod_created_at": "2027-01-01T20:23:48+00:00",
+      "yt": {
+        "source": "twitch",
+        "id": "2975200492",
+        "title": "2027 MANEIRAS DE PERDER ELO | Se inscreva no !youtube",
+        "duration": 36941,
+        "thumb": "https://static-cdn.jtvnw.net/cf_vods/d1m7jfoe9zdc1j/e4695449fc2933a820b5_forkxx_320066218996_1798835020//thumb/thumb0-320x180.jpg",
+        "channel": "Forkxx"
+      }
     }
   ],
   "twitch_watch": {
@@ -6024,7 +6068,7 @@
       "max": 60
     },
     "error": null,
-    "checked_at": "2027-01-02T14:53:27+00:00",
+    "checked_at": "2027-01-02T16:34:36+00:00",
     "user_id": "19531901",
     "seen": [
       "2951228294",
@@ -6038,14 +6082,16 @@
       "2961390754",
       "2962310830",
       "2963388663",
-      "2964279326"
+      "2964279326",
+      "2971663142",
+      "2975200492"
     ],
     "last_found": {
-      "count": 4,
-      "at": "2026-12-22T21:43:10+00:00"
+      "count": 2,
+      "at": "2027-01-02T16:34:36+00:00"
     },
     "since": "2026-12-05T18:34:29.876Z",
-    "check_now": true,
+    "check_now": false,
     "display_name": "Forkxx",
     "live": false,
     "waiting_live": false
